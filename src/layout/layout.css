@@ -1,0 +1,918 @@
+/**
+ * Phase 4 layout shell styles.
+ *
+ * Specs: 02-layout-system/PANEL_LAYOUT.md §2-§3, SIDEBAR.md §2,
+ * TOPBAR.md §3, PAGE_HEADERS.md §2, BREADCRUMBS.md §2,
+ * CONTENT_CONTAINERS.md §1-§4, GRID_AND_COLUMNS.md §1,
+ * PAGE_LAYOUTS.md §1, RESPONSIVE_LAYOUTS.md §1-§2.
+ * Token vars only (src/tokens/tokens.css) — no hard-coded hex.
+ * Cursor contract: interactive triggers pointer, disabled default.
+ * Logical properties throughout for RTL; no RTL stylesheet.
+ *
+ * Breakpoints (RESPONSIVE_LAYOUTS §1): sm 40rem, md 48rem,
+ * lg 64rem, xl 80rem, 2xl 96rem.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Shell frame — LAYOUT-SHELL-001..005                                 */
+/* ------------------------------------------------------------------ */
+
+.fi-layout-shell {
+  min-height: 100dvh;
+  background-color: var(--role-body-bg);
+  color: var(--role-text);
+}
+
+/* Visually hidden until focused (LAYOUT-SHELL-001). */
+.fi-layout-skip-link {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fi-layout-skip-link:focus-visible {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  z-index: var(--z-modal-content);
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  padding: var(--button-padding-block) var(--button-padding-inline);
+  overflow: visible;
+  clip: auto;
+  border-radius: var(--radius-control);
+  background-color: var(--role-surface-bg);
+  color: var(--role-text);
+  box-shadow: 0 0 0 2px var(--role-focus-ring);
+  cursor: pointer;
+}
+
+/* .fi-layout: flex h-full w-full overflow-x-clip (LAYOUT-SHELL-003). */
+.fi-layout {
+  display: flex;
+  block-size: 100%;
+  inline-size: 100%;
+  overflow-x: clip;
+}
+
+.fi-layout-sidebar-wrap {
+  display: contents;
+}
+
+/* .fi-main-ctn: min-w-0 flex-1 flex-col; 100dvh without topbar,
+   calc(100dvh - topbar) with (LAYOUT-SHELL-004). */
+.fi-layout-main-ctn {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+  min-block-size: 100dvh;
+}
+
+.fi-layout-shell[data-has-topbar] .fi-layout-main-ctn {
+  min-block-size: calc(100dvh - var(--topbar-height));
+}
+
+/* Floating toggle, no-topbar panels: ps-5 pt-5, lg:hidden
+   (LAYOUT-SHELL-002). */
+.fi-layout-sidebar-toggle-btn-ctn {
+  padding-inline-start: 1.25rem;
+  padding-block-start: 1.25rem;
+}
+
+@media (min-width: 64rem) {
+  .fi-layout-sidebar-toggle-btn-ctn {
+    display: none;
+  }
+}
+
+.fi-layout-sidebar-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--role-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.fi-layout-sidebar-toggle-btn:hover {
+  background-color: var(--role-hover-fill-sidebar);
+  color: var(--role-text);
+}
+
+.fi-layout-sidebar-toggle-btn:focus-visible,
+.fi-layout-brand:focus-visible,
+.fi-layout-theme-btn:focus-visible,
+.fi-layout-db-notifications-btn:focus-visible {
+  outline: 2px solid var(--role-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar placement — LAYOUT-SIDEBAR-001/002 (SIDEBAR §2)             */
+/* The Sidebar component owns its internal chrome; the shell owns   */
+/* placement: fixed drawer below lg, sticky in-flow at lg.           */
+/* ------------------------------------------------------------------ */
+
+.fi-layout-shell .fi-sidebar {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: var(--z-topbar);
+  block-size: 100dvh;
+  inline-size: var(--sidebar-width);
+  background-color: var(--role-sidebar-bg);
+  transition: transform var(--motion-sidebar-overlay) ease-in-out;
+}
+
+/* Closed mobile drawer: -translate-x-full rtl:translate-x-full. */
+.fi-layout-shell .fi-sidebar.fi-off-canvas {
+  transform: translateX(-100%);
+}
+
+[dir='rtl'] .fi-layout-shell .fi-sidebar.fi-off-canvas {
+  transform: translateX(100%);
+}
+
+.fi-layout-shell .fi-sidebar.fi-off-canvas.fi-open {
+  transform: translateX(0);
+  box-shadow:
+    0 20px 25px -5px color-mix(in oklch, var(--gray-950) 10%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--gray-950) 5%, transparent);
+}
+
+.dark .fi-layout-shell .fi-sidebar.fi-off-canvas.fi-open {
+  box-shadow:
+    0 20px 25px -5px color-mix(in oklch, var(--gray-950) 40%, transparent),
+    0 0 0 1px color-mix(in oklch, white 10%, transparent);
+}
+
+/* Close overlay: fixed inset-0 z-30 bg-gray-950/50 (dark /75),
+   duration-500, lg:hidden (LAYOUT-SIDEBAR-002). */
+.fi-layout-shell .fi-sidebar-overlay {
+  z-index: var(--z-topbar);
+  background-color: color-mix(in oklch, var(--gray-950) 50%, transparent);
+  transition: opacity var(--motion-sidebar-overlay);
+}
+
+.dark .fi-layout-shell .fi-sidebar-overlay {
+  background-color: color-mix(in oklch, var(--gray-950) 75%, transparent);
+}
+
+@media (min-width: 64rem) {
+  .fi-layout-shell .fi-sidebar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-sidebar-desktop);
+    flex-shrink: 0;
+    background-color: transparent;
+    border-inline-end: 0;
+    transition: inline-size var(--motion-toggle) ease-in-out;
+  }
+
+  .fi-layout-shell .fi-sidebar.fi-off-canvas,
+  [dir='rtl'] .fi-layout-shell .fi-sidebar.fi-off-canvas {
+    transform: none;
+  }
+
+  .fi-layout-shell .fi-sidebar.fi-collapsed {
+    inline-size: var(--sidebar-collapsed-width);
+  }
+
+  .fi-layout-shell .fi-sidebar-overlay {
+    display: none;
+  }
+
+  /* With a topbar the sidebar sits below it and its own header
+     (brand) is hidden at lg — the topbar carries the logo
+     (SIDEBAR §2, TOPBAR §2). */
+  .fi-layout-shell[data-has-topbar] .fi-sidebar {
+    inset-block-start: var(--topbar-height);
+    block-size: calc(100dvh - var(--topbar-height));
+  }
+
+  .fi-layout-shell[data-has-topbar] .fi-sidebar-header {
+    display: none;
+  }
+}
+
+/* Collapse toggle is a desktop control. */
+@media (max-width: 63.999rem) {
+  .fi-layout-shell .fi-sidebar-collapse-btn {
+    display: none;
+  }
+}
+
+/* Sidebar header: h-(--topbar-height); without topbar transparent
+   px-4, logo ms-3 (LAYOUT-SIDEBAR-003/004). */
+.fi-layout-shell .fi-sidebar-header {
+  block-size: var(--topbar-height);
+  padding-inline: 1rem;
+}
+
+.fi-layout-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-inline-start: 0.75rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--role-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.fi-layout-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-control);
+  background-color: var(--primary-600);
+  color: white;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.dark .fi-layout-brand-mark {
+  background-color: var(--primary-500);
+  color: var(--gray-950);
+}
+
+.fi-layout-brand-name {
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-layout-shell[data-sidebar-collapsed] .fi-layout-brand-name {
+  display: none;
+}
+
+.fi-layout-shell[data-sidebar-collapsed] .fi-layout-brand {
+  margin-inline-start: 0;
+}
+
+/* Header controls (LAYOUT-SIDEBAR-005): column with bottom divider
+   mx-4 mt-3 border-t gray-950/5 (dark white/10). */
+.fi-layout-sidebar-header-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-inline: 1rem;
+  margin-block-start: 0.75rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid
+    color-mix(in oklch, var(--gray-950) 5%, transparent);
+}
+
+.dark .fi-layout-sidebar-header-controls {
+  border-block-end-color: color-mix(in oklch, white 10%, transparent);
+}
+
+.fi-layout-shell .fi-sidebar-header-slot {
+  padding-inline: 0;
+  padding-block-end: 0;
+}
+
+/* Nav: flex grow flex-col gap-y-7 overflow-y-auto px-6 py-8,
+   scrollbar-gutter stable (LAYOUT-SIDEBAR-006). Groups list gap
+   28px is the component's own chrome. */
+.fi-layout-shell .fi-sidebar-nav {
+  gap: 1.75rem;
+  padding: 2rem 1.5rem;
+  scrollbar-gutter: stable;
+}
+
+.fi-layout-shell[data-sidebar-collapsed] .fi-sidebar-nav {
+  padding-inline: 0.75rem;
+}
+
+/* Footer (LAYOUT-SIDEBAR-009): mx-4 mb-3 grid gap-y-3 border-t
+   gray-950/5 pt-3 (dark white/10). */
+.fi-layout-shell .fi-sidebar-footer {
+  margin-inline: 1rem;
+  margin-block-end: 0.75rem;
+  padding: 0;
+  border-block-start: 0;
+}
+
+.fi-layout-sidebar-footer {
+  display: grid;
+  gap: 0.75rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid
+    color-mix(in oklch, var(--gray-950) 5%, transparent);
+}
+
+.dark .fi-layout-sidebar-footer {
+  border-block-start-color: color-mix(in oklch, white 10%, transparent);
+}
+
+/* Database-notifications sidebar trigger: full-width row gap-x-3
+   rounded-lg p-2, hover gray-100 / white-5 (SIDEBAR §2). */
+.fi-layout-db-notifications-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--role-label-nav);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.fi-layout-db-notifications-btn:hover {
+  background-color: var(--role-hover-fill-sidebar);
+}
+
+.fi-layout-db-notifications-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-layout-shell[data-sidebar-collapsed] .fi-layout-db-notifications-btn {
+  justify-content: center;
+}
+
+/* ------------------------------------------------------------------ */
+/* Topbar — LAYOUT-TOPBAR-001..006 (TOPBAR §3)                         */
+/* ------------------------------------------------------------------ */
+
+/* .fi-topbar-ctn: sticky top-0 z-30 overflow-x-clip. */
+.fi-layout-topbar-ctn {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-topbar);
+  overflow-x: clip;
+}
+
+.fi-layout-topbar-ctn .fi-topbar {
+  min-block-size: var(--topbar-height);
+  padding-inline: 1rem;
+  background-color: var(--role-topbar-bg);
+  box-shadow:
+    0 1px 2px color-mix(in oklch, var(--gray-950) 5%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--gray-950) 5%, transparent);
+}
+
+.dark .fi-layout-topbar-ctn .fi-topbar {
+  box-shadow: 0 0 0 1px color-mix(in oklch, white 10%, transparent);
+}
+
+/* Logo/start cluster hidden below lg (LAYOUT-TOPBAR-004). */
+@media (max-width: 63.999rem) {
+  .fi-layout-topbar-ctn .fi-topbar-logo {
+    display: none;
+  }
+}
+
+/* End cluster: ms-auto flex items-center gap-x-4
+   (LAYOUT-TOPBAR-006). */
+.fi-layout-topbar-ctn .fi-topbar-end {
+  gap: 1rem;
+}
+
+.fi-layout-topbar-ctn .fi-global-search-trigger {
+  inline-size: 16rem;
+  max-inline-size: 40vw;
+}
+
+/* ------------------------------------------------------------------ */
+/* Theme / direction controls                                          */
+/* ------------------------------------------------------------------ */
+
+.fi-layout-theme-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fi-layout-theme-modes {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-control);
+  background-color: var(--role-hover-fill-sidebar);
+}
+
+.fi-layout-theme-btn {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding: var(--control-padding-block) 0.5rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--role-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.fi-layout-theme-btn:hover {
+  color: var(--role-text);
+}
+
+.fi-layout-theme-btn.fi-active {
+  background-color: var(--role-surface-bg);
+  color: var(--role-text);
+  box-shadow: 0 1px 2px
+    color-mix(in oklch, var(--gray-950) 8%, transparent);
+}
+
+.fi-layout-direction-btn {
+  flex: 0 0 auto;
+  border: 1px solid var(--role-border);
+}
+
+.fi-layout-direction-btn.fi-active {
+  background-color: var(--role-active-nav-bg);
+  color: var(--role-active-nav-text);
+  box-shadow: none;
+}
+
+.fi-layout-theme-controls.fi-collapsed {
+  flex-direction: column;
+}
+
+.fi-layout-theme-controls.fi-collapsed .fi-layout-theme-modes {
+  flex-direction: column;
+}
+
+/* In the topbar end cluster the controls stay icon-only. */
+.fi-layout-topbar-ctn .fi-layout-theme-controls {
+  flex-direction: row;
+}
+
+.fi-layout-topbar-ctn .fi-layout-theme-modes {
+  flex-direction: row;
+  flex: 0 0 auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Main content container — LAYOUT-CONTENT-001                         */
+/* mx-auto h-full w-full px-4 md:px-6 lg:px-8 + fi-width-*            */
+/* ------------------------------------------------------------------ */
+
+.fi-layout-main {
+  inline-size: 100%;
+  block-size: 100%;
+  margin-inline: auto;
+  padding-inline: var(--page-padding-inline-sm);
+  outline: none;
+}
+
+@media (min-width: 48rem) {
+  .fi-layout-main {
+    padding-inline: var(--page-padding-inline-md);
+  }
+}
+
+@media (min-width: 64rem) {
+  .fi-layout-main {
+    padding-inline: var(--page-padding-inline-lg);
+  }
+}
+
+/* Width scale (CONTENT_CONTAINERS §3). */
+.fi-layout-width-3xs { max-inline-size: 16rem; }
+.fi-layout-width-2xs { max-inline-size: 18rem; }
+.fi-layout-width-xs { max-inline-size: 20rem; }
+.fi-layout-width-sm { max-inline-size: 24rem; }
+.fi-layout-width-md { max-inline-size: 28rem; }
+.fi-layout-width-lg { max-inline-size: var(--simple-max-width); }
+.fi-layout-width-xl { max-inline-size: 36rem; }
+.fi-layout-width-2xl { max-inline-size: 42rem; }
+.fi-layout-width-3xl { max-inline-size: 48rem; }
+.fi-layout-width-4xl { max-inline-size: 56rem; }
+.fi-layout-width-5xl { max-inline-size: 64rem; }
+.fi-layout-width-6xl { max-inline-size: 72rem; }
+.fi-layout-width-7xl { max-inline-size: var(--content-max-width); }
+.fi-layout-width-none { max-inline-size: none; }
+.fi-layout-width-full { max-inline-size: 100%; }
+.fi-layout-width-min { max-inline-size: min-content; }
+.fi-layout-width-max { max-inline-size: max-content; }
+.fi-layout-width-fit { max-inline-size: fit-content; }
+.fi-layout-width-prose { max-inline-size: 65ch; }
+.fi-layout-width-container { max-inline-size: 100%; }
+@media (min-width: 40rem) { .fi-layout-width-container { max-inline-size: 40rem; } }
+@media (min-width: 48rem) { .fi-layout-width-container { max-inline-size: 48rem; } }
+@media (min-width: 64rem) { .fi-layout-width-container { max-inline-size: 64rem; } }
+@media (min-width: 80rem) { .fi-layout-width-container { max-inline-size: 80rem; } }
+@media (min-width: 96rem) { .fi-layout-width-container { max-inline-size: 96rem; } }
+.fi-layout-width-screen-sm { max-inline-size: 40rem; }
+.fi-layout-width-screen-md { max-inline-size: 48rem; }
+.fi-layout-width-screen-lg { max-inline-size: 64rem; }
+.fi-layout-width-screen-xl { max-inline-size: 80rem; }
+.fi-layout-width-screen-2xl { max-inline-size: 96rem; }
+
+/* ------------------------------------------------------------------ */
+/* Page anatomy — LAYOUT-PAGE-001..004                                 */
+/* ------------------------------------------------------------------ */
+
+.fi-layout-page-height-full {
+  block-size: 100%;
+}
+
+/* .fi-page-header-main-ctn: flex flex-col gap-y-8 py-8. */
+.fi-layout-page-header-main-ctn {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-block: var(--page-padding-block);
+}
+
+.fi-layout-page-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-inline-size: 0;
+}
+
+@media (min-width: 48rem) {
+  .fi-layout-page-main-has-side-sub-nav {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+/* Sub-nav column w-72 (288px), hidden below md in sidebar form;
+   mobile uses the dropdown slot (NAVIGATION §3). */
+.fi-layout-page-sub-nav {
+  display: none;
+  flex-shrink: 0;
+  inline-size: 18rem;
+}
+
+@media (min-width: 48rem) {
+  .fi-layout-page-sub-nav {
+    display: block;
+  }
+}
+
+.fi-layout-page-sub-nav-mobile {
+  display: block;
+}
+
+@media (min-width: 48rem) {
+  .fi-layout-page-sub-nav-mobile {
+    display: none;
+  }
+}
+
+.fi-layout-page-content-ctn {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2rem;
+  min-inline-size: 0;
+}
+
+/* .fi-page-content: grid auto-cols-fr gap-y-8 (LAYOUT-PAGE-004). */
+.fi-layout-page-content {
+  display: grid;
+  grid-auto-columns: 1fr;
+  row-gap: 2rem;
+  min-inline-size: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Page header — LAYOUT-HEADER-001..003                                */
+/* ------------------------------------------------------------------ */
+
+/* .fi-header: flex flex-col gap-4 sm:flex-row sm:flex-wrap
+   sm:items-center sm:justify-between. */
+.fi-layout-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-layout-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.fi-layout-header-heading-ctn {
+  max-inline-size: 100%;
+}
+
+@media (min-width: 40rem) {
+  .fi-layout-header-heading-ctn {
+    inline-size: max-content;
+  }
+}
+
+/* Breadcrumbs in header: mb-2 hidden sm:block. */
+.fi-layout-header-breadcrumbs {
+  display: none;
+  margin-block-end: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-layout-header-breadcrumbs {
+    display: block;
+  }
+}
+
+/* Heading: text-2xl sm:text-3xl font-bold tracking-tight. */
+.fi-layout-header-heading {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--role-text);
+}
+
+@media (min-width: 40rem) {
+  .fi-layout-header-heading {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+}
+
+/* Subheading: mt-2 max-w-2xl text-lg gray-600 / dark gray-400. */
+.fi-layout-header-subheading {
+  margin: 0.5rem 0 0;
+  max-inline-size: 42rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  color: var(--gray-600);
+}
+
+.dark .fi-layout-header-subheading {
+  color: var(--gray-400);
+}
+
+/* Actions: flex max-w-full shrink-0 items-center gap-3 sm:self-end;
+   with subheading sm:self-center. */
+.fi-layout-header-actions-ctn {
+  display: flex;
+  max-inline-size: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-layout-header-actions-ctn {
+    align-self: flex-end;
+  }
+
+  .fi-layout-header-has-subheading .fi-layout-header-actions-ctn {
+    align-self: center;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Simple layout — LAYOUT-SIMPLE-001..004                              */
+/* ------------------------------------------------------------------ */
+
+/* .fi-simple-layout: flex min-h-dvh flex-col items-center. */
+.fi-layout-simple {
+  position: relative;
+  display: flex;
+  min-block-size: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  background-color: var(--role-body-bg);
+  color: var(--role-text);
+}
+
+/* Authenticated header: absolute top-end h-16. */
+.fi-layout-simple-header-bar {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: flex;
+  block-size: var(--topbar-height);
+  align-items: center;
+  gap: 1rem;
+  padding-inline: 1rem;
+}
+
+.fi-layout-simple-main-ctn {
+  display: flex;
+  flex: 1 1 auto;
+  inline-size: 100%;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+}
+
+/* Card: my-16 w-full bg-white px-6 py-12 shadow-xs ring-1
+   ring-gray-950/5 sm:rounded-xl sm:px-12 dark:bg-gray-900
+   dark:ring-white/10. */
+.fi-layout-simple-main {
+  inline-size: 100%;
+  margin-block: 4rem;
+  padding: 3rem 1.5rem;
+  background-color: var(--role-surface-bg);
+  box-shadow:
+    0 1px 2px color-mix(in oklch, var(--gray-950) 5%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--gray-950) 5%, transparent);
+  outline: none;
+}
+
+.dark .fi-layout-simple-main {
+  box-shadow: 0 0 0 1px color-mix(in oklch, white 10%, transparent);
+}
+
+@media (min-width: 40rem) {
+  .fi-layout-simple-main {
+    padding-inline: 3rem;
+    border-radius: var(--radius-surface);
+  }
+}
+
+/* .fi-simple-page-content: grid auto-cols-fr gap-y-6. */
+.fi-layout-simple-page-content {
+  display: grid;
+  grid-auto-columns: 1fr;
+  row-gap: 1.5rem;
+}
+
+/* Simple header: flex flex-col items-center; logo mb-4 text-center
+   leading-6 text-balance; heading text-center text-2xl bold
+   tracking-tight; subheading mt-2 text-center text-sm gray-500. */
+.fi-layout-simple-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fi-layout-simple-header-logo {
+  margin-block-end: 1rem;
+  text-align: center;
+  line-height: 1.5rem;
+  text-wrap: balance;
+}
+
+.fi-layout-simple-header-heading {
+  margin: 0;
+  text-align: center;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--role-text);
+}
+
+.fi-layout-simple-header-subheading {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--gray-500);
+}
+
+.dark .fi-layout-simple-header-subheading {
+  color: var(--gray-400);
+}
+
+/* ------------------------------------------------------------------ */
+/* Schema grid — GRID_AND_COLUMNS §1                                   */
+/* .fi-sc text-sm; gap-6 default, gap-3 dense; columns from vars.    */
+/* ------------------------------------------------------------------ */
+
+.fi-layout-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--layout-cols-default, 1), minmax(0, 1fr));
+  gap: var(--schema-gap);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.fi-layout-grid-dense {
+  gap: var(--schema-gap-dense);
+}
+
+@media (min-width: 40rem) {
+  .fi-layout-grid {
+    grid-template-columns: repeat(
+      var(--layout-cols-sm, var(--layout-cols-default, 1)),
+      minmax(0, 1fr)
+    );
+  }
+}
+
+@media (min-width: 48rem) {
+  .fi-layout-grid {
+    grid-template-columns: repeat(
+      var(--layout-cols-md, var(--layout-cols-sm, var(--layout-cols-default, 1))),
+      minmax(0, 1fr)
+    );
+  }
+}
+
+@media (min-width: 64rem) {
+  .fi-layout-grid {
+    grid-template-columns: repeat(
+      var(--layout-cols-lg, var(--layout-cols-md, var(--layout-cols-sm, var(--layout-cols-default, 1)))),
+      minmax(0, 1fr)
+    );
+  }
+}
+
+@media (min-width: 80rem) {
+  .fi-layout-grid {
+    grid-template-columns: repeat(
+      var(--layout-cols-xl, var(--layout-cols-lg, var(--layout-cols-md, var(--layout-cols-sm, var(--layout-cols-default, 1))))),
+      minmax(0, 1fr)
+    );
+  }
+}
+
+@media (min-width: 96rem) {
+  .fi-layout-grid {
+    grid-template-columns: repeat(
+      var(--layout-cols-2xl, var(--layout-cols-xl, var(--layout-cols-lg, var(--layout-cols-md, var(--layout-cols-sm, var(--layout-cols-default, 1)))))),
+      minmax(0, 1fr)
+    );
+  }
+}
+
+.fi-layout-grid-item {
+  grid-column: var(--layout-col-span-default, auto);
+  min-inline-size: 0;
+}
+
+@media (min-width: 40rem) {
+  .fi-layout-grid-item {
+    grid-column: var(--layout-col-span-sm, var(--layout-col-span-default, auto));
+  }
+}
+
+@media (min-width: 48rem) {
+  .fi-layout-grid-item {
+    grid-column: var(--layout-col-span-md, var(--layout-col-span-sm, var(--layout-col-span-default, auto)));
+  }
+}
+
+@media (min-width: 64rem) {
+  .fi-layout-grid-item {
+    grid-column: var(--layout-col-span-lg, var(--layout-col-span-md, var(--layout-col-span-sm, var(--layout-col-span-default, auto))));
+  }
+}
+
+@media (min-width: 80rem) {
+  .fi-layout-grid-item {
+    grid-column: var(--layout-col-span-xl, var(--layout-col-span-lg, var(--layout-col-span-md, var(--layout-col-span-sm, var(--layout-col-span-default, auto)))));
+  }
+}
+
+@media (min-width: 96rem) {
+  .fi-layout-grid-item {
+    grid-column: var(--layout-col-span-2xl, var(--layout-col-span-xl, var(--layout-col-span-lg, var(--layout-col-span-md, var(--layout-col-span-sm, var(--layout-col-span-default, auto))))));
+  }
+}
+
+.fi-layout-placeholder-text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  color: var(--role-muted);
+}
