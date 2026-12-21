@@ -7,6 +7,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { ActionsGalleryPage } from './gallery/ActionsGalleryPage';
 import { ComponentsGalleryPage } from './gallery/ComponentsGalleryPage';
 import { FormsGalleryPage } from './gallery/FormsGalleryPage';
 import { InfolistsGalleryPage } from './gallery/InfolistsGalleryPage';
@@ -20,7 +21,8 @@ type GalleryRoute =
   | '/gallery/schemas'
   | '/gallery/forms'
   | '/gallery/infolists'
-  | '/gallery/notifications';
+  | '/gallery/notifications'
+  | '/gallery/actions';
 
 function normalizePath(pathname: string): GalleryRoute {
   if (pathname === '/gallery/tokens') {
@@ -37,6 +39,9 @@ function normalizePath(pathname: string): GalleryRoute {
   }
   if (pathname === '/gallery/notifications') {
     return '/gallery/notifications';
+  }
+  if (pathname === '/gallery/actions') {
+    return '/gallery/actions';
   }
   return '/gallery';
 }
@@ -134,6 +139,10 @@ export default function App() {
 
   if (path === '/gallery/notifications') {
     return <NotificationsGalleryPage onNavigate={navigate} />;
+  }
+
+  if (path === '/gallery/actions') {
+    return <ActionsGalleryPage onNavigate={navigate} />;
   }
 
   return <ComponentsGalleryPage onNavigate={navigate} />;

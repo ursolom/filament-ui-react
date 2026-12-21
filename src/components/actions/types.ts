@@ -1,0 +1,170 @@
+/**
+ * Actions system — ACTION-000 (overview) / ACTION-001 (Action)
+ *
+ * Spec: 03-components/actions/ACTION_OVERVIEW.md + action.md
+ * Source: packages/actions/src/Action.php (view constants BUTTON_VIEW default,
+ * ICON_BUTTON_VIEW, LINK_VIEW, BADGE_VIEW, GROUPED_VIEW), Concerns/*
+ * (CanOpenModal, CanRequireConfirmation, CanBeAuthorized, CanNotify,
+ * HasLifecycleHooks, CanBeMounted, HasKeyBindings, ...).
+ *
+ * React translation per ACTION-000 §10: actions as data (ActionDef) + one
+ * ActionRenderer + one ActionModal host. Prebuilt actions are factory
+ * functions returning ActionDef presets — never separate UI primitives.
+ * Deprecated ButtonAction (ACTION-005) / IconButtonAction (ACTION-006) and
+ * the non-existent LinkAction class (ACTION-007) are variants only.
+ */
+
+import type { ReactNode } from 'react';
+import type { FilamentColor } from '../primitives/colors';
+import type { IconName } from '../primitives/Icon';
+import type { ModalWidth } from '../primitives/Modal';
+
+export type ActionColor = FilamentColor;
+export type ActionSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type ActionVariant =
+  | 'button'
+  | 'icon-button'
+  | 'link'
+  | 'badge'
+  | 'grouped';
+
+export type ActionFormValues = Record<string, unknown>;
+export type ActionFormErrors = Record<string, string | string[]>;
+
+/** Context handed to modal form/infolist renderers (ACTION-001 §10). */
+export interface ActionFormContext<Row = unknown> {
+  record?: Row;
+  records?: Row[];
+  selectedIds?: string[];
+  arguments?: Record<string, unknown>;
+  data: ActionFormValues;
+  setData: (patch: ActionFormValues) => void;
+  errors: ActionFormErrors;
+  submitting: boolean;
+}
+
+/** Context handed to the action handler (ACTION-000 §8 lifecycle). */
+export interface ActionRunContext<Row = unknown> {
+  record?: Row;
+  records?: Row[];
+  selectedIds?: string[];
+  arguments?: Record<string, unknown>;
+  data: ActionFormValues;
+}
+
+/** Extra modal footer action, e.g. create-another (ACTION-008). */
+export interface ExtraModalAction<Row = unknown> {
+  name: string;
+  label: string;
+  icon?: IconName;
+  color?: ActionColor;
+  outlined?: boolean;
+  /** Runs instead of the default submit; `submit`/`close` drive the host. */
+  onClick: (ctx: {
+    data: ActionFormValues;
+    record?: Row;
+    submit: (options?: { keepOpen?: boolean }) => Promise<boolean>;
+    close: () => void;
+  }) => void | Promise<void>;
+}
+
+export interface ActionModalConfig {
+  heading?: ReactNode;
+  description?: ReactNode;
+  eyebrow?: ReactNode;
+  icon?: IconName;
+  iconColor?: ActionColor;
+  width?: ModalWidth;
+  slideOver?: boolean;
+  slideOverPosition?: 'start' | 'end';
+  alignment?: 'start' | 'center';
+  submitLabel?: string;
+  cancelLabel?: string;
+  /** ViewAction (ACTION-010): no submit, cancel relabelled "Close". */
+  hideSubmit?: boolean;
+  closeByClickingAway?: boolean;
+  closeByEscaping?: boolean;
+  extraActions?: ExtraModalAction[];
+}
+
+export interface ActionDef<Row = unknown> {
+  name: string;
+  label: string;
+  icon?: IconName;
+  /** Icon used inside ActionGroup dropdown (groupedIcon()). */
+  groupedIcon?: IconName;
+  /** Icon used in table row placement (tableIcon()). */
+  tableIcon?: IconName;
+  color?: ActionColor;
+  size?: ActionSize;
+  variant?: ActionVariant;
+  outlined?: boolean;
+  tooltip?: string;
+  badge?: ReactNode;
+  badgeColor?: ActionColor;
+  /** e.g. 'mod+shift+p' (ACTION-000 §8 keyBindings). */
+  keyBinding?: string;
+  hidden?: boolean | ((record?: Row) => boolean);
+  disabled?: boolean | ((record?: Row) => boolean);
+  /** Unauthorized actions must not render (ACTION-000 §8). */
+  authorized?: boolean | ((record?: Row) => boolean);
+  requiresConfirmation?: boolean;
+  modal?: ActionModalConfig;
+  /** Schema form / infolist / custom content rendered inside the modal. */
+  form?: (ctx: ActionFormContext<Row>) => ReactNode;
+  /** Initial modal form data (fillForm()/mountUsing()). */
+  fillForm?: ActionFormValues | ((record?: Row) => ActionFormValues);
+  /** Return field errors to keep the modal open (validation step, §8). */
+  validate?: (
+    data: ActionFormValues,
+    record?: Row
+  ) => ActionFormErrors | null;
+  href?: string | ((record?: Row) => string);
+  openInNewTab?: boolean;
+  onRun?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
+  before?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
+  after?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
+  successNotificationTitle?: string;
+  successNotificationBody?: string;
+  failureNotificationTitle?: string;
+  failureNotificationBody?: string;
+  /** Bulk presets deselect after completion (ACTION-003). */
+  deselectAfterCompletion?: boolean;
+  onDeselect?: () => void;
+}
+
+export interface ActionGroupDef<Row = unknown> {
+  label?: string;
+  icon?: IconName;
+  color?: ActionColor;
+  size?: ActionSize;
+  triggerVariant?: 'icon-button' | 'button' | 'link' | 'badge' | 'button-group';
+  tooltip?: string;
+  actions: (ActionDef<Row> | ActionGroupDef<Row>)[];
+}
+
+export function isActionGroup<Row>(
+  entry: ActionDef<Row> | ActionGroupDef<Row>
+): entry is ActionGroupDef<Row> {
+  return Array.isArray((entry as ActionGroupDef<Row>).actions);
+}
+
+export function resolveFlag<Row>(
+  flag: boolean | ((record?: Row) => boolean) | undefined,
+  record?: Row
+): boolean {
+  if (typeof flag === 'function') return flag(record);
+  return Boolean(flag);
+}
+
+/** Hidden when hidden() or unauthorized (ACTION-000 §7). */
+export function isActionVisible<Row>(
+  def: ActionDef<Row>,
+  record?: Row
+): boolean {
+  if (resolveFlag(def.hidden, record)) return false;
+  if (def.authorized !== undefined && !resolveFlag(def.authorized, record)) {
+    return false;
+  }
+  return true;
+}

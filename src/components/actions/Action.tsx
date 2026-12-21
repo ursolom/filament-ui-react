@@ -1,0 +1,401 @@
+/**
+ * Action — ACTION-001 (+ ACTION-000 modal host)
+ *
+ * One renderer for every trigger variant (button default / icon-button /
+ * link / badge / grouped) and one modal host implementing the ACTION-000 §8
+ * lifecycle: mount (fillForm) → confirmation/form modal → validate → before
+ * → handler → after → success/failure notification → close.
+ * Cursor contract: clickable triggers pointer (shared primitives), disabled
+ * default, processing wait on submit.
+ *
+ * Deprecated aliases are variants, not components (ACTION-000 §4):
+ * - ButtonAction ACTION-005 → buttonAction() factory (variant 'button')
+ * - IconButtonAction ACTION-006 → iconButtonAction() (variant 'icon-button')
+ * - LinkAction ACTION-007 → no class exists in source; linkAction() sets
+ *   variant 'link'. TODO-VERIFY: none — absence verified at pinned SHA.
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Badge,
+  Button,
+  DropdownListItem,
+  IconButton,
+  Link,
+  Modal,
+} from '../primitives';
+import { useNotifications } from '../notifications';
+import {
+  isActionVisible,
+  resolveFlag,
+  type ActionDef,
+  type ActionFormErrors,
+  type ActionFormValues,
+} from './types';
+
+/** Toasts are optional: actions still run without a NotificationProvider. */
+function useOptionalNotifications() {
+  try {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    return useNotifications();
+  } catch {
+    return null;
+  }
+}
+
+function matchesKeyBinding(event: KeyboardEvent, binding: string): boolean {
+  const parts = binding.toLowerCase().split('+');
+  const key = parts[parts.length - 1];
+  const mod = parts.includes('mod');
+  const shift = parts.includes('shift');
+  const alt = parts.includes('alt');
+  if (mod && !(event.metaKey || event.ctrlKey)) return false;
+  if (shift !== event.shiftKey) return false;
+  if (alt !== event.altKey) return false;
+  return event.key.toLowerCase() === key;
+}
+
+export interface ActionRendererProps<Row = unknown> {
+  def: ActionDef<Row>;
+  record?: Row;
+  records?: Row[];
+  selectedIds?: string[];
+  arguments?: Record<string, unknown>;
+  /** Force grouped (dropdown item) rendering inside ActionGroup. */
+  grouped?: boolean;
+  className?: string;
+}
+
+export function ActionRenderer<Row = unknown>({
+  def,
+  record,
+  records,
+  selectedIds,
+  arguments: actionArguments,
+  grouped = false,
+  className = '',
+}: ActionRendererProps<Row>) {
+  const notifications = useOptionalNotifications();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [data, setDataState] = useState<ActionFormValues>({});
+  const [errors, setErrors] = useState<ActionFormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [processing, setProcessing] = useState(false);
+  const triggerRef = useRef<HTMLSpanElement>(null);
+
+  const disabled = resolveFlag(def.disabled, record);
+  const variant = grouped ? 'grouped' : (def.variant ?? 'button');
+  const needsModal = Boolean(
+    def.requiresConfirmation || def.form || def.modal
+  );
+
+  const setData = useCallback((patch: ActionFormValues) => {
+    setDataState((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const run = useCallback(
+    async (
+      formData: ActionFormValues,
+      options?: { keepOpen?: boolean }
+    ): Promise<boolean> => {
+      const ctx = {
+        record,
+        records,
+        selectedIds,
+        arguments: actionArguments,
+        data: formData,
+      };
+      setSubmitting(true);
+      try {
+        await def.before?.(ctx);
+        await def.onRun?.(ctx);
+        await def.after?.(ctx);
+        if (def.successNotificationTitle) {
+          notifications?.toast({
+            title: def.successNotificationTitle,
+            body: def.successNotificationBody,
+            status: 'success',
+          });
+        }
+        if (def.deselectAfterCompletion) def.onDeselect?.();
+        if (!options?.keepOpen) setModalOpen(false);
+        return true;
+      } catch (error) {
+        notifications?.toast({
+          title: def.failureNotificationTitle ?? 'Action failed',
+          body:
+            def.failureNotificationBody ??
+            (error instanceof Error ? error.message : undefined),
+          status: 'danger',
+        });
+        return false;
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [def, record, records, selectedIds, actionArguments, notifications]
+  );
+
+  const submit = useCallback(
+    async (options?: { keepOpen?: boolean }): Promise<boolean> => {
+      const validationErrors = def.validate?.(data, record);
+      if (validationErrors && Object.keys(validationErrors).length > 0) {
+        setErrors(validationErrors);
+        return false;
+      }
+      setErrors({});
+      return run(data, options);
+    },
+    [def, data, record, run]
+  );
+
+  const activate = useCallback(async () => {
+    if (disabled || processing) return;
+    if (needsModal) {
+      const filled =
+        typeof def.fillForm === 'function'
+          ? def.fillForm(record)
+          : (def.fillForm ?? {});
+      setDataState(filled);
+      setErrors({});
+      setModalOpen(true);
+      return;
+    }
+    setProcessing(true);
+    try {
+      await run({});
+    } finally {
+      setProcessing(false);
+    }
+  }, [def, disabled, processing, needsModal, record, run]);
+
+  useEffect(() => {
+    if (!def.keyBinding) return;
+    const binding = def.keyBinding;
+    const handler = (event: KeyboardEvent) => {
+      if (matchesKeyBinding(event, binding)) {
+        event.preventDefault();
+        void activate();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [def.keyBinding, activate]);
+
+  if (!isActionVisible(def, record)) return null;
+
+  const href =
+    typeof def.href === 'function' ? def.href(record) : def.href;
+  const icon = grouped
+    ? (def.groupedIcon ?? def.icon)
+    : (def.tableIcon ?? def.icon);
+  const modal = def.modal ?? {};
+  const submitLabel =
+    modal.submitLabel ?? (def.requiresConfirmation ? 'Confirm' : 'Submit');
+  const cancelLabel =
+    modal.cancelLabel ?? (modal.hideSubmit ? 'Close' : 'Cancel');
+
+  const trigger = (() => {
+    switch (variant) {
+      case 'grouped':
+        return (
+          <DropdownListItem
+            icon={icon}
+            color={def.color ?? 'gray'}
+            disabled={disabled}
+            badge={def.badge}
+            badgeColor={def.badgeColor}
+            loading={processing}
+            onClick={() => void activate()}
+          >
+            {def.label}
+          </DropdownListItem>
+        );
+      case 'icon-button':
+        return (
+          <IconButton
+            icon={icon ?? 'o-bolt'}
+            label={def.label}
+            color={def.color ?? 'gray'}
+            size={def.size ?? 'md'}
+            disabled={disabled}
+            loading={processing}
+            tooltip={def.tooltip ?? def.label}
+            badge={def.badge}
+            href={href}
+            target={def.openInNewTab ? '_blank' : undefined}
+            onClick={
+              href ? undefined : () => void activate()
+            }
+            className={className}
+          />
+        );
+      case 'link':
+        return (
+          <Link
+            color={def.color ?? 'primary'}
+            size={def.size ?? 'md'}
+            icon={icon}
+            disabled={disabled}
+            loading={processing}
+            tooltip={def.tooltip}
+            badge={def.badge}
+            href={href}
+            target={def.openInNewTab ? '_blank' : undefined}
+            onClick={href ? undefined : () => void activate()}
+            className={className}
+          >
+            {def.label}
+          </Link>
+        );
+      case 'badge':
+        return (
+          <Badge
+            tag={href ? 'a' : 'button'}
+            color={def.color ?? 'primary'}
+            size={
+              def.size === 'xs' || def.size === 'sm' ? def.size : 'md'
+            }
+            icon={icon}
+            disabled={disabled}
+            loading={processing}
+            tooltip={def.tooltip}
+            href={href}
+            target={def.openInNewTab ? '_blank' : undefined}
+            onClick={href ? undefined : () => void activate()}
+            className={className}
+          >
+            {def.label}
+          </Badge>
+        );
+      default:
+        return (
+          <Button
+            color={def.color ?? 'primary'}
+            outlined={def.outlined}
+            size={def.size ?? 'md'}
+            icon={icon}
+            disabled={disabled}
+            processing={processing}
+            tooltip={def.tooltip}
+            badge={def.badge}
+            badgeColor={def.badgeColor}
+            href={href}
+            target={def.openInNewTab ? '_blank' : undefined}
+            onClick={href ? undefined : () => void activate()}
+            className={className}
+          >
+            {def.label}
+          </Button>
+        );
+    }
+  })();
+
+  return (
+    <>
+      <span ref={triggerRef} className="fi-action-trigger contents">
+        {trigger}
+      </span>
+      {needsModal && (
+        <Modal
+          open={modalOpen}
+          onClose={() => {
+            if (!submitting) setModalOpen(false);
+          }}
+          width={modal.width ?? 'md'}
+          slideOver={modal.slideOver}
+          slideOverPosition={modal.slideOverPosition}
+          alignment={modal.alignment ?? 'start'}
+          heading={modal.heading ?? def.label}
+          description={modal.description}
+          eyebrow={modal.eyebrow}
+          icon={modal.icon}
+          iconColor={modal.iconColor ?? def.color ?? 'primary'}
+          alert={def.requiresConfirmation}
+          closeByClickingAway={modal.closeByClickingAway ?? true}
+          closeByEscaping={modal.closeByEscaping ?? true}
+          footer={
+            <div className="fi-ac-modal-actions flex flex-wrap items-center gap-3">
+              {!modal.hideSubmit && (
+                <Button
+                  color={def.color ?? 'primary'}
+                  processing={submitting}
+                  onClick={() => void submit()}
+                >
+                  {submitLabel}
+                </Button>
+              )}
+              <Button
+                color="gray"
+                outlined
+                disabled={submitting}
+                onClick={() => setModalOpen(false)}
+              >
+                {cancelLabel}
+              </Button>
+              {modal.extraActions?.map((extra) => (
+                <Button
+                  key={extra.name}
+                  color={extra.color ?? 'gray'}
+                  outlined={extra.outlined ?? true}
+                  icon={extra.icon}
+                  disabled={submitting}
+                  onClick={() =>
+                    void extra.onClick({
+                      data,
+                      record,
+                      submit,
+                      close: () => setModalOpen(false),
+                    })
+                  }
+                >
+                  {extra.label}
+                </Button>
+              ))}
+            </div>
+          }
+        >
+          {def.form?.({
+            record,
+            records,
+            selectedIds,
+            arguments: actionArguments,
+            data,
+            setData,
+            errors,
+            submitting,
+          })}
+        </Modal>
+      )}
+    </>
+  );
+}
+
+/** Convenience component form of ACTION-001. */
+export function Action<Row = unknown>(props: ActionRendererProps<Row>) {
+  return <ActionRenderer {...props} />;
+}
+
+/** ACTION-005 ButtonAction (deprecated alias) — variant factory only. */
+export function buttonAction<Row = unknown>(
+  def: ActionDef<Row>
+): ActionDef<Row> {
+  return { ...def, variant: 'button' };
+}
+
+/** ACTION-006 IconButtonAction (deprecated alias) — variant factory only. */
+export function iconButtonAction<Row = unknown>(
+  def: ActionDef<Row>
+): ActionDef<Row> {
+  return { ...def, variant: 'icon-button' };
+}
+
+/**
+ * ACTION-007 LinkAction — no such class in source (verified); link variant.
+ * TODO-VERIFY: none for existence; icon position defaults per link spec.
+ */
+export function linkAction<Row = unknown>(
+  def: ActionDef<Row>
+): ActionDef<Row> {
+  return { ...def, variant: 'link' };
+}
