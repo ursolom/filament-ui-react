@@ -1,0 +1,884 @@
+/**
+ * Phase 3 — Schemas Complete CSS Contract (SCHEMA-OVERVIEW + 23 Schema Specs)
+ *
+ * Pinned source: filamentphp/filament 5.x @ 5a081a5ee54487f36924ccc6c7a3455184e2248d
+ * Batch 1:
+ * - schema.css         (SCHEMA-OVERVIEW)
+ * - grid.css           (SCHEMA-001-001)
+ * - flex.css           (SCHEMA-002-001)
+ * - group.css          (SCHEMA-003-001, schema.css)
+ * - fused-group.css    (SCHEMA-004-001)
+ * - fieldset.css       (SCHEMA-005-001, composes primitive Fieldset)
+ * - section.css        (SCHEMA-006-001, composes primitive Section)
+ * - tabs.css           (SCHEMA-007-001, composes primitive Tabs)
+ * - wizard.css         (SCHEMA-008-001)
+ * - actions.css        (SCHEMA-011-001, composes primitive Actions)
+ * - form.css           (SCHEMA-014-001)
+ * - text.css           (SCHEMA-015-001)
+ * Batch 2:
+ * - callout.css        (SCHEMA-009-001, composes primitive Callout)
+ * - empty-state.css    (SCHEMA-010-001, composes primitive EmptyState)
+ * - icon.css           (SCHEMA-016-001, composes primitive Icon)
+ * - image.css          (SCHEMA-017-001)
+ * - unordered-list.css (SCHEMA-018-001)
+ * - async-component.css(SCHEMA-023-001, JsComponent)
+ * - EmbeddedSchema / EmbeddedTable / Html / View / Livewire / RenderHook: zero own chrome
+ *
+ * Tokens only — zero hard-coded hex/px values.
+ */
+
+@layer components {
+  /* ========================================================================
+     Schema Container & Utilities — SCHEMA-OVERVIEW (schema.css)
+     ======================================================================== */
+  .fi-sc {
+    @apply text-sm;
+  }
+
+  .fi-sc-has-gap {
+    @apply gap-6;
+
+    &.fi-sc-dense {
+      @apply gap-3;
+    }
+  }
+
+  .fi-sc-dense {
+    @apply gap-3;
+  }
+
+  .fi-sc.fi-inline {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .fi-sc.fi-align-start,
+  .fi-sc.fi-align-left {
+    @apply justify-start;
+  }
+
+  .fi-sc.fi-align-center {
+    @apply justify-center;
+  }
+
+  .fi-sc.fi-align-end,
+  .fi-sc.fi-align-right {
+    @apply justify-end;
+  }
+
+  .fi-sc.fi-align-between,
+  .fi-sc.fi-align-justify {
+    @apply justify-between;
+  }
+
+  .fi-sc-liberated {
+    display: contents;
+  }
+
+  .fi-growable {
+    @apply w-full flex-1;
+  }
+
+  .fi-hidden {
+    @apply hidden;
+  }
+
+  .fi-sc-loading {
+    @apply flex min-h-32 w-full items-center justify-center;
+  }
+
+  .fi-sc-loading-error {
+    @apply flex items-center gap-x-2 text-sm text-danger-600 dark:text-danger-400;
+  }
+
+  .fi-sc-visibility-fieldset {
+    display: contents;
+  }
+
+  /* Width scale utilities for schema components (SPACING_AND_SIZING.md §4) */
+  .fi-width-3xs { @apply max-w-3xs; }
+  .fi-width-2xs { @apply max-w-2xs; }
+  .fi-width-xs { @apply max-w-xs; }
+  .fi-width-sm { @apply max-w-sm; }
+  .fi-width-md { @apply max-w-md; }
+  .fi-width-lg { @apply max-w-lg; }
+  .fi-width-xl { @apply max-w-xl; }
+  .fi-width-2xl { @apply max-w-2xl; }
+  .fi-width-3xl { @apply max-w-3xl; }
+  .fi-width-4xl { @apply max-w-4xl; }
+  .fi-width-5xl { @apply max-w-5xl; }
+  .fi-width-6xl { @apply max-w-6xl; }
+  .fi-width-7xl { @apply max-w-7xl; }
+  .fi-width-none { @apply max-w-none; }
+  .fi-width-full { @apply max-w-full; }
+  .fi-width-min { @apply max-w-min; }
+  .fi-width-max { @apply max-w-max; }
+  .fi-width-fit { @apply max-w-fit; }
+  .fi-width-prose { @apply max-w-prose; }
+  .fi-width-screen { @apply max-w-screen; }
+
+  /* ========================================================================
+     Grid — SCHEMA-001-001 (packages/support/resources/css/components/grid.css)
+     Supports container queries (@container) with viewport breakpoint fallbacks.
+     ======================================================================== */
+  .fi-grid-ctn {
+    container-type: inline-size;
+  }
+
+  .fi-grid {
+    display: grid;
+    grid-template-columns: var(--cols-default, repeat(1, minmax(0, 1fr)));
+  }
+
+  .fi-grid.fi-grid-direction-col {
+    display: block;
+    columns: var(--cols-default, 1);
+  }
+
+  .fi-grid.fi-grid-direction-col > .fi-grid-col {
+    break-inside: avoid;
+  }
+
+  .fi-grid-col {
+    grid-column: var(--col-span-default, span 1 / span 1);
+  }
+
+  .fi-grid-col.fi-col-start-default {
+    grid-column-start: var(--col-start-default);
+  }
+
+  .fi-grid-col.fi-col-order-default {
+    order: var(--col-order-default);
+  }
+
+  /* Viewport breakpoints — RESPONSIVE_BREAKPOINTS.md (Tailwind v4 defaults) */
+  @media (width >= 40rem) {
+    .fi-grid.fi-grid-cols-sm { grid-template-columns: var(--cols-sm); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-sm { columns: var(--cols-sm); }
+    .fi-grid-col.fi-col-span-sm { grid-column: var(--col-span-sm); }
+    .fi-grid-col.fi-col-start-sm { grid-column-start: var(--col-start-sm); }
+    .fi-grid-col.fi-col-order-sm { order: var(--col-order-sm); }
+  }
+
+  @media (width >= 48rem) {
+    .fi-grid.fi-grid-cols-md { grid-template-columns: var(--cols-md); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-md { columns: var(--cols-md); }
+    .fi-grid-col.fi-col-span-md { grid-column: var(--col-span-md); }
+    .fi-grid-col.fi-col-start-md { grid-column-start: var(--col-start-md); }
+    .fi-grid-col.fi-col-order-md { order: var(--col-order-md); }
+  }
+
+  @media (width >= 64rem) {
+    .fi-grid.fi-grid-cols-lg { grid-template-columns: var(--cols-lg); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-lg { columns: var(--cols-lg); }
+    .fi-grid-col.fi-col-span-lg { grid-column: var(--col-span-lg); }
+    .fi-grid-col.fi-col-start-lg { grid-column-start: var(--col-start-lg); }
+    .fi-grid-col.fi-col-order-lg { order: var(--col-order-lg); }
+  }
+
+  @media (width >= 80rem) {
+    .fi-grid.fi-grid-cols-xl { grid-template-columns: var(--cols-xl); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-xl { columns: var(--cols-xl); }
+    .fi-grid-col.fi-col-span-xl { grid-column: var(--col-span-xl); }
+    .fi-grid-col.fi-col-start-xl { grid-column-start: var(--col-start-xl); }
+    .fi-grid-col.fi-col-order-xl { order: var(--col-order-xl); }
+  }
+
+  @media (width >= 96rem) {
+    .fi-grid.fi-grid-cols-2xl { grid-template-columns: var(--cols-2xl); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-2xl { columns: var(--cols-2xl); }
+    .fi-grid-col.fi-col-span-2xl { grid-column: var(--col-span-2xl); }
+    .fi-grid-col.fi-col-start-2xl { grid-column-start: var(--col-start-2xl); }
+    .fi-grid-col.fi-col-order-2xl { order: var(--col-order-2xl); }
+  }
+
+  /* Container-query breakpoints — @3xs..@7xl mapped to --cols-c-* */
+  @container (width >= 16rem) {
+    .fi-grid.fi-grid-cols-c-3xs { grid-template-columns: var(--cols-c-3xs); }
+    .fi-grid-col.fi-col-span-c-3xs { grid-column: var(--col-span-c-3xs); }
+    .fi-grid-col.fi-col-start-c-3xs { grid-column-start: var(--col-start-c-3xs); }
+    .fi-grid-col.fi-col-order-c-3xs { order: var(--col-order-c-3xs); }
+  }
+  @container (width >= 18rem) {
+    .fi-grid.fi-grid-cols-c-2xs { grid-template-columns: var(--cols-c-2xs); }
+    .fi-grid-col.fi-col-span-c-2xs { grid-column: var(--col-span-c-2xs); }
+    .fi-grid-col.fi-col-start-c-2xs { grid-column-start: var(--col-start-c-2xs); }
+    .fi-grid-col.fi-col-order-c-2xs { order: var(--col-order-c-2xs); }
+  }
+  @container (width >= 20rem) {
+    .fi-grid.fi-grid-cols-c-xs { grid-template-columns: var(--cols-c-xs); }
+    .fi-grid-col.fi-col-span-c-xs { grid-column: var(--col-span-c-xs); }
+    .fi-grid-col.fi-col-start-c-xs { grid-column-start: var(--col-start-c-xs); }
+    .fi-grid-col.fi-col-order-c-xs { order: var(--col-order-c-xs); }
+  }
+  @container (width >= 24rem) {
+    .fi-grid.fi-grid-cols-c-sm { grid-template-columns: var(--cols-c-sm); }
+    .fi-grid-col.fi-col-span-c-sm { grid-column: var(--col-span-c-sm); }
+    .fi-grid-col.fi-col-start-c-sm { grid-column-start: var(--col-start-c-sm); }
+    .fi-grid-col.fi-col-order-c-sm { order: var(--col-order-c-sm); }
+  }
+  @container (width >= 28rem) {
+    .fi-grid.fi-grid-cols-c-md { grid-template-columns: var(--cols-c-md); }
+    .fi-grid-col.fi-col-span-c-md { grid-column: var(--col-span-c-md); }
+    .fi-grid-col.fi-col-start-c-md { grid-column-start: var(--col-start-c-md); }
+    .fi-grid-col.fi-col-order-c-md { order: var(--col-order-c-md); }
+  }
+  @container (width >= 32rem) {
+    .fi-grid.fi-grid-cols-c-lg { grid-template-columns: var(--cols-c-lg); }
+    .fi-grid-col.fi-col-span-c-lg { grid-column: var(--col-span-c-lg); }
+    .fi-grid-col.fi-col-start-c-lg { grid-column-start: var(--col-start-c-lg); }
+    .fi-grid-col.fi-col-order-c-lg { order: var(--col-order-c-lg); }
+  }
+  @container (width >= 36rem) {
+    .fi-grid.fi-grid-cols-c-xl { grid-template-columns: var(--cols-c-xl); }
+    .fi-grid-col.fi-col-span-c-xl { grid-column: var(--col-span-c-xl); }
+    .fi-grid-col.fi-col-start-c-xl { grid-column-start: var(--col-start-c-xl); }
+    .fi-grid-col.fi-col-order-c-xl { order: var(--col-order-c-xl); }
+  }
+  @container (width >= 42rem) {
+    .fi-grid.fi-grid-cols-c-2xl { grid-template-columns: var(--cols-c-2xl); }
+    .fi-grid-col.fi-col-span-c-2xl { grid-column: var(--col-span-c-2xl); }
+    .fi-grid-col.fi-col-start-c-2xl { grid-column-start: var(--col-start-c-2xl); }
+    .fi-grid-col.fi-col-order-c-2xl { order: var(--col-order-c-2xl); }
+  }
+  @container (width >= 48rem) {
+    .fi-grid.fi-grid-cols-c-3xl { grid-template-columns: var(--cols-c-3xl); }
+    .fi-grid-col.fi-col-span-c-3xl { grid-column: var(--col-span-c-3xl); }
+    .fi-grid-col.fi-col-start-c-3xl { grid-column-start: var(--col-start-c-3xl); }
+    .fi-grid-col.fi-col-order-c-3xl { order: var(--col-order-c-3xl); }
+  }
+  @container (width >= 56rem) {
+    .fi-grid.fi-grid-cols-c-4xl { grid-template-columns: var(--cols-c-4xl); }
+    .fi-grid-col.fi-col-span-c-4xl { grid-column: var(--col-span-c-4xl); }
+    .fi-grid-col.fi-col-start-c-4xl { grid-column-start: var(--col-start-c-4xl); }
+    .fi-grid-col.fi-col-order-c-4xl { order: var(--col-order-c-4xl); }
+  }
+  @container (width >= 64rem) {
+    .fi-grid.fi-grid-cols-c-5xl { grid-template-columns: var(--cols-c-5xl); }
+    .fi-grid-col.fi-col-span-c-5xl { grid-column: var(--col-span-c-5xl); }
+    .fi-grid-col.fi-col-start-c-5xl { grid-column-start: var(--col-start-c-5xl); }
+    .fi-grid-col.fi-col-order-c-5xl { order: var(--col-order-c-5xl); }
+  }
+  @container (width >= 72rem) {
+    .fi-grid.fi-grid-cols-c-6xl { grid-template-columns: var(--cols-c-6xl); }
+    .fi-grid-col.fi-col-span-c-6xl { grid-column: var(--col-span-c-6xl); }
+    .fi-grid-col.fi-col-start-c-6xl { grid-column-start: var(--col-start-c-6xl); }
+    .fi-grid-col.fi-col-order-c-6xl { order: var(--col-order-c-6xl); }
+  }
+  @container (width >= 80rem) {
+    .fi-grid.fi-grid-cols-c-7xl { grid-template-columns: var(--cols-c-7xl); }
+    .fi-grid-col.fi-col-span-c-7xl { grid-column: var(--col-span-c-7xl); }
+    .fi-grid-col.fi-col-start-c-7xl { grid-column-start: var(--col-start-c-7xl); }
+    .fi-grid-col.fi-col-order-c-7xl { order: var(--col-order-c-7xl); }
+  }
+
+  /* ========================================================================
+     Flex — SCHEMA-002-001 (packages/schemas/resources/css/components/flex.css)
+     ======================================================================== */
+  .fi-sc-flex {
+    @apply flex gap-6;
+
+    &.fi-dense {
+      @apply gap-3;
+    }
+
+    &.fi-from-default {
+      @apply flex-row items-start;
+    }
+
+    &.fi-from-sm {
+      @apply flex-col sm:flex-row sm:items-start;
+    }
+
+    &.fi-from-md {
+      @apply flex-col md:flex-row md:items-start;
+    }
+
+    &.fi-from-lg {
+      @apply flex-col lg:flex-row lg:items-start;
+    }
+
+    &.fi-from-xl {
+      @apply flex-col xl:flex-row xl:items-start;
+    }
+
+    &.fi-from-2xl {
+      @apply flex-col 2xl:flex-row 2xl:items-start;
+    }
+
+    &.fi-align-start,
+    &.fi-align-left {
+      @apply justify-start;
+    }
+
+    &.fi-align-center {
+      @apply justify-center;
+    }
+
+    &.fi-align-end,
+    &.fi-align-right {
+      @apply justify-end;
+    }
+
+    &.fi-align-between,
+    &.fi-align-justify {
+      @apply justify-between;
+    }
+
+    /* Vertical alignment scoped to from-breakpoint */
+    &.fi-from-default.fi-vertical-align-center { @apply items-center; }
+    &.fi-from-default.fi-vertical-align-end { @apply items-end; }
+    &.fi-from-default.fi-vertical-align-start { @apply items-start; }
+
+    &.fi-from-sm.fi-vertical-align-center { @apply sm:items-center; }
+    &.fi-from-sm.fi-vertical-align-end { @apply sm:items-end; }
+    &.fi-from-sm.fi-vertical-align-start { @apply sm:items-start; }
+
+    &.fi-from-md.fi-vertical-align-center { @apply md:items-center; }
+    &.fi-from-md.fi-vertical-align-end { @apply md:items-end; }
+    &.fi-from-md.fi-vertical-align-start { @apply md:items-start; }
+
+    &.fi-from-lg.fi-vertical-align-center { @apply lg:items-center; }
+    &.fi-from-lg.fi-vertical-align-end { @apply lg:items-end; }
+    &.fi-from-lg.fi-vertical-align-start { @apply lg:items-start; }
+
+    &.fi-from-xl.fi-vertical-align-center { @apply xl:items-center; }
+    &.fi-from-xl.fi-vertical-align-end { @apply xl:items-end; }
+    &.fi-from-xl.fi-vertical-align-start { @apply xl:items-start; }
+
+    &.fi-from-2xl.fi-vertical-align-center { @apply 2xl:items-center; }
+    &.fi-from-2xl.fi-vertical-align-end { @apply 2xl:items-end; }
+    &.fi-from-2xl.fi-vertical-align-start { @apply 2xl:items-start; }
+
+    & > .fi-growable {
+      @apply w-full flex-1;
+    }
+
+    & > .fi-hidden {
+      @apply hidden;
+    }
+  }
+
+  /* ========================================================================
+     FusedGroup — SCHEMA-004-001 (packages/schemas/resources/css/components/fused-group.css)
+     Strips child .fi-input-wrp chrome so outer group owns ring, shadow, and focus.
+     ======================================================================== */
+  .fi-sc-fused-group {
+    @apply flex flex-col gap-y-2;
+
+    & .fi-sc-fused-group-label {
+      @apply inline-flex items-center gap-x-1 text-sm leading-6 font-medium text-gray-950 dark:text-white;
+    }
+
+    & .fi-sc-fused-group-required-mark {
+      @apply font-medium text-danger-600 dark:text-danger-400;
+    }
+
+    & .fi-sc-fused-group-helper-text {
+      @apply text-sm text-gray-500 dark:text-gray-400;
+    }
+
+    & .fi-sc-fused-group-error-message {
+      @apply text-sm text-danger-600 dark:text-danger-400;
+    }
+
+    & > .fi-sc-fused-group-inner {
+      @apply rounded-lg bg-white shadow-sm ring-1 ring-gray-950/10 transition duration-75 dark:bg-white/5 dark:ring-white/20;
+
+      &:focus-within {
+        @apply ring-2 ring-primary-600 dark:ring-primary-500;
+      }
+
+      &.fi-invalid {
+        @apply ring-danger-600 dark:ring-danger-500;
+
+        &:focus-within {
+          @apply ring-2 ring-danger-600 dark:ring-danger-500;
+        }
+      }
+
+      /* Vertical stack default */
+      &:not(.fi-grid) {
+        @apply flex flex-col divide-y divide-gray-950/10 dark:divide-white/20;
+
+        & > :first-child .fi-input-wrp {
+          @apply rounded-t-lg;
+        }
+
+        & > :last-child .fi-input-wrp {
+          @apply rounded-b-lg;
+        }
+      }
+
+      /* Row grid mode */
+      &.fi-grid {
+        @apply divide-y-0 divide-x divide-gray-950/10 dark:divide-white/20;
+
+        & > :first-child .fi-input-wrp {
+          @apply rounded-es-lg rounded-ss-lg rounded-se-none rounded-ee-none;
+        }
+
+        & > :last-child .fi-input-wrp {
+          @apply rounded-se-lg rounded-ee-lg rounded-ss-none rounded-es-none;
+        }
+
+        & > :only-child .fi-input-wrp {
+          @apply rounded-lg;
+        }
+      }
+
+      /* Strip child InputWrapper chrome cleanly via CSS descendant selectors */
+      & .fi-input-wrp {
+        @apply min-h-full rounded-none bg-transparent shadow-none ring-0 dark:bg-transparent;
+
+        &:focus-within {
+          @apply ring-0;
+        }
+
+        &.fi-invalid {
+          @apply ring-0;
+        }
+      }
+
+      & .fi-grid-col,
+      & .fi-input-wrp-input,
+      & .fi-input {
+        @apply min-h-full;
+      }
+
+      & .fi-btn {
+        @apply px-3 py-2;
+      }
+    }
+
+    & > .fi-sc-fused-group-inner.fi-fused-stacked-below-sm {
+      @apply divide-x-0 divide-y divide-gray-950/10 dark:divide-white/20;
+
+      @media (width >= 40rem) {
+        @apply divide-y-0 divide-x;
+      }
+    }
+  }
+
+  /* ========================================================================
+     Section — SCHEMA-006-001 (packages/schemas/resources/css/components/section.css)
+     Composes primitive .fi-section without duplicating chrome rules.
+     ======================================================================== */
+  .fi-sc-section {
+    @apply flex flex-col gap-2;
+
+    & > .fi-sc-section-label-ctn {
+      @apply flex items-center gap-x-3;
+
+      & > .fi-sc-section-label {
+        @apply text-sm leading-6 font-medium text-gray-950 dark:text-white;
+      }
+    }
+
+    & .fi-sc-section-content-slot {
+      display: contents;
+    }
+
+    & .fi-section-header-after-ctn .fi-sc-text {
+      @apply leading-6;
+    }
+  }
+
+  /* ========================================================================
+     Tabs — SCHEMA-007-001 (packages/schemas/resources/css/components/tabs.css)
+     Composes primitive .fi-tabs strip.
+     ======================================================================== */
+  .fi-sc-tabs {
+    @apply flex flex-col;
+
+    &.fi-contained {
+      @apply rounded-xl bg-white shadow-xs ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+
+      & > .fi-sc-tabs-tab.fi-active {
+        @apply mt-0 p-6;
+      }
+    }
+
+    &.fi-vertical {
+      @apply flex-row;
+
+      &:not(.fi-contained) > .fi-tabs {
+        @apply self-start;
+      }
+
+      & > .fi-sc-tabs-tab.fi-active {
+        @apply ms-6 mt-0 flex-1;
+      }
+
+      &.fi-contained > .fi-sc-tabs-tab.fi-active {
+        @apply ms-0 p-6;
+      }
+    }
+
+    & .fi-sc-tabs-tablist {
+      display: contents;
+    }
+
+    & .fi-tabs.fi-sc-tabs-scrollable {
+      @apply overflow-x-auto;
+    }
+
+    & .fi-tabs-item[aria-disabled='true'],
+    & .fi-sc-tabs-disabled .fi-tabs-item {
+      @apply cursor-default opacity-70;
+
+      &:not(.fi-has-tooltip) {
+        @apply pointer-events-none;
+      }
+    }
+
+    & .fi-sc-tabs-tab {
+      @apply outline-none;
+
+      &:not(.fi-active) {
+        @apply hidden;
+      }
+
+      &.fi-active {
+        @apply mt-6;
+      }
+
+      &:focus-visible {
+        @apply rounded-lg ring-2 ring-primary-600 dark:ring-primary-500;
+      }
+    }
+
+    & .fi-sc-tabs-strip-wrap {
+      @apply relative flex min-w-0 items-stretch;
+    }
+
+    & .fi-sc-tabs-overflow-btn {
+      @apply z-32 inline-flex shrink-0 cursor-pointer items-center justify-center gap-x-1 rounded-md px-2 text-sm font-medium text-gray-500 transition duration-75 hover:bg-gray-50 hover:text-gray-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-inset dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200 dark:focus-visible:ring-primary-500;
+
+      & > span {
+        @apply truncate;
+      }
+
+      &:disabled,
+      &.fi-disabled {
+        @apply cursor-default opacity-70;
+
+        &:not(.fi-has-tooltip) {
+          @apply pointer-events-none;
+        }
+      }
+    }
+
+    & .fi-sc-tabs-overflow-panel {
+      position: fixed;
+      z-index: 31;
+      top: var(--tab-overflow-top, auto);
+      inset-inline-start: var(--tab-overflow-start, auto);
+      min-width: var(--tab-overflow-width, 12rem);
+      @apply rounded-lg bg-white p-1 shadow-lg ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+    }
+
+    & .fi-sc-tabs-overflow-item {
+      @apply flex w-full cursor-pointer items-center justify-between gap-x-2 rounded-md px-3 py-2 text-start text-sm font-medium text-gray-700 transition duration-75 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-white/5;
+
+      &.fi-active {
+        @apply bg-gray-50 text-primary-700 dark:bg-white/5 dark:text-primary-400;
+      }
+
+      &:disabled,
+      &.fi-disabled {
+        @apply cursor-default opacity-70;
+
+        &:not(.fi-has-tooltip) {
+          @apply pointer-events-none;
+        }
+      }
+    }
+  }
+
+  /* ========================================================================
+     Wizard — SCHEMA-008-001 (packages/schemas/resources/css/components/wizard.css)
+     ======================================================================== */
+  .fi-sc-wizard {
+    @apply flex flex-col;
+
+    &.fi-contained {
+      @apply rounded-xl bg-white shadow-xs ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+
+      & > .fi-sc-wizard-header {
+        @apply rounded-none border-b border-gray-200 bg-transparent shadow-none ring-0 dark:border-white/10 dark:bg-transparent dark:ring-0;
+      }
+
+      & > .fi-sc-wizard-step.fi-active {
+        @apply mt-0 p-6;
+      }
+
+      & > .fi-sc-wizard-footer {
+        @apply mt-0 px-6 pb-6;
+      }
+    }
+
+    & > .fi-sc-wizard-header {
+      @apply grid rounded-xl bg-white shadow-xs ring-1 ring-gray-950/5 md:grid-flow-col md:overflow-x-auto dark:bg-gray-900 dark:ring-white/10;
+    }
+
+    &.fi-sc-wizard-header-hidden > .fi-sc-wizard-header {
+      @apply hidden;
+    }
+
+    & .fi-sc-wizard-header-step {
+      @apply relative hidden md:flex;
+
+      &.fi-active {
+        @apply flex;
+      }
+    }
+
+    & .fi-sc-wizard-header-step-btn {
+      @apply flex h-full w-full items-center gap-x-4 px-6 py-4 text-start transition duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-inset dark:focus-visible:ring-primary-500;
+
+      &:disabled {
+        @apply cursor-default;
+      }
+
+      &:not(:disabled) {
+        @apply cursor-pointer hover:bg-gray-50 dark:hover:bg-white/5;
+      }
+    }
+
+    & .fi-sc-wizard-header-step-icon-ctn {
+      @apply flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-medium transition duration-75;
+    }
+
+    & .fi-sc-wizard-header-step.fi-completed .fi-sc-wizard-header-step-icon-ctn {
+      @apply bg-primary-600 text-white dark:bg-primary-500;
+    }
+
+    & .fi-sc-wizard-header-step.fi-active .fi-sc-wizard-header-step-icon-ctn {
+      @apply border-2 border-primary-600 text-primary-600 dark:border-primary-500 dark:text-primary-500;
+    }
+
+    & .fi-sc-wizard-header-step.fi-upcoming .fi-sc-wizard-header-step-icon-ctn {
+      @apply border border-gray-300 text-gray-500 dark:border-gray-600 dark:text-gray-400;
+    }
+
+    & .fi-sc-wizard-header-step-text {
+      @apply grid justify-items-start md:w-max md:max-w-60;
+    }
+
+    & .fi-sc-wizard-header-step-label {
+      @apply text-sm font-medium;
+    }
+
+    & .fi-sc-wizard-header-step.fi-active .fi-sc-wizard-header-step-label {
+      @apply text-primary-700 dark:text-primary-400;
+    }
+
+    & .fi-sc-wizard-header-step.fi-completed .fi-sc-wizard-header-step-label {
+      @apply text-gray-950 dark:text-white;
+    }
+
+    & .fi-sc-wizard-header-step.fi-upcoming .fi-sc-wizard-header-step-label {
+      @apply text-gray-500 dark:text-gray-400;
+    }
+
+    & .fi-sc-wizard-header-step-description {
+      @apply text-sm text-gray-500 dark:text-gray-400;
+    }
+
+    & .fi-sc-wizard-header-step-separator {
+      @apply pointer-events-none absolute end-0 top-0 hidden h-full w-5 text-gray-200 md:block rtl:rotate-180 dark:text-white/5;
+    }
+
+    & > .fi-sc-wizard-step {
+      &:not(.fi-active) {
+        @apply hidden;
+      }
+
+      &.fi-active {
+        @apply mt-6;
+      }
+    }
+
+    &.fi-sc-wizard-header-hidden > .fi-sc-wizard-step.fi-active {
+      @apply mt-0;
+    }
+
+    & > .fi-sc-wizard-footer {
+      @apply mt-6 flex items-center justify-between gap-x-3;
+    }
+  }
+
+  /* ========================================================================
+     Actions — SCHEMA-011-001 (packages/schemas/resources/css/components/actions.css)
+     Composes primitive .fi-ac.
+     ======================================================================== */
+  .fi-sc-actions {
+    @apply flex h-full flex-col gap-2;
+
+    &.fi-vertical-align-start {
+      @apply justify-start;
+    }
+
+    &.fi-vertical-align-center {
+      @apply justify-center;
+    }
+
+    &.fi-vertical-align-end {
+      @apply justify-end;
+    }
+
+    & > .fi-sc-actions-label-ctn {
+      @apply flex items-center gap-x-3;
+
+      & > .fi-sc-actions-label {
+        @apply text-sm leading-6 font-medium text-gray-950 dark:text-white;
+      }
+    }
+
+    &.fi-sticky > .fi-sc-actions-sticky-inner {
+      @apply fixed bottom-0 z-20 -mx-4 w-full bg-white p-4 shadow-lg ring-1 ring-gray-950/5 transition duration-75 md:bottom-4 md:mx-0 md:w-auto md:rounded-xl dark:bg-gray-900 dark:ring-white/10;
+      inset-inline-start: 0;
+      inset-inline-end: 0;
+
+      @media (width >= 48rem) {
+        inset-inline-start: 1rem;
+        inset-inline-end: 1rem;
+      }
+    }
+  }
+
+  /* ========================================================================
+     Form — SCHEMA-014-001 (packages/schemas/resources/css/components/form.css)
+     ======================================================================== */
+  .fi-sc-form {
+    @apply flex flex-col gap-6;
+
+    &.fi-dense {
+      @apply gap-3;
+    }
+  }
+
+  /* ========================================================================
+     Text — SCHEMA-015-001 (packages/schemas/resources/css/components/text.css)
+     Badge mode excluded via :not(.fi-badge) so primitive Badge metrics win.
+     ======================================================================== */
+  .fi-sc-text:not(.fi-badge) {
+    @apply inline-flex items-center gap-x-1.5 text-sm break-words text-gray-600 dark:text-gray-400;
+
+    &.fi-size-xs { @apply text-xs; }
+    &.fi-size-sm { @apply text-sm; }
+    &.fi-size-md { @apply text-base; }
+    &.fi-size-lg { @apply text-lg; }
+
+    &.fi-font-thin { @apply font-thin; }
+    &.fi-font-extralight { @apply font-extralight; }
+    &.fi-font-light { @apply font-light; }
+    &.fi-font-normal { @apply font-normal; }
+    &.fi-font-medium { @apply font-medium; }
+    &.fi-font-semibold { @apply font-semibold; }
+    &.fi-font-bold { @apply font-bold; }
+    &.fi-font-extrabold { @apply font-extrabold; }
+    &.fi-font-black { @apply font-black; }
+
+    &.fi-font-sans { @apply font-sans; }
+    &.fi-font-serif { @apply font-serif; }
+    &.fi-font-mono { @apply font-mono; }
+
+    &.fi-color-neutral {
+      @apply text-gray-950 dark:text-white;
+    }
+
+    &.fi-color {
+      color: var(--text);
+
+      &:where(.dark, .dark *) {
+        color: var(--dark-text);
+      }
+    }
+
+    &.fi-copyable {
+      @apply cursor-pointer rounded-sm transition duration-75;
+
+      &:focus-visible {
+        @apply outline-2 outline-offset-2 outline-current;
+      }
+    }
+  }
+
+  .fi-sc-text-copyable {
+    @apply inline-flex cursor-pointer rounded-sm transition duration-75;
+
+    &:focus-visible {
+      @apply outline-2 outline-offset-2 outline-current;
+    }
+  }
+
+  /* ========================================================================
+     Icon — SCHEMA-016-001 (packages/schemas/resources/css/components/icon.css)
+     Default gray-400/500; colored uses 500/400 shades (not --text).
+     ======================================================================== */
+  .fi-sc-icon {
+    @apply text-gray-400 dark:text-gray-500;
+
+    &.fi-color {
+      color: var(--color-500);
+
+      &:where(.dark, .dark *) {
+        color: var(--color-400);
+      }
+    }
+
+    &.fi-sc-icon-htmlable {
+      @apply inline-block;
+    }
+  }
+
+  /* ========================================================================
+     Image — SCHEMA-017-001 (packages/schemas/resources/css/components/image.css)
+     Light gray-300 border disappears (transparent) in dark mode.
+     ======================================================================== */
+  .fi-sc-image {
+    @apply rounded-lg border border-gray-300 dark:border-transparent;
+
+    &.fi-align-center {
+      @apply mx-auto;
+    }
+
+    &.fi-align-end,
+    &.fi-align-right {
+      @apply ms-auto;
+    }
+  }
+
+  /* ========================================================================
+     UnorderedList — SCHEMA-018-001 (packages/schemas/resources/css/components/unordered-list.css)
+     ======================================================================== */
+  .fi-sc-unordered-list {
+    @apply ms-3 list-disc text-sm;
+
+    &.fi-size-xs { @apply text-xs; }
+    &.fi-size-sm { @apply text-sm; }
+    &.fi-size-md { @apply text-base; }
+    &.fi-size-lg { @apply text-lg; }
+  }
+
+  /* ========================================================================
+     JsComponent — SCHEMA-023-001 (packages/support/resources/css/components/async-component.css)
+     INFERRED states: centered loading placeholder, danger-colored error w/ icon.
+     ======================================================================== */
+  .fi-async-component {
+    @apply w-full;
+
+    & > .fi-async-component-loading {
+      @apply flex min-h-24 w-full items-center justify-center;
+    }
+
+    & > .fi-async-component-content {
+      @apply w-full;
+    }
+
+    & > .fi-async-component-error {
+      @apply flex items-center gap-x-2 text-sm text-danger-600 dark:text-danger-400;
+    }
+  }
+}

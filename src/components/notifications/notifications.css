@@ -1,0 +1,183 @@
+/**
+ * Phase 3 — Notifications Component Styles
+ *
+ * Citations:
+ * - NOTIF-001 notification-overview.md       (packages/notifications/resources/css/notifications.css)
+ * - NOTIF-002 notification.md                (packages/notifications/resources/css/notification.css)
+ * - NOTIF-003 database-notification.md       (packages/notifications/resources/css/database-notifications.css)
+ * - NOTIF-004 broadcast-notification.md      (uses toast card styles)
+ * - NOTIF-005 notification-mailbox.md        (no CSS — transport only)
+ * - NOTIF-006 livewire-notifications.md      (toast stack container .fi-no)
+ * - NOTIF-007 database-notifications-modal.md (modal trigger/list/loading styles)
+ *
+ * Tokens only — zero hard-coded hex values.
+ * Cursor contract: close/action buttons use cursor-pointer with focus-visible ring-2 primary-600/500.
+ */
+
+@layer components {
+  /* =========================================================================
+   * NOTIF-001 / NOTIF-006 — Toast Stack Container (.fi-no)
+   * ========================================================================= */
+  .fi-no {
+    @apply pointer-events-none fixed inset-4 z-50 flex gap-3;
+  }
+
+  .fi-no-align-start {
+    @apply items-start;
+  }
+
+  .fi-no-align-center {
+    @apply items-center;
+  }
+
+  .fi-no-align-end {
+    @apply items-end;
+  }
+
+  .fi-no-valign-start {
+    @apply flex-col justify-start;
+  }
+
+  .fi-no-valign-center {
+    @apply flex-col justify-center;
+  }
+
+  .fi-no-valign-end {
+    @apply flex-col-reverse justify-start;
+  }
+
+  /* =========================================================================
+   * NOTIF-002 — Notification Card (.fi-no-notification)
+   * ========================================================================= */
+  .fi-no-notification {
+    @apply pointer-events-auto relative flex w-full max-w-sm gap-3 overflow-hidden rounded-xl bg-white p-4 shadow-lg ring-1 ring-gray-950/5 transition-all duration-300 dark:bg-gray-900 dark:ring-white/10;
+  }
+
+  .fi-no-notification.fi-inline {
+    @apply max-w-none rounded-none bg-transparent shadow-none ring-0 dark:bg-transparent dark:ring-0;
+  }
+
+  /* Verified status tint: color-mix white 90% + color-400 (dark: gray-900 90%) */
+  .fi-no-notification.fi-color:not(.fi-inline) {
+    background-color: color-mix(in srgb, white 90%, var(--color-400));
+    --tw-ring-color: color-mix(in srgb, var(--color-600) 20%, transparent);
+  }
+
+  .dark .fi-no-notification.fi-color:not(.fi-inline) {
+    background-color: color-mix(in srgb, var(--gray-900) 90%, var(--color-400));
+    --tw-ring-color: color-mix(in srgb, var(--color-400) 30%, transparent);
+  }
+
+  /* Transitions (duration-300; enter opacity-0 + 48px translate; leave opacity-0 scale-95) */
+  .fi-no-notification-enter-start-edge {
+    @apply -translate-x-12 opacity-0;
+  }
+
+  .fi-no-notification-enter-end-edge {
+    @apply translate-x-12 opacity-0;
+  }
+
+  .fi-no-notification-enter-center-top {
+    @apply -translate-y-12 opacity-0;
+  }
+
+  .fi-no-notification-enter-center-bottom {
+    @apply translate-y-12 opacity-0;
+  }
+
+  [dir='rtl'] .fi-no-notification-enter-start-edge {
+    @apply translate-x-12;
+  }
+
+  [dir='rtl'] .fi-no-notification-enter-end-edge {
+    @apply -translate-x-12;
+  }
+
+  .fi-no-notification-visible {
+    @apply translate-x-0 translate-y-0 scale-100 opacity-100;
+  }
+
+  .fi-no-notification-leave {
+    @apply scale-95 opacity-0;
+  }
+
+  .fi-no-notification-icon {
+    @apply shrink-0 text-gray-400 dark:text-gray-500;
+  }
+
+  .fi-no-notification-icon.fi-color {
+    color: var(--color-400);
+  }
+
+  .fi-no-notification-main {
+    @apply grid min-w-0 flex-1 gap-3;
+  }
+
+  .fi-no-notification-text {
+    @apply grid gap-1;
+  }
+
+  .fi-no-notification-title {
+    @apply text-sm leading-5 font-medium text-gray-950 dark:text-white;
+  }
+
+  .fi-no-notification-date {
+    @apply text-sm leading-5 text-gray-500 dark:text-gray-400;
+  }
+
+  .fi-no-notification-body {
+    @apply break-words text-pretty text-sm leading-5 text-gray-500 dark:text-gray-400;
+  }
+
+  .fi-no-notification-actions {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .fi-no-notification-close-btn {
+    @apply -m-1 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-md p-1 text-gray-400 transition duration-75 hover:text-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 dark:text-gray-500 dark:hover:text-gray-400 dark:focus-visible:ring-primary-500;
+  }
+
+  /* =========================================================================
+   * NOTIF-003 / NOTIF-007 — Database Notifications
+   * ========================================================================= */
+  .fi-no-db-list {
+    @apply -mx-6 divide-y divide-gray-200 dark:divide-white/10;
+  }
+
+  .fi-no-db-item {
+    @apply relative transition duration-75;
+  }
+
+  .fi-no-db-item-unread::before {
+    content: '';
+    @apply pointer-events-none absolute start-0 top-0 h-full w-0.5 bg-primary-600 dark:bg-primary-500;
+  }
+
+  .fi-no-db-item-interactive {
+    @apply cursor-pointer hover:bg-gray-50/75 dark:hover:bg-white/5;
+  }
+
+  .fi-no-db-loading {
+    @apply flex justify-center p-6 text-gray-400 dark:text-gray-500;
+  }
+
+  .fi-no-db-trigger {
+    @apply relative inline-flex;
+  }
+
+  .fi-no-db-trigger-badge {
+    @apply pointer-events-none absolute -top-1 start-full ms-1;
+  }
+
+  .fi-no-db-heading-badge {
+    @apply relative inline-flex items-center;
+  }
+
+  .fi-no-db-heading-badge-ctn {
+    @apply absolute -top-1 start-full ms-1;
+  }
+
+  .fi-no-db-action-link {
+    @apply cursor-pointer rounded-md text-xs font-medium text-primary-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 dark:text-primary-400 dark:focus-visible:ring-primary-500;
+  }
+}

@@ -1,0 +1,157 @@
+/**
+ * Badge — PRIM-003-001
+ *
+ * Source:
+ * - packages/support/resources/views/components/badge.blade.php
+ * - packages/support/resources/css/components/badge.css
+ *
+ * Polymorphic label/link/button (span default, a when href, button when tag='button').
+ * Supports color (default 'primary'), size (xs | sm | md), icon before/after,
+ * loading state swap, wrap toggle, disabled state, tooltip (title), and delete button.
+ */
+
+import type { MouseEventHandler, ReactNode } from 'react';
+import { XMarkIcon } from '@heroicons/react/16/solid';
+import type { FilamentIconSize } from '../../tokens/icons';
+import { getSemanticColorStyle, type FilamentColor } from './colors';
+import { Icon, type IconName } from './Icon';
+import { LoadingIndicator } from './LoadingIndicator';
+
+export type BadgeSize = 'xs' | 'sm' | 'md';
+
+export interface BadgeProps {
+  color?: FilamentColor;
+  size?: BadgeSize;
+  tag?: 'span' | 'a' | 'button';
+  icon?: IconName;
+  iconPosition?: 'before' | 'after';
+  iconSize?: FilamentIconSize;
+  href?: string;
+  target?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  loading?: boolean;
+  wrap?: boolean;
+  onDelete?: MouseEventHandler<HTMLButtonElement>;
+  deleteLabel?: string;
+  tooltip?: string;
+  onClick?: MouseEventHandler<HTMLElement>;
+  className?: string;
+  children: ReactNode;
+}
+
+export function Badge({
+  color = 'primary',
+  size = 'md',
+  tag,
+  icon,
+  iconPosition = 'before',
+  iconSize = 'sm',
+  href,
+  target,
+  type = 'button',
+  disabled = false,
+  loading = false,
+  wrap = false,
+  onDelete,
+  deleteLabel = 'Remove',
+  tooltip,
+  onClick,
+  className = '',
+  children,
+}: BadgeProps) {
+  const isColored = color !== 'gray';
+  const resolvedTag: 'span' | 'a' | 'button' = tag ?? (href ? 'a' : 'span');
+  const classes = [
+    'fi-badge',
+    isColored ? 'fi-color' : '',
+    size === 'xs' || size === 'sm' ? `fi-size-${size}` : '',
+    disabled ? 'fi-disabled' : '',
+    loading ? 'fi-loading' : '',
+    wrap ? 'fi-wrap' : '',
+    tooltip ? 'fi-has-tooltip' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const style = getSemanticColorStyle(color, 'badge');
+  const resolvedSpinnerSize: FilamentIconSize = size === 'xs' ? 'xs' : 'sm';
+  const hasLeadingIndicator = Boolean(icon) && iconPosition === 'before';
+  const hasTrailingIndicator = Boolean(icon) && iconPosition === 'after';
+
+  const content = (
+    <>
+      {(hasLeadingIndicator || (!icon && loading)) && (
+        <LoadingIndicator size={resolvedSpinnerSize} />
+      )}
+      {hasLeadingIndicator && <Icon name={icon} size={iconSize} />}
+      <span className="fi-badge-label-ctn">
+        <span className="fi-badge-label">{children}</span>
+      </span>
+      {hasTrailingIndicator && <Icon name={icon} size={iconSize} />}
+      {hasTrailingIndicator && (
+        <LoadingIndicator size={resolvedSpinnerSize} />
+      )}
+      {onDelete && (
+        <button
+          type="button"
+          className="fi-badge-delete-btn"
+          aria-label={deleteLabel}
+          disabled={disabled}
+          onClick={(event) => {
+            event.stopPropagation();
+            onDelete(event);
+          }}
+        >
+          <XMarkIcon className="fi-badge-delete-btn-icon" aria-hidden="true" />
+        </button>
+      )}
+    </>
+  );
+
+  if (resolvedTag === 'a') {
+    return (
+      <a
+        href={disabled ? undefined : href}
+        target={target}
+        rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+        className={classes}
+        style={style}
+        title={tooltip}
+        aria-disabled={disabled || undefined}
+        onClick={disabled ? (e) => e.preventDefault() : onClick}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  if (resolvedTag === 'button') {
+    return (
+      <button
+        type={type}
+        className={classes}
+        style={style}
+        title={tooltip}
+        disabled={disabled}
+        onClick={onClick}
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <span
+      className={classes}
+      style={style}
+      title={tooltip}
+      role={onClick ? 'button' : undefined}
+      aria-disabled={disabled || undefined}
+      onClick={disabled ? undefined : onClick}
+    >
+      {content}
+    </span>
+  );
+}

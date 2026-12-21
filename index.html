@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="demo">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Filament React Recreation</title>
+    <meta
+      name="description"
+      content="Frontend-only recreation of the Filament 5.x production UI system themed with official Demo overrides."
+    />
+    <meta property="og:title" content="Filament React Recreation" />
+    <meta
+      property="og:description"
+      content="Frontend-only recreation of the Filament 5.x production UI system themed with official Demo overrides."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Fonts: Demo override Albert Sans (Bunny provider default per HasFont.php#L86) and Production Inter -->
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.bunny.net/css?family=albert-sans:400,500,600,700|inter:400,500,600,700&display=swap"
+    />
+    <!-- DARK_MODE.md §1 & §4: Pre-paint dark mode hydration reading filament:theme:mode -->
+    <script>
+      (function () {
+        try {
+          var key = 'filament:theme:mode';
+          var mode = localStorage.getItem(key) || 'system';
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (e) {
+          // Storage unavailable: leave default class unset (system fallback)
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,428 @@
+/**
+ * Filament 5.x Design Tokens — Production Base + Demo Override Layer
+ *
+ * Pinned sources:
+ * - filamentphp/filament 5.x @ 5a081a5ee54487f36924ccc6c7a3455184e2248d
+ * - filamentphp/demo     5.x @ c2e48081a5462083f2f8c6e84420374395360e96
+ *
+ * Every value traces directly to 01-design-system/*.md.
+ * Experimental ui/ (--fi-*) tokens are NOT defined here.
+ */
+
+/* DARK_MODE.md §1 & §4 — VERIFIED — SOURCE CONFIRMED (packages/panels/resources/css/index.css#L27) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   1. Production Default Theme (:root and [data-theme="production"])
+      Amber primary, Zinc gray, Red danger, Blue info, Green success, Amber warning
+      Font: Inter Variable (fallback 'Inter' for Bunny Fonts delivery)
+   ========================================================================== */
+:root,
+[data-theme='production'] {
+  /* TOKEN-DEFAULT-THEME-MODE — VERIFIED — SOURCE CONFIRMED (HasTheme.php#L22) */
+  --default-theme-mode: system;
+
+  /* Typography — TYPOGRAPHY.md §1 — VERIFIED — SOURCE CONFIRMED (HasFont.php#L65, L138, L201) */
+  --font-family: 'Inter Variable', 'Inter';
+  --font-family-mono: ui-monospace;
+  --font-family-serif: ui-serif;
+
+  /* Layout Shell — DESIGN_TOKENS.md §2 & SPACING_AND_SIZING.md §1 — VERIFIED — SOURCE CONFIRMED */
+  --sidebar-width: 20rem; /* TOKEN-SIDEBAR-WIDTH (320px) — HasSidebar.php#L11 */
+  --sidebar-collapsed-width: 4.5rem; /* TOKEN-SIDEBAR-COLLAPSED-WIDTH (72px) — HasSidebar.php#L13 */
+  --topbar-height: 4rem; /* TOKEN-TOPBAR-HEIGHT (64px) — topbar.css#L2; Demo sets topbar(false) */
+
+  /* Content Max Widths — DESIGN_TOKENS.md §2 — VERIFIED — SOURCE CONFIRMED (px INFERRED) */
+  --content-max-width: 80rem; /* TOKEN-CONTENT-MAX-WIDTH (max-w-7xl / 1280px) */
+  --simple-max-width: 32rem; /* TOKEN-SIMPLE-MAX-WIDTH (max-w-lg / 512px) */
+
+  /* Spacing & Sizing — DESIGN_TOKENS.md §2 — VERIFIED utilities, px INFERRED */
+  --page-padding-inline-sm: 1rem; /* TOKEN-PAGE-PADDING-INLINE (px-4 / 16px) */
+  --page-padding-inline-md: 1.5rem; /* TOKEN-PAGE-PADDING-INLINE (md:px-6 / 24px) */
+  --page-padding-inline-lg: 2rem; /* TOKEN-PAGE-PADDING-INLINE (lg:px-8 / 32px) */
+  --page-padding-block: 2rem; /* TOKEN-PAGE-PADDING-BLOCK (py-8 / 32px) */
+  --schema-gap: 1.5rem; /* TOKEN-SCHEMA-GAP (gap-6 / 24px) */
+  --schema-gap-dense: 0.75rem; /* TOKEN-SCHEMA-GAP dense (gap-3 / 12px) */
+  --field-gap: 0.5rem; /* TOKEN-FIELD-GAP (gap-y-2 / 8px) */
+  --section-padding: 1.5rem; /* TOKEN-SECTION-PADDING (p-6 / 24px) */
+  --section-padding-compact: 1rem; /* TOKEN-SECTION-PADDING compact (p-4 / 16px) */
+  --control-padding-inline: 0.75rem; /* TOKEN-CONTROL-PADDING (px-3 / 12px) */
+  --control-padding-block: 0.375rem; /* TOKEN-CONTROL-PADDING (py-1.5 / 6px) */
+  --control-height: 2.25rem; /* TOKEN-CONTROL-HEIGHT (≈36px) — INFERRED */
+  --button-padding-inline: 0.75rem; /* TOKEN-BUTTON-PADDING (px-3 / 12px) */
+  --button-padding-block: 0.5rem; /* TOKEN-BUTTON-PADDING (py-2 / 8px) */
+
+  /* Icon Sizes — ICONOGRAPHY.md §2 — VERIFIED utilities (icon.css#L1), px INFERRED */
+  --icon-size-xs: 0.75rem; /* TOKEN-ICON-XS (size-3 / 12px) */
+  --icon-size-sm: 1rem; /* TOKEN-ICON-SM (size-4 / 16px) */
+  --icon-size-md: 1.25rem; /* TOKEN-ICON-MD / TOKEN-ICON-SIZE-DEFAULT (size-5 / 20px) */
+  --icon-size-lg: 1.5rem; /* TOKEN-ICON-LG (size-6 / 24px) */
+  --icon-size-xl: 1.75rem; /* TOKEN-ICON-XL (size-7 / 28px) */
+  --icon-size-2xl: 2rem; /* TOKEN-ICON-2XL (size-8 / 32px) */
+
+  /* Radius — BORDERS_AND_RADIUS.md §1 — VERIFIED utilities, px INFERRED */
+  --radius-checkbox: 0.25rem; /* TOKEN-RADIUS-CHECKBOX (rounded / 4px) — INFERRED */
+  --radius-small: 0.375rem; /* TOKEN-RADIUS-SMALL (rounded-md / 6px) */
+  --radius-control: 0.5rem; /* TOKEN-RADIUS-CONTROL (rounded-lg / 8px) */
+  --radius-secondary: 0.5rem; /* TOKEN-RADIUS-SECONDARY (rounded-lg / 8px) */
+  --radius-surface: 0.75rem; /* TOKEN-RADIUS-SURFACE (rounded-xl / 12px) */
+  --radius-full: 9999px; /* TOKEN-RADIUS-FULL (rounded-full) */
+
+  /* Opacity — DESIGN_TOKENS.md §2 — VERIFIED — SOURCE CONFIRMED (button.css#L28) */
+  --opacity-disabled: 0.7; /* TOKEN-OPACITY-DISABLED */
+
+  /* Motion — ANIMATIONS_AND_TRANSITIONS.md §1 — VERIFIED — SOURCE CONFIRMED */
+  --motion-fast: 75ms; /* TOKEN-MOTION-FAST (duration-75) */
+  --motion-toggle: 200ms; /* TOKEN-MOTION-TOGGLE / TOKEN-MOTION-MEDIUM (duration-200 ease-in-out) */
+  --motion-overlay: 300ms; /* TOKEN-MOTION-OVERLAY / TOKEN-MOTION-MODAL-WINDOW / TOKEN-MOTION-TOAST */
+  --motion-sidebar-overlay: 500ms; /* TOKEN-MOTION-SIDEBAR-OVERLAY */
+  --motion-sidebar-label-delay: 100ms; /* TOKEN-MOTION-SIDEBAR-LABEL (lg:delay-100) */
+
+  /* Z-Index Scale — SHADOWS_AND_ELEVATION.md §1 & DESIGN_TOKENS.md §2 — VERIFIED — SOURCE CONFIRMED */
+  --z-global-search-results: 10; /* global-search.css#L10 */
+  --z-dropdown: 20; /* TOKEN-Z-DROPDOWN — dropdown/index.css#L6 */
+  --z-sidebar-desktop: 20; /* TOKEN-Z-SIDEBAR-DESKTOP — sidebar.css#L65 */
+  --z-topbar: 30; /* TOKEN-Z-TOPBAR — topbar.css#L6 (also mobile sidebar & overlay) */
+  --z-modal: 40; /* TOKEN-Z-MODAL overlay/window — modal.css#L119 */
+  --z-modal-content: 50; /* TOKEN-Z-MODAL content — modal.css#L119 */
+
+  /* Gray Ramp — Zinc (all sets) — COLORS.md §2 — VERIFIED (Color.php#L78-88) */
+  --gray-50: oklch(0.985 0 0); /* TOKEN-COLOR-GRAY-50 */
+  --gray-100: oklch(0.967 0.001 286.375); /* TOKEN-COLOR-GRAY-100 */
+  --gray-200: oklch(0.92 0.004 286.32); /* TOKEN-COLOR-GRAY-200 */
+  --gray-300: oklch(0.871 0.006 286.286); /* TOKEN-COLOR-GRAY-300 */
+  --gray-400: oklch(0.705 0.015 286.067); /* TOKEN-COLOR-GRAY-400 */
+  --gray-500: oklch(0.552 0.016 285.938); /* TOKEN-COLOR-GRAY-500 */
+  --gray-600: oklch(0.442 0.017 285.786); /* TOKEN-COLOR-GRAY-600 */
+  --gray-700: oklch(0.37 0.013 285.805); /* TOKEN-COLOR-GRAY-700 */
+  --gray-800: oklch(0.274 0.006 286.033); /* TOKEN-COLOR-GRAY-800 */
+  --gray-900: oklch(0.21 0.006 285.885); /* TOKEN-COLOR-GRAY-900 */
+  --gray-950: oklch(0.141 0.005 285.823); /* TOKEN-COLOR-GRAY-950 */
+
+  /* Primary Ramp — Amber (Production Default) — COLORS.md §3 — VERIFIED (Color.php#L204-214) */
+  --primary-50: oklch(0.987 0.022 95.277); /* TOKEN-COLOR-PRIMARY-50 (Amber) */
+  --primary-100: oklch(0.962 0.059 95.617); /* TOKEN-COLOR-PRIMARY-100 (Amber) */
+  --primary-200: oklch(0.924 0.12 95.746); /* TOKEN-COLOR-PRIMARY-200 (Amber) */
+  --primary-300: oklch(0.879 0.169 91.605); /* TOKEN-COLOR-PRIMARY-300 (Amber) */
+  --primary-400: oklch(0.828 0.189 84.429); /* TOKEN-COLOR-PRIMARY-400 (Amber) */
+  --primary-500: oklch(0.769 0.188 70.08); /* TOKEN-COLOR-PRIMARY-500 (Amber) */
+  --primary-600: oklch(0.666 0.179 58.318); /* TOKEN-COLOR-PRIMARY-600 (Amber) */
+  --primary-700: oklch(0.555 0.163 48.998); /* TOKEN-COLOR-PRIMARY-700 (Amber) */
+  --primary-800: oklch(0.473 0.137 46.201); /* TOKEN-COLOR-PRIMARY-800 (Amber) */
+  --primary-900: oklch(0.414 0.112 45.904); /* TOKEN-COLOR-PRIMARY-900 (Amber) */
+  --primary-950: oklch(0.279 0.077 45.635); /* TOKEN-COLOR-PRIMARY-950 (Amber) */
+
+  /* Danger Ramp — Red (all sets) — COLORS.md §5 — VERIFIED (Color.php#L176-186) */
+  --danger-50: oklch(0.971 0.013 17.38); /* TOKEN-COLOR-DANGER-50 */
+  --danger-100: oklch(0.936 0.032 17.717); /* TOKEN-COLOR-DANGER-100 */
+  --danger-200: oklch(0.885 0.062 18.334); /* TOKEN-COLOR-DANGER-200 */
+  --danger-300: oklch(0.808 0.114 19.571); /* TOKEN-COLOR-DANGER-300 */
+  --danger-400: oklch(0.704 0.191 22.216); /* TOKEN-COLOR-DANGER-400 */
+  --danger-500: oklch(0.637 0.237 25.331); /* TOKEN-COLOR-DANGER-500 */
+  --danger-600: oklch(0.577 0.245 27.325); /* TOKEN-COLOR-DANGER-600 */
+  --danger-700: oklch(0.505 0.213 27.518); /* TOKEN-COLOR-DANGER-700 */
+  --danger-800: oklch(0.444 0.177 26.899); /* TOKEN-COLOR-DANGER-800 */
+  --danger-900: oklch(0.396 0.141 25.723); /* TOKEN-COLOR-DANGER-900 */
+  --danger-950: oklch(0.258 0.092 26.042); /* TOKEN-COLOR-DANGER-950 */
+
+  /* Info Ramp — Blue (all sets) — COLORS.md §1 & §4 — VERIFIED (Color.php#L316-326) */
+  --info-50: oklch(0.97 0.014 254.604); /* TOKEN-COLOR-INFO */
+  --info-100: oklch(0.932 0.032 255.585);
+  --info-200: oklch(0.882 0.059 254.128);
+  --info-300: oklch(0.809 0.105 251.813);
+  --info-400: oklch(0.707 0.165 254.624);
+  --info-500: oklch(0.623 0.214 259.815);
+  --info-600: oklch(0.546 0.245 262.881);
+  --info-700: oklch(0.488 0.243 264.376);
+  --info-800: oklch(0.424 0.199 265.638);
+  --info-900: oklch(0.379 0.146 265.522);
+  --info-950: oklch(0.282 0.091 267.935);
+
+  /* Success Ramp — Green (all sets) — COLORS.md §6 — VERIFIED (Color.php#L246-256) */
+  --success-50: oklch(0.982 0.018 155.826); /* TOKEN-COLOR-SUCCESS-50 */
+  --success-100: oklch(0.962 0.044 156.743); /* TOKEN-COLOR-SUCCESS-100 */
+  --success-200: oklch(0.925 0.084 155.995); /* TOKEN-COLOR-SUCCESS-200 */
+  --success-300: oklch(0.871 0.15 154.449); /* TOKEN-COLOR-SUCCESS-300 */
+  --success-400: oklch(0.792 0.209 151.711); /* TOKEN-COLOR-SUCCESS-400 */
+  --success-500: oklch(0.723 0.219 149.579); /* TOKEN-COLOR-SUCCESS-500 */
+  --success-600: oklch(0.627 0.194 149.214); /* TOKEN-COLOR-SUCCESS-600 */
+  --success-700: oklch(0.527 0.154 150.069); /* TOKEN-COLOR-SUCCESS-700 */
+  --success-800: oklch(0.448 0.119 151.328); /* TOKEN-COLOR-SUCCESS-800 */
+  --success-900: oklch(0.393 0.095 152.535); /* TOKEN-COLOR-SUCCESS-900 */
+  --success-950: oklch(0.266 0.065 152.934); /* TOKEN-COLOR-SUCCESS-950 */
+
+  /* Warning Ramp — Amber (all sets) — COLORS.md §1 & §3 — VERIFIED (Color.php#L204-214) */
+  --warning-50: oklch(0.987 0.022 95.277); /* TOKEN-COLOR-WARNING */
+  --warning-100: oklch(0.962 0.059 95.617);
+  --warning-200: oklch(0.924 0.12 95.746);
+  --warning-300: oklch(0.879 0.169 91.605);
+  --warning-400: oklch(0.828 0.189 84.429);
+  --warning-500: oklch(0.769 0.188 70.08);
+  --warning-600: oklch(0.666 0.179 58.318);
+  --warning-700: oklch(0.555 0.163 48.998);
+  --warning-800: oklch(0.473 0.137 46.201);
+  --warning-900: oklch(0.414 0.112 45.904);
+  --warning-950: oklch(0.279 0.077 45.635);
+
+  /* Custom per-component color slot — TOKEN-COLOR-CUSTOM — defaults to primary */
+  --color-50: var(--primary-50);
+  --color-100: var(--primary-100);
+  --color-200: var(--primary-200);
+  --color-300: var(--primary-300);
+  --color-400: var(--primary-400);
+  --color-500: var(--primary-500);
+  --color-600: var(--primary-600);
+  --color-700: var(--primary-700);
+  --color-800: var(--primary-800);
+  --color-900: var(--primary-900);
+  --color-950: var(--primary-950);
+
+  /* Surface / Text / State Role Tokens (Light) — COLORS.md §7 — VERIFIED — SOURCE CONFIRMED */
+  --role-body-bg: var(--gray-50); /* TOKEN-COLOR-BODY-BG */
+  --role-surface-bg: white; /* TOKEN-COLOR-SURFACE-BG */
+  --role-topbar-bg: white; /* TOKEN-COLOR-TOPBAR-BG */
+  --role-sidebar-bg: white; /* TOKEN-COLOR-SIDEBAR-BG (transparent at lg) */
+  --role-text: var(--gray-950); /* TOKEN-COLOR-TEXT */
+  --role-label: var(--gray-950); /* TOKEN-COLOR-LABEL (field label) */
+  --role-label-nav: var(--gray-700); /* TOKEN-COLOR-LABEL (nav label) */
+  --role-muted: var(--gray-500); /* TOKEN-COLOR-MUTED */
+  --role-placeholder: var(--gray-400); /* TOKEN-COLOR-PLACEHOLDER */
+  --role-border: var(--gray-200); /* TOKEN-COLOR-BORDER */
+  --role-ring-surface: color-mix(in oklch, var(--gray-950) 5%, transparent); /* TOKEN-COLOR-RING-SURFACE */
+  --role-ring-control: color-mix(in oklch, var(--gray-950) 10%, transparent); /* TOKEN-BORDER-CONTROL */
+  --role-hover-fill: var(--gray-50); /* TOKEN-COLOR-HOVER-FILL (topbar/tabs/row) */
+  --role-hover-fill-sidebar: var(--gray-100); /* TOKEN-COLOR-HOVER-FILL (sidebar item) */
+  --role-active-nav-bg: var(--gray-100); /* TOKEN-COLOR-ACTIVE-NAV */
+  --role-active-nav-text: var(--primary-700); /* TOKEN-COLOR-ACTIVE-NAV */
+  --role-focus-ring: var(--primary-600); /* TOKEN-COLOR-FOCUS-RING */
+  --role-error-text: var(--danger-600); /* TOKEN-COLOR-ERROR */
+  --role-error-ring: var(--danger-600); /* TOKEN-COLOR-ERROR */
+  --role-disabled-bg: var(--gray-50); /* TOKEN-COLOR-DISABLED */
+  --role-disabled-text: var(--gray-500); /* TOKEN-COLOR-DISABLED */
+  --role-backdrop: color-mix(in oklch, var(--gray-950) 50%, transparent); /* TOKEN-COLOR-BACKDROP */
+  --role-input-bg: white; /* TOKEN-COLOR-INPUT-BG */
+  --role-selected-row: var(--primary-600); /* TOKEN-COLOR-SELECTED-ROW */
+  --role-subtle-divide: var(--gray-100); /* TOKEN-BORDER-SUBTLE-DIVIDE */
+  --role-outlined-btn-ring: var(--gray-300); /* TOKEN-BORDER-OUTLINED-BUTTON */
+  --role-grouped-nav-line: var(--gray-300); /* TOKEN-BORDER-GROUPED-NAV */
+  --role-grouped-nav-dot: var(--gray-400); /* TOKEN-BORDER-GROUPED-NAV */
+}
+
+/* ==========================================================================
+   2. Demo Theme Override ([data-theme="demo"]) — Capstone Target
+      Changes ONLY --primary-* (Blue) and --font-family (Albert Sans).
+      Gray (Zinc), Danger (Red), Info (Blue), Success (Green), Warning (Amber),
+      radii (8px/12px), and motion (75ms) stay production defaults.
+      Layout override (topbar: false) is applied in Phase 4 panel shell.
+   ========================================================================== */
+[data-theme='demo'] {
+  /* TOKEN-FONT-FAMILY — VERIFIED (AdminPanelProvider.php#L63) */
+  --font-family: 'Albert Sans';
+
+  /* Primary Ramp — Blue — COLORS.md §4 — VERIFIED (AdminPanelProvider.php#L60, Color.php#L316-326) */
+  --primary-50: oklch(0.97 0.014 254.604); /* TOKEN-COLOR-PRIMARY-50 (Blue) */
+  --primary-100: oklch(0.932 0.032 255.585); /* TOKEN-COLOR-PRIMARY-100 (Blue) */
+  --primary-200: oklch(0.882 0.059 254.128); /* TOKEN-COLOR-PRIMARY-200 (Blue) */
+  --primary-300: oklch(0.809 0.105 251.813); /* TOKEN-COLOR-PRIMARY-300 (Blue) */
+  --primary-400: oklch(0.707 0.165 254.624); /* TOKEN-COLOR-PRIMARY-400 (Blue) */
+  --primary-500: oklch(0.623 0.214 259.815); /* TOKEN-COLOR-PRIMARY-500 (Blue) */
+  --primary-600: oklch(0.546 0.245 262.881); /* TOKEN-COLOR-PRIMARY-600 (Blue) */
+  --primary-700: oklch(0.488 0.243 264.376); /* TOKEN-COLOR-PRIMARY-700 (Blue) */
+  --primary-800: oklch(0.424 0.199 265.638); /* TOKEN-COLOR-PRIMARY-800 (Blue) */
+  --primary-900: oklch(0.379 0.146 265.522); /* TOKEN-COLOR-PRIMARY-900 (Blue) */
+  --primary-950: oklch(0.282 0.091 267.935); /* TOKEN-COLOR-PRIMARY-950 (Blue) */
+}
+
+/* ==========================================================================
+   3. Dark Mode Role Overrides (.dark on <html>)
+      COLORS.md §7 & DARK_MODE.md §2 — VERIFIED — SOURCE CONFIRMED
+   ========================================================================== */
+.dark {
+  --role-body-bg: var(--gray-950); /* TOKEN-COLOR-BODY-BG */
+  --role-surface-bg: var(--gray-900); /* TOKEN-COLOR-SURFACE-BG */
+  --role-topbar-bg: var(--gray-900); /* TOKEN-COLOR-TOPBAR-BG */
+  --role-sidebar-bg: var(--gray-900); /* TOKEN-COLOR-SIDEBAR-BG (transparent at lg) */
+  --role-text: white; /* TOKEN-COLOR-TEXT */
+  --role-label: white; /* TOKEN-COLOR-LABEL (field label) */
+  --role-label-nav: var(--gray-200); /* TOKEN-COLOR-LABEL (nav label) */
+  --role-muted: var(--gray-400); /* TOKEN-COLOR-MUTED */
+  --role-placeholder: var(--gray-500); /* TOKEN-COLOR-PLACEHOLDER */
+  --role-border: color-mix(in oklch, white 10%, transparent); /* TOKEN-COLOR-BORDER */
+  --role-ring-surface: color-mix(in oklch, white 10%, transparent); /* TOKEN-COLOR-RING-SURFACE */
+  --role-ring-control: color-mix(in oklch, white 20%, transparent); /* TOKEN-BORDER-CONTROL */
+  --role-hover-fill: color-mix(in oklch, white 5%, transparent); /* TOKEN-COLOR-HOVER-FILL */
+  --role-hover-fill-sidebar: color-mix(in oklch, white 5%, transparent); /* TOKEN-COLOR-HOVER-FILL */
+  --role-active-nav-bg: color-mix(in oklch, white 5%, transparent); /* TOKEN-COLOR-ACTIVE-NAV */
+  --role-active-nav-text: var(--primary-400); /* TOKEN-COLOR-ACTIVE-NAV */
+  --role-focus-ring: var(--primary-500); /* TOKEN-COLOR-FOCUS-RING */
+  --role-error-text: var(--danger-400); /* TOKEN-COLOR-ERROR */
+  --role-error-ring: var(--danger-500); /* TOKEN-COLOR-ERROR */
+  --role-disabled-bg: transparent; /* TOKEN-COLOR-DISABLED */
+  --role-disabled-text: var(--gray-400); /* TOKEN-COLOR-DISABLED */
+  --role-backdrop: color-mix(in oklch, var(--gray-950) 75%, transparent); /* TOKEN-COLOR-BACKDROP */
+  --role-input-bg: color-mix(in oklch, white 5%, transparent); /* TOKEN-COLOR-INPUT-BG */
+  --role-selected-row: var(--primary-500); /* TOKEN-COLOR-SELECTED-ROW */
+  --role-subtle-divide: color-mix(in oklch, white 5%, transparent); /* TOKEN-BORDER-SUBTLE-DIVIDE */
+  --role-outlined-btn-ring: var(--gray-700); /* TOKEN-BORDER-OUTLINED-BUTTON */
+  --role-grouped-nav-line: var(--gray-600); /* TOKEN-BORDER-GROUPED-NAV */
+  --role-grouped-nav-dot: var(--gray-500); /* TOKEN-BORDER-GROUPED-NAV */
+}
+
+/* ==========================================================================
+   4. Tailwind v4 @theme inline mapping
+      Mirrors packages/support/resources/css/index.css#L40-136 and
+      packages/panels/resources/css/index.css#L29-40 — VERIFIED — SOURCE CONFIRMED
+   ========================================================================== */
+@theme inline {
+  --font-sans: var(--font-family), ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-mono: var(--font-family-mono), ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --font-serif: var(--font-family-serif), ui-serif, Georgia, Cambria,
+    'Times New Roman', Times, serif;
+
+  /* Gray (Zinc) */
+  --color-gray-50: var(--gray-50);
+  --color-gray-100: var(--gray-100);
+  --color-gray-200: var(--gray-200);
+  --color-gray-300: var(--gray-300);
+  --color-gray-400: var(--gray-400);
+  --color-gray-500: var(--gray-500);
+  --color-gray-600: var(--gray-600);
+  --color-gray-700: var(--gray-700);
+  --color-gray-800: var(--gray-800);
+  --color-gray-900: var(--gray-900);
+  --color-gray-950: var(--gray-950);
+
+  /* Primary (Amber in production, Blue in demo) */
+  --color-primary-50: var(--primary-50);
+  --color-primary-100: var(--primary-100);
+  --color-primary-200: var(--primary-200);
+  --color-primary-300: var(--primary-300);
+  --color-primary-400: var(--primary-400);
+  --color-primary-500: var(--primary-500);
+  --color-primary-600: var(--primary-600);
+  --color-primary-700: var(--primary-700);
+  --color-primary-800: var(--primary-800);
+  --color-primary-900: var(--primary-900);
+  --color-primary-950: var(--primary-950);
+
+  /* Danger (Red) */
+  --color-danger-50: var(--danger-50);
+  --color-danger-100: var(--danger-100);
+  --color-danger-200: var(--danger-200);
+  --color-danger-300: var(--danger-300);
+  --color-danger-400: var(--danger-400);
+  --color-danger-500: var(--danger-500);
+  --color-danger-600: var(--danger-600);
+  --color-danger-700: var(--danger-700);
+  --color-danger-800: var(--danger-800);
+  --color-danger-900: var(--danger-900);
+  --color-danger-950: var(--danger-950);
+
+  /* Info (Blue) */
+  --color-info-50: var(--info-50);
+  --color-info-100: var(--info-100);
+  --color-info-200: var(--info-200);
+  --color-info-300: var(--info-300);
+  --color-info-400: var(--info-400);
+  --color-info-500: var(--info-500);
+  --color-info-600: var(--info-600);
+  --color-info-700: var(--info-700);
+  --color-info-800: var(--info-800);
+  --color-info-900: var(--info-900);
+  --color-info-950: var(--info-950);
+
+  /* Success (Green) */
+  --color-success-50: var(--success-50);
+  --color-success-100: var(--success-100);
+  --color-success-200: var(--success-200);
+  --color-success-300: var(--success-300);
+  --color-success-400: var(--success-400);
+  --color-success-500: var(--success-500);
+  --color-success-600: var(--success-600);
+  --color-success-700: var(--success-700);
+  --color-success-800: var(--success-800);
+  --color-success-900: var(--success-900);
+  --color-success-950: var(--success-950);
+
+  /* Warning (Amber) */
+  --color-warning-50: var(--warning-50);
+  --color-warning-100: var(--warning-100);
+  --color-warning-200: var(--warning-200);
+  --color-warning-300: var(--warning-300);
+  --color-warning-400: var(--warning-400);
+  --color-warning-500: var(--warning-500);
+  --color-warning-600: var(--warning-600);
+  --color-warning-700: var(--warning-700);
+  --color-warning-800: var(--warning-800);
+  --color-warning-900: var(--warning-900);
+  --color-warning-950: var(--warning-950);
+
+  /* Custom per-component color slot — TOKEN-COLOR-CUSTOM */
+  --color-color-50: var(--color-50);
+  --color-color-100: var(--color-100);
+  --color-color-200: var(--color-200);
+  --color-color-300: var(--color-300);
+  --color-color-400: var(--color-400);
+  --color-color-500: var(--color-500);
+  --color-color-600: var(--color-600);
+  --color-color-700: var(--color-700);
+  --color-color-800: var(--color-800);
+  --color-color-900: var(--color-900);
+  --color-color-950: var(--color-950);
+
+  /* Semantic Role Utilities */
+  --color-fi-body: var(--role-body-bg);
+  --color-fi-surface: var(--role-surface-bg);
+  --color-fi-topbar: var(--role-topbar-bg);
+  --color-fi-sidebar: var(--role-sidebar-bg);
+  --color-fi-text: var(--role-text);
+  --color-fi-label: var(--role-label);
+  --color-fi-label-nav: var(--role-label-nav);
+  --color-fi-muted: var(--role-muted);
+  --color-fi-placeholder: var(--role-placeholder);
+  --color-fi-border: var(--role-border);
+  --color-fi-ring-surface: var(--role-ring-surface);
+  --color-fi-ring-control: var(--role-ring-control);
+  --color-fi-hover: var(--role-hover-fill);
+  --color-fi-hover-sidebar: var(--role-hover-fill-sidebar);
+  --color-fi-active-nav-bg: var(--role-active-nav-bg);
+  --color-fi-active-nav-text: var(--role-active-nav-text);
+  --color-fi-focus-ring: var(--role-focus-ring);
+  --color-fi-error-text: var(--role-error-text);
+  --color-fi-error-ring: var(--role-error-ring);
+  --color-fi-disabled-bg: var(--role-disabled-bg);
+  --color-fi-disabled-text: var(--role-disabled-text);
+  --color-fi-backdrop: var(--role-backdrop);
+  --color-fi-input-bg: var(--role-input-bg);
+  --color-fi-selected-row: var(--role-selected-row);
+}
+
+/* ==========================================================================
+   5. Base Body Styles & Reduced Motion Contract
+      TYPOGRAPHY.md §1 (layout.css#L6) & ANIMATIONS_AND_TRANSITIONS.md §2 (base.css#L14)
+   ========================================================================== */
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100dvh;
+    background-color: var(--role-body-bg);
+    color: var(--role-text);
+  }
+
+  /* 0.01ms (not 0ms) keeps transitionend events firing — VERIFIED (base.css#L14) */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

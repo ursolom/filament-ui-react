@@ -1,0 +1,408 @@
+/**
+ * Phase 3 — Infolists Component Styles
+ *
+ * Citations:
+ * - INFO-001 infolist-overview.md (packages/infolists/resources/css/components/entry.css)
+ * - INFO-002 text-entry.md        (packages/infolists/resources/css/components/text.css)
+ * - INFO-003 icon-entry.md        (packages/infolists/resources/css/components/icon.css)
+ * - INFO-004 image-entry.md       (packages/infolists/resources/css/components/image.css)
+ * - INFO-005 color-entry.md       (packages/infolists/resources/css/components/color.css)
+ * - INFO-006 code-entry.md        (packages/infolists/resources/css/components/code.css)
+ * - INFO-007 key-value-entry.md   (packages/infolists/resources/css/components/key-value.css)
+ * - INFO-008 repeatable-entry.md  (packages/infolists/resources/css/components/repeatable.css)
+ * - INFO-009 view-entry.md        (no dedicated CSS class in infolists package)
+ *
+ * Tokens only — zero hard-coded hex values.
+ * Cursor contract: copyable entries and interactive toggles use cursor-pointer
+ * with focus-visible ring-2 primary-600 / dark primary-500.
+ */
+
+@layer components {
+  /* =========================================================================
+   * INFO-001 — EntryShell / Infolist Overview (.fi-in-entry)
+   * ========================================================================= */
+  .fi-in-entry {
+    @apply grid gap-y-2;
+  }
+
+  .fi-in-entry-inline {
+    @apply grid gap-y-2 sm:grid-cols-3 sm:items-start sm:gap-x-4 sm:gap-y-0;
+  }
+
+  .fi-in-entry-label-ctn {
+    @apply flex items-center justify-between gap-x-3;
+  }
+
+  .fi-in-entry-inline > .fi-in-entry-label-col {
+    @apply sm:col-span-1;
+  }
+
+  .fi-in-entry-inline > .fi-in-entry-content-col {
+    @apply sm:col-span-2;
+  }
+
+  .fi-in-entry-label {
+    @apply inline-flex items-center gap-x-1.5 text-sm leading-6 font-medium text-gray-950 dark:text-white;
+  }
+
+  .fi-in-entry-hint {
+    @apply inline-flex items-center gap-x-1 text-xs leading-5 text-gray-500 dark:text-gray-400;
+  }
+
+  .fi-in-entry-helper {
+    @apply text-sm leading-6 text-gray-500 dark:text-gray-400;
+  }
+
+  .fi-in-entry-content-ctn {
+    @apply flex w-full min-w-0 items-center gap-x-3;
+  }
+
+  .fi-in-entry-content {
+    @apply w-full min-w-0;
+  }
+
+  .fi-in-placeholder {
+    @apply text-sm leading-5 text-gray-400 dark:text-gray-500;
+  }
+
+  .fi-copyable {
+    @apply cursor-pointer rounded-md transition duration-75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 dark:focus-visible:ring-primary-500;
+  }
+
+  .fi-in-copy-feedback {
+    @apply inline-flex shrink-0 items-center gap-x-1 rounded-md bg-success-50 px-1.5 py-0.5 text-xs font-medium text-success-700 ring-1 ring-inset ring-success-600/20 dark:bg-success-400/10 dark:text-success-400 dark:ring-success-400/30;
+  }
+
+  /* =========================================================================
+   * INFO-002 — TextEntry (.fi-in-text)
+   * ========================================================================= */
+  .fi-in-text {
+    @apply w-full min-w-0;
+  }
+
+  .fi-in-text-affixed {
+    @apply flex w-full items-center gap-3;
+  }
+
+  .fi-in-text-item {
+    @apply inline-flex max-w-full items-center gap-x-1.5 text-gray-950 dark:text-white;
+  }
+
+  .fi-in-text-item.fi-color {
+    color: var(--text);
+  }
+
+  .dark .fi-in-text-item.fi-color {
+    color: var(--dark-text);
+  }
+
+  .fi-in-text-item.fi-color-gray {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+
+  .fi-in-text-item.fi-numeric,
+  .fi-numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fi-in-text-badge-list {
+    @apply flex flex-wrap items-center gap-x-1.5 gap-y-1;
+  }
+
+  .fi-in-text-line-list {
+    @apply flex flex-col gap-y-1;
+  }
+
+  .fi-in-text-bulleted {
+    @apply list-inside list-disc space-y-1;
+  }
+
+  .fi-in-text-limit-msg {
+    @apply mt-1 text-sm text-gray-500 dark:text-gray-400;
+  }
+
+  .fi-in-text-limit-toggle {
+    @apply mt-1 inline-flex cursor-pointer items-center gap-x-1 rounded-md text-sm font-medium text-primary-600 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 dark:text-primary-400 dark:focus-visible:ring-primary-500;
+  }
+
+  .fi-in-text-clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--line-clamp, 3);
+    overflow: hidden;
+  }
+
+  .fi-in-text-prose {
+    @apply max-w-none space-y-3 text-sm leading-6 text-gray-950 dark:text-gray-100;
+  }
+
+  .fi-in-text-prose h1 {
+    @apply text-2xl font-bold tracking-tight text-gray-950 dark:text-white;
+  }
+
+  .fi-in-text-prose h2 {
+    @apply text-xl font-semibold tracking-tight text-gray-950 dark:text-white;
+  }
+
+  .fi-in-text-prose h3 {
+    @apply text-lg font-semibold text-gray-950 dark:text-white;
+  }
+
+  .fi-in-text-prose a {
+    @apply cursor-pointer font-medium text-primary-600 hover:underline dark:text-primary-400;
+  }
+
+  .fi-in-text-prose blockquote {
+    @apply border-s-4 border-gray-300 ps-4 italic text-gray-600 dark:border-white/20 dark:text-gray-300;
+  }
+
+  .fi-in-text-prose code {
+    @apply rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs text-gray-950 dark:bg-white/10 dark:text-white;
+  }
+
+  /* =========================================================================
+   * INFO-003 — IconEntry (.fi-in-icon)
+   * ========================================================================= */
+  .fi-in-icon {
+    @apply flex w-full flex-wrap items-center gap-1.5;
+  }
+
+  .fi-in-icon.fi-in-icon-line-breaks {
+    @apply flex-col items-start;
+  }
+
+  .fi-in-icon-item {
+    @apply inline-flex items-center justify-center text-gray-400 dark:text-gray-500;
+  }
+
+  .fi-in-icon-item.fi-color {
+    color: var(--text);
+  }
+
+  .dark .fi-in-icon-item.fi-color {
+    color: var(--dark-text);
+  }
+
+  .fi-in-icon-link {
+    @apply inline-flex cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 dark:focus-visible:ring-primary-500;
+  }
+
+  /* =========================================================================
+   * INFO-004 — ImageEntry (.fi-in-image)
+   * ========================================================================= */
+  .fi-in-image {
+    @apply flex flex-wrap items-center gap-1.5;
+  }
+
+  .fi-in-image.fi-in-image-stacked {
+    @apply flex-nowrap gap-0;
+  }
+
+  .fi-in-image-img {
+    @apply max-w-none shrink-0 object-cover object-center;
+  }
+
+  .fi-in-image-circular {
+    @apply rounded-full;
+  }
+
+  .fi-in-image-square {
+    @apply rounded-none;
+  }
+
+  .fi-in-image-ring-0 {
+    @apply ring-0;
+  }
+
+  .fi-in-image-ring-1 {
+    @apply ring-1 ring-white dark:ring-gray-900;
+  }
+
+  .fi-in-image-ring-2 {
+    @apply ring-2 ring-white dark:ring-gray-900;
+  }
+
+  .fi-in-image-ring-3 {
+    @apply ring-3 ring-white dark:ring-gray-900;
+  }
+
+  .fi-in-image-ring-4 {
+    @apply ring-4 ring-white dark:ring-gray-900;
+  }
+
+  .fi-in-image-ring-6 {
+    @apply ring-6 ring-white dark:ring-gray-900;
+  }
+
+  .fi-in-image-ring-8 {
+    @apply ring-8 ring-white dark:ring-gray-900;
+  }
+
+  .fi-in-image-overlap-1 > :not(:first-child) {
+    @apply -ms-1;
+  }
+
+  .fi-in-image-overlap-2 > :not(:first-child) {
+    @apply -ms-2;
+  }
+
+  .fi-in-image-overlap-3 > :not(:first-child) {
+    @apply -ms-3;
+  }
+
+  .fi-in-image-overlap-4 > :not(:first-child) {
+    @apply -ms-4;
+  }
+
+  .fi-in-image-remaining {
+    @apply inline-flex items-center justify-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 ring-1 ring-gray-950/10 dark:bg-white/10 dark:text-gray-300 dark:ring-white/20;
+  }
+
+  /* =========================================================================
+   * INFO-005 — ColorEntry (.fi-in-color)
+   * ========================================================================= */
+  .fi-in-color {
+    @apply flex w-full items-center gap-1.5;
+  }
+
+  .fi-in-color.fi-wrapped {
+    @apply flex-wrap;
+  }
+
+  .fi-in-color-item {
+    @apply size-6 shrink-0 rounded-md ring-1 ring-gray-950/10 dark:ring-white/20;
+  }
+
+  /* =========================================================================
+   * INFO-006 — CodeEntry (.fi-in-code)
+   * ========================================================================= */
+  .fi-in-code {
+    @apply w-full min-w-0;
+  }
+
+  .fi-in-code-block {
+    @apply w-full overflow-x-auto rounded-lg bg-gray-50 px-4 py-3 font-mono text-sm leading-6 text-gray-950 shadow-sm ring-1 ring-gray-950/10 dark:bg-gray-950 dark:text-gray-100 dark:ring-white/20;
+  }
+
+  .fi-in-code-block pre {
+    @apply m-0 whitespace-pre font-mono text-sm leading-6;
+  }
+
+  .fi-in-code-tok-key {
+    @apply text-primary-700 dark:text-primary-400;
+  }
+
+  .fi-in-code-tok-str {
+    @apply text-success-700 dark:text-success-400;
+  }
+
+  .fi-in-code-tok-num {
+    @apply text-warning-700 dark:text-warning-400;
+  }
+
+  .fi-in-code-tok-bool {
+    @apply text-danger-700 dark:text-danger-400;
+  }
+
+  .fi-in-code-tok-comment {
+    @apply italic text-gray-500 dark:text-gray-400;
+  }
+
+  .fi-in-code-tok-punct {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+
+  /* =========================================================================
+   * INFO-007 — KeyValueEntry (.fi-in-key-value)
+   * ========================================================================= */
+  .fi-in-key-value {
+    @apply w-full table-auto divide-y divide-gray-200 overflow-hidden rounded-lg bg-white shadow-xs ring-1 ring-gray-950/5 dark:divide-white/10 dark:bg-white/5 dark:ring-white/10;
+  }
+
+  .fi-in-key-value thead th {
+    @apply px-3 py-2 text-start text-sm font-medium text-gray-700 dark:text-gray-200;
+  }
+
+  .fi-in-key-value thead tr,
+  .fi-in-key-value tbody tr {
+    @apply divide-x divide-gray-200 dark:divide-white/10;
+  }
+
+  .fi-in-key-value tbody {
+    @apply divide-y divide-gray-200 font-mono text-base sm:text-sm sm:leading-6 dark:divide-white/10;
+  }
+
+  .fi-in-key-value tbody th,
+  .fi-in-key-value tbody td {
+    @apply w-1/2 px-3 py-1.5 text-start font-normal text-gray-950 dark:text-white;
+    overflow-wrap: anywhere;
+  }
+
+  .fi-in-key-value tbody .fi-in-key-value-empty {
+    @apply w-full py-2 text-center font-sans text-sm text-gray-400 dark:text-gray-500;
+  }
+
+  /* =========================================================================
+   * INFO-008 — RepeatableEntry (.fi-in-repeatable / .fi-in-table-repeatable)
+   * ========================================================================= */
+  .fi-in-repeatable {
+    @apply grid list-none gap-4 p-0 m-0;
+  }
+
+  .fi-in-repeatable-item {
+    @apply min-w-0;
+  }
+
+  .fi-in-repeatable-item-contained {
+    @apply rounded-xl bg-white p-4 shadow-xs ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10;
+  }
+
+  .fi-in-table-repeatable-ctn {
+    container-type: inline-size;
+    @apply w-full min-w-0;
+  }
+
+  .fi-in-table-repeatable {
+    @apply w-full overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10;
+  }
+
+  .fi-in-table-repeatable-desktop {
+    @apply hidden w-full table-auto divide-y divide-gray-200 dark:divide-white/10;
+  }
+
+  .fi-in-table-repeatable-desktop thead th {
+    @apply bg-gray-50 px-3 py-2 text-start text-sm font-semibold text-gray-950 dark:bg-white/5 dark:text-white;
+  }
+
+  .fi-in-table-repeatable-desktop tbody {
+    @apply divide-y divide-gray-200 dark:divide-white/10;
+  }
+
+  .fi-in-table-repeatable-desktop tbody td {
+    @apply px-3 py-2 align-top text-sm text-gray-950 dark:text-white;
+  }
+
+  .fi-in-table-repeatable-desktop .fi-in-entry-label-ctn,
+  .fi-in-table-repeatable-desktop .fi-in-entry-label-col {
+    @apply hidden;
+  }
+
+  .fi-in-table-repeatable-mobile {
+    @apply divide-y divide-gray-200 dark:divide-white/10;
+  }
+
+  .fi-in-table-repeatable-mobile-row {
+    @apply grid gap-6 p-6;
+  }
+
+  /* Container query @xl (36rem / 576px) matching INFO-008 §5 */
+  @container (min-width: 36rem) {
+    .fi-in-table-repeatable-desktop {
+      display: table;
+    }
+
+    .fi-in-table-repeatable-mobile {
+      display: none;
+    }
+  }
+}

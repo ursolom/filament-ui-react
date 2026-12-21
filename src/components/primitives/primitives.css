@@ -1,0 +1,2133 @@
+/**
+ * Filament 5.x Production Primitive CSS — Phase 2 Complete (Batches 1–4 of 4, 28 Primitives)
+ *
+ * Batch 1:
+ * - Icon               (PRIM-012-001) — icon.css
+ * - Avatar             (PRIM-002-001) — avatar.css
+ * - Badge              (PRIM-003-001) — badge.css
+ * - Link               (PRIM-020-001) — link.css
+ * - Button             (PRIM-005-001) — button.css
+ * - IconButton         (PRIM-013-001) — icon-button.css
+ * - ButtonGroup        (PRIM-006-001) — button.css
+ *
+ * Batch 2:
+ * - Input              (PRIM-014-001) — input/index.css
+ * - InputWrapper       (PRIM-019-001) — input/wrapper.css
+ * - InputCheckbox      (PRIM-015-001) — input/checkbox.css
+ * - InputRadio         (PRIM-017-001) — input/radio.css
+ * - Toggle             (PRIM-028-001) — toggle.css
+ * - InputSelect        (PRIM-018-001) — input/select.css (native select layer)
+ * - InputOneTimeCode   (PRIM-016-001) — input/one-time-code.css
+ *
+ * Batch 3:
+ * - Actions            (PRIM-001-001) — packages/actions/resources/css/actions.css
+ * - Breadcrumbs        (PRIM-004-001) — breadcrumbs.css
+ * - Card               (PRIM-008-001) — alias of contained Section (no .fi-card class)
+ * - Dropdown           (PRIM-009-001) — dropdown/{index,header,list/index,list/item}.css
+ * - Modal              (PRIM-024-001) — modal.css
+ * - Pagination         (PRIM-025-001) — pagination.css
+ * - Tabs               (PRIM-027-001) — tabs.css
+ *
+ * Batch 4:
+ * - Callout            (PRIM-007-001) — callout.css
+ * - EmptyState         (PRIM-010-001) — empty-state.css
+ * - Fieldset           (PRIM-011-001) — fieldset.css
+ * - LoadingIndicator   (PRIM-021-001) — loading-indicator.css
+ * - LoadingPlaceholder (PRIM-022-001) — loading-placeholder.css
+ * - LoadingSection     (PRIM-023-001) — loading-section.css
+ * - Section            (PRIM-026-001) — section.css
+ *
+ * Every utility/rule traces verbatim to 03-components/primitives/*.md.
+ * Zero hard-coded hex values outside spec-quoted SVG data-URI (%236b7280 chevron in select.css);
+ * zero experimental ui/ overrides.
+ */
+
+@layer components {
+  /* ========================================================================
+     Icon — PRIM-012-001
+     ======================================================================== */
+  .fi-icon {
+    @apply size-5 shrink-0;
+
+    &.fi-size-xs {
+      @apply size-3;
+    }
+    &.fi-size-sm {
+      @apply size-4;
+    }
+    &.fi-size-md {
+      @apply size-5;
+    }
+    &.fi-size-lg {
+      @apply size-6;
+    }
+    &.fi-size-xl {
+      @apply size-7;
+    }
+    &.fi-size-2xl {
+      @apply size-8;
+    }
+
+    & > svg {
+      height: inherit;
+      width: inherit;
+    }
+  }
+
+  /* ========================================================================
+     Avatar — PRIM-002-001
+     ======================================================================== */
+  .fi-avatar {
+    @apply size-8 rounded-md object-cover object-center;
+
+    &.fi-circular {
+      @apply rounded-full;
+    }
+    &.fi-size-sm {
+      @apply size-6;
+    }
+    &.fi-size-md {
+      @apply size-8;
+    }
+    &.fi-size-lg {
+      @apply size-10;
+    }
+  }
+
+  /* ========================================================================
+     Badge — PRIM-003-001
+     ======================================================================== */
+  .fi-badge {
+    @apply inline-flex min-w-6 items-center justify-center gap-x-1 rounded-md bg-gray-50 px-2 py-1 text-xs font-medium text-gray-600 ring-1 ring-inset ring-gray-600/10 dark:bg-gray-400/10 dark:text-gray-200 dark:ring-gray-400/20;
+
+    &.fi-size-xs {
+      @apply min-w-4 px-0.5 py-0 tracking-tighter;
+    }
+    &.fi-size-sm {
+      @apply min-w-5 px-1.5 py-0.5 tracking-tight;
+    }
+
+    &.fi-color {
+      background-color: var(--color-50);
+      color: var(--text);
+      --tw-ring-color: color-mix(in oklch, var(--color-600) 10%, transparent);
+
+      &:where(.dark, .dark *) {
+        background-color: color-mix(in oklch, var(--color-400) 10%, transparent);
+        color: var(--dark-text);
+        --tw-ring-color: color-mix(in oklch, var(--color-400) 30%, transparent);
+      }
+    }
+
+    &:not(.fi-color) > .fi-icon {
+      @apply text-gray-400 dark:text-gray-500;
+    }
+
+    & .fi-badge-label-ctn {
+      @apply grid;
+      align-self: baseline;
+    }
+
+    & .fi-badge-label {
+      @apply truncate;
+    }
+
+    &.fi-wrap .fi-badge-label {
+      @apply whitespace-normal break-words;
+    }
+
+    &.fi-loading {
+      & > .fi-icon {
+        @apply hidden;
+      }
+      & > .fi-loading-indicator {
+        @apply inline-block;
+      }
+    }
+
+    &:not(.fi-loading) > .fi-loading-indicator {
+      @apply hidden;
+    }
+
+    &:is(a, button, [role='button']):not(.fi-disabled):not(:disabled) {
+      @apply cursor-pointer;
+    }
+
+    &.fi-disabled {
+      @apply cursor-default opacity-70;
+
+      &:not(.fi-has-tooltip) {
+        @apply pointer-events-none;
+      }
+    }
+
+    & .fi-badge-delete-btn {
+      @apply -my-1 -me-2 -ms-1 flex cursor-pointer items-center justify-center rounded-md p-1 text-gray-700/50 transition duration-75 outline-none hover:text-gray-700/75 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-600 dark:text-gray-300/50 dark:hover:text-gray-300/75 dark:focus-visible:ring-primary-500;
+
+      &:disabled {
+        @apply pointer-events-none cursor-default opacity-70;
+      }
+    }
+
+    &.fi-size-xs .fi-badge-delete-btn {
+      @apply -me-0.5 -ms-0.5 p-0.5;
+    }
+
+    &.fi-size-sm .fi-badge-delete-btn {
+      @apply -me-1.5 -ms-1 p-0.5;
+    }
+
+    &.fi-color .fi-badge-delete-btn {
+      color: color-mix(in oklch, var(--color-700) 50%, transparent);
+
+      &:hover {
+        color: color-mix(in oklch, var(--color-700) 75%, transparent);
+      }
+
+      &:focus-visible {
+        --tw-ring-color: var(--color-600);
+      }
+
+      &:where(.dark, .dark *) {
+        color: color-mix(in oklch, var(--color-300) 50%, transparent);
+
+        &:hover {
+          color: color-mix(in oklch, var(--color-300) 75%, transparent);
+        }
+
+        &:focus-visible {
+          --tw-ring-color: var(--color-500);
+        }
+      }
+    }
+
+    & .fi-badge-delete-btn-icon {
+      @apply size-3 shrink-0;
+    }
+  }
+
+  /* ========================================================================
+     Button — PRIM-005-001
+     ======================================================================== */
+  /* User override: all enabled clickable Buttons show cursor-pointer (overrides Filament v4 button-tag default arrow). */
+  .fi-btn {
+    @apply relative inline-grid cursor-pointer grid-flow-col items-center justify-center gap-1.5 rounded-lg bg-white px-3 py-2 align-middle text-sm font-medium text-gray-950 ring-1 ring-gray-950/10 transition duration-75 outline-none hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-primary-600 dark:bg-white/5 dark:text-white dark:ring-white/20 dark:hover:bg-white/10 dark:focus-visible:ring-primary-500;
+
+    &.fi-size-xs {
+      @apply gap-1 px-2 py-1.5 text-xs;
+    }
+    &.fi-size-sm {
+      @apply gap-1 px-2.5 py-1.5 text-sm;
+    }
+    &.fi-size-lg {
+      @apply gap-1.5 px-3.5 py-2.5 text-sm;
+    }
+    &.fi-size-xl {
+      @apply gap-1.5 px-4 py-3 text-sm;
+    }
+
+    &:not(.fi-color):not(.fi-outlined) > .fi-icon {
+      @apply text-gray-400 transition duration-75 dark:text-gray-500;
+    }
+
+    &.fi-color:not(.fi-outlined) {
+      background-color: var(--bg);
+      color: var(--text);
+      --tw-ring-color: transparent;
+
+      &:hover {
+        background-color: var(--hover-bg);
+        color: var(--hover-text);
+      }
+
+      &:focus-visible {
+        --tw-ring-color: color-mix(in oklch, var(--color-500) 50%, transparent);
+      }
+
+      &:where(.dark, .dark *) {
+        background-color: var(--dark-bg);
+        color: var(--dark-text);
+
+        &:hover {
+          background-color: var(--dark-hover-bg);
+          color: var(--dark-hover-text);
+        }
+
+        &:focus-visible {
+          --tw-ring-color: color-mix(in oklch, var(--color-400) 50%, transparent);
+        }
+      }
+    }
+
+    &.fi-outlined {
+      @apply bg-transparent text-gray-950 shadow-sm ring-1 ring-gray-300 hover:bg-gray-400/10 focus-visible:ring-2 focus-visible:ring-gray-400/40 dark:bg-transparent dark:text-white dark:ring-gray-700;
+
+      &.fi-color {
+        --tw-ring-color: var(--color-600);
+
+        &:hover {
+          background-color: color-mix(in oklch, var(--color-500) 10%, transparent);
+        }
+
+        &:focus-visible {
+          --tw-ring-color: var(--color-600);
+        }
+
+        & > .fi-icon {
+          color: var(--color-600);
+        }
+
+        &:where(.dark, .dark *) {
+          --tw-ring-color: var(--color-500);
+
+          &:hover {
+            background-color: color-mix(in oklch, var(--color-600) 10%, transparent);
+          }
+
+          &:focus-visible {
+            --tw-ring-color: var(--color-500);
+          }
+
+          & > .fi-icon {
+            color: var(--color-400);
+          }
+        }
+      }
+    }
+
+    &[aria-pressed='true']:not(.fi-color) {
+      @apply cursor-pointer bg-gray-400 text-white ring-0 hover:bg-gray-300 dark:bg-gray-600 dark:hover:bg-gray-500;
+    }
+
+    &[aria-pressed='true'].fi-color {
+      @apply cursor-pointer;
+      background-color: var(--bg);
+      color: var(--text);
+
+      &:where(.dark, .dark *) {
+        background-color: var(--dark-bg);
+        color: var(--dark-text);
+      }
+    }
+
+    &.fi-loading {
+      & > .fi-icon {
+        @apply hidden;
+      }
+      & > .fi-loading-indicator {
+        @apply inline-block;
+      }
+    }
+
+    &:not(.fi-loading) > .fi-loading-indicator {
+      @apply hidden;
+    }
+
+    &.fi-disabled,
+    &:disabled {
+      @apply cursor-default opacity-70;
+
+      &:not(.fi-has-tooltip) {
+        @apply pointer-events-none;
+      }
+    }
+
+    &.fi-processing:not(.fi-disabled):not(:disabled) {
+      @apply cursor-wait opacity-70;
+    }
+
+    & .fi-btn-badge-ctn {
+      @apply absolute start-full top-0 z-[1] -translate-x-1/2 -translate-y-1/2 rounded-md bg-white dark:bg-gray-900;
+
+      &:where([dir='rtl'], [dir='rtl'] *) {
+        @apply translate-x-1/2;
+      }
+    }
+
+    &.fi-labeled-from-sm {
+      @apply hidden sm:inline-grid;
+    }
+    &.fi-labeled-from-md {
+      @apply hidden md:inline-grid;
+    }
+    &.fi-labeled-from-lg {
+      @apply hidden lg:inline-grid;
+    }
+    &.fi-labeled-from-xl {
+      @apply hidden xl:inline-grid;
+    }
+    &.fi-labeled-from-2xl {
+      @apply hidden 2xl:inline-grid;
+    }
+  }
+
+  /* ========================================================================
+     ButtonGroup — PRIM-006-001
+     ======================================================================== */
+  .fi-btn-group {
+    @apply grid grid-flow-col rounded-lg shadow-sm ring-1 ring-gray-950/10 dark:ring-white/20;
+
+    & > .fi-btn {
+      @apply flex-1 rounded-none;
+
+      &:not(.fi-outlined) {
+        @apply shadow-none;
+      }
+
+      &:not(.fi-color),
+      &[aria-pressed='true'] {
+        @apply ring-0;
+      }
+
+      &:first-child {
+        @apply rounded-s-lg;
+      }
+
+      &:last-child {
+        @apply rounded-e-lg;
+      }
+
+      &:not(:last-child) {
+        @apply me-px;
+      }
+
+      &:not(:first-child) {
+        box-shadow: -1px 0 0 0 var(--gray-200);
+
+        &:where([dir='rtl'], [dir='rtl'] *) {
+          box-shadow: 1px 0 0 0 var(--gray-200);
+        }
+
+        &:where(.dark, .dark *) {
+          box-shadow: -1px 0 0 0 color-mix(in oklch, white 20%, transparent);
+        }
+
+        &:where(.dark, .dark *):where([dir='rtl'], [dir='rtl'] *) {
+          box-shadow: 1px 0 0 0 color-mix(in oklch, white 20%, transparent);
+        }
+      }
+
+      &:focus-visible,
+      &[aria-pressed='true'] {
+        @apply z-[1];
+      }
+    }
+  }
+
+  /* ========================================================================
+     IconButton — PRIM-013-001
+     Negative-margin optical alignment ladder per icon-button.css
+     ======================================================================== */
+  .fi-icon-btn {
+    @apply relative -m-2 flex size-9 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition duration-75 outline-none hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-primary-600 dark:text-gray-400 dark:hover:text-gray-300 dark:focus-visible:ring-primary-500;
+
+    &.fi-size-xs {
+      @apply size-7;
+    }
+    &.fi-size-sm {
+      @apply size-8;
+    }
+    &.fi-size-md {
+      @apply size-9;
+    }
+    &.fi-size-lg {
+      @apply size-10;
+    }
+    &.fi-size-xl {
+      @apply size-11;
+    }
+
+    /* Negative margin ladder: button size x inner icon size */
+    &.fi-size-xs:has(.fi-icon.fi-size-xs) {
+      @apply -m-2;
+    }
+    &.fi-size-xs:has(.fi-icon.fi-size-sm) {
+      @apply -m-1.5;
+    }
+    &.fi-size-xs:has(.fi-icon.fi-size-md) {
+      @apply -m-1;
+    }
+    &.fi-size-xs:has(.fi-icon.fi-size-lg) {
+      @apply -m-0.5;
+    }
+    &.fi-size-sm:has(.fi-icon.fi-size-xs) {
+      @apply -m-2.5;
+    }
+    &.fi-size-sm:has(.fi-icon.fi-size-sm) {
+      @apply -m-2;
+    }
+    &.fi-size-sm:has(.fi-icon.fi-size-md) {
+      @apply -m-1.5;
+    }
+    &.fi-size-sm:has(.fi-icon.fi-size-lg) {
+      @apply -m-1;
+    }
+    &.fi-size-md:has(.fi-icon.fi-size-xs) {
+      @apply -m-3;
+    }
+    &.fi-size-md:has(.fi-icon.fi-size-sm) {
+      @apply -m-2.5;
+    }
+    &.fi-size-md:has(.fi-icon.fi-size-md) {
+      @apply -m-2;
+    }
+    &.fi-size-md:has(.fi-icon.fi-size-lg) {
+      @apply -m-1.5;
+    }
+    &.fi-size-lg:has(.fi-icon.fi-size-xs) {
+      @apply -m-3.5;
+    }
+    &.fi-size-lg:has(.fi-icon.fi-size-sm) {
+      @apply -m-3;
+    }
+    &.fi-size-lg:has(.fi-icon.fi-size-md) {
+      @apply -m-2.5;
+    }
+    &.fi-size-lg:has(.fi-icon.fi-size-lg) {
+      @apply -m-2;
+    }
+    &.fi-size-xl:has(.fi-icon.fi-size-md) {
+      @apply -m-3;
+    }
+    &.fi-size-xl:has(.fi-icon.fi-size-lg) {
+      @apply -m-2.5;
+    }
+
+    &.fi-color {
+      color: var(--text);
+
+      &:hover {
+        color: var(--hover-text);
+      }
+
+      &:focus-visible {
+        --tw-ring-color: var(--color-600);
+      }
+
+      &:where(.dark, .dark *) {
+        color: var(--dark-text);
+
+        &:hover {
+          color: var(--dark-hover-text);
+        }
+
+        &:focus-visible {
+          --tw-ring-color: var(--color-500);
+        }
+      }
+    }
+
+    &.fi-loading {
+      & > .fi-icon {
+        @apply hidden;
+      }
+      & > .fi-loading-indicator {
+        @apply inline-block;
+      }
+    }
+
+    &:not(.fi-loading) > .fi-loading-indicator {
+      @apply hidden;
+    }
+
+    &.fi-disabled,
+    &:disabled {
+      @apply cursor-default opacity-70;
+
+      &:not(.fi-has-tooltip) {
+        @apply pointer-events-none;
+      }
+    }
+
+    & .fi-icon-btn-badge-ctn {
+      @apply absolute start-full top-1 z-[1] -translate-x-1/2 -translate-y-1/2 rounded-md bg-white dark:bg-gray-900;
+
+      &:where([dir='rtl'], [dir='rtl'] *) {
+        @apply translate-x-1/2;
+      }
+    }
+
+    /* Hide responsive fallback when paired Button becomes labeled */
+    &:has(+ .fi-btn.fi-labeled-from-sm) {
+      @apply sm:hidden;
+    }
+    &:has(+ .fi-btn.fi-labeled-from-md) {
+      @apply md:hidden;
+    }
+    &:has(+ .fi-btn.fi-labeled-from-lg) {
+      @apply lg:hidden;
+    }
+    &:has(+ .fi-btn.fi-labeled-from-xl) {
+      @apply xl:hidden;
+    }
+    &:has(+ .fi-btn.fi-labeled-from-2xl) {
+      @apply 2xl:hidden;
+    }
+  }
+
+  /* ========================================================================
+     Link — PRIM-020-001
+     ======================================================================== */
+  .fi-link {
+    @apply relative inline-flex cursor-pointer items-center justify-center gap-1.5 font-medium text-gray-700 outline-none hover:underline focus-visible:rounded-sm focus-visible:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current focus-visible:outline-solid dark:text-gray-200;
+
+    &.fi-size-xs {
+      @apply gap-1 text-xs;
+    }
+    &.fi-size-sm {
+      @apply gap-1 text-sm;
+    }
+    &.fi-size-md,
+    &.fi-size-lg,
+    &.fi-size-xl {
+      @apply gap-1.5 text-sm;
+    }
+
+    &:not(.fi-color) > .fi-icon {
+      @apply text-gray-400 dark:text-gray-500;
+    }
+
+    &.fi-color {
+      color: var(--text);
+
+      &:where(.dark, .dark *) {
+        color: var(--dark-text);
+      }
+    }
+
+    & .fi-link-label {
+      align-self: baseline;
+    }
+
+    &.fi-loading {
+      & > .fi-icon {
+        @apply hidden;
+      }
+      & > .fi-loading-indicator {
+        @apply inline-block;
+      }
+    }
+
+    &:not(.fi-loading) > .fi-loading-indicator {
+      @apply hidden;
+    }
+
+    &.fi-disabled,
+    &:disabled {
+      @apply cursor-default opacity-70;
+
+      &:not(.fi-has-tooltip) {
+        @apply pointer-events-none;
+      }
+    }
+
+    & .fi-link-badge-ctn {
+      @apply absolute start-full top-0 z-[1] -translate-x-1/4 -translate-y-3/4 rounded-md bg-white font-normal no-underline dark:bg-gray-900;
+
+      &:where([dir='rtl'], [dir='rtl'] *) {
+        @apply translate-x-1/4;
+      }
+    }
+  }
+
+  p > .fi-link,
+  span > .fi-link {
+    padding-bottom: 0.125rem;
+    @apply align-middle;
+  }
+
+  /* ========================================================================
+     Input — PRIM-014-001 (input/index.css)
+     ======================================================================== */
+  .fi-input {
+    @apply block w-full appearance-none border-none bg-transparent px-3 py-1.5 text-start text-sm leading-6 text-gray-950 transition duration-75 placeholder:text-gray-400 focus:ring-0 focus:outline-none dark:text-white dark:placeholder:text-gray-500;
+
+    &.fi-input-has-inline-prefix {
+      @apply ps-0;
+    }
+
+    &.fi-input-has-inline-suffix {
+      @apply pe-0;
+    }
+
+    &.fi-align-center {
+      @apply text-center;
+    }
+    &.fi-align-end,
+    &.fi-align-right {
+      @apply text-end;
+    }
+    &.fi-align-left {
+      @apply text-left;
+    }
+    &.fi-align-justify {
+      @apply text-justify;
+    }
+
+    &:disabled {
+      @apply text-gray-500 dark:text-gray-400;
+      -webkit-text-fill-color: var(--gray-500);
+
+      &:where(.dark, .dark *) {
+        -webkit-text-fill-color: var(--gray-400);
+      }
+    }
+
+    @supports (-webkit-touch-callout: none) {
+      @apply text-base;
+    }
+
+    &[type='date'],
+    &[type='datetime-local'],
+    &[type='month'],
+    &[type='time'],
+    &[type='week'] {
+      @apply bg-white/[1%];
+    }
+
+    &[type='range'] {
+      @apply mx-auto appearance-auto;
+      width: calc(100% - 1.5rem);
+    }
+  }
+
+  /* ========================================================================
+     InputWrapper — PRIM-019-001 (input/wrapper.css)
+     ======================================================================== */
+  .fi-input-wrp {
+    @apply flex rounded-lg bg-white shadow-sm ring-1 ring-gray-950/10 transition duration-75 dark:bg-white/5 dark:ring-white/20;
+
+    &:not(.fi-disabled):not(.fi-invalid):focus-within:not(:has(.fi-input-wrp-actions :focus)) {
+      @apply ring-2 ring-primary-600 dark:ring-primary-500;
+    }
+
+    &.fi-invalid {
+      @apply ring-danger-600 dark:ring-danger-500;
+
+      &:focus-within:not(:has(.fi-input-wrp-actions :focus)) {
+        @apply ring-2 ring-danger-600 dark:ring-danger-500;
+      }
+    }
+
+    &.fi-disabled {
+      @apply bg-gray-50 dark:bg-transparent;
+
+      &:not(.fi-invalid):where(.dark, .dark *) {
+        --tw-ring-color: color-mix(in oklch, white 10%, transparent);
+      }
+    }
+
+    & .fi-input-wrp-prefix,
+    & .fi-input-wrp-suffix {
+      @apply flex items-center gap-x-3;
+    }
+
+    & .fi-input-wrp-prefix {
+      @apply ps-3;
+
+      &.fi-inline {
+        @apply pe-2;
+
+        &:has(> .fi-input-wrp-label) {
+          @apply pe-1;
+        }
+      }
+
+      &:not(.fi-inline) {
+        @apply border-e border-gray-200 pe-3 dark:border-white/10;
+      }
+    }
+
+    & .fi-input-wrp-suffix {
+      @apply pe-3;
+
+      &.fi-inline {
+        @apply ps-2;
+
+        &:has(> .fi-input-wrp-label) {
+          @apply ps-1;
+        }
+      }
+
+      &:not(.fi-inline) {
+        @apply border-s border-gray-200 ps-3 dark:border-white/10;
+      }
+    }
+
+    & .fi-input-wrp-label {
+      @apply text-sm whitespace-nowrap text-gray-500 dark:text-gray-400;
+    }
+
+    & .fi-input-wrp-icon {
+      @apply text-gray-400 dark:text-gray-500;
+
+      &.fi-color {
+        color: var(--color-500);
+      }
+    }
+
+    & .fi-input-wrp-actions {
+      @apply flex items-center gap-3;
+
+      & .fi-btn.fi-size-sm {
+        @apply px-2 py-1;
+      }
+
+      & .fi-icon-btn.fi-size-sm {
+        @apply size-7;
+      }
+    }
+
+    & .fi-input-wrp-content-ctn {
+      @apply min-w-0 flex-1;
+    }
+
+    &.fi-loading {
+      & .fi-input-wrp-prefix > .fi-icon,
+      & .fi-input-wrp-suffix > .fi-icon,
+      & .fi-input-wrp-prefix > .fi-input-wrp-icon:not(.fi-loading-indicator),
+      & .fi-input-wrp-suffix > .fi-input-wrp-icon:not(.fi-loading-indicator) {
+        @apply hidden;
+      }
+
+      & .fi-input-wrp-prefix > .fi-loading-indicator {
+        @apply inline-block;
+      }
+    }
+
+    &:not(.fi-loading) .fi-input-wrp-prefix > .fi-loading-indicator {
+      @apply hidden;
+    }
+  }
+
+  /* ========================================================================
+     InputCheckbox — PRIM-015-001 (input/checkbox.css)
+     ======================================================================== */
+  .fi-checkbox-input {
+    @apply size-4 appearance-none rounded border-none bg-white align-middle shadow-sm ring-1 ring-gray-950/10 transition duration-75 outline-none dark:bg-white/5 dark:ring-white/20;
+
+    &:focus,
+    &:focus-visible {
+      @apply ring-2 ring-primary-600 ring-offset-0 outline-none dark:ring-primary-500;
+    }
+
+    &:checked {
+      @apply bg-primary-600 ring-0 dark:bg-primary-500;
+      background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+
+      &:focus,
+      &:focus-visible {
+        --tw-ring-color: color-mix(in oklch, var(--primary-500) 50%, transparent);
+
+        &:where(.dark, .dark *) {
+          --tw-ring-color: color-mix(in oklch, var(--primary-400) 50%, transparent);
+        }
+      }
+    }
+
+    &:indeterminate {
+      @apply bg-primary-600 ring-0 dark:bg-primary-500;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3e%3cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3e%3c/svg%3e");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+
+      &:focus,
+      &:focus-visible {
+        --tw-ring-color: color-mix(in oklch, var(--primary-500) 50%, transparent);
+
+        &:where(.dark, .dark *) {
+          --tw-ring-color: color-mix(in oklch, var(--primary-400) 50%, transparent);
+        }
+      }
+    }
+
+    &.fi-invalid {
+      --tw-ring-color: var(--danger-600);
+
+      &:where(.dark, .dark *) {
+        --tw-ring-color: var(--danger-500);
+      }
+
+      &:checked,
+      &:indeterminate {
+        @apply bg-danger-600 dark:bg-danger-500;
+
+        &:focus,
+        &:focus-visible {
+          --tw-ring-color: color-mix(in oklch, var(--danger-500) 50%, transparent);
+
+          &:where(.dark, .dark *) {
+            --tw-ring-color: color-mix(in oklch, var(--danger-400) 50%, transparent);
+          }
+        }
+      }
+
+      &:focus,
+      &:focus-visible {
+        --tw-ring-color: var(--danger-600);
+
+        &:where(.dark, .dark *) {
+          --tw-ring-color: var(--danger-500);
+        }
+      }
+    }
+
+    &:disabled {
+      @apply pointer-events-none bg-gray-50 dark:bg-transparent;
+
+      &:where(.dark, .dark *) {
+        --tw-ring-color: color-mix(in oklch, white 10%, transparent);
+      }
+
+      &:checked,
+      &:indeterminate {
+        @apply bg-gray-400 dark:bg-gray-600;
+      }
+    }
+  }
+
+  /* ========================================================================
+     InputRadio — PRIM-017-001 (input/radio.css)
+     Note: intentionally no pointer-events-none on disabled (per spec §5)
+     ======================================================================== */
+  .fi-radio-input {
+    @apply size-4 appearance-none rounded-full border-none bg-white align-middle shadow-sm ring-1 ring-gray-950/10 transition duration-75 outline-none dark:bg-white/5 dark:ring-white/20;
+
+    &:focus,
+    &:focus-visible {
+      @apply ring-2 ring-primary-600 ring-offset-0 outline-none dark:ring-primary-500;
+    }
+
+    &:checked {
+      @apply bg-primary-600 ring-0 dark:bg-primary-500;
+      background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+
+      &:focus,
+      &:focus-visible {
+        --tw-ring-color: color-mix(in oklch, var(--primary-500) 50%, transparent);
+
+        &:where(.dark, .dark *) {
+          --tw-ring-color: color-mix(in oklch, var(--primary-400) 50%, transparent);
+        }
+      }
+    }
+
+    &.fi-invalid {
+      --tw-ring-color: var(--danger-600);
+
+      &:where(.dark, .dark *) {
+        --tw-ring-color: var(--danger-500);
+      }
+
+      &:checked {
+        @apply bg-danger-600 dark:bg-danger-500;
+
+        &:focus,
+        &:focus-visible {
+          --tw-ring-color: color-mix(in oklch, var(--danger-500) 50%, transparent);
+
+          &:where(.dark, .dark *) {
+            --tw-ring-color: color-mix(in oklch, var(--danger-400) 50%, transparent);
+          }
+        }
+      }
+
+      &:focus,
+      &:focus-visible {
+        --tw-ring-color: var(--danger-600);
+
+        &:where(.dark, .dark *) {
+          --tw-ring-color: var(--danger-500);
+        }
+      }
+    }
+
+    &:disabled {
+      @apply bg-gray-50 dark:bg-transparent;
+
+      &:where(.dark, .dark *) {
+        --tw-ring-color: color-mix(in oklch, white 10%, transparent);
+      }
+
+      &:checked {
+        @apply bg-gray-400 dark:bg-gray-600;
+      }
+    }
+  }
+
+  /* ========================================================================
+     Toggle — PRIM-028-001 (toggle.css)
+     ======================================================================== */
+  .fi-toggle {
+    @apply relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-gray-200 transition-colors duration-200 ease-in-out outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:cursor-default disabled:opacity-70 dark:bg-gray-700 dark:focus-visible:ring-primary-500 dark:focus-visible:ring-offset-gray-900;
+
+    &.fi-color {
+      background-color: var(--bg);
+
+      &:where(.dark, .dark *) {
+        background-color: var(--dark-bg);
+      }
+    }
+
+    & .fi-toggle-knob {
+      @apply pointer-events-none relative inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out;
+    }
+
+    &.fi-toggle-off .fi-toggle-knob {
+      @apply translate-x-0;
+    }
+
+    &.fi-toggle-on .fi-toggle-knob {
+      @apply translate-x-5;
+
+      &:where([dir='rtl'], [dir='rtl'] *) {
+        @apply -translate-x-5;
+      }
+    }
+
+    & .fi-toggle-icon-off,
+    & .fi-toggle-icon-on {
+      @apply absolute inset-0 flex size-full items-center justify-center transition-opacity text-gray-400 dark:text-gray-700;
+    }
+
+    &.fi-toggle-on .fi-toggle-icon-on {
+      @apply opacity-100 duration-200 ease-in;
+      color: var(--text);
+
+      &:where(.dark, .dark *) {
+        color: var(--dark-text);
+      }
+    }
+
+    &.fi-toggle-on .fi-toggle-icon-off {
+      @apply opacity-0 duration-100 ease-out;
+    }
+
+    &.fi-toggle-off .fi-toggle-icon-off {
+      @apply opacity-100 duration-200 ease-in;
+    }
+
+    &.fi-toggle-off .fi-toggle-icon-on {
+      @apply opacity-0 duration-100 ease-out;
+    }
+  }
+
+  /* ========================================================================
+     InputSelect — PRIM-018-001 (input/select.css — native select layer)
+     ======================================================================== */
+  .fi-select-input {
+    @apply block w-full appearance-none border-none bg-transparent py-1.5 ps-3 pe-8 text-sm leading-6 text-gray-950 transition duration-75 focus:ring-0 focus:outline-none dark:text-white;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+
+    &:where([dir='rtl'], [dir='rtl'] *) {
+      background-position: left 0.5rem center;
+    }
+
+    &.fi-select-input-has-inline-prefix {
+      @apply ps-0;
+    }
+
+    & > option,
+    & > optgroup {
+      @apply bg-white dark:bg-gray-900;
+    }
+
+    &:disabled {
+      @apply text-gray-500 dark:text-gray-400;
+      -webkit-text-fill-color: var(--gray-500);
+
+      &:where(.dark, .dark *) {
+        -webkit-text-fill-color: var(--gray-400);
+      }
+    }
+
+    @supports (-webkit-touch-callout: none) {
+      @apply text-base;
+    }
+  }
+
+  /* ========================================================================
+     InputOneTimeCode — PRIM-016-001 (input/one-time-code.css)
+     ======================================================================== */
+  .fi-one-time-code-input-ctn {
+    @apply flex w-fit items-center gap-2;
+  }
+
+  .fi-one-time-code-input-digit {
+    @apply h-11 w-10 rounded-lg border border-gray-950/10 bg-white text-center font-mono text-base font-medium text-gray-950 transition duration-75 outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 disabled:pointer-events-none disabled:text-gray-500 disabled:opacity-70 dark:border-white/20 dark:bg-white/5 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-500 dark:disabled:text-gray-400;
+  }
+
+  /* ========================================================================
+     Actions — PRIM-001-001 (packages/actions/resources/css/actions.css)
+     ======================================================================== */
+  .fi-ac {
+    @apply flex flex-wrap items-center gap-3;
+
+    &.fi-align-start,
+    &.fi-align-left {
+      @apply justify-start;
+    }
+
+    &.fi-align-center {
+      @apply justify-center;
+    }
+
+    &.fi-align-end,
+    &.fi-align-right {
+      @apply flex-row-reverse;
+    }
+
+    &.fi-align-between,
+    &.fi-align-justify {
+      @apply justify-between;
+    }
+
+    &.fi-width-full {
+      @apply grid grid-cols-[repeat(auto-fit,minmax(0,1fr))];
+    }
+  }
+
+  /* ========================================================================
+     Breadcrumbs — PRIM-004-001 (breadcrumbs.css)
+     ======================================================================== */
+  .fi-breadcrumbs-list {
+    @apply flex flex-wrap items-center gap-x-2;
+  }
+
+  .fi-breadcrumbs-item {
+    @apply flex items-center gap-x-2 text-sm font-medium text-gray-500 dark:text-gray-400;
+  }
+
+  a.fi-breadcrumbs-item-label {
+    @apply cursor-pointer transition duration-75 hover:text-gray-700 dark:hover:text-gray-200;
+  }
+
+  .fi-breadcrumbs-item-separator {
+    @apply text-gray-400 dark:text-gray-500;
+
+    &.fi-ltr {
+      @apply rtl:hidden;
+    }
+
+    &.fi-rtl {
+      @apply ltr:hidden;
+    }
+  }
+
+  /* Card (PRIM-008-001) uses full Section rules below; no .fi-card class exists. */
+
+  /* ========================================================================
+     Tabs — PRIM-027-001 (tabs.css)
+     ======================================================================== */
+  .fi-tabs {
+    @apply flex max-w-full gap-x-1 overflow-x-auto;
+
+    &:not(.fi-contained) {
+      @apply mx-auto rounded-xl bg-white p-2 shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+    }
+
+    &.fi-contained {
+      @apply border-b border-gray-200 px-3 py-2.5 dark:border-white/10;
+    }
+
+    &.fi-vertical {
+      @apply flex-col gap-y-1 overflow-x-hidden overflow-y-auto;
+
+      &:not(.fi-contained) {
+        @apply mx-0;
+      }
+
+      &.fi-contained {
+        @apply border-e border-b-0;
+      }
+
+      & .fi-tabs-item {
+        @apply justify-start;
+      }
+    }
+  }
+
+  .fi-tabs-item {
+    @apply flex cursor-pointer items-center justify-center gap-x-2 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition duration-75 outline-none;
+
+    & .fi-icon {
+      @apply text-gray-400 transition duration-75 dark:text-gray-500;
+    }
+
+    & .fi-tabs-item-label {
+      @apply text-gray-500 transition duration-75 dark:text-gray-400;
+    }
+
+    & .fi-badge {
+      @apply w-max;
+    }
+
+    &:hover,
+    &:focus-visible {
+      @apply bg-gray-50 dark:bg-white/5;
+
+      & .fi-tabs-item-label {
+        @apply text-gray-700 dark:text-gray-200;
+      }
+    }
+
+    &.fi-active {
+      @apply bg-gray-50 dark:bg-white/5;
+
+      & .fi-icon,
+      & .fi-tabs-item-label {
+        @apply text-primary-700 dark:text-primary-400;
+      }
+    }
+
+    &.fi-disabled,
+    &:disabled,
+    &[aria-disabled='true'] {
+      @apply cursor-default opacity-70;
+
+      &:not(.fi-has-tooltip) {
+        @apply pointer-events-none;
+      }
+    }
+
+    & .fi-tabs-item-badge-placeholder {
+      @apply inline-flex items-center;
+    }
+  }
+
+  /* ========================================================================
+     Pagination — PRIM-025-001 (pagination.css)
+     ======================================================================== */
+  .fi-pagination {
+    @apply grid grid-cols-[1fr_auto_1fr] items-center gap-x-3;
+    container-type: inline-size;
+
+    &:empty {
+      display: none;
+    }
+
+    & .fi-pagination-previous-btn {
+      @apply justify-self-start;
+    }
+
+    & .fi-pagination-next-btn {
+      @apply col-start-3 justify-self-end;
+    }
+
+    &:not(.fi-simple) .fi-pagination-previous-btn,
+    &:not(.fi-simple) .fi-pagination-next-btn {
+      @apply @4xl:hidden;
+    }
+
+    & .fi-pagination-overview {
+      @apply hidden text-sm font-medium text-gray-700 @4xl:inline dark:text-gray-200;
+    }
+
+    & .fi-pagination-records-per-page-select {
+      @apply justify-self-center;
+
+      &.fi-compact {
+        @apply @md:hidden;
+      }
+
+      &:not(.fi-compact) {
+        @apply hidden @md:block;
+      }
+    }
+
+    & .fi-pagination-items {
+      @apply hidden justify-self-end rounded-lg bg-white shadow-sm ring-1 ring-gray-950/10 @4xl:flex dark:bg-white/5 dark:ring-white/20;
+    }
+  }
+
+  .fi-pagination-item {
+    @apply border-x-[0.5px] border-gray-200 dark:border-white/10;
+
+    &:first-child {
+      @apply border-s-0;
+
+      & .fi-pagination-item-btn {
+        @apply rounded-s-lg;
+      }
+    }
+
+    &:last-child {
+      @apply border-e-0;
+
+      & .fi-pagination-item-btn {
+        @apply rounded-e-lg;
+      }
+    }
+
+    & .fi-pagination-item-btn {
+      @apply relative flex cursor-pointer items-center justify-center overflow-hidden p-2 transition duration-75 outline-none focus-visible:z-[1] focus-visible:ring-2 focus-visible:ring-primary-600 dark:focus-visible:ring-primary-500;
+
+      & .fi-icon {
+        @apply text-gray-400 transition duration-75 dark:text-gray-500;
+      }
+    }
+
+    &:not(.fi-disabled) .fi-pagination-item-btn:hover {
+      @apply bg-gray-50 dark:bg-white/5;
+
+      & .fi-icon {
+        @apply text-gray-500 dark:text-gray-400;
+      }
+    }
+
+    & .fi-pagination-item-label {
+      @apply px-1.5 text-sm font-semibold text-gray-700 dark:text-gray-200;
+    }
+
+    &.fi-active {
+      & .fi-pagination-item-btn {
+        @apply bg-gray-50 dark:bg-white/5;
+      }
+
+      & .fi-pagination-item-label {
+        @apply text-primary-700 dark:text-primary-400;
+      }
+    }
+
+    &.fi-disabled {
+      & .fi-pagination-item-btn {
+        @apply cursor-default opacity-70;
+
+        &:not(.fi-has-tooltip) {
+          @apply pointer-events-none;
+        }
+      }
+
+      & .fi-pagination-item-label {
+        @apply text-gray-500 dark:text-gray-400;
+      }
+    }
+  }
+
+  /* ========================================================================
+     Dropdown — PRIM-009-001 (dropdown/{index,header,list/index,list/item}.css)
+     ======================================================================== */
+  .fi-dropdown {
+    @apply relative inline-flex;
+  }
+
+  .fi-dropdown-trigger {
+    @apply flex cursor-pointer;
+  }
+
+  .fi-dropdown-panel {
+    @apply z-20 w-screen max-w-[14rem]! rounded-lg bg-white shadow-lg ring-1 ring-gray-950/5 transition duration-75 dark:bg-gray-900 dark:ring-white/10;
+
+    &:not(:has(> .fi-dropdown-list:only-child)) {
+      @apply divide-y divide-gray-100 dark:divide-white/5;
+    }
+
+    &.fi-scrollable {
+      @apply overflow-y-auto;
+    }
+
+    &.fi-width-3xs {
+      @apply max-w-3xs!;
+    }
+    &.fi-width-2xs {
+      @apply max-w-2xs!;
+    }
+    &.fi-width-xs {
+      @apply max-w-xs!;
+    }
+    &.fi-width-sm {
+      @apply max-w-sm!;
+    }
+    &.fi-width-md {
+      @apply max-w-md!;
+    }
+    &.fi-width-lg {
+      @apply max-w-lg!;
+    }
+    &.fi-width-xl {
+      @apply max-w-xl!;
+    }
+    &.fi-width-2xl {
+      @apply max-w-2xl!;
+    }
+    &.fi-width-3xl {
+      @apply max-w-3xl!;
+    }
+    &.fi-width-4xl {
+      @apply max-w-4xl!;
+    }
+    &.fi-width-5xl {
+      @apply max-w-5xl!;
+    }
+    &.fi-width-6xl {
+      @apply max-w-6xl!;
+    }
+    &.fi-width-7xl {
+      @apply max-w-7xl!;
+    }
+    &.fi-width-none {
+      @apply max-w-none!;
+    }
+    &.fi-width-container {
+      @apply container!;
+    }
+  }
+
+  .fi-dropdown-header {
+    @apply flex w-full items-center gap-2 p-3 text-sm font-medium;
+
+    & > .fi-icon {
+      @apply text-gray-400 dark:text-gray-500;
+    }
+
+    & .fi-dropdown-header-label {
+      @apply flex-1 truncate text-start text-gray-700 dark:text-gray-200;
+    }
+
+    &.fi-color {
+      & > .fi-icon {
+        color: var(--color-500);
+
+        &:where(.dark, .dark *) {
+          color: var(--color-400);
+        }
+      }
+
+      & .fi-dropdown-header-label {
+        color: var(--text);
+
+        &:where(.dark, .dark *) {
+          color: var(--dark-text);
+        }
+      }
+    }
+  }
+
+  .fi-dropdown-list {
+    @apply grid gap-px p-1;
+  }
+
+  .fi-dropdown-list-item {
+    @apply flex w-full cursor-pointer items-center gap-2 overflow-hidden rounded-md p-2 text-sm whitespace-nowrap transition-colors duration-75 outline-none select-none hover:bg-gray-50 focus-visible:bg-gray-50 dark:hover:bg-white/5 dark:focus-visible:bg-white/5;
+
+    &.fi-selected {
+      @apply bg-gray-50 dark:bg-white/5;
+    }
+
+    & > .fi-icon {
+      @apply text-gray-400 dark:text-gray-500;
+    }
+
+    & .fi-dropdown-list-item-image {
+      @apply size-5 shrink-0 rounded-full bg-cover bg-center object-cover;
+    }
+
+    & .fi-dropdown-list-item-label {
+      @apply flex-1 truncate text-start text-gray-700 dark:text-gray-200;
+    }
+
+    & .fi-badge {
+      @apply min-w-5 px-1.5 py-0.5 tracking-tight;
+    }
+
+    &.fi-color {
+      & > .fi-icon {
+        color: var(--color-500);
+
+        &:where(.dark, .dark *) {
+          color: var(--color-400);
+        }
+      }
+
+      & .fi-dropdown-list-item-label {
+        color: var(--text);
+
+        &:where(.dark, .dark *) {
+          color: var(--dark-text);
+        }
+      }
+
+      &:hover,
+      &:focus-visible,
+      &.fi-selected {
+        background-color: var(--color-50);
+
+        &:where(.dark, .dark *) {
+          background-color: color-mix(in oklch, var(--color-400) 10%, transparent);
+        }
+      }
+    }
+
+    &.fi-loading {
+      & > .fi-icon,
+      & .fi-dropdown-list-item-image {
+        @apply hidden;
+      }
+
+      & > .fi-loading-indicator {
+        @apply inline-block;
+      }
+    }
+
+    &:not(.fi-loading) > .fi-loading-indicator {
+      @apply hidden;
+    }
+
+    &.fi-disabled,
+    &:disabled {
+      @apply cursor-default opacity-70;
+
+      &:not(.fi-has-tooltip) {
+        @apply pointer-events-none;
+      }
+    }
+
+    &[aria-disabled='true']:focus-visible {
+      @apply bg-gray-50 dark:bg-white/5;
+    }
+  }
+
+  /* ========================================================================
+     Modal — PRIM-024-001 (modal.css)
+     ======================================================================== */
+  .fi-modal-close-overlay {
+    @apply fixed inset-0 z-40 bg-gray-950/50 transition-opacity duration-300 dark:bg-gray-950/75;
+
+    &.fi-modal-clickable {
+      @apply cursor-pointer;
+    }
+
+    &.fi-modal-stacked-top {
+      @apply z-50;
+    }
+
+    &.fi-modal-stacked-under {
+      @apply opacity-0;
+    }
+  }
+
+  .fi-modal-window-ctn {
+    @apply fixed inset-0 z-40 grid min-h-full grid-rows-[1fr_auto_1fr] justify-items-center overflow-y-auto p-4 outline-none sm:grid-rows-[1fr_auto_3fr];
+
+    &.fi-modal-clickable {
+      @apply cursor-pointer;
+    }
+
+    &.fi-modal-stacked-top {
+      @apply z-50;
+    }
+
+    &.fi-modal-slide-over,
+    &.fi-modal-screen {
+      @apply overflow-hidden p-0;
+    }
+
+    &.fi-modal-click-through {
+      @apply pointer-events-none;
+    }
+  }
+
+  .fi-modal-window {
+    @apply pointer-events-auto relative row-start-2 flex w-full cursor-default flex-col bg-white shadow-xl ring-1 ring-gray-950/5 transition duration-300 outline-none dark:bg-gray-900 dark:ring-white/10;
+
+    &:not(.fi-modal-slide-over-window):not(.fi-modal-screen-window) {
+      @apply mx-auto rounded-xl;
+    }
+
+    &.fi-modal-has-sticky {
+      &:not(.fi-modal-slide-over-window):not(.fi-modal-screen-window) {
+        @apply max-h-[calc(100dvh-2rem)] overflow-y-auto;
+      }
+    }
+
+    &.fi-modal-slide-over-window {
+      @apply row-start-1 row-end-4 h-dvh overflow-y-auto rounded-none;
+
+      &.fi-modal-slide-over-from-end {
+        @apply justify-self-end;
+      }
+
+      &.fi-modal-slide-over-from-start {
+        @apply justify-self-start;
+      }
+    }
+
+    &.fi-modal-screen-window {
+      @apply row-start-1 row-end-4 h-dvh max-w-none overflow-y-auto rounded-none;
+    }
+
+    /* Width scale matching Width.php (default sm = 384px) */
+    &.fi-width-3xs {
+      @apply max-w-3xs;
+    }
+    &.fi-width-2xs {
+      @apply max-w-2xs;
+    }
+    &.fi-width-xs {
+      @apply max-w-xs;
+    }
+    &.fi-width-sm {
+      @apply max-w-sm;
+    }
+    &.fi-width-md {
+      @apply max-w-md;
+    }
+    &.fi-width-lg {
+      @apply max-w-lg;
+    }
+    &.fi-width-xl {
+      @apply max-w-xl;
+    }
+    &.fi-width-2xl {
+      @apply max-w-2xl;
+    }
+    &.fi-width-3xl {
+      @apply max-w-3xl;
+    }
+    &.fi-width-4xl {
+      @apply max-w-4xl;
+    }
+    &.fi-width-5xl {
+      @apply max-w-5xl;
+    }
+    &.fi-width-6xl {
+      @apply max-w-6xl;
+    }
+    &.fi-width-7xl {
+      @apply max-w-7xl;
+    }
+    &.fi-width-none {
+      @apply max-w-none;
+    }
+    &.fi-width-full {
+      @apply max-w-full;
+    }
+    &.fi-width-min {
+      @apply max-w-min;
+    }
+    &.fi-width-max {
+      @apply max-w-max;
+    }
+    &.fi-width-fit {
+      @apply max-w-fit;
+    }
+    &.fi-width-prose {
+      @apply max-w-prose;
+    }
+    &.fi-width-container {
+      @apply container;
+    }
+    &.fi-width-screen-sm {
+      @apply max-w-screen-sm;
+    }
+    &.fi-width-screen-md {
+      @apply max-w-screen-md;
+    }
+    &.fi-width-screen-lg {
+      @apply max-w-screen-lg;
+    }
+    &.fi-width-screen-xl {
+      @apply max-w-screen-xl;
+    }
+    &.fi-width-screen-2xl {
+      @apply max-w-screen-2xl;
+    }
+    &.fi-width-screen {
+      @apply max-w-none;
+    }
+  }
+
+  .fi-modal-close-btn {
+    @apply absolute end-4 top-4 z-20;
+
+    &.fi-modal-close-btn-slide-over {
+      @apply end-6 top-5;
+    }
+  }
+
+  .fi-modal-header {
+    @apply flex px-6 pt-6;
+
+    &.fi-align-start {
+      @apply items-start gap-x-5;
+    }
+
+    &.fi-align-center {
+      @apply flex-col items-center gap-y-4 text-center;
+    }
+
+    &.fi-sticky {
+      @apply sticky top-0 z-10 border-b border-gray-200 bg-white pb-6 dark:border-white/10 dark:bg-gray-900;
+    }
+  }
+
+  .fi-modal-icon-ctn {
+    @apply flex shrink-0 items-center justify-center;
+  }
+
+  .fi-modal-icon-bg {
+    @apply flex items-center justify-center rounded-full bg-gray-100 p-2 text-gray-500 dark:bg-gray-500/20 dark:text-gray-400;
+
+    &.fi-align-center {
+      @apply p-3;
+    }
+
+    &.fi-color {
+      background-color: var(--color-100);
+      color: var(--color-600);
+
+      &:where(.dark, .dark *) {
+        background-color: color-mix(in oklch, var(--color-500) 20%, transparent);
+        color: var(--color-400);
+      }
+    }
+  }
+
+  .fi-modal-eyebrow {
+    @apply mb-1 text-xs font-medium text-gray-500 dark:text-gray-400;
+  }
+
+  .fi-modal-heading {
+    @apply text-base leading-6 font-semibold text-gray-950 dark:text-white;
+
+    &.fi-has-close-btn-start {
+      @apply me-6;
+    }
+
+    &.fi-has-close-btn-center {
+      @apply mx-6;
+    }
+  }
+
+  .fi-modal-description {
+    @apply mt-2 text-sm text-gray-500 dark:text-gray-400;
+  }
+
+  .fi-modal-content {
+    @apply flex flex-col gap-y-4 px-6 py-6;
+
+    &.fi-align-start-with-icon {
+      @apply ps-[5.25rem] pe-6;
+    }
+  }
+
+  .fi-modal-footer {
+    @apply px-6 pb-6;
+
+    &.fi-sticky {
+      @apply sticky bottom-0 z-10 border-t border-gray-200 bg-white py-5 dark:border-white/10 dark:bg-gray-900;
+    }
+  }
+
+  .fi-modal-footer-actions {
+    @apply flex gap-3;
+
+    &.fi-align-start,
+    &.fi-align-left {
+      @apply flex-wrap items-center justify-start;
+    }
+
+    &.fi-align-center {
+      @apply flex-col-reverse sm:grid sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))];
+    }
+
+    &.fi-align-end,
+    &.fi-align-right {
+      @apply flex-row-reverse flex-wrap items-center;
+    }
+
+    &.fi-align-between,
+    &.fi-align-justify {
+      @apply flex-wrap items-center justify-between;
+    }
+  }
+
+  /* ========================================================================
+     LoadingIndicator — PRIM-021-001 (loading-indicator.css)
+     ======================================================================== */
+  .fi-loading-indicator {
+    @apply inline-block shrink-0 motion-safe:animate-spin;
+
+    &.fi-loading-indicator-default {
+      @apply bg-current;
+      -webkit-mask-image: url("data:image/svg+xml,%3Csvg fill='none' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath clip-rule='evenodd' d='M12 19C15.866 19 19 15.866 19 12C19 8.13401 15.866 5 12 5C8.13401 5 5 8.13401 5 12C5 15.866 8.13401 19 12 19ZM12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z' fill-rule='evenodd' fill='black' opacity='0.2'/%3E%3Cpath d='M2 12C2 6.47715 6.47715 2 12 2V5C8.13401 5 5 8.13401 5 12H2Z' fill='black'/%3E%3C/svg%3E");
+      mask-image: url("data:image/svg+xml,%3Csvg fill='none' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath clip-rule='evenodd' d='M12 19C15.866 19 19 15.866 19 12C19 8.13401 15.866 5 12 5C8.13401 5 5 8.13401 5 12C5 15.866 8.13401 19 12 19ZM12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z' fill-rule='evenodd' fill='black' opacity='0.2'/%3E%3Cpath d='M2 12C2 6.47715 6.47715 2 12 2V5C8.13401 5 5 8.13401 5 12H2Z' fill='black'/%3E%3C/svg%3E");
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+
+  .fi-btn .fi-loading-indicator {
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+
+  /* ========================================================================
+     LoadingPlaceholder — PRIM-022-001 (loading-placeholder.css)
+     ======================================================================== */
+  .fi-loading-placeholder {
+    @apply inline-flex items-center gap-x-1.5 text-sm text-gray-500 dark:text-gray-400;
+
+    & > .fi-loading-indicator {
+      @apply shrink-0;
+    }
+  }
+
+  .fi-loading-placeholder-content {
+    @apply grid w-full place-items-center;
+  }
+
+  /* ========================================================================
+     LoadingSection — PRIM-023-001 (loading-section.css)
+     ======================================================================== */
+  .fi-loading-section {
+    @apply grid place-items-center p-6;
+  }
+
+  /* ========================================================================
+     Callout — PRIM-007-001 (callout.css)
+     ======================================================================== */
+  .fi-callout {
+    @apply flex w-full gap-3 rounded-xl bg-white p-4 ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+
+    &.fi-color {
+      background-color: color-mix(in oklab, white 90%, var(--color-400));
+      --tw-ring-color: color-mix(in oklch, var(--color-600) 20%, transparent);
+
+      &:where(.dark, .dark *) {
+        background-color: color-mix(in oklab, var(--gray-900) 90%, var(--color-400));
+        --tw-ring-color: color-mix(in oklch, var(--color-400) 30%, transparent);
+      }
+
+      & .fi-callout-description {
+        @apply text-gray-700/75 dark:text-gray-300/75;
+      }
+    }
+
+    & .fi-callout-icon {
+      @apply shrink-0 text-gray-400 dark:text-gray-500;
+
+      &.fi-color {
+        color: var(--color-400);
+      }
+    }
+
+    & .fi-callout-main {
+      @apply mt-0.5 grid flex-1 gap-3;
+    }
+
+    & .fi-callout-text {
+      @apply grid gap-1;
+    }
+
+    & .fi-callout-heading {
+      @apply text-sm font-medium text-gray-950 dark:text-white;
+    }
+
+    & .fi-callout-description {
+      @apply text-sm text-pretty break-words text-gray-500 dark:text-gray-400;
+
+      & p + p {
+        @apply mt-1;
+      }
+    }
+
+    & .fi-callout-footer {
+      @apply flex flex-wrap gap-3;
+    }
+
+    & .fi-callout-controls {
+      @apply flex shrink-0 items-start;
+    }
+  }
+
+  /* ========================================================================
+     EmptyState — PRIM-010-001 (empty-state.css)
+     ======================================================================== */
+  .fi-empty-state {
+    @apply px-6 py-12;
+
+    &:not(.fi-empty-state-not-contained) {
+      @apply rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+    }
+
+    &.fi-compact {
+      @apply py-6;
+
+      & .fi-empty-state-content {
+        @apply mx-0 flex max-w-none items-start gap-4 text-start;
+      }
+
+      & .fi-empty-state-icon-bg {
+        @apply mb-0 shrink-0;
+      }
+
+      & .fi-empty-state-footer {
+        @apply mt-4;
+      }
+    }
+
+    & .fi-empty-state-content {
+      @apply mx-auto grid max-w-lg justify-items-center text-center;
+    }
+
+    & .fi-empty-state-icon-bg {
+      @apply mb-4 flex items-center justify-center rounded-full bg-gray-100 p-3 dark:bg-gray-500/20;
+
+      & > .fi-icon {
+        @apply text-gray-500 dark:text-gray-400;
+      }
+
+      &.fi-color {
+        background-color: var(--color-100);
+
+        & > .fi-icon {
+          color: var(--color-500);
+        }
+
+        &:where(.dark, .dark *) {
+          background-color: color-mix(in oklch, var(--color-500) 20%, transparent);
+
+          & > .fi-icon {
+            color: var(--color-400);
+          }
+        }
+      }
+    }
+
+    & .fi-empty-state-heading {
+      @apply text-base leading-6 font-semibold text-gray-950 dark:text-white;
+    }
+
+    & .fi-empty-state-description {
+      @apply mt-1 text-sm text-gray-500 dark:text-gray-400;
+    }
+
+    & .fi-empty-state-footer {
+      @apply mt-6;
+    }
+  }
+
+  /* ========================================================================
+     Fieldset — PRIM-011-001 (fieldset.css)
+     ======================================================================== */
+  .fi-fieldset {
+    @apply rounded-xl border border-gray-200 p-6 dark:border-white/10;
+
+    &.fi-fieldset-not-contained {
+      @apply border-0 p-0 pt-6;
+    }
+
+    & .fi-fieldset-legend {
+      @apply -ms-2 px-2 text-sm leading-6 font-medium text-gray-950 dark:text-white;
+    }
+
+    &.fi-fieldset-label-hidden .fi-fieldset-legend {
+      @apply sr-only;
+    }
+
+    & .fi-fieldset-label-required-mark {
+      @apply font-medium text-danger-600 dark:text-danger-400;
+    }
+  }
+
+  /* ========================================================================
+     Section — PRIM-026-001 (section.css)
+     Also provides chrome for Card (PRIM-008-001) & LoadingSection (PRIM-023-001)
+     ======================================================================== */
+  .fi-section {
+    &:not(.fi-section-not-contained):not(.fi-aside) {
+      @apply rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+
+      &.fi-compact {
+        @apply rounded-lg;
+      }
+
+      &.fi-secondary {
+        @apply bg-gray-50 dark:bg-white/5;
+      }
+    }
+
+    &.fi-section-not-contained:not(.fi-aside) {
+      @apply grid gap-y-4;
+
+      &.fi-compact {
+        @apply gap-y-2.5;
+      }
+    }
+
+    &.fi-aside {
+      @apply grid grid-cols-1 items-start gap-x-6 gap-y-4 md:grid-cols-3;
+
+      & > .fi-section-content-ctn {
+        @apply md:col-span-2;
+      }
+
+      &.fi-section-has-content-before > .fi-section-content-ctn {
+        @apply md:order-first;
+      }
+
+      &:not(.fi-section-not-contained) > .fi-section-content-ctn {
+        @apply rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+      }
+
+      &:not(.fi-section-not-contained).fi-compact > .fi-section-content-ctn {
+        @apply rounded-lg;
+      }
+
+      &:not(.fi-section-not-contained).fi-secondary > .fi-section-content-ctn {
+        @apply bg-gray-50 dark:bg-white/5;
+      }
+    }
+
+    & .fi-section-header {
+      @apply flex items-start gap-3;
+    }
+
+    &.fi-collapsible > .fi-section-header {
+      @apply cursor-pointer select-none;
+    }
+
+    &:not(.fi-section-not-contained):not(.fi-aside) > .fi-section-header {
+      @apply px-6 py-4;
+    }
+
+    &:not(.fi-section-not-contained):not(.fi-aside).fi-compact > .fi-section-header {
+      @apply px-4 py-2.5;
+    }
+
+    & .fi-section-header > .fi-icon {
+      @apply mt-0.5 shrink-0 text-gray-400 dark:text-gray-500;
+
+      &.fi-size-sm {
+        @apply mt-1;
+      }
+
+      &.fi-color {
+        color: var(--color-500);
+
+        &:where(.dark, .dark *) {
+          color: var(--color-400);
+        }
+      }
+    }
+
+    & .fi-section-header-content {
+      @apply flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3;
+    }
+
+    & .fi-section-header-text-ctn {
+      @apply grid min-w-0 flex-1 gap-y-1;
+    }
+
+    & .fi-section-header-heading {
+      @apply text-base leading-6 font-semibold text-gray-950 dark:text-white;
+    }
+
+    & .fi-section-header-description {
+      @apply text-sm break-words text-gray-500 dark:text-gray-400;
+    }
+
+    /* After-header actions negative vertical margin ladder keeps header height stable */
+    & .fi-section-header-after-ctn {
+      @apply flex shrink-0 items-center gap-3;
+
+      &:has(.fi-btn.fi-size-xs) {
+        @apply -my-0.5;
+      }
+      &:has(.fi-btn.fi-size-sm) {
+        @apply -my-1;
+      }
+      &:has(.fi-btn:not(.fi-size-xs):not(.fi-size-sm):not(.fi-size-lg):not(.fi-size-xl)) {
+        @apply -my-1.5;
+      }
+      &:has(.fi-btn.fi-size-lg) {
+        @apply -my-2;
+      }
+      &:has(.fi-btn.fi-size-xl) {
+        @apply -my-2.5;
+      }
+    }
+
+    & .fi-section-collapse-btn {
+      @apply transition duration-75;
+    }
+
+    &.fi-collapsed .fi-section-collapse-btn {
+      @apply rotate-180;
+    }
+
+    &.fi-collapsed > .fi-section-content-ctn {
+      @apply hidden;
+    }
+
+    &:not(.fi-section-not-contained):not(.fi-aside).fi-section-has-header:not(.fi-collapsed)
+      > .fi-section-content-ctn {
+      @apply border-t border-gray-200 dark:border-white/10;
+    }
+
+    &:not(.fi-section-not-contained) .fi-section-content {
+      @apply p-6;
+    }
+
+    &:not(.fi-section-not-contained).fi-compact .fi-section-content {
+      @apply p-4;
+    }
+
+    &:not(.fi-section-not-contained).fi-divided .fi-section-content {
+      @apply divide-y divide-gray-200 p-0 dark:divide-white/10;
+
+      & > * {
+        @apply p-6;
+      }
+    }
+
+    &:not(.fi-section-not-contained).fi-divided.fi-compact .fi-section-content > * {
+      @apply p-4;
+    }
+
+    &.fi-section-not-contained.fi-divided .fi-section-content {
+      @apply divide-y divide-gray-200 dark:divide-white/10;
+
+      & > * {
+        @apply py-6;
+      }
+    }
+
+    &.fi-section-not-contained.fi-divided.fi-compact .fi-section-content > * {
+      @apply py-4;
+    }
+
+    & .fi-section-footer {
+      @apply border-t border-gray-200 px-6 py-4 dark:border-white/10;
+    }
+
+    &.fi-compact .fi-section-footer {
+      @apply px-4 py-2.5;
+    }
+
+    &.fi-section-not-contained .fi-section-footer {
+      @apply px-0;
+    }
+  }
+}
