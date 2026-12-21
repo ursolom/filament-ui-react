@@ -528,11 +528,18 @@
 .fi-simple-card { box-shadow: 0 1px 3px color-mix(in oklch, var(--gray-950) 10%, transparent), 0 0 0 1px var(--role-ring-surface); }
 .dark .fi-simple-card { background-color: var(--gray-900); }
 .fi-auth-form { gap: 1.5rem; } /* round-5: card 498->~449 */
-.fi-simple-card { gap: 1rem; padding-block: 2.5rem; }
+.fi-simple-card { gap: 1rem; padding-block: 2.71875rem; } /* round-6: 442->449, +3.5 top/bottom */
 .fi-auth-form .fi-fo-field-label { font-size: 0.8125rem; line-height: 1.25rem; }
 .fi-auth-form .fi-fo-field-label { font-weight: 500; color: var(--gray-800); }
 .dark .fi-auth-form .fi-fo-field-label { color: var(--gray-200); }
 .fi-auth-form .fi-input-wrp { box-shadow: 0 1px 2px color-mix(in oklch, var(--gray-950) 6%, transparent), inset 0 0 0 1px var(--role-ring-control); }
+/* Round-6: the unlayered auth box-shadow above overrides the layered
+   primitives focus-within ring, so autofocus showed no blue ring.
+   Restore the shared 2px primary ring in the auth context. */
+.fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-600); }
+.dark .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-500); }
+.fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-600); }
+.dark .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-500); }
 .dark .fi-auth-form .fi-input-wrp { background-color: var(--gray-800); }
 .fi-simple-logo { margin-bottom: 0; }
 .fi-simple-header { margin-top: -0.5rem; }
@@ -546,11 +553,11 @@
 .fi-simple-logo .fi-demo-auth-logo,
 .fi-layout-simple-header-logo .fi-demo-auth-logo {
   display: inline-block;
-  inline-size: 7.3125rem; /* 117px measured official auth logo */
-  block-size: 1.8125rem; /* 29px */
+  inline-size: 7.3125rem; /* 117px box, glyph ~111 measured official */
+  block-size: 1.875rem; /* 30px */
   font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
-  font-size: 2.125rem;
-  line-height: 1.8125rem;
+  font-size: 2.1875rem; /* glyph 108->~111 wide, ~30 tall */
+  line-height: 1.875rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   text-align: center;
@@ -562,7 +569,7 @@
 }
 .dark .fi-simple-logo .fi-demo-auth-logo,
 .dark .fi-layout-simple-header-logo .fi-demo-auth-logo {
-  background-image: linear-gradient(90deg, #fde68a, #fcd34d); /* pale muted gold, flat */
+  background-image: linear-gradient(90deg, #fb923c, #f97316); /* muted orange, round-6 measured */
 }
 
 /* Auth controls are 40px in the simple/auth context only (official

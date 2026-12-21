@@ -117,7 +117,7 @@ function BrandWordmark() {
       <text
         x="0"
         y="23"
-        textLength="111"
+        textLength="105"
         lengthAdjust="spacingAndGlyphs"
         fontSize="27"
         fontWeight="700"

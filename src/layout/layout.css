@@ -227,7 +227,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.625rem;
-  margin-inline-start: 0.75rem;
+  margin-inline-start: 0.4375rem; /* glyph x33->x27 measured official */
+  margin-block-start: -0.125rem; /* glyph y21->~y17 */
   padding: 0.25rem;
   border: 0;
   border-radius: var(--radius-control);
@@ -260,17 +261,17 @@
 }
 
 .dark .fi-brand-logo-stop-start {
-  stop-color: #fde68a; /* pale muted gold */
+  stop-color: #fb923c; /* muted orange, round-6 */
 }
 
 .dark .fi-brand-logo-stop-end {
-  stop-color: #fcd34d; /* pale muted gold */
+  stop-color: #f97316; /* muted orange, round-6 */
 }
 
 .fi-brand-logo-dot {
   fill: #d97706;
 }
-.dark .fi-brand-logo-dot { fill: #fcd34d; }
+.dark .fi-brand-logo-dot { fill: #f97316; }
 
 .fi-layout-brand-initial {
   display: none;

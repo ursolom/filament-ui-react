@@ -45,10 +45,10 @@ describe('round-4 parity', () => {
     );
     const nav = read('src/components/navigation/navigation.css');
     const item = nav.match(/\.fi-sidebar-item \{([^}]*)\}/)?.[1] ?? '';
-    expect(item).toContain('color: var(--gray-600)');
+    expect(item).toContain('color: var(--gray-700)'); // round-6 source value
     expect(item).toContain('font-size: 0.875rem');
     expect(item).toContain('font-weight: 500');
-    expect(nav).toMatch(/\.dark \.fi-sidebar-item \{\s*color: var\(--gray-400\);/);
+    expect(nav).toMatch(/\.dark \.fi-sidebar-item \{\s*color: var\(--gray-200\);/); // round-6 near-white
     // Search x=10 -> w=300 in the 320px sidebar.
     expect(nav).toContain('margin-inline: 0.625rem');
   });

@@ -61,3 +61,6 @@ near-white semibold -> gray-400/500 (label inherits 14/500, was
 15/600 override); dark group label gray-400 -> gray-300 (was
 dimmer than official). Page H1 32px/459 wide -> 30px (~430,
 official 429). Status FIXED-PENDING-RECAPTURE.
+
+## Round-6 fixes
+Home logo orange #fb923c->#f97316 stops/dot, glyph textLength 111->105 (~105 wide), brand inset ms 12->7 (glyph x33->x27), -2px block shift. Dark tones were inverted vs official: inactive item gray-400/500 -> gray-200/600 (near-white semibold), group label gray-300 -> gray-400 muted; light item gray-600 -> gray-700, group gray-500. Status FIXED-PENDING-RECAPTURE.

@@ -46,3 +46,6 @@ gradient saturated #fbbf24/#f97316 -> pale muted gold
 asterisk restored on Email address/Password (requiredDescription
 removed on login), email autofocus, password eye icon in hidden
 state (eye-slash when revealed). Status FIXED-PENDING-RECAPTURE.
+
+## Round-6 fixes
+Card width/side padding/labels/H1 PASS. Height 442 vs 449: padding-block 40->43.5 (+3.5 top/bottom). Logo pale/saturated yellow -> muted orange #fb923c->#f97316, auth glyph 108x27 -> ~111x30 (font 35, box 117x30). Autofocus ring missing: unlayered auth box-shadow overrode layered primitives focus-within ring; auth focus-within 2px primary-600/500 restored (danger when invalid). Eye outline 15x11 -> solid eye 20px gray. Status FIXED-PENDING-RECAPTURE.
