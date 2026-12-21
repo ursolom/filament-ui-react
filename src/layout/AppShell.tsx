@@ -116,10 +116,10 @@ function BrandWordmark() {
       </defs>
       <text
         x="1"
-        y="21"
+        y="23"
         textLength="117"
         lengthAdjust="spacingAndGlyphs"
-        fontSize="25"
+        fontSize="27"
         fontWeight="700"
         letterSpacing="-0.5"
         fill={`url(#${gradientId})`}

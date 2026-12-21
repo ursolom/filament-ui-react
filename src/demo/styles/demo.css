@@ -165,6 +165,7 @@
 /* Auth surfaces */
 .fi-demo-auth {
   min-height: 100dvh;
+  inline-size: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -420,4 +421,35 @@
 
 .fi-demo-features-row:hover > svg {
   opacity: 0.7;
+}
+
+/* Dashboard skeleton: gray bars, unified with table skeleton. */
+.fi-demo-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background-color: var(--role-surface-bg);
+  box-shadow:
+    0 0 0 1px var(--role-ring-surface),
+    0 1px 2px 0 color-mix(in oklch, var(--gray-950) 5%, transparent);
+}
+.fi-demo-skeleton-bar {
+  display: block;
+  height: 1rem;
+  min-width: 2rem;
+  border-radius: var(--radius-small);
+  background-color: var(--gray-300);
+  animation: fi-demo-skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+.dark .fi-demo-skeleton-bar {
+  background-color: color-mix(in oklch, white 18%, transparent);
+}
+@keyframes fi-demo-skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fi-demo-skeleton-bar { animation: none; }
 }

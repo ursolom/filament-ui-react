@@ -134,11 +134,11 @@
   border-top-color: color-mix(in oklch, white 10%, transparent);
 }
 
-/* mx-3 mt-3 (global-search.css): x=12, w=296 in the 320px sidebar.
+/* Measured official: x=10, w=300 in the 320px sidebar.
    The inset lives on the .fi-global-search wrapper — the trigger
    button is its child, not a direct child of the slot. */
 .fi-sidebar-header-slot > .fi-global-search {
-  margin-inline: 0.75rem;
+  margin-inline: 0.625rem;
   margin-top: 0.75rem;
 }
 
@@ -275,20 +275,21 @@
   align-items: center;
   width: 100%;
   border-radius: var(--radius-control);
-  /* Measured official nav label: ~15px/600, appropriately dark in
-     light mode, near-white (#f9fafb ≈ gray-50) in dark mode — not
-     14px/500 gray. */
-  color: var(--gray-800);
-  font-size: 0.9375rem;
+  /* Source fi-sidebar-item-label: text-sm (14px) font-medium (500),
+     gray-600 light / gray-300 dark. Round-3 15px/600 gray-800 read
+     darker/heavier than official; Albert Sans at 14 already renders
+     wider, so keep source size and lighten color/weight. */
+  color: var(--gray-600);
+  font-size: 0.875rem;
   line-height: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
   transition:
     background-color var(--motion-fast),
     color var(--motion-fast);
 }
 
 .dark .fi-sidebar-item {
-  color: var(--gray-50);
+  color: var(--gray-300);
 }
 
 .fi-sidebar-item-main {

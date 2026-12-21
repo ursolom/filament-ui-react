@@ -89,3 +89,22 @@ Status: FIXED-PENDING-RECAPTURE unless noted. Font root cause: `--font-sans` onl
 
 ## Round-3 fixes (layout skeleton confirmed 100%: sidebar 320, container 1200, cards exact — root/container untouched)
 Status: FIXED-PENDING-RECAPTURE. Logo pinned 120x27 (preflight max-width shrink in logo slot was cause), amber/orange gradient dark, dark-olive light, dotted-i; login logo same. H1 sm+ 32/700 explicit Albert Sans (source fi-header-heading text-2xl sm:text-3xl; user-perceived larger titles), Bunny Albert 400-700 verified + preload. Sidebar item 15/600, dark near-white #f9fafb; collapsed group chevron down. Search h36 literal META+K plain. Footer Collapse row removed (toggle in header), DU plain dark circle both modes, notifications badge data-driven. Login flex-basis card fix verified in code (514/p48), auth inputs/button h40. Sparkline degenerate series now wavy cubic path; skeleton min-100ms high-contrast bars first paint; filters above-toolbar compact bar Reset top-right text, no And/Or/Add-group; table search magnifier+placeholder; feature chips dark gray, Filters purple / Page pink accents; product thumb square; lazy fallback skeleton (no blank black edit paint). Data: headers bare relation (Customer/Department/...), budget $ formatted, progress bar, order date Dec 20 2026, tab badges from filtered set, employees nowrap rows. Tests: 58 vitest.
+
+## Round-4 fixes
+Status: FIXED-PENDING-RECAPTURE. Login card still 297/p24 measured:
+root causes (1) >=640 `.fi-simple-card{padding-inline:3rem}` media
+query sat BEFORE base `padding:3rem 1.5rem` shorthand in panels.css,
+so shorthand won cascade -> p24; (2) `.fi-demo-auth` flex row made
+`.fi-simple-layout` shrink-wrap as flex item and inner `flex:0 1
+32.125rem` shrank to content. Fix: media query moved after base
+rule; `.fi-simple-layout{inline-size:100%;flex:1 1 auto}`;
+inner `width:min(514px,calc(100vw - 32px));flex:none`; CSS-order
+assertion test (tests/round4-parity.test.tsx). Logo green
+rgb(60,93,18)/glyph 117x19 -> light gradient #44403c->#78350f
+(olive-brown/amber-900), dark amber/orange kept, glyph font 27
+(cap ~24 in 27 box; auth logo 2rem). H1 32 -> 30/700 (text-3xl
+source). Sidebar item 15/600 gray-800 -> 14/500 gray-600 light /
+gray-300 dark (source label classes; lighter per user). Search
+inset x12/w296 -> x10/w300. Dashboard loading spinner cards ->
+gray skeleton bars unified with table skeleton. Filters bar:
+label left, funnel+badge+chevron right end.

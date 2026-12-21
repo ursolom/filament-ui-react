@@ -337,8 +337,10 @@
 }
 
 .fi-ta-filters-toggle {
-  display: inline-flex;
+  display: flex;
+  flex: 1 1 auto;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
   border: none;
   background: transparent;
@@ -1271,4 +1273,11 @@ button.fi-ta-group-header:focus-visible {
   .fi-ta-pagination-ctn .fi-pagination:not(.fi-simple) .fi-pagination-next-btn {
     display: none;
   }
+}
+
+.fi-ta-filters-toggle-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
 }

@@ -1989,16 +1989,20 @@ export function DataTable<Row = Record<string, unknown>>(
                 setFiltersOpen((previous) => !previous);
               }}
             >
-              <Icon name="o-funnel" size="sm" />
+              {/* Official bar: "Filters" label left, funnel icon +
+                  count badge at the right end. */}
               <span>Filters</span>
-              {filterCount > 0 && (
-                <span className="fi-ta-filter-count">{filterCount}</span>
-              )}
-              <Icon
-                name="o-chevron-down"
-                size="sm"
-                className="fi-ta-filters-chevron"
-              />
+              <span className="fi-ta-filters-toggle-end">
+                <Icon name="o-funnel" size="sm" />
+                {filterCount > 0 && (
+                  <span className="fi-ta-filter-count">{filterCount}</span>
+                )}
+                <Icon
+                  name="o-chevron-down"
+                  size="sm"
+                  className="fi-ta-filters-chevron"
+                />
+              </span>
             </button>
           ) : (
             <h3 className="fi-ta-filters-heading">Filters</h3>

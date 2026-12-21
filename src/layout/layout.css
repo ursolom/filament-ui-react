@@ -252,11 +252,11 @@
 }
 
 .fi-brand-logo-stop-start {
-  stop-color: #3f6212; /* dark olive (light) */
+  stop-color: #44403c; /* dark olive-brown (light) */
 }
 
 .fi-brand-logo-stop-end {
-  stop-color: #365314; /* dark olive (light) */
+  stop-color: #78350f; /* amber-900 (light) */
 }
 
 .dark .fi-brand-logo-stop-start {
@@ -278,7 +278,7 @@
   line-height: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.03em;
-  color: #3f6212;
+  color: #44403c;
 }
 
 .dark .fi-layout-brand-initial {
@@ -706,7 +706,7 @@
 
 /* Heading: source fi-header-heading is text-2xl sm:text-3xl (24/30)
    font-bold tracking-tight; measured official titles render wider/
-   larger in Albert Sans, so sm+ is set to 2rem/32 weight 700 with
+   larger in Albert Sans, so sm+ is 1.875rem/30 weight 700 with
    Albert Sans named explicitly (fallback metrics read narrower). */
 .fi-layout-header-heading {
   margin: 0;
@@ -721,7 +721,7 @@
 
 @media (min-width: 40rem) {
   .fi-layout-header-heading {
-    font-size: 2rem; /* 32px */
+    font-size: 1.875rem; /* 30px, text-3xl source */
     line-height: 2.25rem;
   }
 }

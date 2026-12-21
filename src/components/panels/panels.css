@@ -203,9 +203,16 @@
 /* PANEL-009 SimpleLayout / PANEL-011 auth                             */
 /* ------------------------------------------------------------------ */
 
-/* TODO-VERIFY: simple-layout card width/padding (INFERRED §5). */
+/* Measured official login card 514px, padding-inline 48px >=640px.
+   Root cause of 297px card: .fi-demo-auth is a flex row and this
+   layout shrink-wrapped as its item; explicit width + flex:none on
+   the inner column below pins 514. The >=640 padding media query
+   must come AFTER the base .fi-simple-card padding shorthand or the
+   shorthand wins the cascade (it previously sat before it). */
 .fi-simple-layout {
   display: flex;
+  inline-size: 100%;
+  flex: 1 1 auto;
   min-height: 100dvh;
   align-items: center;
   justify-content: center;
@@ -216,17 +223,14 @@
 
 .fi-simple-layout-inner {
   display: flex;
-  flex: 0 1 32.125rem;
+  flex: none;
   flex-direction: column;
   align-items: stretch;
   gap: 1.5rem;
-  inline-size: min(32.125rem, 100%);
+  inline-size: min(32.125rem, calc(100vw - 2rem));
   max-inline-size: 32.125rem; /* measured official card 514px (max-w-lg+ring) */
 }
 
-@media (min-width: 40rem) {
-  .fi-simple-card { padding-inline: 3rem; /* 48px, content 418px */ border-radius: 0.75rem; }
-}
 .dark .fi-simple-layout { background-color: var(--gray-950); }
 .fi-simple-logo {
   display: flex;
@@ -249,6 +253,11 @@
   box-shadow:
     0 0 0 1px var(--role-ring-surface),
     0 1px 2px 0 color-mix(in oklch, var(--gray-950) 5%, transparent);
+}
+
+/* After the base shorthand above, or padding:3rem 1.5rem wins. */
+@media (min-width: 40rem) {
+  .fi-simple-card { padding-inline: 3rem; /* 48px, content 418px */ border-radius: 0.75rem; }
 }
 
 .fi-simple-header {
@@ -538,14 +547,14 @@
   inline-size: 7.5rem; /* 120px */
   block-size: 1.6875rem; /* 27px */
   font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.875rem;
+  font-size: 2rem; /* cap height ~24px in the 27px box */
   line-height: 1.6875rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   text-align: center;
   white-space: nowrap;
   color: transparent;
-  background-image: linear-gradient(90deg, #3f6212, #365314);
+  background-image: linear-gradient(90deg, #44403c, #78350f); /* dark olive-brown -> amber-900 (light) */
   -webkit-background-clip: text;
   background-clip: text;
 }
