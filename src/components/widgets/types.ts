@@ -197,6 +197,8 @@ export interface ChartDataset {
   color?: FilamentColor | FilamentColor[];
   /** Line area fill (filled variant via dataset fill, WIDGET-005 §3). */
   fill?: boolean;
+  /** Dashed stroke (e.g. prior-period comparison series), SVG dash array. */
+  borderDash?: number[];
   hidden?: boolean;
 }
 
@@ -219,6 +221,8 @@ export interface ChartOptions {
   cutout?: string;
   stacked?: boolean;
   legend?: boolean;
+  /** Legend placement; official demo charts put it below the plot. */
+  legendPosition?: 'top' | 'bottom';
   [key: string]: unknown;
 }
 

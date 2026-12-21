@@ -33,6 +33,38 @@
   min-width: 0;
 }
 
+/* Rail pattern (official product form): main column + right rail,
+   top-aligned, gap 24. 50fr/24fr of the 1216px content inner width
+   at 1600px viewport gives ~805/387 (official 800/384). Sections
+   stack inside each column instead of stranding the rail under the
+   main column via grid auto-placement. */
+.fi-demo-form-rail {
+  display: grid;
+  grid-template-columns: minmax(0, 50fr) minmax(0, 24fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.fi-demo-form-column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  min-width: 0;
+}
+
+@media (max-width: 64rem) {
+  .fi-demo-form-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Infolist outer grids (engine) share the section spans: dense flow
+   backfills the rail column instead of leaving a ~400px hole. */
+.fi-demo-form-outer {
+  grid-auto-flow: dense;
+}
+
 .fi-demo-repeater-item {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
@@ -108,8 +140,11 @@
 }
 
 .fi-demo-auth-logo {
-  font-size: 1.25rem;
+  /* Official filament wordmark, ~120x28. */
+  font-size: 1.5rem;
+  line-height: 1.75rem;
   font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .fi-demo-auth-form {

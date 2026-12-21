@@ -6,12 +6,14 @@
  * selection gating handled by BulkAction children / table toolbar.
  */
 
+import { useState } from 'react';
 import {
   Badge,
   Button,
   ButtonGroup,
   Dropdown,
   DropdownList,
+  DropdownListItem,
   IconButton,
   Link,
 } from '../primitives';
@@ -19,6 +21,9 @@ import { ActionRenderer } from './Action';
 import {
   isActionGroup,
   isActionVisible,
+  resolveActionIcon,
+  resolveActionLabel,
+  resolveFlag,
   type ActionDef,
   type ActionGroupDef,
 } from './types';
@@ -49,6 +54,11 @@ export function ActionGroup<Row = unknown>({
   selectedIds,
   className = '',
 }: ActionGroupProps<Row>) {
+  // Modal actions are hosted outside the dropdown panel (below):
+  // closing the panel unmounts its children, which would kill a
+  // modal opened from a dropdown item before it ever shows.
+  const [openModalKey, setOpenModalKey] = useState<string | null>(null);
+
   if (!groupHasVisible(def, record)) return null;
 
   const triggerVariant = def.triggerVariant ?? 'icon-button';
@@ -129,31 +139,75 @@ export function ActionGroup<Row = unknown>({
     }
   })();
 
+  const needsModal = (entry: ActionDef<Row>) =>
+    Boolean(entry.requiresConfirmation || entry.form || entry.modal);
+
   return (
-    <Dropdown trigger={trigger} placement="bottom-end" className={className}>
-      <DropdownList>
-        {def.actions.map((entry, index) =>
-          isActionGroup(entry) ? (
-            <ActionGroup
-              key={entry.label ?? index}
-              def={entry}
-              record={record}
-              records={records}
-              selectedIds={selectedIds}
-            />
-          ) : (
-            <ActionRenderer
-              key={entry.name}
-              def={entry}
-              record={record}
-              records={records}
-              selectedIds={selectedIds}
-              grouped
-            />
-          )
-        )}
-      </DropdownList>
-    </Dropdown>
+    <>
+      <Dropdown trigger={trigger} placement="bottom-end" className={className}>
+        <DropdownList>
+          {def.actions.map((entry, index) => {
+            if (isActionGroup(entry)) {
+              return (
+                <ActionGroup
+                  key={entry.label ?? index}
+                  def={entry}
+                  record={record}
+                  records={records}
+                  selectedIds={selectedIds}
+                />
+              );
+            }
+            if (!isActionVisible(entry, record)) return null;
+            if (needsModal(entry)) {
+              const key = `${entry.name}-${index}`;
+              return (
+                <DropdownListItem
+                  key={key}
+                  icon={entry.groupedIcon ?? resolveActionIcon(entry, record)}
+                  color={entry.color ?? 'gray'}
+                  disabled={resolveFlag(entry.disabled, record)}
+                  badge={entry.badge}
+                  badgeColor={entry.badgeColor}
+                  onClick={() => setOpenModalKey(key)}
+                >
+                  {resolveActionLabel(entry, record)}
+                </DropdownListItem>
+              );
+            }
+            return (
+              <ActionRenderer
+                key={`${entry.name}-${index}`}
+                def={entry}
+                record={record}
+                records={records}
+                selectedIds={selectedIds}
+                grouped
+              />
+            );
+          })}
+        </DropdownList>
+      </Dropdown>
+      {def.actions.map((entry, index) => {
+        if (isActionGroup(entry) || !needsModal(entry)) return null;
+        if (!isActionVisible(entry, record)) return null;
+        const key = `${entry.name}-${index}`;
+        return (
+          <ActionRenderer
+            key={`modal-${key}`}
+            def={entry}
+            record={record}
+            records={records}
+            selectedIds={selectedIds}
+            hideTrigger
+            modalOpen={openModalKey === key}
+            onModalOpenChange={(open) =>
+              setOpenModalKey(open ? key : null)
+            }
+          />
+        );
+      })}
+    </>
   );
 }
 

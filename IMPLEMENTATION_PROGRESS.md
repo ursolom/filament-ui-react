@@ -43,9 +43,51 @@ Frontend-only React 19 + TypeScript + Tailwind CSS 4. Tokens only (zero hard-cod
 
 ---
 
+## Phase 7 — QA / Visual Audit (gate report)
+
+- **Tests:** Vitest + React Testing Library added (`bun run test`):
+  **37 tests, 6 files, all passing** — store CRUD/persistence recovery (9),
+  Button/Action modal lifecycle/GlobalSearch keyboard (8), DataTable
+  search/sort/filter/selection/empty (6), forms validation/ColorPicker/
+  Slider vertical/DateTimePicker hour (6), Demo smoke login/list/dashboard/
+  create-validation (4), simulated latency (4). State smoke still ALL PASS.
+- **Code-splitting:** route-level lazy gallery pages + lazy Demo root +
+  lazy heavy editors (TipTap/EasyMDE/FilePond/noUiSlider via
+  `components/forms/lazyEditors.tsx`, upstream CSS lazy with fields).
+  Initial JS **3,011 kB (gzip 758) -> 229 kB (gzip 72)**; initial CSS
+  528 -> 495 kB (gzip 58 -> 52). Editor chunks: RichEditor 499 kB,
+  MarkdownEditor 350 kB, FileUpload 157 kB, Slider 31 kB (on demand).
+- **Simulated latency (user request):** `src/demo/latency.ts`, central
+  `SIMULATED_LATENCY_MS` default **100 ms** (env
+  `VITE_SIMULATED_LATENCY_MS`, runtime `setSimulatedLatencyMs`). Demo
+  resource tables (skeleton), relation managers, and dashboards (widget
+  LoadingSection placeholders) show loading briefly, then data arrives.
+  Mutations instant/persisting; gallery unaffected; tests set 0.
+- **Defects fixed:** auth guard (logged-out deep link -> login + returnTo,
+  admin + app), missing-record redirect to list with notification,
+  unknown `/app/*` in-shell 404, factory-reset UI in user menu,
+  per-route `document.title`, unused template deps removed
+  (@google/genai, express, dotenv, tsx, lucide-react, @types/express).
+- **Audits:** cursor grep — no global pointer rule; 33 scoped
+  `cursor:pointer` rules + tailwind classes, default 9, move, text,
+  not-allowed, wait, grab per contract. Hex outside tokens only as
+  RichEditor text-color content palette + seed/gallery data values.
+  Reduced-motion global rule verified (tokens.css). Route smoke:
+  24 gallery/admin/app routes HTTP 200 on preview build.
+- **Checklists (07-quality-assurance, 250 items):** static evidence
+  mapping 144 evidenced-pass / 106 fail-or-unknown before Phase 7 fixes;
+  remaining unknowns are browser/screen-reader/axe/screenshot items —
+  see `docs/visual-audit/00-visual-audit-overview.md` (89 parity rows:
+  70 PASS source-measured, 15 OPEN, 4 FAIL: brand logo, Chart.js x2,
+  responsive screenshot set). **Gate NOT claimed 100%** until
+  browser-measured rows land.
+- README rewritten (routes/scripts/latency/docs).
+
 ## Next Categories & Phases (In Order)
 
-1. **Phase 7 — QA / Visual Audit**
+1. **Pixel-perfect browser re-capture** — browser findings batch fixed
+   (see docs/visual-audit overview fix-loop outcome); rows flip to
+   PASS (browser) only after parent re-shoots official vs ours.
 
 ---
 
@@ -86,6 +128,6 @@ Frontend-only React 19 + TypeScript + Tailwind CSS 4. Tokens only (zero hard-cod
 | Widgets | `WIDGET-004`–`012` Charts | Chart.js version/defaults UNVERIFIED (ticks, tension, cutout, legend, palette order, bubble r units); client-side SVG with same data shape; dashboard/stats grid column defaults; Account/FilamentInfo blade layout + copy |
 | Navigation | `NAV-001`–`009` | Item/group/topbar exact CSS metrics, collapse persistence key, search panel metrics/limit/debounce/copy, avatar URL generation, breadcrumb trail construction, mobile breakpoint; GlobalSearch modal shell vs anchored dropdown |
 | Panels | `PANEL-001`–`013` | Page-header exact CSS (UNVERIFIED §5 all specs), SimpleLayout metrics, 403 composition, unsaved-changes copy, render-hook names, auth copy/cooldown, MFA step order, create redirect default, importer mapping UI |
-| QA | All implemented batches | Static checks only (`vite build`, `tsc --noEmit`, regex audits); no headless browser visual/pointer/drag verification yet |
+| QA | All implemented batches | Phase 7: 37 vitest tests + route smoke + audits; browser pixel measurement still pending (docs/visual-audit) |
 | Layout | Phase 4 shell | Exact `PanelsRenderHook` names (slot keys descriptive), sidebar-collapse/direction persistence keys, tenant-menu placement, brand logo SVGs (text mark used), seeded user/team names + nav badge counts (Phase 6), app auth routes render placeholder in shell until Phase 6 (SimpleLayout ready), sidebar group-collapse key differs from spec |
 | State | Phase 5 store | Money minor-vs-major units, product dimension/shipping vocabularies, tag shape, builder block types, notification `data` shape, PaymentProvider full list, media shape, order-total/project-progress formulas; pre-existing persistence outside state (theme key, Section collapse, nav group collapse) + store `preferences.theme` duplication to reconcile in Phase 6; cross-tab/pagehide flush exposed as API, shell wiring Phase 6 |

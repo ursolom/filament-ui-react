@@ -52,6 +52,7 @@
  * before forms.css in index.css, mirroring Filament's cascade.
  */
 
+import './filepond-upstream.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import * as FilePond from 'filepond';
 import FilePondPluginFileValidateSize from 'filepond-plugin-file-validate-size';

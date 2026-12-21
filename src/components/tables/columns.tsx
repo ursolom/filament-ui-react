@@ -214,7 +214,7 @@ function Descriptions<Row>({
 
 function formatSince(date: Date): string {
   const seconds = Math.round((date.getTime() - Date.now()) / 1000);
-  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
   const abs = Math.abs(seconds);
   if (abs < 60) return rtf.format(seconds, 'second');
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), 'minute');
@@ -235,18 +235,19 @@ function formatItem<Row>(column: ColumnDef<Row>, item: unknown): string {
   }
   let text: string;
   if (column.money && typeof item === 'number') {
-    text = new Intl.NumberFormat(undefined, {
+    // en-US so USD renders "$", not locale-dependent "US$".
+    text = new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: column.money,
     }).format(item);
   } else if (column.numeric && typeof item === 'number') {
-    text = new Intl.NumberFormat(undefined).format(item);
+    text = new Intl.NumberFormat('en-US').format(item);
   } else if ((column.date || column.dateTime || column.since) && item instanceof Date) {
     text = column.since
       ? formatSince(item)
       : column.dateTime
-        ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(item)
-        : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(item);
+        ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(item)
+        : new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(item);
   } else if (
     (column.date || column.dateTime || column.since) &&
     (typeof item === 'string' || typeof item === 'number')
@@ -609,6 +610,43 @@ const RING_CLASSES: Record<number, string> = {
   8: 'ring-8',
 };
 
+/**
+ * One table image with a broken-source fallback: seeded/demo paths may
+ * not exist, and a broken <img> renders an alt-text box. On error (or
+ * while alt would show) swap in a neutral photo tile at the same size.
+ */
+function TableImage({
+  src,
+  className,
+  style,
+}: {
+  src: string;
+  className: string;
+  style?: CSSProperties;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <span
+        aria-hidden="true"
+        className={`${className} fi-ta-image-fallback inline-flex shrink-0 items-center justify-center bg-gray-100 text-gray-400 dark:bg-white/5 dark:text-gray-500`}
+        style={style}
+      >
+        <Icon name="o-photo" size="md" />
+      </span>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt=""
+      className={className}
+      style={style}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 function ImageCell<Row>({ column, ctx }: { column: ColumnDef<Row>; ctx: ColumnContext<Row> }) {
   const urls = toItems(resolveValue(column, ctx)).filter(
     (item): item is string => typeof item === 'string' && item.length > 0,
@@ -641,11 +679,9 @@ function ImageCell<Row>({ column, ctx }: { column: ColumnDef<Row>; ctx: ColumnCo
       className={`fi-ta-image flex items-center ${column.stacked ? '' : 'gap-1.5'} ${column.wrap && !column.stacked ? 'flex-wrap' : ''} ${ALIGN_JUSTIFY[alignment]}`.trim()}
     >
       {visible.map((src, index) => (
-        <img
+        <TableImage
           key={index}
           src={src}
-          // TODO-VERIFY alt() contract field; label used as accessible name.
-          alt={columnLabel(column)}
           className={`${column.imageSize ? '' : 'size-10'} max-w-none object-cover object-center ${shape} ${ringClass}`.trim()}
           style={{ ...sizeStyle, ...overlapStyle(index) }}
         />

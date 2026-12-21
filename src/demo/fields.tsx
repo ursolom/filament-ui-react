@@ -649,7 +649,44 @@ export interface FormRendererProps {
 }
 
 export function FormRenderer({ schema, data, errors, ctx, operation, onChange }: FormRendererProps) {
-  const renderSections = (indexes: number[]): ReactNode => (
+  const renderSection = (index: number): ReactNode => {
+    const section = schema.sections[index];
+    if (!section) return null;
+    return (
+      <SectionRenderer
+        key={index}
+        section={section}
+        data={data}
+        errors={errors}
+        ctx={ctx}
+        operation={operation}
+        onChange={onChange}
+      />
+    );
+  };
+  const renderSections = (indexes: number[]): ReactNode => {
+    // Rail pattern: 3-column schema mixing span-2 main sections with
+    // span-1 rail sections (official product form: main 800 + rail
+    // 384, gap 24, top-aligned). Grid auto-placement strands the
+    // rail under the main column, so partition into two stacked
+    // columns, preserving order within each.
+    const spans = indexes.map((i) => schema.sections[i]?.span);
+    if (
+      (schema.columns ?? 1) === 3 &&
+      spans.includes(2) &&
+      spans.includes(1) &&
+      !spans.includes('full')
+    ) {
+      const main = indexes.filter((i) => schema.sections[i]?.span !== 1);
+      const rail = indexes.filter((i) => schema.sections[i]?.span === 1);
+      return (
+        <div className="fi-demo-form-rail">
+          <div className="fi-demo-form-column">{main.map(renderSection)}</div>
+          <div className="fi-demo-form-column">{rail.map(renderSection)}</div>
+        </div>
+      );
+    }
+    return (
     <div
       className="fi-demo-form-grid fi-demo-form-outer"
       style={{ ['--fi-demo-cols' as string]: schema.columns ?? 1 }}
@@ -681,7 +718,8 @@ export function FormRenderer({ schema, data, errors, ctx, operation, onChange }:
         );
       })}
     </div>
-  );
+    );
+  };
 
   if (schema.tabs?.length) {
     return (

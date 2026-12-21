@@ -26,7 +26,10 @@ import {
 } from './types';
 
 /** TODO-VERIFY storage key (NAV-003 §7: persisted per group — verify key). */
-const GROUP_COLLAPSED_STORAGE_PREFIX = 'filament:nav-group-collapsed:';
+// v2: earlier builds persisted collapsed groups that then read as
+// "collapsed by default" (with ~92px header spacing). Versioning the
+// key resets everyone to the official expanded-by-default once.
+const GROUP_COLLAPSED_STORAGE_PREFIX = 'filament:nav-group-collapsed:v2:';
 
 function readStoredCollapsed(id: string): boolean | undefined {
   try {
@@ -52,6 +55,8 @@ function storeCollapsed(id: string, collapsed: boolean): void {
 
 export interface SidebarNavigationGroupProps extends NavigationGroupDef {
   currentUrl?: string;
+  /** Longest-match active href from Sidebar (single active item). */
+  activeHref?: string;
   sidebarCollapsed?: boolean;
   /** Controlled collapsed state; omit for internal + persisted state. */
   collapsed?: boolean;
@@ -64,6 +69,7 @@ export interface SidebarNavigationGroupProps extends NavigationGroupDef {
 export function SidebarNavigationGroup(props: SidebarNavigationGroupProps) {
   const {
     currentUrl,
+    activeHref,
     sidebarCollapsed = false,
     collapsed: controlledCollapsed,
     onCollapsedChange,
@@ -155,6 +161,7 @@ export function SidebarNavigationGroup(props: SidebarNavigationGroupProps) {
               key={item.id ?? `${item.label}-${item.href ?? ''}`}
               {...item}
               currentUrl={currentUrl}
+              activeHref={activeHref}
               sidebarCollapsed={sidebarCollapsed}
               onNavigate={onNavigate}
             />

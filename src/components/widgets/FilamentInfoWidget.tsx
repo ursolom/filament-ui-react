@@ -13,7 +13,7 @@
  */
 
 import type { ReactNode } from 'react';
-import { Button } from '../primitives/Button';
+import { Icon } from '../primitives/Icon';
 import { Section } from '../primitives/Section';
 import { Widget } from './Widget';
 import { FILAMENT_INFO_WIDGET_SORT, type WidgetProps } from './types';
@@ -56,17 +56,16 @@ export function FilamentInfoWidget({
           </div>
           <div className="fi-wi-filament-info-actions">
             {links.map((link, i) => (
-              <Button
+              <a
                 key={i}
-                color="gray"
-                outlined
-                size="sm"
-                icon={link.icon}
+                className="fi-wi-filament-info-link"
                 href={link.href}
                 target="_blank"
+                rel="noopener noreferrer"
               >
+                {link.icon ? <Icon name={`o-${link.icon}`} size="sm" /> : null}
                 {link.label}
-              </Button>
+              </a>
             ))}
           </div>
         </div>

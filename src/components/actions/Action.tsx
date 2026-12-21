@@ -27,6 +27,8 @@ import {
 import { useNotifications } from '../notifications';
 import {
   isActionVisible,
+  resolveActionIcon,
+  resolveActionLabel,
   resolveFlag,
   type ActionDef,
   type ActionFormErrors,
@@ -63,6 +65,15 @@ export interface ActionRendererProps<Row = unknown> {
   arguments?: Record<string, unknown>;
   /** Force grouped (dropdown item) rendering inside ActionGroup. */
   grouped?: boolean;
+  /**
+   * Render only the modal host, no trigger. ActionGroup uses this to
+   * keep modal actions mounted outside the dropdown panel — otherwise
+   * closing the dropdown unmounts the panel and the modal with it.
+   */
+  hideTrigger?: boolean;
+  /** Controlled modal open state (with hideTrigger, driven by host). */
+  modalOpen?: boolean;
+  onModalOpenChange?: (open: boolean) => void;
   className?: string;
 }
 
@@ -73,10 +84,21 @@ export function ActionRenderer<Row = unknown>({
   selectedIds,
   arguments: actionArguments,
   grouped = false,
+  hideTrigger = false,
+  modalOpen: controlledModalOpen,
+  onModalOpenChange,
   className = '',
 }: ActionRendererProps<Row>) {
   const notifications = useOptionalNotifications();
-  const [modalOpen, setModalOpen] = useState(false);
+  const [uncontrolledModalOpen, setUncontrolledModalOpen] = useState(false);
+  const modalOpen = controlledModalOpen ?? uncontrolledModalOpen;
+  const setModalOpen = useCallback(
+    (open: boolean) => {
+      if (controlledModalOpen === undefined) setUncontrolledModalOpen(open);
+      onModalOpenChange?.(open);
+    },
+    [controlledModalOpen, onModalOpenChange]
+  );
   const [data, setDataState] = useState<ActionFormValues>({});
   const [errors, setErrors] = useState<ActionFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -169,6 +191,21 @@ export function ActionRenderer<Row = unknown>({
     }
   }, [def, disabled, processing, needsModal, record, run]);
 
+  // Externally opened modal (hideTrigger host): fill like activate().
+  const wasModalOpen = useRef(false);
+  useEffect(() => {
+    if (modalOpen && !wasModalOpen.current) {
+      const filled =
+        typeof def.fillForm === 'function'
+          ? def.fillForm(record)
+          : (def.fillForm ?? {});
+      setDataState(filled);
+      setErrors({});
+    }
+    wasModalOpen.current = modalOpen;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modalOpen]);
+
   useEffect(() => {
     if (!def.keyBinding) return;
     const binding = def.keyBinding;
@@ -186,9 +223,10 @@ export function ActionRenderer<Row = unknown>({
 
   const href =
     typeof def.href === 'function' ? def.href(record) : def.href;
+  const label = resolveActionLabel(def, record);
   const icon = grouped
-    ? (def.groupedIcon ?? def.icon)
-    : (def.tableIcon ?? def.icon);
+    ? (def.groupedIcon ?? resolveActionIcon(def, record))
+    : (def.tableIcon ?? resolveActionIcon(def, record));
   const modal = def.modal ?? {};
   const submitLabel =
     modal.submitLabel ?? (def.requiresConfirmation ? 'Confirm' : 'Submit');
@@ -232,19 +270,19 @@ export function ActionRenderer<Row = unknown>({
             loading={processing}
             onClick={() => void activate()}
           >
-            {def.label}
+            {label}
           </DropdownListItem>
         );
       case 'icon-button':
         return (
           <IconButton
             icon={icon ?? 'o-bolt'}
-            label={def.label}
+            label={label}
             color={def.color ?? 'gray'}
             size={def.size ?? 'md'}
             disabled={disabled}
             loading={processing}
-            tooltip={def.tooltip ?? def.label}
+            tooltip={def.tooltip ?? label}
             badge={def.badge}
             href={href}
             target={def.openInNewTab ? '_blank' : undefined}
@@ -269,7 +307,7 @@ export function ActionRenderer<Row = unknown>({
             onClick={href ? undefined : () => void activate()}
             className={className}
           >
-            {def.label}
+            {label}
           </Link>
         );
       case 'badge':
@@ -289,7 +327,7 @@ export function ActionRenderer<Row = unknown>({
             onClick={href ? undefined : () => void activate()}
             className={className}
           >
-            {def.label}
+            {label}
           </Badge>
         );
       default:
@@ -309,7 +347,7 @@ export function ActionRenderer<Row = unknown>({
             onClick={href ? undefined : () => void activate()}
             className={className}
           >
-            {def.label}
+            {label}
           </Button>
         );
     }
@@ -317,9 +355,11 @@ export function ActionRenderer<Row = unknown>({
 
   return (
     <>
-      <span ref={triggerRef} className="fi-action-trigger contents">
-        {trigger}
-      </span>
+      {!hideTrigger && (
+        <span ref={triggerRef} className="fi-action-trigger contents">
+          {trigger}
+        </span>
+      )}
       {needsModal && (
         <Modal
           open={modalOpen}
@@ -334,7 +374,7 @@ export function ActionRenderer<Row = unknown>({
           stickyHeader={modal.stickyHeader}
           stickyFooter={modal.stickyFooter}
           closeButton={modal.closeButton}
-          heading={modal.heading ?? def.label}
+          heading={modal.heading ?? label}
           description={modalDescription}
           eyebrow={modal.eyebrow}
           icon={modalIcon}

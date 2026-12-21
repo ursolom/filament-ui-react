@@ -102,9 +102,13 @@ export function RecordFormPage<Row = unknown>({
     }
   };
 
+  // Official order, inline at the start: Create / Create & create
+  // another / Cancel (not sticky, not end-aligned/reversed).
   const footer = (
     <div className="fi-record-form-actions">
-      {footerActions}
+      <Button type="submit" loading={submitting} disabled={submitting}>
+        {submitLabel}
+      </Button>
       {createAnother && (
         <Button
           color="gray"
@@ -119,9 +123,7 @@ export function RecordFormPage<Row = unknown>({
           {cancelLabel}
         </Button>
       )}
-      <Button type="submit" loading={submitting} disabled={submitting}>
-        {submitLabel}
-      </Button>
+      {footerActions}
     </div>
   );
 

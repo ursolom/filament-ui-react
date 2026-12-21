@@ -69,16 +69,17 @@ export {
   type ColorPickerFormat,
   type ColorPickerProps,
 } from './ColorPicker';
-export { Slider, type SliderPipsConfig, type SliderProps } from './Slider';
+export { Slider } from './lazyEditors';
+export type { SliderPipsConfig, SliderProps } from './Slider';
 export { TagsInput, type TagsInputProps } from './TagsInput';
 export { KeyValue, type KeyValueProps } from './KeyValue';
 export { OneTimeCodeInput, type OneTimeCodeInputProps } from './OneTimeCodeInput';
-export {
-  FileUpload,
-  type FileUploadAlignment,
-  type FileUploadPanelLayout,
-  type FileUploadProps,
-  type UploadedFileItem,
+export { FileUpload } from './lazyEditors';
+export type {
+  FileUploadAlignment,
+  FileUploadPanelLayout,
+  FileUploadProps,
+  UploadedFileItem,
 } from './FileUpload';
 export {
   MorphToSelect,
@@ -119,19 +120,19 @@ export {
   type CodeEditorLanguage,
   type CodeEditorProps,
 } from './CodeEditor';
-export {
-  MarkdownEditor,
-  type MarkdownEditorProps,
-  type MarkdownToolbarButton,
+export { MarkdownEditor } from './lazyEditors';
+export type {
+  MarkdownEditorProps,
+  MarkdownToolbarButton,
 } from './MarkdownEditor';
-export {
-  RichEditor,
-  type RichEditorCustomBlockDef,
-  type RichEditorProps,
-  type RichEditorTextColor,
-  type RichEditorToolbarButton,
-  type RichEditorToolbarButtonGroup,
-  type RichEditorToolbarItem,
+export { RichEditor } from './lazyEditors';
+export type {
+  RichEditorCustomBlockDef,
+  RichEditorProps,
+  RichEditorTextColor,
+  RichEditorToolbarButton,
+  RichEditorToolbarButtonGroup,
+  RichEditorToolbarItem,
 } from './RichEditor';
 export {
   ViewField,

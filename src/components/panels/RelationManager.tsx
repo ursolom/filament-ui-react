@@ -23,17 +23,19 @@
 import { useState, type ReactNode } from 'react';
 import {
   associateAction,
+  attachAction,
   createAction,
   deleteAction,
   detachAction,
   editAction,
   viewAction,
 } from '../actions/presets';
-import type {
-  ActionDef,
-  ActionGroupDef,
-  ActionFormContext,
-  ActionRunContext,
+import {
+  isActionGroup,
+  type ActionDef,
+  type ActionGroupDef,
+  type ActionFormContext,
+  type ActionRunContext,
 } from '../actions/types';
 import { LoadingSection } from '../primitives/LoadingSection';
 import { Tabs, TabsItem } from '../primitives/Tabs';
@@ -62,6 +64,9 @@ export interface RelationManagerProps<Row = Record<string, unknown>> {
   onDelete?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
   /** Associate (HasMany) — selectable records for the modal. */
   associateOptions?: { value: string; label: string }[];
+  /** 'Attach' for many-to-many managers, 'Associate' otherwise. */
+  associateLabel?: string;
+  detachLabel?: string;
   onAssociate?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
   onDetach?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
   canCreate?: boolean;
@@ -90,6 +95,8 @@ export function RelationManager<Row = Record<string, unknown>>({
   onEdit,
   onDelete,
   associateOptions,
+  associateLabel,
+  detachLabel,
   onAssociate,
   onDetach,
   canCreate = true,
@@ -112,11 +119,20 @@ export function RelationManager<Row = Record<string, unknown>>({
       : []),
     ...(associateOptions || onAssociate
       ? [
-          associateAction<Row>({
-            modelLabel,
-            options: associateOptions,
-            onRun: onAssociate,
-          }),
+          associateLabel === 'Attach'
+            ? attachAction<Row>({
+                modelLabel,
+                options: associateOptions,
+                onRun: onAssociate,
+              })
+            : associateAction<Row>({
+                modelLabel,
+                options: associateOptions,
+                onRun: onAssociate,
+                overrides: associateLabel
+                  ? { label: associateLabel }
+                  : undefined,
+              }),
         ]
       : []),
     ...(table.headerActions ?? []),
@@ -137,13 +153,25 @@ export function RelationManager<Row = Record<string, unknown>>({
         ]
       : []),
     ...(onDetach
-      ? [detachAction<Row>({ modelLabel, onRun: onDetach })]
+      ? [
+          detachAction<Row>({
+            modelLabel,
+            onRun: onDetach,
+            overrides: detachLabel ? { label: detachLabel } : undefined,
+          }),
+        ]
       : []),
     ...(canDelete
       ? [deleteAction<Row>({ modelLabel, onRun: onDelete })]
       : []),
     ...(table.recordActions ?? []),
-  ];
+  ].filter(
+    (entry, index, all) =>
+      isActionGroup(entry) ||
+      all.findIndex(
+        (other) => !isActionGroup(other) && other.name === entry.name
+      ) === index
+  );
 
   return (
     <div className="fi-relation-manager">

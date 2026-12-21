@@ -80,6 +80,23 @@ export function Sidebar({
       buildNavigationGroups(items ?? [], groupOrder ?? [], groupDefs ?? [])
     ).filter((group) => resolveVisibility(group.visible)),
   );
+  // Single active item: the longest matching href wins, so a parent
+  // path (Welcome /admin, Shop Dashboard /admin/shop) does not stay
+  // active alongside the resource page under it.
+  const activeHref = (() => {
+    if (!currentUrl) return undefined;
+    const current = currentUrl.split(/[?#]/)[0].replace(/\/$/, '') || '/';
+    let best: string | undefined;
+    const visit = (item: NavigationItemDef) => {
+      const href = item.href?.split(/[?#]/)[0].replace(/\/$/, '');
+      if (href && (current === href || current.startsWith(`${href}/`))) {
+        if (!best || href.length > best.length) best = href;
+      }
+      item.childItems?.forEach(visit);
+    };
+    resolvedGroups.forEach((group) => group.items.forEach(visit));
+    return best;
+  })();
   const showToggle = collapsibleOnDesktop ?? Boolean(onCollapsedChange);
   const isOffCanvas = mobileOpen !== undefined;
 
@@ -145,6 +162,7 @@ export function Sidebar({
               key={group.id ?? group.label ?? 'default'}
               {...group}
               currentUrl={currentUrl}
+              activeHref={activeHref}
               sidebarCollapsed={collapsed}
               onNavigate={onNavigate}
             />

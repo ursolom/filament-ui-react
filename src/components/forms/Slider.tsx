@@ -35,6 +35,7 @@
  * before forms.css in index.css, mirroring Filament's cascade.
  */
 
+import './nouislider-upstream.css';
 import { useEffect, useId, useRef } from 'react';
 import noUiSlider, {
   PipsMode,

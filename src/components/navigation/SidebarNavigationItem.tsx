@@ -32,6 +32,8 @@ import {
 export interface SidebarNavigationItemProps extends NavigationItemDef {
   /** Router location for active detection (NAV-001 §10). */
   currentUrl?: string;
+  /** Longest-match active href; when set, only that item is active. */
+  activeHref?: string;
   /** Icon-only rendering inside a collapsed sidebar (NAV-002 §7). */
   sidebarCollapsed?: boolean;
   /** Nesting depth; children render indented (NAV-002 §4). */
@@ -43,6 +45,7 @@ export interface SidebarNavigationItemProps extends NavigationItemDef {
 export function SidebarNavigationItem(props: SidebarNavigationItemProps) {
   const {
     currentUrl,
+    activeHref,
     sidebarCollapsed = false,
     depth = 0,
     onNavigate,
@@ -53,7 +56,13 @@ export function SidebarNavigationItem(props: SidebarNavigationItemProps) {
     (item.childItems ?? []).filter((child) => resolveVisibility(child.visible)),
   );
   const hasChildren = children.length > 0;
-  const active = isNavigationItemActive(item, currentUrl);
+  const active =
+    item.active !== undefined
+      ? isNavigationItemActive(item, currentUrl)
+      : activeHref !== undefined
+        ? (item.href?.split(/[?#]/)[0].replace(/\/$/, '') ?? '') ===
+          activeHref
+        : isNavigationItemActive(item, currentUrl);
   const activeChild = hasActiveChildItem(item, currentUrl);
   const badge = resolveBadge(item.badge, item.badgeColor);
   const icon = active && item.activeIcon ? item.activeIcon : item.icon;
@@ -211,6 +220,7 @@ export function SidebarNavigationItem(props: SidebarNavigationItemProps) {
               key={child.id ?? `${child.label}-${child.href ?? ''}`}
               {...child}
               currentUrl={currentUrl}
+              activeHref={activeHref}
               sidebarCollapsed={sidebarCollapsed}
               depth={depth + 1}
               onNavigate={onNavigate}

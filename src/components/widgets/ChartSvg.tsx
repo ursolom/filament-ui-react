@@ -84,7 +84,16 @@ function ticks(min: number, max: number, count = 5): number[] {
 }
 
 function formatTick(value: number): string {
+  const abs = Math.abs(value);
+  if (abs >= 1000) {
+    const compact = value / 1000;
+    return `${Number.isInteger(compact) ? compact : compact.toFixed(1)}k`;
+  }
   return Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100);
+}
+
+function truncateLabel(label: string, maxChars: number): string {
+  return label.length > maxChars ? `${label.slice(0, Math.max(1, maxChars - 1))}…` : label;
 }
 
 function polar(cx: number, cy: number, r: number, angleDeg: number): [number, number] {
@@ -182,7 +191,15 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
 
   /* ---------------- cartesian (line/bar/scatter/bubble) ---------------- */
   function renderCartesian(): ReactNode {
-    const margin = { top: 8, right: 12, bottom: 28, left: 44 };
+    const longestLabel = Math.max(0, ...labels.map((l) => l.length));
+    const margin = {
+      top: 8,
+      right: 12,
+      bottom: 28,
+      // Horizontal bars carry category names on the left axis; reserve
+      // room for them (truncated) instead of clipping at a fixed 44px.
+      left: horizontal ? Math.min(176, Math.max(72, longestLabel * 6.5 + 16)) : 44,
+    };
     const plotW = Math.max(10, size.width - margin.left - margin.right);
     const plotH = Math.max(10, size.height - margin.top - margin.bottom);
     const isXY = type === 'scatter' || type === 'bubble';
@@ -202,16 +219,19 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
     const xHi = isXY ? xTicks[xTicks.length - 1] : Math.max(1, labels.length - 1);
 
     const scaleX = (v: number) => margin.left + ((v - xLo) / (xHi - xLo || 1)) * plotW;
+    // Horizontal bars: the value axis runs along X over the tick domain.
+    const scaleValueX = (v: number) =>
+      margin.left + ((v - yLo) / (yHi - yLo || 1)) * plotW;
     const scaleY = (v: number) => margin.top + (1 - (v - yLo) / (yHi - yLo || 1)) * plotH;
     const categoryX = (i: number, count: number) =>
       margin.left + (count <= 1 ? plotW / 2 : (i / (count - 1)) * plotW);
     const categoryY = (i: number, count: number) =>
-      margin.top + (count <= 1 ? plotH / 2 : (i / (count - 1)) * plotH);
+      margin.top + ((i + 0.5) / Math.max(1, count)) * plotH;
 
     const grid: ReactNode[] = [];
     if (horizontal) {
       for (const t of yTicks) {
-        const x = scaleX(t);
+        const x = scaleValueX(t);
         grid.push(
           <g key={`gx-${t}`}>
             <line className="fi-wi-chart-grid" x1={x} y1={margin.top} x2={x} y2={margin.top + plotH} />
@@ -224,7 +244,7 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
       labels.forEach((label, i) => {
         grid.push(
           <text key={`ly-${i}`} className="fi-wi-chart-tick" x={margin.left - 8} y={categoryY(i, labels.length) + 4} textAnchor="end">
-            {label}
+            {truncateLabel(label, Math.floor((margin.left - 12) / 6.5))}
           </text>,
         );
       });
@@ -249,7 +269,9 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
           );
         }
       } else {
+        const labelStep = Math.max(1, Math.ceil(labels.length / Math.max(1, Math.floor(plotW / 56))));
         labels.forEach((label, i) => {
+          if (i % labelStep !== 0 && i !== labels.length - 1) return;
           const x = type === 'bar'
             ? margin.left + ((i + 0.5) / Math.max(1, labels.length)) * plotW
             : categoryX(i, labels.length);
@@ -278,7 +300,11 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
                 points={`${pts[0]?.[0] ?? margin.left},${baseline} ${line} ${pts[pts.length - 1]?.[0] ?? margin.left},${baseline}`}
               />
             ) : null}
-            <polyline className="fi-wi-chart-line" points={line} />
+            <polyline
+              className="fi-wi-chart-line"
+              points={line}
+              strokeDasharray={dataset.borderDash?.join(' ')}
+            />
             {pts.map(([x, y], i) => (
               <circle
                 key={i}
@@ -305,22 +331,27 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
               // TODO-VERIFY Chart.js category/bar percentage defaults.
               const barSize = (band * 0.8) / groupCount;
               const offset = band * 0.1 + groupIndex * barSize;
-              const zero = horizontal ? scaleX(Math.max(yLo, Math.min(0, yHi))) : scaleY(Math.max(yLo, Math.min(0, yHi)));
+              const zero = horizontal ? scaleValueX(Math.max(yLo, Math.min(0, yHi))) : scaleY(Math.max(yLo, Math.min(0, yHi)));
               const handlers = pointHandlers(index, i, 0, 0, labels[i], [
                 `${dataset.label ? `${dataset.label}: ` : ''}${formatTick(v)}`,
               ], 'fi-wi-chart-bar');
+              const barStyle = Array.isArray(dataset.color)
+                ? chartColorVars(sliceColor(dataset, i))
+                : undefined;
               if (horizontal) {
-                const x = Math.min(zero, scaleX(v));
+                const x = Math.min(zero, scaleValueX(v));
                 const y = margin.top + i * band + offset;
+                const width = Math.max(0, Math.abs(scaleValueX(v) - zero));
                 return (
                   <rect
                     key={i}
-                                        x={x}
+                    style={barStyle}
+                    x={x}
                     y={y}
-                    width={Math.max(0, Math.abs(scaleX(v) - zero))}
+                    width={width}
                     height={barSize}
                     {...handlers}
-                    onMouseEnter={() => showTooltip(x + Math.abs(scaleX(v) - zero) / 2, y, labels[i], [`${dataset.label ? `${dataset.label}: ` : ''}${formatTick(v)}`])}
+                    onMouseEnter={() => showTooltip(x + width / 2, y, labels[i], [`${dataset.label ? `${dataset.label}: ` : ''}${formatTick(v)}`])}
                   />
                 );
               }
@@ -329,7 +360,8 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
               return (
                 <rect
                   key={i}
-                                    x={x}
+                  style={barStyle}
+                  x={x}
                   y={y}
                   width={barSize}
                   height={Math.max(0, Math.abs(scaleY(v) - zero))}
@@ -354,7 +386,7 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
                   key={i}
                                     cx={x}
                   cy={y}
-                  r={type === 'bubble' ? Math.max(2, p.r ?? 5) : 4}
+                  r={type === 'bubble' ? Math.max(2, p.r ?? 5) : 3}
                   {...pointHandlers(index, i, x, y, dataset.label, [
                     `(${formatTick(p.x)}, ${formatTick(p.y)})${type === 'bubble' && p.r != null ? ` r=${formatTick(p.r)}` : ''}`,
                   ], 'fi-wi-chart-bubble')}
@@ -486,7 +518,8 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
   const legendItems =
     options?.legend === false
       ? []
-      : isPieLike && data.datasets.length === 1
+      : (isPieLike || (type === 'bar' && Array.isArray(data.datasets[0]?.color))) &&
+          data.datasets.length === 1
         ? labels.map((label, i) => ({
             key: i,
             label,
@@ -510,9 +543,8 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
       return next;
     });
 
-  return (
-    <div className="fi-wi-chart-canvas">
-      {legendItems.length ? (
+  const legendNode = (
+    legendItems.length ? (
         <div className="fi-wi-chart-legend">
           {legendItems.map((item) => {
             const isHidden = item.toggleIndex != null && hidden.has(item.toggleIndex);
@@ -542,7 +574,12 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
             );
           })}
         </div>
-      ) : null}
+      ) : null
+  );
+
+  return (
+    <div className="fi-wi-chart-canvas">
+      {options?.legendPosition === 'top' ? legendNode : null}
       <div className="fi-wi-chart-plot" ref={frameRef}>
       <svg
         className="fi-wi-chart-svg"
@@ -566,6 +603,7 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
         </div>
       ) : null}
       </div>
+      {options?.legendPosition === 'top' ? null : legendNode}
     </div>
   );
 }

@@ -48,11 +48,15 @@ const MODES: { mode: ThemeMode; label: string; icon: string }[] = [
 export interface ThemeControlsProps {
   /** Icon-only rendering inside the collapsed 72px rail. */
   collapsed?: boolean;
+  /** RTL direction toggle; off by default (not in the official
+      user menu — profile / theme / sign out only). */
+  showDirectionToggle?: boolean;
   className?: string;
 }
 
 export function ThemeControls({
   collapsed = false,
+  showDirectionToggle = false,
   className = '',
 }: ThemeControlsProps) {
   const [mode, setMode] = useState<ThemeMode>(() =>
@@ -111,6 +115,7 @@ export function ThemeControls({
           </button>
         ))}
       </div>
+      {showDirectionToggle && (
       <button
         type="button"
         className={`fi-layout-theme-btn fi-layout-direction-btn${direction === 'rtl' ? ' fi-active' : ''}`}
@@ -124,6 +129,7 @@ export function ThemeControls({
         <Icon name="o-language" size="md" />
         {!collapsed && <span>RTL</span>}
       </button>
+      )}
     </div>
   );
 }

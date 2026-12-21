@@ -56,7 +56,7 @@ export function createAction<Row = unknown>(
   return base(options, {
     name: 'create',
     label: `New ${model.toLowerCase()}`,
-    icon: 'o-plus',
+    // Official CreateAction header button has no icon.
     groupedIcon: 'o-plus',
     modal: {
       heading: `Create ${model}`,

@@ -70,6 +70,7 @@ import {
   type RelationManagerDef,
   type ResourceDef,
 } from './types';
+import { useSimulatedLoading } from './latency';
 
 /* ------------------------------------------------------------------ */
 /* Action conversion                                                   */
@@ -82,11 +83,19 @@ function toActionDef(
 ): ActionDef<DemoRecord> {
   const labelOf = (record?: DemoRecord) =>
     typeof def.label === 'function' ? def.label(record, ctx) : def.label;
+  const iconOf =
+    typeof def.icon === 'function' ? def.icon : undefined;
   return {
     name: def.name,
-    label: labelOf(undefined),
-    icon:
-      typeof def.icon === 'function' ? def.icon(undefined, ctx) : def.icon,
+    // Per-record label/icon (Hide/Show, eye/eye-slash): pass the
+    // callback through instead of evaluating once with no record.
+    label:
+      typeof def.label === 'function'
+        ? (record?: DemoRecord) => labelOf(record)
+        : def.label,
+    icon: iconOf
+      ? (record?: DemoRecord) => iconOf(record, ctx)
+      : (def.icon as string | undefined),
     color: def.color,
     variant: def.variant,
     outlined: def.outlined,
@@ -270,6 +279,55 @@ function defaultBulkActions(
   ];
 }
 
+/**
+ * Dedupe actions by name, first occurrence wins. Custom record/bulk
+ * lists in the resource defs already spell out Edit/Delete where the
+ * official table has them (and omit Delete where it does not), so a
+ * custom list containing any of view/edit/delete is the complete
+ * list — appending the engine defaults would duplicate Edit/Delete
+ * or invent a Delete the official table does not have. Lists with
+ * only custom actions (e.g. Blog toggle) still get the defaults.
+ */
+function dedupeActions(
+  actions: ActionDef<DemoRecord>[]
+): ActionDef<DemoRecord>[] {
+  const seen = new Set<string>();
+  return actions.filter((action) => {
+    // Bulk delete preset is named deleteBulk; defs name it delete.
+    const key = action.name === 'deleteBulk' ? 'delete' : action.name;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function mergeRecordActions(
+  custom: ActionDef<DemoRecord>[],
+  defaults: ActionDef<DemoRecord>[]
+): ActionDef<DemoRecord>[] {
+  const complete = custom.some((a) =>
+    ['view', 'edit', 'delete'].includes(a.name)
+  );
+  return dedupeActions(complete ? custom : [...custom, ...defaults]);
+}
+
+function mergeBulkActions(
+  custom: ActionDef<DemoRecord>[],
+  defaults: ActionDef<DemoRecord>[]
+): ActionDef<DemoRecord>[] {
+  const complete = custom.some((a) =>
+    ['delete', 'deleteBulk'].includes(a.name)
+  );
+  return dedupeActions(complete ? custom : [...custom, ...defaults]);
+}
+
+/** Addresses -> Address, Categories -> Category, Payments -> Payment. */
+function singularize(title: string): string {
+  if (/ies$/i.test(title)) return title.replace(/ies$/i, 'y');
+  if (/(sses|shes|ches|xes|zes)$/i.test(title)) return title.slice(0, -2);
+  return title.replace(/s$/i, '');
+}
+
 /* ------------------------------------------------------------------ */
 /* Import / export (client-side CSV; queued jobs are caller contract)  */
 /* ------------------------------------------------------------------ */
@@ -398,9 +456,9 @@ function EntryRenderer({
     : entry.money
       ? formatMoney(raw, entry.money)
       : entry.date && raw
-        ? new Date(String(raw)).toLocaleDateString('en-US')
+        ? new Date(String(raw)).toLocaleDateString('en-US', { dateStyle: 'medium' })
         : entry.dateTime && raw
-          ? new Date(String(raw)).toLocaleString('en-US')
+          ? new Date(String(raw)).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
           : raw;
   const color =
     typeof entry.color === 'function' ? entry.color(raw, record) : entry.color;
@@ -572,6 +630,9 @@ function RelationManagerNode({
   parent: DemoRecord;
   ctx: DemoCtx;
 }) {
+  const tableLoading = useSimulatedLoading(
+    `relation:${manager.relationship}:${parent.id}`,
+  );
   const rows = manager.rows(ctx, parent);
   const formFields = manager.form ? allFields(manager.form) : [];
   const modalForm = manager.form
@@ -592,8 +653,7 @@ function RelationManagerNode({
       relationship={manager.relationship}
       title={manager.title}
       icon={manager.icon}
-      badge={rows.length}
-      modelLabel={manager.title.replace(/s$/, '')}
+      modelLabel={singularize(manager.title)}
       modelLabelPlural={manager.title}
       form={readOnly ? undefined : modalForm}
       infolist={
@@ -660,6 +720,8 @@ function RelationManagerNode({
         }
         ctx.store.remove(manager.collection, record.id);
       }}
+      associateLabel={manager.associate?.label}
+      detachLabel={manager.detach?.label}
       associateOptions={
         manager.associate ? manager.associate.options(ctx, parent) : undefined
       }
@@ -685,17 +747,18 @@ function RelationManagerNode({
       canView={manager.canView ?? Boolean(manager.infolist)}
       canDelete={!readOnly && manager.canDelete !== false ? true : manager.canDelete === false}
       table={{
-        records: rows,
+        isLoading: tableLoading,
+        records: tableLoading ? [] : rows,
         columns: manager.columns(ctx, parent),
         filters: manager.filters?.(ctx, parent),
         defaultSort: manager.defaultSort,
         headerActions: (manager.headerActions ?? []).map((a) =>
           toActionDef(a, ctx),
         ),
-        recordActions: (manager.recordActions ?? []).map((a) =>
-          toActionDef(a, ctx),
+        recordActions: dedupeActions(
+          (manager.recordActions ?? []).map((a) => toActionDef(a, ctx))
         ),
-        bulkActions: [
+        bulkActions: dedupeActions([
           ...(manager.bulkActions ?? []).map((a) =>
             toActionDef(a, ctx, { bulk: true }),
           ),
@@ -712,7 +775,7 @@ function RelationManagerNode({
                       },
                     }),
               ]),
-        ],
+        ]),
         onRecordUpdate: (record, column, value) => {
           ctx.store.update(manager.collection, record.id, {
             [column]: value,
@@ -739,7 +802,6 @@ export function RelationManagersNode({
         id: manager.relationship,
         title: manager.title,
         icon: manager.icon,
-        badge: manager.rows(ctx, parent).length,
         isLazy: true,
         content: () => (
           <RelationManagerNode manager={manager} parent={parent} ctx={ctx} />
@@ -805,6 +867,8 @@ export function ResourceListPage({
 }) {
   const base = resourceBasePath(def);
   const [activeTab, setActiveTab] = useState(def.tabs?.[0]?.id);
+  // Simulated backend latency (~100ms): table skeleton on arrival.
+  const tableLoading = useSimulatedLoading(`${def.collection}:${activeTab ?? ''}`);
   const [query, setQuery] = useState<TableQueryState | null>(null);
 
   const records = useMemo(() => {
@@ -847,7 +911,6 @@ export function ResourceListPage({
           {
             name: 'create',
             label: `New ${def.modelLabel.toLowerCase()}`,
-            icon: 'o-plus' as const,
             href: `${base}/create`,
           } satisfies ActionDef<DemoRecord>,
         ]),
@@ -855,16 +918,23 @@ export function ResourceListPage({
 
   const recordActions: ActionDef<DemoRecord>[] =
     def.recordActions === 'default' || !def.recordActions
-      ? defaultRecordActions(def, ctx)
-      : [...def.recordActions.map((a) => toActionDef(a, ctx)), ...defaultRecordActions(def, ctx)];
+      ? dedupeActions(defaultRecordActions(def, ctx))
+      : mergeRecordActions(
+          def.recordActions.map((a) => toActionDef(a, ctx)),
+          defaultRecordActions(def, ctx)
+        );
 
   const bulkActions: ActionDef<DemoRecord>[] =
     def.bulkActions === 'default' || !def.bulkActions
-      ? defaultBulkActions(def, ctx)
-      : [...def.bulkActions.map((a) => toActionDef(a, ctx, { bulk: true })), ...defaultBulkActions(def, ctx)];
+      ? dedupeActions(defaultBulkActions(def, ctx))
+      : mergeBulkActions(
+          def.bulkActions.map((a) => toActionDef(a, ctx, { bulk: true })),
+          defaultBulkActions(def, ctx)
+        );
 
   const tableProps = {
-    records,
+    isLoading: tableLoading,
+    records: tableLoading ? [] : records,
     columns: def.columns(ctx),
     filters,
     filtersLayout: def.filtersLayout,
@@ -910,6 +980,7 @@ export function ResourceListPage({
     return (
       <ManageRecordsPage<DemoRecord>
         heading={def.label}
+        breadcrumbs={[{ label: def.label }]}
         headerActions={headerActions}
         headerWidgets={headerWidgets}
         modelLabel={def.modelLabel}
@@ -981,6 +1052,7 @@ export function ResourceListPage({
   return (
     <ListRecordsPage<DemoRecord>
       heading={def.label}
+      breadcrumbs={[{ label: def.label }]}
       headerActions={headerActions}
       headerWidgets={headerWidgets}
       tabs={def.tabs?.map((tab) => ({

@@ -1136,3 +1136,46 @@ button.fi-ta-group-header:focus-visible {
 .fi-ta-per-page-select {
   flex-shrink: 0;
 }
+
+/* Record actions: one inline row of text links (Filament default),
+   right-aligned; without this the triggers stack and inflate rows. */
+.fi-ta-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+/* Coloured icon/text cells (e.g. boolean visibility success/danger):
+   the semantic style only sets --text/--dark-text vars, so apply them. */
+.fi-ta-icon .fi-color,
+.fi-ta-text .fi-color {
+  color: var(--text);
+}
+
+.dark .fi-ta-icon .fi-color,
+.dark .fi-ta-text .fi-color {
+  color: var(--dark-text);
+}
+
+/* Pagination footer stays visible for a single result/page: show the
+   overview + page items from medium widths up (the primitive only
+   reveals them at its widest container breakpoint). */
+@media (min-width: 48rem) {
+  .fi-ta-pagination-ctn .fi-pagination-overview {
+    display: inline;
+  }
+
+  .fi-ta-pagination-ctn .fi-pagination:not(.fi-simple) .fi-pagination-items {
+    display: flex;
+  }
+
+  .fi-ta-pagination-ctn
+    .fi-pagination:not(.fi-simple)
+    .fi-pagination-previous-btn,
+  .fi-ta-pagination-ctn .fi-pagination:not(.fi-simple) .fi-pagination-next-btn {
+    display: none;
+  }
+}

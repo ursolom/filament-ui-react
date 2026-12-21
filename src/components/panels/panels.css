@@ -71,6 +71,9 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  /* Page header container py-8; the main container has no block
+     padding of its own (CONTENT_CONTAINERS). */
+  padding-block: var(--page-padding-block, 2rem);
   inline-size: 100%;
   max-inline-size: var(--fi-page-max-width, none);
   margin-inline: auto;
@@ -174,7 +177,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 0.75rem;
   padding-block-start: 1.5rem;
 }
@@ -413,22 +416,32 @@
 /* Cursor + focus contract                                             */
 /* ------------------------------------------------------------------ */
 
-.fi-panel a,
-.fi-panel button,
-.fi-page a,
-.fi-page button,
-.fi-simple-layout a,
-.fi-simple-layout button,
-.fi-relation-managers button,
-.fi-import-export-toolbar button {
+/* Scoped: never override disabled/processing cursor states (Phase 7 audit C1). */
+.fi-panel a:not(.fi-disabled):not([aria-disabled='true']),
+.fi-panel button:not(:disabled):not(.fi-disabled):not(.fi-processing),
+.fi-page a:not(.fi-disabled):not([aria-disabled='true']),
+.fi-page button:not(:disabled):not(.fi-disabled):not(.fi-processing),
+.fi-simple-layout a:not(.fi-disabled):not([aria-disabled='true']),
+.fi-simple-layout button:not(:disabled):not(.fi-disabled):not(.fi-processing),
+.fi-relation-managers button:not(:disabled):not(.fi-disabled):not(.fi-processing),
+.fi-import-export-toolbar button:not(:disabled):not(.fi-disabled):not(.fi-processing) {
   cursor: pointer;
 }
 
 .fi-panel button:disabled,
 .fi-page button:disabled,
 .fi-simple-layout button:disabled,
-.fi-relation-managers button:disabled {
+.fi-relation-managers button:disabled,
+.fi-panel .fi-disabled,
+.fi-page .fi-disabled,
+.fi-simple-layout .fi-disabled {
   cursor: default;
+}
+
+.fi-panel .fi-processing,
+.fi-page .fi-processing,
+.fi-simple-layout .fi-processing {
+  cursor: wait;
 }
 
 /* Safety-net focus outline for plain interactive elements only.

@@ -237,36 +237,35 @@
   cursor: pointer;
 }
 
-.fi-layout-brand-mark {
+/* Official brand is the lowercase filament wordmark (~120x28),
+   not an initial-in-a-box. Text rendering until logo assets land. */
+.fi-layout-brand-wordmark {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  inline-size: 2rem;
-  block-size: 2rem;
-  flex-shrink: 0;
-  border-radius: var(--radius-control);
-  background-color: var(--primary-600);
-  color: white;
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.dark .fi-layout-brand-mark {
-  background-color: var(--primary-500);
-  color: var(--gray-950);
-}
-
-.fi-layout-brand-name {
+  block-size: 1.75rem;
   overflow: hidden;
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: 1.5rem;
+  line-height: 1.75rem;
   font-weight: 700;
+  letter-spacing: -0.03em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.fi-layout-shell[data-sidebar-collapsed] .fi-layout-brand-name {
+.fi-layout-brand-initial {
   display: none;
+  font-size: 1.5rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.fi-layout-shell[data-sidebar-collapsed] .fi-layout-brand-wordmark {
+  display: none;
+}
+
+.fi-layout-shell[data-sidebar-collapsed] .fi-layout-brand-initial {
+  display: inline-flex;
 }
 
 .fi-layout-shell[data-sidebar-collapsed] .fi-layout-brand {
@@ -296,14 +295,14 @@
   border-block-start-color: color-mix(in oklch, white 10%, transparent);
 }
 
-.fi-layout-sidebar-header-controls > .fi-global-search-trigger {
-  inline-size: calc(100% - 1.5rem);
+/* Inset on the .fi-global-search wrapper (trigger is its child):
+   mx-3 mt-3 -> x=12, w=296 in the 320px sidebar (official). */
+.fi-layout-sidebar-header-controls > .fi-global-search {
   margin-inline: 0.75rem;
   margin-block-start: 0.75rem;
 }
 
-.fi-layout-sidebar-header-controls > .fi-global-search-trigger.fi-icon-only {
-  inline-size: auto;
+.fi-layout-sidebar-header-controls > .fi-global-search:has(> .fi-icon-only) {
   margin-inline: auto;
 }
 
@@ -413,7 +412,7 @@
   gap: 1rem;
 }
 
-.fi-layout-topbar-ctn .fi-global-search-trigger {
+.fi-layout-topbar-ctn .fi-global-search {
   inline-size: 16rem;
   max-inline-size: 40vw;
 }

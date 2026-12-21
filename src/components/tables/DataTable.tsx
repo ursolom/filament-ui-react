@@ -211,7 +211,8 @@ function formatSummaryNumber<Row>(
   const currency = def.money ?? column.money;
   let formatted: string;
   if (currency) {
-    formatted = new Intl.NumberFormat(undefined, {
+    // en-US so USD renders "$", not locale-dependent "US$".
+    formatted = new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency,
     }).format(value);
@@ -780,23 +781,21 @@ export function DataTable<Row = Record<string, unknown>>(
           deferFilters ? setDraftFilterState : applyFilterState
         }
       />
-      {(deferFilters || filterCount > 0) && (
-        <div className="fi-ta-filters-actions">
-          {deferFilters && (
-            <Button size="sm" onClick={applyDeferredFilters}>
-              Apply filters
-            </Button>
-          )}
-          <Button
-            size="sm"
-            color="gray"
-            outlined
-            onClick={resetFilters}
-          >
-            Reset filters
+      <div className="fi-ta-filters-actions">
+        {deferFilters && (
+          <Button size="sm" onClick={applyDeferredFilters}>
+            Apply filters
           </Button>
-        </div>
-      )}
+        )}
+        <Button
+          size="sm"
+          color="gray"
+          outlined
+          onClick={resetFilters}
+        >
+          Reset
+        </Button>
+      </div>
     </>
   );
 
@@ -868,7 +867,8 @@ export function DataTable<Row = Record<string, unknown>>(
 
   const renderActions = (
     defs: (ActionDef<Row> | ActionGroupDef<Row>)[],
-    record?: Row
+    record?: Row,
+    placement: 'header' | 'record' = 'header'
   ) =>
     defs.map((def, index) =>
       isActionGroup(def) ? (
@@ -880,7 +880,14 @@ export function DataTable<Row = Record<string, unknown>>(
       ) : (
         <ActionRenderer
           key={`${def.name}-${index}`}
-          def={def}
+          // Filament table record actions are inline text links by
+          // default; only an explicit variant (icon-button etc.)
+          // overrides. Header/toolbar actions stay solid buttons.
+          def={
+            placement === 'record' && !def.variant
+              ? { ...def, variant: 'link' as const }
+              : def
+          }
           record={record}
         />
       )
@@ -1083,7 +1090,7 @@ export function DataTable<Row = Record<string, unknown>>(
         {hasRecordActions && (
           <td className="fi-ta-actions-cell">
             <div className="fi-ta-actions">
-              {renderActions(recordActions ?? [], record)}
+              {renderActions(recordActions ?? [], record, 'record')}
             </div>
           </td>
         )}
@@ -1215,7 +1222,7 @@ export function DataTable<Row = Record<string, unknown>>(
               ? sortDirection === 'asc'
                 ? 'chevron-up'
                 : 'chevron-down'
-              : 'chevron-up-down'
+              : 'chevron-down'
           }
           size="sm"
           className="fi-ta-sort-icon"
@@ -1364,7 +1371,6 @@ export function DataTable<Row = Record<string, unknown>>(
                     <Input
                       type="search"
                       aria-label={`Search ${columnLabel(leaf)}`}
-                      placeholder={columnLabel(leaf)}
                       value={columnSearchInput[leaf.name] ?? ''}
                       onChange={(event) =>
                         setColumnSearchInput((previous) => ({
@@ -1522,7 +1528,7 @@ export function DataTable<Row = Record<string, unknown>>(
             {selectable && renderRecordCheckbox(record)}
             {hasRecordActions && (
               <div className="fi-ta-actions" style={{ marginInlineStart: 'auto' }}>
-                {renderActions(recordActions ?? [], record)}
+                {renderActions(recordActions ?? [], record, 'record')}
               </div>
             )}
           </div>
@@ -1683,9 +1689,7 @@ export function DataTable<Row = Record<string, unknown>>(
       icon="funnel"
       label="Filters"
       badge={
-        filterCount > 0 ? (
-          <span className="fi-ta-filter-count">{filterCount}</span>
-        ) : undefined
+        <span className="fi-ta-filter-count">{filterCount}</span>
       }
       onClick={onClick}
     />
@@ -1779,7 +1783,7 @@ export function DataTable<Row = Record<string, unknown>>(
             <Dropdown
               trigger={filtersTriggerButton()}
               placement="bottom-end"
-              width="lg"
+              width="xs"
               maxHeight="32rem"
               menu={false}
               open={filtersOpen}

@@ -119,11 +119,14 @@ function detailEntries(
 }
 
 function keyBindingSuffix(): string {
-  // TODO-VERIFY suffix rendering (globalSearchFieldKeyBindingSuffix).
-  const isMac =
-    typeof navigator !== 'undefined' &&
-    /Mac|iPhone|iPad/.test(navigator.platform ?? '');
-  return isMac ? '⌘K' : 'Ctrl K';
+  // ⌘K on macOS only; Ctrl K elsewhere (official suffix behaviour).
+  if (typeof navigator === 'undefined') return 'Ctrl K';
+  const platform =
+    (navigator as { userAgentData?: { platform?: string } }).userAgentData
+      ?.platform ??
+    navigator.platform ??
+    '';
+  return /Mac|iPhone|iPad/.test(platform) ? '⌘K' : 'Ctrl K';
 }
 
 interface FlatResult {

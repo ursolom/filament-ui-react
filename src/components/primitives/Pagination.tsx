@@ -196,8 +196,7 @@ export function Pagination({
 
       {hasOverview && (
         <span className="fi-pagination-overview">
-          Showing {from.toLocaleString()} to {to.toLocaleString()} of{' '}
-          {total.toLocaleString()} results
+          {`Showing ${from.toLocaleString()} to ${to.toLocaleString()} of ${total.toLocaleString()} results`}
         </span>
       )}
 

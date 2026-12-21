@@ -354,7 +354,7 @@ export function buildSeedState(
   const users: User[] = [
     {
       id: nextId('user'),
-      name: 'Admin',
+      name: 'Demo User',
       email: ADMIN_EMAIL,
       emailVerifiedAt: daysBeforeAnchor(rng, 360),
       password: null, // simulation only — never a real credential (MOCK §3)

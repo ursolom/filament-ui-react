@@ -1,12 +1,7 @@
 @import "tailwindcss";
 @import "./tokens/tokens.css";
-/* Upstream libraries Filament bundles (FilePond 4.32.7, noUiSlider 15.8.1).
-   Layered under components so the fi-* overrides in forms.css win over the
-   upstream defaults, matching Filament's cascade (unlayered CSS would beat
-   the components layer regardless of order). */
-@import "filepond/dist/filepond.min.css" layer(base);
-@import "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.min.css" layer(base);
-@import "nouislider/dist/nouislider.css" layer(base);
+/* Upstream FilePond/noUiSlider CSS loads lazily with their fields
+   (components/forms/*-upstream.css, layer(base)) — Phase 7 QA. */
 @import "./components/primitives/primitives.css";
 @import "./components/schemas/schemas.css";
 @import "./components/forms/forms.css";

@@ -30,6 +30,8 @@ export interface AccountWidgetProps extends Omit<WidgetProps, 'children'> {
   user?: AccountWidgetUser | null;
   /** Custom heading override (translation/view override, §6). */
   heading?: ReactNode;
+  /** Secondary line under the heading (e.g. the account email). */
+  subline?: ReactNode;
   onLogout?: () => void;
   logoutLabel?: ReactNode;
   /** Extra actions beside logout. */
@@ -48,6 +50,7 @@ function initials(name: string): string {
 export function AccountWidget({
   user,
   heading,
+  subline,
   onLogout,
   logoutLabel = 'Sign out',
   actions,
@@ -69,9 +72,12 @@ export function AccountWidget({
               {initials(user.name)}
             </span>
           )}
-          <h2 className="fi-wi-account-heading">
-            {heading ?? `Welcome, ${user.name}`}
-          </h2>
+          <div className="fi-wi-account-heading-wrap">
+            <h2 className="fi-wi-account-heading">
+              {heading ?? `Welcome, ${user.name}`}
+            </h2>
+            {subline ? <div className="fi-wi-account-subline">{subline}</div> : null}
+          </div>
           <div className="fi-wi-account-actions">
             {actions}
             {onLogout ? (

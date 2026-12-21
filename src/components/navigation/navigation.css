@@ -134,14 +134,15 @@
   border-top-color: color-mix(in oklch, white 10%, transparent);
 }
 
-.fi-sidebar-header-slot > .fi-global-search-trigger {
-  width: calc(100% - 1.5rem);
+/* mx-3 mt-3 (global-search.css): x=12, w=296 in the 320px sidebar.
+   The inset lives on the .fi-global-search wrapper — the trigger
+   button is its child, not a direct child of the slot. */
+.fi-sidebar-header-slot > .fi-global-search {
   margin-inline: 0.75rem;
   margin-top: 0.75rem;
 }
 
-.fi-sidebar-header-slot > .fi-global-search-trigger.fi-icon-only {
-  width: auto;
+.fi-sidebar-header-slot > .fi-global-search:has(> .fi-icon-only) {
   margin-inline: auto;
 }
 

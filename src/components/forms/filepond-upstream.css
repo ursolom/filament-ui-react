@@ -1,0 +1,4 @@
+/* Phase 7 QA: upstream FilePond CSS, lazy-loaded with FileUpload.
+   Layered under components so fi-* overrides in forms.css win. */
+@import "filepond/dist/filepond.min.css" layer(base);
+@import "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.min.css" layer(base);

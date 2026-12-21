@@ -102,19 +102,17 @@ function moneyIn(value: unknown, currency: unknown): string {
   }
 }
 
-/** diffForHumans-style relative time for the edit-page meta sidebars. */
-function relativeTime(value: unknown): string {
+/**
+ * Absolute date-time for the edit-page meta sidebars (official shows
+ * e.g. "Dec 21, 2026, 7:26 PM", not a relative "x ago").
+ */
+function absoluteDateTime(value: unknown): string {
   const time = Date.parse(str(value));
   if (Number.isNaN(time)) return '';
-  const seconds = Math.round((time - Date.now()) / 1000);
-  const abs = Math.abs(seconds);
-  const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-  if (abs < 60) return rtf.format(seconds, 'second');
-  if (abs < 3600) return rtf.format(Math.round(seconds / 60), 'minute');
-  if (abs < 86400) return rtf.format(Math.round(seconds / 3600), 'hour');
-  if (abs < 2592000) return rtf.format(Math.round(seconds / 86400), 'day');
-  if (abs < 31536000) return rtf.format(Math.round(seconds / 2592000), 'month');
-  return rtf.format(Math.round(seconds / 31536000), 'year');
+  return new Date(time).toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
 }
 
 /**
@@ -162,11 +160,16 @@ function createRecord(
 const medium = (value: unknown) => <span className="font-medium">{str(value)}</span>;
 
 /** Edit row action (engine defaults only apply when recordActions is omitted). */
-function editAction(slug: string): DemoActionDef {
+function editAction(
+  slug: string,
+  variant?: DemoActionDef['variant']
+): DemoActionDef {
   return {
     name: 'edit',
     label: 'Edit',
     icon: 'o-pencil-square',
+    color: 'primary',
+    variant,
     href: (record) => `/admin/${slug}/${record?.id}/edit`,
   };
 }
@@ -258,7 +261,7 @@ function restoreForceDeleteActions(
   ];
 }
 
-/** Edit-only meta sidebar section (created/updated relative entries). */
+/** Edit-only meta sidebar section (created/updated absolute entries). */
 function metaSidebarSection(createdLabel: string): FormSchemaDef['sections'][number] {
   return {
     span: 1,
@@ -268,13 +271,13 @@ function metaSidebarSection(createdLabel: string): FormSchemaDef['sections'][num
         name: 'createdAt',
         kind: 'placeholder',
         label: createdLabel,
-        content: (data) => relativeTime(data.createdAt),
+        content: (data) => absoluteDateTime(data.createdAt),
       },
       {
         name: 'updatedAt',
         kind: 'placeholder',
-        label: 'Last modified at',
-        content: (data) => relativeTime(data.updatedAt),
+        label: 'Last modified',
+        content: (data) => absoluteDateTime(data.updatedAt),
       },
     ],
   };
@@ -763,7 +766,7 @@ function productColumns(ctx: DemoCtx): ColumnDef<DemoRecord>[] {
     },
     {
       name: 'brandId',
-      label: 'Brand name',
+      label: 'Brand',
       sortable: true,
       searchable: true,
       toggleable: true,
@@ -899,7 +902,8 @@ const productsResource: ResourceDef = {
   form: productForm(false),
   columns: productColumns,
   filters: productFilters,
-  filtersLayout: 'above-content-collapsible',
+  // Official layout is the toolbar filters dropdown (right, ~320px).
+  filtersLayout: 'dropdown',
   deferFilters: true,
   defaultSort: { column: 'name', direction: 'asc' },
   createDefaults: productCreateDefaults,
@@ -942,6 +946,8 @@ const productsResource: ResourceDef = {
       icon: 'o-currency-dollar',
       color: 'warning',
       modalIcon: 'o-currency-dollar',
+      modalDescription:
+        'Adjust the price and compare at price for this product.',
       modalWidth: 'md',
       submitLabel: 'Save',
       form: [
@@ -983,6 +989,8 @@ const productsResource: ResourceDef = {
       label: 'Adjust stock',
       icon: 'o-cube-transparent',
       color: 'info',
+      modalIcon: 'o-cube-transparent',
+      modalDescription: 'Adjust the available stock quantity for this product.',
       modalWidth: 'md',
       submitLabel: 'Save',
       form: [
@@ -1354,7 +1362,7 @@ const ordersResource: ResourceDef = {
         span: 2,
         fields: [orderItemsField()],
       },
-      // Edit-only sidebar: Order date / Last modified at (relative).
+      // Edit-only sidebar: Order date / Last modified (absolute).
       metaSidebarSection('Order date'),
     ],
   },
@@ -1840,7 +1848,7 @@ const customersResource: ResourceDef = {
           },
         ],
       },
-      metaSidebarSection('Created at'),
+      metaSidebarSection('Created'),
     ],
   },
   columns: (ctx) => [
@@ -2045,7 +2053,7 @@ const brandsResource: ResourceDef = {
           },
         ],
       },
-      metaSidebarSection('Created at'),
+      metaSidebarSection('Created'),
     ],
   },
   columns: () => [
@@ -2100,13 +2108,14 @@ const brandsResource: ResourceDef = {
   // Inline icon row actions: visit website, hide/show toggle, edit.
   // No row Delete.
   recordActions: [
-    visitWebsiteAction(),
+    { ...visitWebsiteAction(), variant: 'icon-button' as const },
     {
       name: 'toggle_visibility',
       // Icon-only in source; label mirrors the tooltip for a11y.
       label: (record) => (record?.isVisible ? 'Hide brand' : 'Show brand'),
       icon: (record) => (record?.isVisible ? 'o-eye-slash' : 'o-eye'),
       color: 'gray',
+      variant: 'icon-button',
       run: (ctx, record) => {
         if (!record) return;
         updateRecord(ctx, 'brands', record.id, {
@@ -2114,7 +2123,7 @@ const brandsResource: ResourceDef = {
         });
       },
     },
-    editAction('shop/brands'),
+    editAction('shop/brands', 'icon-button'),
   ],
   // Bulk delete is blocked with the warning toast.
   bulkActions: [blockedDeleteAction()],
@@ -2188,7 +2197,7 @@ const categoriesResource: ResourceDef = {
           },
         ],
       },
-      metaSidebarSection('Created at'),
+      metaSidebarSection('Created'),
     ],
   },
   columns: (ctx) => [

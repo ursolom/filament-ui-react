@@ -94,8 +94,10 @@ export interface ActionModalConfig {
 
 export interface ActionDef<Row = unknown> {
   name: string;
-  label: string;
-  icon?: IconName;
+  /** Static label, or per-record label (e.g. Hide/Show by state). */
+  label: string | ((record?: Row) => string);
+  /** Static icon, or per-record icon (e.g. eye/eye-slash by state). */
+  icon?: IconName | ((record?: Row) => IconName | undefined);
   /** Icon used inside ActionGroup dropdown (groupedIcon()). */
   groupedIcon?: IconName;
   /** Icon used in table row placement (tableIcon()). */
@@ -160,6 +162,22 @@ export function resolveFlag<Row>(
 ): boolean {
   if (typeof flag === 'function') return flag(record);
   return Boolean(flag);
+}
+
+/** Per-record label resolution (label may be a record callback). */
+export function resolveActionLabel<Row>(
+  def: ActionDef<Row>,
+  record?: Row
+): string {
+  return typeof def.label === 'function' ? def.label(record) : def.label;
+}
+
+/** Per-record icon resolution (icon may be a record callback). */
+export function resolveActionIcon<Row>(
+  def: ActionDef<Row>,
+  record?: Row
+): IconName | undefined {
+  return typeof def.icon === 'function' ? def.icon(record) : def.icon;
 }
 
 /** Hidden when hidden() or unauthorized (ACTION-000 §7). */

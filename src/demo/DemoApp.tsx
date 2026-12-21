@@ -182,7 +182,9 @@ function chromeData(
       }))
     : [];
   return {
-    user: { name: user?.name ?? 'Admin', email: user?.email },
+    user: { name: user?.name ?? 'Demo User', email: user?.email },
+    // Official-ish menu: Profile, theme switcher (shell), sign out.
+    // Gallery/factory-reset removed; one reset kept for demo data.
     userMenuItems: [
       {
         id: 'profile',
@@ -190,12 +192,6 @@ function chromeData(
         icon: 'o-user-circle',
         onClick: () =>
           navigate(panel.id === 'admin' ? '/admin/profile' : '/app/profile'),
-      },
-      {
-        id: 'gallery',
-        label: 'Component gallery',
-        icon: 'o-squares-2x2',
-        onClick: () => navigate('/gallery'),
       },
       {
         id: 'reset-demo',
@@ -258,16 +254,19 @@ function LoginRoute({
   ctx,
   panel,
   navigate,
+  returnTo,
 }: {
   ctx: DemoCtx;
   panel: 'admin' | 'app';
   navigate: Navigate;
+  /** Deep link captured by the auth guard (FUNCTIONAL §1). */
+  returnTo?: string;
 }) {
   const [error, setError] = useState<string | undefined>();
   return (
     <AuthShell variant={panel === 'admin' ? 'demo' : 'production'}>
       <LoginPage
-        logo={<span className="fi-demo-auth-logo">{panel === 'admin' ? 'Filament Demo' : 'Filament'}</span>}
+        logo={<span className="fi-demo-auth-logo">filament</span>}
         initialValues={DEMO_LOGIN}
         error={error}
         registerUrl={panel === 'app' ? '/app/register' : undefined}
@@ -285,7 +284,9 @@ function LoginRoute({
             panel,
             tenantId: ctx.state.session.tenantId,
           });
-          if (panel === 'admin') {
+          if (returnTo) {
+            navigate(returnTo);
+          } else if (panel === 'admin') {
             navigate('/admin');
           } else {
             const teamIds = (user.teamIds as string[] | undefined) ?? [];
@@ -391,6 +392,30 @@ function matchResource(pathname: string):
   return null;
 }
 
+/** Missing record id: redirect to list with notification (FUNCTIONAL §2). */
+function MissingRecordRedirect({
+  ctx,
+  navigate,
+  listPath,
+  label,
+}: {
+  ctx: DemoCtx;
+  navigate: Navigate;
+  listPath: string;
+  label: string;
+}) {
+  useEffect(() => {
+    ctx.toast({
+      title: 'Record not found',
+      body: `This ${label.toLowerCase()} may have been deleted.`,
+      status: 'warning',
+    });
+    navigate(listPath);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+
 export function DemoApp({
   pathname,
   navigate,
@@ -428,7 +453,7 @@ export function DemoApp({
       return (
         <AuthShell variant="production">
           <RegisterPage
-            logo={<span className="fi-demo-auth-logo">Filament</span>}
+            logo={<span className="fi-demo-auth-logo">filament</span>}
             loginUrl="/app/login"
             onSubmit={(values) => {
               const user = ctx.store.create('users', {
@@ -450,7 +475,7 @@ export function DemoApp({
       return (
         <AuthShell variant="production">
           <RequestPasswordResetPage
-            logo={<span className="fi-demo-auth-logo">Filament</span>}
+            logo={<span className="fi-demo-auth-logo">filament</span>}
             loginUrl="/app/login"
             onSubmit={() => undefined}
           />
@@ -461,7 +486,7 @@ export function DemoApp({
       return (
         <AuthShell variant="production">
           <ResetPasswordPage
-            logo={<span className="fi-demo-auth-logo">Filament</span>}
+            logo={<span className="fi-demo-auth-logo">filament</span>}
             loginUrl="/app/login"
             onSubmit={() => navigate('/app/login')}
           />
@@ -473,7 +498,7 @@ export function DemoApp({
       return (
         <AuthShell variant="production">
           <EmailVerificationPromptPage
-            logo={<span className="fi-demo-auth-logo">Filament</span>}
+            logo={<span className="fi-demo-auth-logo">filament</span>}
             email={user?.email}
             onResend={() =>
               ctx.toast({ title: 'Verification link sent', status: 'success' })
@@ -484,6 +509,12 @@ export function DemoApp({
             }}
           />
         </AuthShell>
+      );
+    }
+    if (!ctx.state.session.userId) {
+      // Auth guard: logged-out deep link -> login, return after sign-in.
+      return (
+        <LoginRoute ctx={ctx} panel="app" navigate={navigate} returnTo={pathname} />
       );
     }
     if (pathname === '/app/new') {
@@ -510,9 +541,12 @@ export function DemoApp({
             {/* DEMO-PAGE-003: intentionally empty body — emptiness is the spec. */}
           </>
         ) : (
-          <>
-            <h1 className="fi-demo-page-heading">Settings</h1>
-          </>
+          <Section heading="Page not found">
+            <p>The page you are looking for does not exist.</p>
+            <Button onClick={() => navigate(`/app/${tenantId}/settings`)}>
+              Back to Settings
+            </Button>
+          </Section>
         )}
       </AppShell>
     );
@@ -521,6 +555,11 @@ export function DemoApp({
   /* ----------------------------- admin panel ----------------------------- */
   if (pathname === '/admin/login') {
     return <LoginRoute ctx={ctx} panel="admin" navigate={navigate} />;
+  }
+  if (!ctx.state.session.userId) {
+    return (
+      <LoginRoute ctx={ctx} panel="admin" navigate={navigate} returnTo={pathname} />
+    );
   }
 
   const panel = adminPanelWithBadges(ctx);
@@ -552,12 +591,12 @@ export function DemoApp({
         : null;
       if (!record) {
         content = (
-          <Section heading="Record not found">
-            <p>This record may have been deleted.</p>
-            <Button onClick={() => navigate(resourceBasePath(match.def))}>
-              Back to {match.def.label}
-            </Button>
-          </Section>
+          <MissingRecordRedirect
+            ctx={ctx}
+            navigate={navigate}
+            listPath={resourceBasePath(match.def)}
+            label={match.def.modelLabel}
+          />
         );
       } else if (match.page === 'edit') {
         content = <ResourceEditPage def={match.def} ctx={ctx} record={record} />;

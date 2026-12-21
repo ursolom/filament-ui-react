@@ -269,10 +269,14 @@ export function AppShell({
       aria-label={`${panel.brandName} home`}
       onClick={() => onNavigate(panel.basePath)}
     >
-      <span className="fi-layout-brand-mark" aria-hidden="true">
-        {panel.brandName.charAt(0)}
+      {/* Official logo is the lowercase filament wordmark (~120x28);
+          the collapsed rail keeps only its initial. */}
+      <span className="fi-layout-brand-wordmark" aria-hidden="true">
+        filament
       </span>
-      <span className="fi-layout-brand-name">{panel.brandName}</span>
+      <span className="fi-layout-brand-initial" aria-hidden="true">
+        f
+      </span>
     </button>
   );
 
@@ -332,16 +336,7 @@ export function AppShell({
   const userMenu = (
     <UserMenu
       user={chrome.user}
-      items={
-        chrome.userMenuItems ?? [
-          {
-            id: 'gallery',
-            label: 'Component gallery',
-            icon: 'o-squares-2x2',
-            onClick: () => onNavigate('/gallery'),
-          },
-        ]
-      }
+      items={chrome.userMenuItems ?? []}
       variant={panel.topbar ? 'topbar' : 'sidebar'}
       collapsed={effectiveCollapsed && !panel.topbar}
       // Theme switcher lives inside the user-menu dropdown

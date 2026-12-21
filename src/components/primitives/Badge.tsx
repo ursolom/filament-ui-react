@@ -148,8 +148,19 @@ export function Badge({
       style={style}
       title={tooltip}
       role={onClick ? 'button' : undefined}
+      tabIndex={onClick && !disabled ? 0 : undefined}
       aria-disabled={disabled || undefined}
       onClick={disabled ? undefined : onClick}
+      onKeyDown={
+        onClick && !disabled
+          ? (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onClick(event as unknown as React.MouseEvent<HTMLElement>);
+              }
+            }
+          : undefined
+      }
     >
       {content}
     </span>

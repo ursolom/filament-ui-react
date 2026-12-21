@@ -17,23 +17,49 @@
  * library present); see src/layout/router.ts.
  */
 
-import { useEffect } from 'react';
-import { ActionsGalleryPage } from './gallery/ActionsGalleryPage';
-import { ComponentsGalleryPage } from './gallery/ComponentsGalleryPage';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { DocsTopNav, GALLERY_LINKS, type GalleryPath } from './gallery/DocsTopNav';
-import { FormsGalleryPage } from './gallery/FormsGalleryPage';
-import { InfolistsGalleryPage } from './gallery/InfolistsGalleryPage';
-import { NavigationGalleryPage } from './gallery/NavigationGalleryPage';
-import { NotificationsGalleryPage } from './gallery/NotificationsGalleryPage';
-import { PanelsGalleryPage } from './gallery/PanelsGalleryPage';
-import { SchemasGalleryPage } from './gallery/SchemasGalleryPage';
-import { TablesGalleryPage } from './gallery/TablesGalleryPage';
-import { TokensPreviewPage } from './gallery/TokensPreviewPage';
-import { WidgetsGalleryPage } from './gallery/WidgetsGalleryPage';
-import { panelIdForPath, usePathname } from './layout';
-import { NotificationProvider } from './components/notifications';
-import { StoreProvider } from './state/react';
-import { DemoApp } from './demo/DemoApp';
+import { panelIdForPath, usePathname, type Navigate } from './layout/router';
+
+/**
+ * Phase 7 QA — route-level code splitting. Gallery pages and the
+ * Demo app load on demand so the initial chunk carries only the
+ * shell, tokens and docs navigation (heavy editors split further
+ * in components/forms/lazyEditors.tsx).
+ */
+function lazyPage<P extends object>(
+  load: () => Promise<Record<string, unknown>>,
+  name: string,
+): ComponentType<P> {
+  return lazy(() =>
+    load().then((m) => ({ default: m[name] as ComponentType<P> })),
+  );
+}
+
+const ActionsGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/ActionsGalleryPage'), 'ActionsGalleryPage');
+const ComponentsGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/ComponentsGalleryPage'), 'ComponentsGalleryPage');
+const FormsGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/FormsGalleryPage'), 'FormsGalleryPage');
+const InfolistsGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/InfolistsGalleryPage'), 'InfolistsGalleryPage');
+const NavigationGalleryPage = lazyPage<Record<string, never>>(() => import('./gallery/NavigationGalleryPage'), 'NavigationGalleryPage');
+const NotificationsGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/NotificationsGalleryPage'), 'NotificationsGalleryPage');
+const PanelsGalleryPage = lazyPage<Record<string, never>>(() => import('./gallery/PanelsGalleryPage'), 'PanelsGalleryPage');
+const SchemasGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/SchemasGalleryPage'), 'SchemasGalleryPage');
+const TablesGalleryPage = lazyPage<Record<string, never>>(() => import('./gallery/TablesGalleryPage'), 'TablesGalleryPage');
+const TokensPreviewPage = lazyPage<Record<string, never>>(() => import('./gallery/TokensPreviewPage'), 'TokensPreviewPage');
+const WidgetsGalleryPage = lazyPage<Record<string, never>>(() => import('./gallery/WidgetsGalleryPage'), 'WidgetsGalleryPage');
+const DemoApp = lazyPage<{ pathname: string; navigate: Navigate }>(() => import('./demo/DemoRoot'), 'DemoRoot');
+
+function PageFallback() {
+  return (
+    <div
+      className="fi-loading-placeholder"
+      role="status"
+      aria-label="Loading page"
+      aria-busy="true"
+      style={{ minHeight: '12rem' }}
+    />
+  );
+}
 
 function normalizeGalleryPath(pathname: string): GalleryPath {
   const match = GALLERY_LINKS.find((link) => link.path === pathname);
@@ -42,6 +68,18 @@ function normalizeGalleryPath(pathname: string): GalleryPath {
 
 export default function App() {
   const [pathname, navigate] = usePathname();
+
+  // Phase 7 QA (ACCESSIBILITY §7): page title names the screen.
+  useEffect(() => {
+    const segment = pathname.split('/').filter(Boolean).pop() ?? 'gallery';
+    const label = segment
+      .replace(/-/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+    document.title =
+      pathname.startsWith('/admin') || pathname.startsWith('/app')
+        ? `${label} · Filament Demo`
+        : `${label} · filament-ui-react`;
+  }, [pathname]);
 
   useEffect(() => {
     if (window.location.pathname === '/' || window.location.pathname === '') {
@@ -56,11 +94,9 @@ export default function App() {
   // (dashboards, 15 resources, auth, tenancy) on the Phase 5 store.
   if (panelId) {
     return (
-      <StoreProvider>
-        <NotificationProvider>
-          <DemoApp pathname={pathname} navigate={navigate} />
-        </NotificationProvider>
-      </StoreProvider>
+      <Suspense fallback={<PageFallback />}>
+        <DemoApp pathname={pathname} navigate={navigate} />
+      </Suspense>
     );
   }
 
@@ -68,7 +104,7 @@ export default function App() {
   return (
     <>
       <DocsTopNav path={path} onNavigate={navigate} />
-      {path === '/gallery/tokens' && <TokensPreviewPage />}
+      <Suspense fallback={<PageFallback />}>      {path === '/gallery/tokens' && <TokensPreviewPage />}
       {path === '/gallery/schemas' && <SchemasGalleryPage onNavigate={navigate} />}
       {path === '/gallery/forms' && <FormsGalleryPage onNavigate={navigate} />}
       {path === '/gallery/infolists' && <InfolistsGalleryPage onNavigate={navigate} />}
@@ -81,6 +117,7 @@ export default function App() {
       {path === '/gallery/navigation' && <NavigationGalleryPage />}
       {path === '/gallery/panels' && <PanelsGalleryPage />}
       {path === '/gallery' && <ComponentsGalleryPage onNavigate={navigate} />}
+      </Suspense>
     </>
   );
 }
