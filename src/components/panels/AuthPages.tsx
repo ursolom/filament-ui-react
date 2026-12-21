@@ -217,7 +217,7 @@ export function LoginPage({
       <AuthForm onSubmit={submit} submitLabel="Sign in" submitting={submitting}>
         <TextInput
           name="email"
-          label="Email"
+          label="Email address"
           type="email"
           value={email}
           onChange={(value) => setEmail(String(value ?? ''))}

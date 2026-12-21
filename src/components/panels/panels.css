@@ -205,10 +205,11 @@
 
 .fi-simple-layout-inner {
   display: flex;
+  flex: 0 1 32.125rem;
   flex-direction: column;
   align-items: stretch;
   gap: 1.5rem;
-  inline-size: 100%;
+  inline-size: min(32.125rem, 100%);
   max-inline-size: 32.125rem; /* measured official card 514px (max-w-lg+ring) */
 }
 
