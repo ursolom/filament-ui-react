@@ -1,0 +1,186 @@
+/**
+ * StatsOverviewWidget + Stat — WIDGET-003
+ *
+ * Spec: 03-components/widgets/stats-overview-widget.md.
+ * VERIFIED (§5): stat card rounded-xl bg-white p-6 shadow-sm ring-1
+ * gray-950/5 (dark gray-900/white-10), focus ring-2 primary; label text-sm
+ * font-medium gray-500/400 with icon gray-400/500 gap-x-2; value text-3xl
+ * (30/36) font-semibold tracking-tight tabular-nums gray-950/white;
+ * description text-sm gray-500/400 flex gap-x-1, coloured variant --text +
+ * icon color-500; sparkline absolute inset-x-0 bottom-0 rounded-b-xl
+ * overflow-hidden, canvas h-6 (24px), bg color-50/dark color-400/10,
+ * border color-500/400; content grid gap-y-2. Widget columnSpan 'full'.
+ * Placeholder value text-3xl font-medium gray (§7). Polling 5s where used
+ * (§8 — trait use in class still to verify per spec; honoured via Widget).
+ *
+ * Sparkline is inline SVG (no chart library; see types.ts TODO-VERIFY on
+ * Chart.js version/defaults). Colours come from token CSS vars only.
+ */
+
+import type { CSSProperties } from 'react';
+import type { FilamentColor } from '../primitives/colors';
+import { Icon } from '../primitives/Icon';
+import { resolveGridProps } from '../schemas/gridUtils';
+import { Widget } from './Widget';
+import type { StatDef, StatsOverviewWidgetProps } from './types';
+
+type ColorVars = CSSProperties & { [key: `--${string}`]: string };
+
+/** Expose a semantic ramp as --wi-c-* so widgets.css can apply dark twins. */
+export function chartColorVars(color: FilamentColor): ColorVars {
+  return {
+    '--wi-c-50': `var(--${color}-50)`,
+    '--wi-c-400': `var(--${color}-400)`,
+    '--wi-c-500': `var(--${color}-500)`,
+    '--wi-c-600': `var(--${color}-600)`,
+  };
+}
+
+function Sparkline({ data, color }: { data: number[]; color: FilamentColor }) {
+  const width = 100;
+  const height = 24; // h-6 canvas (VERIFIED)
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+  const points = data.map((value, i) => {
+    const x = data.length === 1 ? width / 2 : (i / (data.length - 1)) * width;
+    // Small inset so the stroke is not clipped at the extremes.
+    const y = 2 + (1 - (value - min) / range) * (height - 4);
+    return [x, y] as const;
+  });
+  const line = points.map(([x, y]) => `${x},${y}`).join(' ');
+  const area = `0,${height} ${line} ${width},${height}`;
+
+  return (
+    <div className="fi-wi-stats-overview-stat-chart" style={chartColorVars(color)} aria-hidden="true">
+      <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" focusable="false">
+        <polygon className="fi-wi-chart-fill" points={area} />
+        <polyline className="fi-wi-chart-line" points={line} vectorEffect="non-scaling-stroke" />
+      </svg>
+    </div>
+  );
+}
+
+/** Single stat card (WIDGET-003 §10 `<Stat …/>`). */
+export function Stat({
+  label,
+  value,
+  icon,
+  description,
+  descriptionIcon,
+  descriptionIconPosition = 'before',
+  color,
+  chart,
+  chartColor,
+  href,
+  openUrlInNewTab = false,
+  onClick,
+  placeholder = false,
+  className = '',
+}: StatDef) {
+  const sparklineColor = chartColor ?? color ?? 'primary';
+  const descriptionStyle =
+    color && color !== 'gray' ? chartColorVars(color) : undefined;
+  const classes = [
+    'fi-wi-stats-overview-stat',
+    chart?.length ? 'fi-wi-stats-overview-stat-has-chart' : '',
+    href || onClick ? 'fi-wi-stats-overview-stat-clickable' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const descriptionIconNode = descriptionIcon ? (
+    <Icon name={descriptionIcon} size="sm" className="fi-wi-stats-overview-stat-description-icon" />
+  ) : null;
+
+  const content = (
+    <>
+      <div className="fi-wi-stats-overview-stat-content">
+        <div className="fi-wi-stats-overview-stat-label">
+          {icon ? <Icon name={icon} size="md" className="fi-wi-stats-overview-stat-label-icon" /> : null}
+          <span>{label}</span>
+        </div>
+        <div
+          className={`fi-wi-stats-overview-stat-value${placeholder ? ' fi-wi-stats-overview-stat-value-placeholder' : ''}`}
+        >
+          {value}
+        </div>
+        {description != null || descriptionIcon ? (
+          <div
+            className={`fi-wi-stats-overview-stat-description${descriptionStyle ? ' fi-color' : ''}`}
+            style={descriptionStyle}
+          >
+            {descriptionIconPosition === 'before' ? descriptionIconNode : null}
+            {description != null ? <span>{description}</span> : null}
+            {descriptionIconPosition === 'after' ? descriptionIconNode : null}
+          </div>
+        ) : null}
+      </div>
+      {chart?.length ? <Sparkline data={chart} color={sparklineColor} /> : null}
+    </>
+  );
+
+  if (href) {
+    return (
+      <a
+        className={classes}
+        href={href}
+        target={openUrlInNewTab ? '_blank' : undefined}
+        rel={openUrlInNewTab ? 'noopener noreferrer' : undefined}
+        onClick={onClick}
+      >
+        {content}
+      </a>
+    );
+  }
+  if (onClick) {
+    return (
+      <button type="button" className={classes} onClick={onClick}>
+        {content}
+      </button>
+    );
+  }
+  return <div className={classes}>{content}</div>;
+}
+
+/**
+ * Stats overview widget (WIDGET-003): columnSpan 'full' by default, optional
+ * heading/description above the inner stat grid.
+ */
+export function StatsOverviewWidget({
+  stats,
+  heading,
+  description,
+  columns,
+  columnSpan = 'full',
+  ...widgetProps
+}: StatsOverviewWidgetProps) {
+  // TODO-VERIFY: original default inner columns not in spec.
+  const grid = resolveGridProps(
+    columns ?? { default: 1, sm: Math.min(2, stats.length) || 1, lg: stats.length || 1 },
+  );
+
+  return (
+    <Widget columnSpan={columnSpan} {...widgetProps}>
+      <div className="fi-wi-stats-overview">
+        {heading != null || description != null ? (
+          <div className="fi-wi-stats-overview-header">
+            {heading != null ? <h2 className="fi-wi-stats-overview-heading">{heading}</h2> : null}
+            {description != null ? (
+              <p className="fi-wi-stats-overview-description">{description}</p>
+            ) : null}
+          </div>
+        ) : null}
+        <div
+          className={`fi-wi-stats-overview-stats fi-grid ${grid.className}`.trim()}
+          style={grid.style}
+        >
+          {stats.map((stat, i) => (
+            <Stat key={i} {...stat} />
+          ))}
+        </div>
+      </div>
+    </Widget>
+  );
+}

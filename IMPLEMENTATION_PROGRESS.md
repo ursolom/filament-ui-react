@@ -20,19 +20,23 @@ Frontend-only React 19 + TypeScript + Tailwind CSS 4. Tokens only (zero hard-cod
 | Phase 3 — Notifications | `NOTIF-001` (`NotificationProvider` / overview), `NOTIF-002` (`Notification` toast), `NOTIF-003` (`DatabaseNotificationItem`), `NOTIF-004` (`BroadcastNotification` contract), `NOTIF-005` (`NotificationMailbox`), `NOTIF-006` (`ToastViewport` stack), `NOTIF-007` (`DatabaseNotificationsModal` + `DatabaseNotificationsBell`) | **7/7** specs (`NOTIF-001`–`NOTIF-007`) | `/gallery/notifications` | DONE |
 | Phase 3 — Actions | `ACTION-000` overview/types, `ACTION-001` Action renderer + modal host, `ACTION-002` ActionGroup, `ACTION-003` BulkAction, `ACTION-004` BulkActionGroup, deprecated variant factories `ACTION-005/006/007`, presets Create/Edit/View/Delete/DeleteBulk/ForceDelete/ForceDeleteBulk/Restore/RestoreBulk/Replicate/Attach/Detach/DetachBulk/Associate/Dissociate/DissociateBulk/Import/Export/ExportBulk (`ACTION-008`–`ACTION-026`), `ACTION-027` SelectAction | **28/28** specs (`ACTION-000`–`ACTION-027`) | `/gallery/actions` | DONE |
 
-| **Phase 3 — Tables (Current)** | `TABLE-001` DataTable engine (search 500ms debounce, sort, pagination default/simple/cursor, selection + bulk toolbar, grouping `TABLE-002`, summarizers `TABLE-003`, column manager `TABLE-004`, reorder drag, content grid, stacked, striped, empty/loading, polling), all 18 column kinds `TABLE-COLUMN-001`–`018` (text/badge/boolean/checkbox/color/icon/image/select/tags/text-input/toggle/view/column-group/layout-grid/panel/split/stack/view), all 7 filters `TABLE-FILTER-001`–`007` (custom/select/multi-select/ternary/trashed/query-builder/indicators); `TableSelect`/`ModalTableSelect` wired to real engine in gallery | **29/29** specs (4 tables + 18 columns + 7 filters) | `/gallery/tables` | DONE |
+| Phase 3 — Tables | `TABLE-001` DataTable engine (search 500ms debounce, sort, pagination default/simple/cursor, selection + bulk toolbar, grouping `TABLE-002`, summarizers `TABLE-003`, column manager `TABLE-004`, reorder drag, content grid, stacked, striped, empty/loading, polling), all 18 column kinds `TABLE-COLUMN-001`–`018` (text/badge/boolean/checkbox/color/icon/image/select/tags/text-input/toggle/view/column-group/layout-grid/panel/split/stack/view), all 7 filters `TABLE-FILTER-001`–`007` (custom/select/multi-select/ternary/trashed/query-builder/indicators); `TableSelect`/`ModalTableSelect` wired to real engine in gallery | **29/29** specs (4 tables + 18 columns + 7 filters) | `/gallery/tables` | DONE |
+
+| Phase 3 — Widgets | `WIDGET-001` grid/registry, `WIDGET-002` base (lazy/polling/canView), `WIDGET-003` StatsOverview+Stat+sparkline, `WIDGET-004` ChartWidget base, `WIDGET-005`–`012` Line/Bar/Pie/Doughnut/PolarArea/Radar/Scatter/Bubble (client-side SVG, Chart.js version UNVERIFIED), `WIDGET-013` TableWidget, `WIDGET-014` Account, `WIDGET-015` FilamentInfo | **15/15** specs | `/gallery/widgets` | DONE |
+| Phase 3 — Navigation | `NAV-001` assembly/Sidebar (320px/72px), `NAV-002` item, `NAV-003` group, `NAV-004` Topbar (64px; Demo topbar-off), `NAV-005` UserMenu, `NAV-006` GlobalSearch Cmd+K/Ctrl+K, `NAV-007` TenantMenu, `NAV-008` Breadcrumbs usage, `NAV-009` SubNavigation | **9/9** specs | `/gallery/navigation` | DONE |
+| Phase 3 — Panels | `PANEL-001` Panel config/shell, `002` Dashboard, `003` ListRecords, `004` CreateRecord, `005` EditRecord, `006` ViewRecord, `007` ManageRecords, `008` ManageRelatedRecords, `009` CustomPage, `010` Cluster, `011` Auth pages (8 surfaces incl. MFA), `012` RelationManager(s), `013` Import/Export UI — composable templates, slots for widgets/nav, no Demo screens | **13/13** specs | `/gallery/panels` | DONE |
+| Gallery docs top-nav | Docs-style header on all gallery pages: project mark, links to all 11 gallery pages, active-route state, overflow menu on small screens | Cross-cutting | All galleries | DONE |
+
+**Phase 3 — Component Library: COMPLETE.** Full inventory tally: Schemas 24/24 + Forms 33/33 + Infolists 9/9 + Notifications 7/7 + Actions 28/28 + Tables/Columns/Filters 29/29 + Widgets 15/15 + Navigation 9/9 + Panels 13/13 = **167/167 specs**, on Phase 1 tokens 158/158 and Phase 2 primitives 28/28.
 
 ---
 
 ## Next Categories & Phases (In Order)
 
-1. **Phase 3 — Widgets**
-2. **Phase 3 — Navigation**
-3. **Phase 3 — Panels**
-4. **Phase 4 — Layout System**
-5. **Phase 5 — State Management (centralized LocalStorage persistence)**
-6. **Phase 6 — Demo Recreation (`DEMO-*` screens)**
-7. **Phase 7 — QA / Visual Audit**
+1. **Phase 4 — Layout System**
+2. **Phase 5 — State Management (centralized LocalStorage persistence)**
+3. **Phase 6 — Demo Recreation (`DEMO-*` screens)**
+4. **Phase 7 — QA / Visual Audit**
 
 ---
 
@@ -70,4 +74,7 @@ Frontend-only React 19 + TypeScript + Tailwind CSS 4. Tokens only (zero hard-cod
 | Tables | `DataTable` (`TABLE-001`) | Exact UI copy (selection/indicator/reorder/empty strings), trigger icons, search-field width, striped shade, content-grid/stacked metrics; cursor pagination emulated client-side; reorder HTML5 mouse-only (no touch/keyboard); column reordering in manager + record-url new-tab have no props yet |
 | Tables | Columns (`TABLE-COLUMN-*`) | Exact CanFormatState formats (date/money locale, since phrasing), default placeholder glyph, badge default color, boolean default glyphs, icon size/toggle colors/image alt (no ColumnDef fields), image default size/shape, layout gaps/breakpoints, per-child inline updates inside layouts |
 | Tables | Filters (`TABLE-FILTER-*`) | QueryBuilder exact spacing (spec UNVERIFIED), operators beyond verified list + labels, relationship constraints/aggregates, exact lang wording, SQL-vs-client semantics (case-insensitive text, isNot includes nulls), maxRules/maxNestingDepth defaults |
+| Widgets | `WIDGET-004`–`012` Charts | Chart.js version/defaults UNVERIFIED (ticks, tension, cutout, legend, palette order, bubble r units); client-side SVG with same data shape; dashboard/stats grid column defaults; Account/FilamentInfo blade layout + copy |
+| Navigation | `NAV-001`–`009` | Item/group/topbar exact CSS metrics, collapse persistence key, search panel metrics/limit/debounce/copy, avatar URL generation, breadcrumb trail construction, mobile breakpoint; GlobalSearch modal shell vs anchored dropdown |
+| Panels | `PANEL-001`–`013` | Page-header exact CSS (UNVERIFIED §5 all specs), SimpleLayout metrics, 403 composition, unsaved-changes copy, render-hook names, auth copy/cooldown, MFA step order, create redirect default, importer mapping UI |
 | QA | All implemented batches | Static checks only (`vite build`, `tsc --noEmit`, regex audits); no headless browser visual/pointer/drag verification yet |

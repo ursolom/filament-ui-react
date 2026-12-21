@@ -1,0 +1,874 @@
+/**
+ * Navigation — NAV-001..NAV-009
+ *
+ * Specs: 03-components/navigation/*.md (navigation-overview NAV-001,
+ * sidebar-navigation-item NAV-002, sidebar-navigation-group NAV-003,
+ * topbar-items NAV-004, user-menu NAV-005, global-search NAV-006,
+ * tenant-menu NAV-007, breadcrumbs-usage NAV-008, sub-navigation NAV-009).
+ *
+ * VERIFIED measurements: sidebar width var(--sidebar-width) 20rem/320px,
+ * collapsed var(--sidebar-collapsed-width) 4.5rem/72px (NAV-001 §5);
+ * topbar height var(--topbar-height) 4rem/64px (token cites topbar.css#L2;
+ * NAV-004 §5 itself is UNVERIFIED — TODO-VERIFY).
+ *
+ * TODO-VERIFY: item padding/radius/active bg (NAV-002 §5), group label
+ * style (NAV-003 §5), topbar sticky/bg (NAV-004 §5), global-search panel
+ * width/max-height (NAV-006 §5), tenant-menu metrics (NAV-007 §5) and
+ * sub-navigation item styling (NAV-009 §5) are UNVERIFIED in the specs.
+ * Values below reuse Phase 1 tokens (--control-padding-*, --radius-*,
+ * --role-*, --motion-*, --z-*) pending sidebar.css/topbar.css/
+ * global-search.css/tenant-menu.css inspection at the pinned SHA.
+ * Token vars only — no hard-coded hex.
+ *
+ * Cursor contract: interactive rows/triggers pointer, disabled default,
+ * text input text. RTL via logical properties; directional chevrons flip
+ * under [dir='rtl'] (fi-ltr/fi-rtl pattern from Breadcrumbs PRIM-004-001).
+ */
+
+/* ------------------------------------------------------------------ */
+/* Sidebar shell (NAV-001)                                            */
+/* ------------------------------------------------------------------ */
+
+.fi-sidebar {
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  background-color: var(--role-sidebar-bg);
+  border-inline-end: 1px solid var(--role-border);
+  color: var(--role-text);
+  transition: width var(--motion-toggle) ease-in-out;
+}
+
+.fi-sidebar.fi-collapsed {
+  width: var(--sidebar-collapsed-width);
+}
+
+/* Mobile off-canvas (NAV-001 §6); breakpoint TODO-VERIFY */
+@media (max-width: 64rem) {
+  .fi-sidebar.fi-off-canvas {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: var(--z-topbar);
+    transform: translateX(-100%);
+    transition: transform var(--motion-sidebar-overlay) ease-in-out;
+  }
+
+  [dir='rtl'] .fi-sidebar.fi-off-canvas {
+    transform: translateX(100%);
+  }
+
+  .fi-sidebar.fi-off-canvas.fi-open {
+    transform: translateX(0);
+  }
+}
+
+.fi-sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-topbar);
+  border: 0;
+  padding: 0;
+  background-color: var(--role-backdrop);
+  cursor: pointer;
+}
+
+.fi-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: var(--topbar-height);
+  padding-inline: 1rem;
+}
+
+.fi-sidebar.fi-collapsed .fi-sidebar-header {
+  flex-direction: column;
+  justify-content: center;
+  padding-inline: 0.5rem;
+}
+
+.fi-sidebar-logo {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fi-sidebar-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--role-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.fi-sidebar-collapse-btn:hover {
+  background-color: var(--role-hover-fill-sidebar);
+  color: var(--role-text);
+}
+
+.fi-sidebar-header-slot {
+  padding-inline: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.fi-sidebar.fi-collapsed .fi-sidebar-header-slot {
+  display: flex;
+  justify-content: center;
+  padding-inline: 0.5rem;
+}
+
+.fi-sidebar-nav {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-y: auto;
+  padding: 0.75rem;
+}
+
+.fi-sidebar-footer {
+  border-top: 1px solid var(--role-border);
+  padding: 0.75rem;
+}
+
+.fi-sidebar.fi-collapsed .fi-sidebar-footer {
+  display: flex;
+  justify-content: center;
+  padding-inline: 0.5rem;
+}
+
+/* Directional icon mirroring (Breadcrumbs fi-ltr/fi-rtl pattern) */
+.fi-sidebar .fi-rtl,
+.fi-topbar .fi-rtl {
+  display: none;
+}
+
+[dir='rtl'] .fi-sidebar .fi-ltr,
+[dir='rtl'] .fi-topbar .fi-ltr {
+  display: none;
+}
+
+[dir='rtl'] .fi-sidebar .fi-rtl,
+[dir='rtl'] .fi-topbar .fi-rtl {
+  display: inline-block;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar group (NAV-003)                                            */
+/* ------------------------------------------------------------------ */
+
+.fi-sidebar-group-items,
+.fi-sidebar-item-children {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fi-sidebar-group-btn,
+.fi-sidebar-group-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--role-label-nav);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.fi-sidebar-group-btn {
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.fi-sidebar-group-btn:hover {
+  background-color: var(--role-hover-fill-sidebar);
+}
+
+.fi-sidebar-group-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-sidebar-group-icon {
+  flex-shrink: 0;
+  color: var(--role-muted);
+}
+
+.fi-sidebar-group-chevron,
+.fi-sidebar-item-chevron {
+  flex-shrink: 0;
+  color: var(--role-muted);
+  transform: rotate(-90deg);
+  transition: transform var(--motion-fast);
+}
+
+[dir='rtl'] .fi-sidebar-group-chevron,
+[dir='rtl'] .fi-sidebar-item-chevron {
+  transform: rotate(90deg);
+}
+
+.fi-sidebar-group-chevron.fi-expanded,
+.fi-sidebar-item-chevron.fi-expanded,
+[dir='rtl'] .fi-sidebar-group-chevron.fi-expanded,
+[dir='rtl'] .fi-sidebar-item-chevron.fi-expanded {
+  transform: rotate(0deg);
+}
+
+.fi-sidebar-group-divider {
+  margin: 0 0.5rem 0.5rem;
+  border-top: 1px solid var(--role-border);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sidebar item (NAV-002) — also reused by SubNavigation (NAV-009)    */
+/* ------------------------------------------------------------------ */
+
+.fi-sidebar-item-ctn {
+  list-style: none;
+}
+
+.fi-sidebar-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-radius: var(--radius-control);
+  color: var(--role-label-nav);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.fi-sidebar-item-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fi-sidebar-item.fi-collapsed .fi-sidebar-item-main {
+  justify-content: center;
+  padding-inline: 0.5rem;
+}
+
+.fi-sidebar-item.fi-disabled .fi-sidebar-item-main {
+  cursor: default;
+}
+
+.fi-sidebar-item:hover {
+  background-color: var(--role-hover-fill-sidebar);
+  color: var(--role-text);
+}
+
+.fi-sidebar-item.fi-active {
+  background-color: var(--role-active-nav-bg);
+  color: var(--role-active-nav-text);
+}
+
+.fi-sidebar-item.fi-has-active-child {
+  color: var(--role-text);
+}
+
+.fi-sidebar-item.fi-disabled {
+  color: var(--role-disabled-text);
+  cursor: default;
+  opacity: var(--opacity-disabled);
+  pointer-events: none;
+}
+
+
+.fi-sidebar-item-icon {
+  flex-shrink: 0;
+  color: var(--role-muted);
+}
+
+.fi-sidebar-item:hover .fi-sidebar-item-icon,
+.fi-sidebar-item.fi-active .fi-sidebar-item-icon {
+  color: inherit;
+}
+
+.fi-sidebar-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity var(--motion-fast) var(--motion-sidebar-label-delay);
+}
+
+.fi-sidebar-item-badge {
+  flex-shrink: 0;
+}
+
+/* TODO-VERIFY collapsed-badge treatment (NAV-002 §7) */
+.fi-sidebar-item-badge-dot {
+  position: absolute;
+  inset-block-start: 0.375rem;
+  inset-inline-end: 0.75rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--danger-600);
+}
+
+.fi-sidebar-item-chevron-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: 0.5rem;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  cursor: pointer;
+}
+
+.fi-sidebar-item-children {
+  margin-top: 0.25rem;
+  margin-inline-start: 1.375rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 1px solid var(--role-grouped-nav-line);
+}
+
+.fi-sidebar-item-dot {
+  flex-shrink: 0;
+  width: 0.375rem;
+  height: 0.375rem;
+  margin-inline: 0.4375rem;
+  border-radius: var(--radius-full);
+  background-color: var(--role-grouped-nav-dot);
+}
+
+/* ------------------------------------------------------------------ */
+/* Topbar + items (NAV-004)                                           */
+/* ------------------------------------------------------------------ */
+
+.fi-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: var(--topbar-height);
+  padding-inline: var(--page-padding-inline-md);
+  background-color: var(--role-topbar-bg);
+  border-bottom: 1px solid var(--role-border);
+  color: var(--role-text);
+}
+
+.fi-topbar.fi-sticky {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+}
+
+.fi-topbar-start,
+.fi-topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.fi-topbar-end {
+  margin-inline-start: auto;
+}
+
+.fi-topbar-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--role-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.fi-topbar-toggle-btn:hover {
+  background-color: var(--role-hover-fill);
+  color: var(--role-text);
+}
+
+.fi-topbar-logo {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fi-topbar-items {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fi-topbar-item-ctn {
+  list-style: none;
+}
+
+.fi-topbar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--role-label-nav);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.fi-topbar-item:hover {
+  background-color: var(--role-hover-fill);
+  color: var(--role-text);
+}
+
+.fi-topbar-item.fi-active {
+  background-color: var(--role-active-nav-bg);
+  color: var(--role-active-nav-text);
+}
+
+.fi-topbar-item.fi-disabled {
+  color: var(--role-disabled-text);
+  cursor: default;
+  opacity: var(--opacity-disabled);
+  pointer-events: none;
+}
+
+.fi-topbar-item-icon {
+  flex-shrink: 0;
+  color: var(--role-muted);
+}
+
+.fi-topbar-item:hover .fi-topbar-item-icon,
+.fi-topbar-item.fi-active .fi-topbar-item-icon {
+  color: inherit;
+}
+
+/* ------------------------------------------------------------------ */
+/* User menu (NAV-005) / Tenant menu (NAV-007) triggers               */
+/* ------------------------------------------------------------------ */
+
+.fi-user-menu-trigger,
+.fi-tenant-menu-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--role-text);
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.fi-user-menu-trigger:hover,
+.fi-tenant-menu-trigger:hover {
+  background-color: var(--role-hover-fill-sidebar);
+}
+
+.fi-topbar .fi-user-menu-trigger:hover,
+.fi-topbar .fi-tenant-menu-trigger:hover {
+  background-color: var(--role-hover-fill);
+}
+
+.fi-user-menu-trigger.fi-variant-sidebar,
+.fi-tenant-menu-trigger.fi-variant-sidebar {
+  width: 100%;
+  text-align: start;
+}
+
+.fi-user-menu-trigger.fi-collapsed,
+.fi-tenant-menu-trigger.fi-collapsed {
+  width: auto;
+  justify-content: center;
+}
+
+.fi-user-menu-identity,
+.fi-user-menu-header {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fi-user-menu-name,
+.fi-tenant-menu-name {
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-user-menu-email {
+  overflow: hidden;
+  color: var(--role-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-user-menu-chevron,
+.fi-tenant-menu-chevron {
+  flex-shrink: 0;
+  color: var(--role-muted);
+}
+
+/* Initials placeholder — avatar URL generation TODO-VERIFY (NAV-005 §5) */
+.fi-nav-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--primary-600);
+  color: var(--role-surface-bg);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+
+.dark .fi-nav-avatar-fallback {
+  background-color: var(--primary-500);
+  color: var(--gray-950);
+}
+
+.fi-tenant-avatar-fallback {
+  border-radius: var(--radius-control);
+}
+
+.fi-user-menu-theme-switcher,
+.fi-tenant-menu-billing {
+  padding: 0.75rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Global search (NAV-006)                                            */
+/* ------------------------------------------------------------------ */
+
+.fi-global-search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: var(--role-input-bg);
+  box-shadow: inset 0 0 0 1px var(--role-ring-control);
+  color: var(--role-placeholder);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.fi-global-search-trigger:hover {
+  background-color: var(--role-hover-fill);
+}
+
+.fi-global-search-trigger.fi-icon-only {
+  width: auto;
+  justify-content: center;
+  background: transparent;
+  box-shadow: none;
+  color: var(--role-muted);
+}
+
+.fi-global-search-trigger-icon {
+  flex-shrink: 0;
+}
+
+.fi-global-search-trigger-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* TODO-VERIFY kbd hint styling (NAV-006 §6 suffix) */
+.fi-global-search-kbd {
+  flex-shrink: 0;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-small);
+  background-color: var(--role-hover-fill);
+  box-shadow: inset 0 0 0 1px var(--role-ring-control);
+  color: var(--role-muted);
+  font-family: var(--font-family-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.fi-global-search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 1rem;
+  background-color: var(--role-backdrop);
+}
+
+/* Modal shell (brief) vs original dropdown panel (NAV-006 §4) — deviation.
+   Width/max-height TODO-VERIFY (global-search.css, NAV-006 §5). */
+.fi-global-search-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 36rem;
+  max-height: calc(100dvh - 2rem);
+  margin-top: 4rem;
+  overflow: hidden;
+  border-radius: var(--radius-surface);
+  background-color: var(--role-surface-bg);
+  box-shadow:
+    0 0 0 1px var(--role-ring-surface),
+    0 20px 25px -5px color-mix(in oklch, var(--gray-950) 10%, transparent);
+  color: var(--role-text);
+}
+
+.fi-global-search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--role-border);
+}
+
+.fi-global-search-field-icon {
+  flex-shrink: 0;
+  color: var(--role-muted);
+}
+
+.fi-global-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--role-text);
+  font-size: 1rem;
+  line-height: 1.5rem;
+  outline: none;
+  cursor: text;
+}
+
+.fi-global-search-input::placeholder {
+  color: var(--role-placeholder);
+}
+
+.fi-global-search-results {
+  overflow-y: auto;
+  padding: 0.5rem;
+}
+
+.fi-global-search-empty {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  color: var(--role-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.fi-global-search-group-label {
+  padding: 0.5rem 0.75rem 0.25rem;
+  color: var(--role-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+
+.fi-global-search-group-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fi-global-search-result {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+}
+
+.fi-global-search-result.fi-active {
+  background-color: var(--role-hover-fill);
+}
+
+.fi-global-search-result-icon {
+  flex-shrink: 0;
+  color: var(--role-muted);
+}
+
+.fi-global-search-result-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.fi-global-search-result-title {
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fi-global-search-result-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  color: var(--role-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.fi-global-search-result-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 0.25rem;
+}
+
+.fi-global-search-result-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.375rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--role-muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast),
+    color var(--motion-fast);
+}
+
+.fi-global-search-result-action:hover {
+  background-color: var(--role-hover-fill-sidebar);
+  color: var(--role-text);
+}
+
+.fi-global-search-result-action:disabled {
+  cursor: default;
+  opacity: var(--opacity-disabled);
+}
+
+/* ------------------------------------------------------------------ */
+/* Sub-navigation (NAV-009)                                           */
+/* ------------------------------------------------------------------ */
+
+.fi-sub-navigation.fi-position-start,
+.fi-sub-navigation.fi-position-end {
+  width: 14rem;
+  flex-shrink: 0;
+}
+
+.fi-sub-navigation-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fi-sub-navigation.fi-position-top .fi-sub-navigation-items {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fi-sub-navigation.fi-position-top .fi-sidebar-item {
+  width: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Focus-visible ring (spec acceptance: primary-600/500)              */
+/* ------------------------------------------------------------------ */
+
+.fi-sidebar-item-main:focus-visible,
+.fi-sidebar-group-btn:focus-visible,
+.fi-sidebar-collapse-btn:focus-visible,
+.fi-sidebar-item-chevron-btn:focus-visible,
+.fi-topbar-item:focus-visible,
+.fi-topbar-toggle-btn:focus-visible,
+.fi-user-menu-trigger:focus-visible,
+.fi-tenant-menu-trigger:focus-visible,
+.fi-global-search-trigger:focus-visible,
+.fi-global-search-result-action:focus-visible {
+  outline: 2px solid var(--role-focus-ring);
+  outline-offset: 2px;
+}

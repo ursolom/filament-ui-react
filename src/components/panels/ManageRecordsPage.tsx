@@ -1,0 +1,111 @@
+/**
+ * PANEL-007 — ManageRecords Page
+ *
+ * Spec: 03-components/panels/manage-records-page.md
+ * §3 single-page CRUD: table + create/edit/delete in modals (no
+ * separate create/edit routes). §9 table actions CreateAction /
+ * EditAction modal. §10 React translation: <ManagePage> table +
+ * modal form. Demo (§11): ManageAuthors, ManageCategories,
+ * ManagePostComments — template only, no Demo screens (Phase 6).
+ *
+ * Modal CRUD is composed from the actions presets (create/edit/delete)
+ * with the host's modal form renderer; extra table actions supplied in
+ * `table` are appended after the defaults.
+ */
+
+import type { ReactNode } from 'react';
+import {
+  createAction,
+  deleteAction,
+  editAction,
+} from '../actions/presets';
+import type {
+  ActionDef,
+  ActionFormContext,
+  ActionRunContext,
+} from '../actions/types';
+import { DataTable } from '../tables/DataTable';
+import type { DataTableProps } from '../tables/types';
+import { PanelPage } from './Page';
+import type { PanelPageProps } from './types';
+
+export interface ManageRecordsPageProps<Row = Record<string, unknown>>
+  extends Omit<PanelPageProps<Row>, 'children'> {
+  table: DataTableProps<Row>;
+  /** Singular model label for modal headings ("Create Author"). */
+  modelLabel?: string;
+  modelLabelPlural?: string;
+  /** Modal form renderer shared by create/edit (resource schema). */
+  form?: (ctx: ActionFormContext<Row>) => ReactNode;
+  fillForm?: ActionDef<Row>['fillForm'];
+  validate?: ActionDef<Row>['validate'];
+  onCreate?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
+  onEdit?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
+  onDelete?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
+  /** Disable individual default modal actions. */
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  children?: ReactNode;
+}
+
+export function ManageRecordsPage<Row = Record<string, unknown>>({
+  table,
+  modelLabel,
+  modelLabelPlural,
+  form,
+  fillForm,
+  validate,
+  onCreate,
+  onEdit,
+  onDelete,
+  canCreate = true,
+  canEdit = true,
+  canDelete = true,
+  children,
+  ...page
+}: ManageRecordsPageProps<Row>) {
+  const headerActions: ActionDef<Row>[] = [
+    ...(canCreate
+      ? [
+          createAction<Row>({
+            modelLabel,
+            modelLabelPlural,
+            form,
+            fillForm,
+            validate,
+            onRun: onCreate,
+          }),
+        ]
+      : []),
+    ...(table.headerActions ?? []),
+  ];
+  const recordActions: ActionDef<Row>[] = [
+    ...(canEdit
+      ? [
+          editAction<Row>({
+            modelLabel,
+            form,
+            fillForm,
+            validate,
+            onRun: onEdit,
+          }),
+        ]
+      : []),
+    ...(canDelete
+      ? [deleteAction<Row>({ modelLabel, onRun: onDelete })]
+      : []),
+    ...(table.recordActions ?? []),
+  ];
+
+  return (
+    <PanelPage<Row> {...page}>
+      <DataTable<Row>
+        {...table}
+        headerActions={headerActions}
+        recordActions={recordActions}
+      />
+      {children}
+    </PanelPage>
+  );
+}

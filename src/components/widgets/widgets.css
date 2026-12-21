@@ -1,0 +1,522 @@
+/**
+ * Widgets — WIDGET-001..015
+ * Spec: 03-components/widgets/*.md §5 (VERIFIED measurements noted inline;
+ * INFERRED/UNVERIFIED values carry TODO-VERIFY).
+ * Token vars only (src/tokens/tokens.css) — no hard-coded hex.
+ * Cursor contract: clickable stat cards / legend toggles / data points
+ * pointer; disabled controls default (primitives); non-interactive default.
+ * NOTE for parent integration: import from src/index.css after tables.css.
+ */
+
+/* ------------------------------------------------------------------ */
+/* WIDGET-001/002 — dashboard grid + base                              */
+/* .fi-wi gap-6 (24px) VERIFIED; span/start via schemas fi-grid-col    */
+/* ------------------------------------------------------------------ */
+
+.fi-wi {
+  gap: 1.5rem; /* gap-6 */
+  align-items: start;
+}
+
+.fi-wi-widget {
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* WIDGET-003 — StatsOverviewWidget + Stat                             */
+/* ------------------------------------------------------------------ */
+
+.fi-wi-stats-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem; /* TODO-VERIFY heading-to-grid gap not in spec */
+}
+
+.fi-wi-stats-overview-heading {
+  font-size: 1rem; /* text-base, section heading INFERRED */
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--role-text);
+}
+
+.fi-wi-stats-overview-description {
+  font-size: 0.875rem; /* text-sm */
+  line-height: 1.25rem;
+  color: var(--role-muted);
+}
+
+.fi-wi-stats-overview-stats {
+  gap: 1.5rem; /* TODO-VERIFY inner grid gap; matches .fi-wi gap-6 */
+}
+
+/* Stat card VERIFIED: rounded-xl bg-white p-6 shadow-sm ring-1
+   gray-950/5; dark gray-900/white-10; focus ring-2 primary */
+.fi-wi-stats-overview-stat {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  padding: 1.5rem; /* p-6 */
+  border-radius: var(--radius-surface); /* rounded-xl */
+  background-color: var(--role-surface-bg);
+  box-shadow:
+    0 0 0 1px var(--role-ring-surface),
+    0 1px 2px 0 color-mix(in oklch, var(--gray-950) 5%, transparent);
+  color: var(--role-text);
+  text-align: start;
+  font: inherit;
+}
+
+button.fi-wi-stats-overview-stat {
+  border: 0;
+  cursor: pointer;
+}
+
+a.fi-wi-stats-overview-stat {
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.fi-wi-stats-overview-stat-clickable:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--role-focus-ring),
+    0 1px 2px 0 color-mix(in oklch, var(--gray-950) 5%, transparent);
+}
+
+/* Keep description clear of the pinned sparkline.
+   TODO-VERIFY: original content/sparkline overlap behaviour. */
+.fi-wi-stats-overview-stat-has-chart {
+  padding-bottom: 2.5rem;
+}
+
+/* Content grid gap-y-2 VERIFIED */
+.fi-wi-stats-overview-stat-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.5rem 0; /* gap-y-2 */
+}
+
+/* Label VERIFIED: text-sm font-medium gray-500/400, icon gray-400/500 gap-x-2 */
+.fi-wi-stats-overview-stat-label {
+  display: flex;
+  align-items: center;
+  gap: 0 0.5rem; /* gap-x-2 */
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--gray-500);
+}
+
+.dark .fi-wi-stats-overview-stat-label {
+  color: var(--gray-400);
+}
+
+.fi-wi-stats-overview-stat-label-icon {
+  color: var(--gray-400);
+  flex-shrink: 0;
+}
+
+.dark .fi-wi-stats-overview-stat-label-icon {
+  color: var(--gray-500);
+}
+
+/* Value VERIFIED: text-3xl (30/36) font-semibold tracking-tight
+   tabular-nums gray-950/white */
+.fi-wi-stats-overview-stat-value {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em; /* tracking-tight */
+  font-variant-numeric: tabular-nums;
+  color: var(--gray-950);
+}
+
+.dark .fi-wi-stats-overview-stat-value {
+  color: white;
+}
+
+/* Placeholder value: text-3xl font-medium gray (WIDGET-003 §7) */
+.fi-wi-stats-overview-stat-value-placeholder {
+  font-weight: 500;
+  color: var(--gray-400);
+}
+
+.dark .fi-wi-stats-overview-stat-value-placeholder {
+  color: var(--gray-500);
+}
+
+/* Description VERIFIED: text-sm gray-500/400 flex gap-x-1;
+   coloured variant --text + icon color-500 */
+.fi-wi-stats-overview-stat-description {
+  display: flex;
+  align-items: center;
+  gap: 0 0.25rem; /* gap-x-1 */
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--gray-500);
+}
+
+.dark .fi-wi-stats-overview-stat-description {
+  color: var(--gray-400);
+}
+
+.fi-wi-stats-overview-stat-description.fi-color {
+  color: var(--wi-c-600);
+}
+
+.dark .fi-wi-stats-overview-stat-description.fi-color {
+  color: var(--wi-c-400);
+}
+
+.fi-wi-stats-overview-stat-description-icon {
+  flex-shrink: 0;
+}
+
+.fi-wi-stats-overview-stat-description.fi-color
+  .fi-wi-stats-overview-stat-description-icon {
+  color: var(--wi-c-500);
+}
+
+/* Sparkline VERIFIED: absolute inset-x-0 bottom-0 rounded-b-xl
+   overflow-hidden, canvas h-6 (24px) */
+.fi-wi-stats-overview-stat-chart {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1.5rem; /* h-6 */
+  overflow: hidden;
+  border-end-start-radius: var(--radius-surface);
+  border-end-end-radius: var(--radius-surface);
+}
+
+.fi-wi-stats-overview-stat-chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared chart paint (WIDGET-003 sparkline + WIDGET-004 datasets)     */
+/* VERIFIED: bg color-50 / dark color-400/10; border color-500 /       */
+/* dark color-400. --wi-c-* set per dataset/stat from token ramps.     */
+/* ------------------------------------------------------------------ */
+
+.fi-wi-chart-fill {
+  fill: var(--wi-c-50, var(--gray-100));
+  stroke: none;
+}
+
+.dark .fi-wi-chart-fill {
+  fill: color-mix(in oklch, var(--wi-c-400, var(--gray-400)) 10%, transparent);
+}
+
+.fi-wi-chart-line {
+  fill: none;
+  stroke: var(--wi-c-500, var(--gray-400));
+  stroke-width: 2; /* TODO-VERIFY Chart.js borderWidth default */
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dark .fi-wi-chart-line {
+  stroke: var(--wi-c-400, var(--gray-400));
+}
+
+.fi-wi-chart-dot,
+.fi-wi-chart-bubble {
+  fill: var(--wi-c-50, var(--gray-100));
+  stroke: var(--wi-c-500, var(--gray-400));
+  stroke-width: 2;
+}
+
+.dark .fi-wi-chart-dot,
+.dark .fi-wi-chart-bubble {
+  fill: color-mix(in oklch, var(--wi-c-400, var(--gray-400)) 10%, transparent);
+  stroke: var(--wi-c-400, var(--gray-400));
+}
+
+.fi-wi-chart-bar,
+.fi-wi-chart-slice,
+.fi-wi-chart-radar-area {
+  fill: var(--wi-c-50, var(--gray-100));
+  stroke: var(--wi-c-500, var(--gray-400));
+  stroke-width: 1; /* TODO-VERIFY Chart.js borderWidth default per type */
+}
+
+.dark .fi-wi-chart-bar,
+.dark .fi-wi-chart-slice,
+.dark .fi-wi-chart-radar-area {
+  fill: color-mix(in oklch, var(--wi-c-400, var(--gray-400)) 10%, transparent);
+  stroke: var(--wi-c-400, var(--gray-400));
+}
+
+/* Slices use the same verified bg/border mapping; per-slice colour
+   derivation TODO-VERIFY (Chart.js defaults not extracted). */
+
+.fi-wi-chart-point-clickable {
+  cursor: pointer;
+}
+
+/* Grid/text VERIFIED: grid gray-200 / dark gray-800; text gray-500/400 */
+.fi-wi-chart-grid,
+.fi-wi-chart-grid-fill-none {
+  stroke: var(--gray-200);
+  stroke-width: 1;
+}
+
+.fi-wi-chart-grid-fill-none {
+  fill: none;
+}
+
+.dark .fi-wi-chart-grid,
+.dark .fi-wi-chart-grid-fill-none {
+  stroke: var(--gray-800);
+}
+
+.fi-wi-chart-tick {
+  fill: var(--gray-500);
+  font-size: 0.75rem; /* TODO-VERIFY Chart.js tick font size */
+}
+
+.dark .fi-wi-chart-tick {
+  fill: var(--gray-400);
+}
+
+/* ------------------------------------------------------------------ */
+/* WIDGET-004..012 — ChartWidget chrome                                */
+/* Frame VERIFIED: mx-auto w-full flex center; aspect-square,          */
+/* ≥sm/container-sm aspect-[1.5]                                       */
+/* ------------------------------------------------------------------ */
+
+.fi-wi-chart-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-inline: auto;
+  aspect-ratio: 1;
+}
+
+@media (min-width: 40rem) {
+  .fi-wi-chart-frame {
+    aspect-ratio: 1.5;
+  }
+}
+
+.fi-wi-chart-canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.fi-wi-chart-plot {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.fi-wi-chart-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Filter select in section header (WIDGET-004 §4/§6) */
+.fi-wi-chart-filter {
+  cursor: pointer;
+}
+
+/* Empty state p-0 (WIDGET-004 §7): strip section content padding effect
+   by negating with negative margin is fragile — instead the empty wrapper
+   is flush and EmptyState contained=false carries its own padding. */
+.fi-wi-chart-empty {
+  margin: -1.5rem; /* cancels Section content p-6 (primitives PRIM-026) */
+}
+
+/* Legend — TODO-VERIFY position/defaults (Chart.js defaults not extracted) */
+.fi-wi-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--gray-500);
+}
+
+.dark .fi-wi-chart-legend {
+  color: var(--gray-400);
+}
+
+.fi-wi-chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+
+button.fi-wi-chart-legend-item {
+  cursor: pointer;
+}
+
+button.fi-wi-chart-legend-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--role-focus-ring);
+  border-radius: var(--radius-small);
+}
+
+.fi-wi-chart-legend-item-hidden {
+  opacity: var(--opacity-disabled);
+  text-decoration: line-through;
+}
+
+.fi-wi-chart-legend-swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-checkbox);
+  background-color: var(--wi-c-50, var(--gray-100));
+  box-shadow: inset 0 0 0 1px var(--wi-c-500, var(--gray-400));
+}
+
+.dark .fi-wi-chart-legend-swatch {
+  background-color: color-mix(
+    in oklch,
+    var(--wi-c-400, var(--gray-400)) 10%,
+    transparent
+  );
+  box-shadow: inset 0 0 0 1px var(--wi-c-400, var(--gray-400));
+}
+
+/* Tooltip VERIFIED: bg rgb(0 0 0/.8), text white, border white/.2
+   (expressed with token mixes — no hard-coded hex) */
+.fi-wi-chart-tooltip {
+  position: absolute;
+  z-index: var(--z-dropdown);
+  transform: translate(-50%, calc(-100% - 0.5rem));
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 0.375rem 0.625rem;
+  border-radius: var(--radius-small);
+  border: 1px solid color-mix(in oklch, white 20%, transparent);
+  background-color: color-mix(in oklch, var(--gray-950) 80%, transparent);
+  color: white;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.fi-wi-chart-tooltip-title {
+  font-weight: 600;
+}
+
+/* Assistive content (getChartAssistiveContent, WIDGET-004 §8): sr-only */
+.fi-wi-chart-assistive {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* WIDGET-013 — TableWidget (DataTable carries its own chrome)         */
+/* ------------------------------------------------------------------ */
+
+.fi-wi-table {
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* WIDGET-014 — AccountWidget                                          */
+/* TODO-VERIFY avatar size/layout (blade UNVERIFIED, spec §5)          */
+/* ------------------------------------------------------------------ */
+
+.fi-wi-account-content {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.fi-wi-account-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem; /* matches Avatar lg (40px) */
+  height: 2.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--gray-100);
+  color: var(--gray-500);
+  font-size: 0.875rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.dark .fi-wi-account-avatar-fallback {
+  background-color: color-mix(in oklch, white 10%, transparent);
+  color: var(--gray-400);
+}
+
+.fi-wi-account-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1rem; /* text-base section heading INFERRED */
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--role-text);
+}
+
+.fi-wi-account-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-inline-start: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* WIDGET-015 — FilamentInfoWidget                                     */
+/* TODO-VERIFY exact layout (blade UNVERIFIED, spec §5)                */
+/* ------------------------------------------------------------------ */
+
+.fi-wi-filament-info-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.fi-wi-filament-info-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.fi-wi-filament-info-heading h2 {
+  font-size: 1rem; /* text-base section heading INFERRED */
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--role-text);
+}
+
+.fi-wi-filament-info-version {
+  font-size: 0.875rem;
+  color: var(--role-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.fi-wi-filament-info-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}

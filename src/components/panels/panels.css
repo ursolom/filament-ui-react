@@ -1,0 +1,439 @@
+/**
+ * Panels — PANEL-001..013 (13/13 specs)
+ *
+ * Token vars only (src/tokens/tokens.css) — no hard-coded hex.
+ * Verified shell values (all 13 specs §5): sidebar 20rem / 4.5rem
+ * collapsed (--sidebar-width / --sidebar-collapsed-width tokens),
+ * content max-width configurable, default null (HasMaxContentWidth).
+ * Page-header exact CSS is UNVERIFIED (§5, header.css unread) and
+ * SimpleLayout card measurements are INFERRED (PANEL-009 §5):
+ * TODO-VERIFY both; spacing below stays on the token/Tailwind scale
+ * (1 unit = 4px, text-sm 14/20, rounded-xl 12px per spec conversions).
+ * Cursor contract: interactive triggers pointer, disabled default.
+ * Focus-visible ring: primary-600 light / primary-500 dark via
+ * --role-focus-ring (§12 acceptance criteria).
+ * Logical properties throughout for RTL.
+ */
+
+/* ------------------------------------------------------------------ */
+/* PANEL-001 — Panel shell frame                                       */
+/* ------------------------------------------------------------------ */
+
+.fi-panel {
+  display: flex;
+  min-height: 100dvh;
+  background-color: var(--role-body-bg);
+  color: var(--role-text);
+}
+
+.fi-panel-sidebar {
+  flex: 0 0 var(--fi-sidebar-width, var(--sidebar-width));
+  inline-size: var(--fi-sidebar-width, var(--sidebar-width));
+  background-color: var(--role-sidebar-bg);
+  border-inline-end: 1px solid var(--role-border);
+  overflow-y: auto;
+}
+
+.fi-panel-sidebar-collapsed .fi-panel-sidebar {
+  flex-basis: var(--fi-sidebar-collapsed-width, var(--sidebar-collapsed-width));
+  inline-size: var(--fi-sidebar-collapsed-width, var(--sidebar-collapsed-width));
+}
+
+.fi-panel-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.fi-panel-topbar {
+  min-block-size: var(--topbar-height);
+  background-color: var(--role-topbar-bg);
+  border-block-end: 1px solid var(--role-border);
+}
+
+.fi-panel-content {
+  flex: 1 1 auto;
+  padding: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .fi-panel-content {
+    padding: 1.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Page template frame (PANEL-002..010)                                */
+/* ------------------------------------------------------------------ */
+
+.fi-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  inline-size: 100%;
+  max-inline-size: var(--fi-page-max-width, none);
+  margin-inline: auto;
+}
+
+.fi-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fi-page-header-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.fi-page-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+
+/* TODO-VERIFY: heading size/weight from header.css (UNVERIFIED §5). */
+.fi-page-heading {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--role-text);
+}
+
+.fi-page-subheading {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--role-muted);
+}
+
+.fi-page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.fi-page-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.fi-page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.fi-page-sub-nav {
+  flex-shrink: 0;
+}
+
+.fi-page-sub-nav-top {
+  inline-size: 100%;
+}
+
+.fi-page-widgets {
+  inline-size: 100%;
+}
+
+.fi-page-error-list {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+}
+
+/* PANEL-002 widget grid (getColumns) */
+.fi-widget-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .fi-widget-grid {
+    grid-template-columns: repeat(var(--fi-widget-columns, 2), minmax(0, 1fr));
+  }
+}
+
+/* PANEL-003 list tabs */
+.fi-list-tabs {
+  display: flex;
+}
+
+/* PANEL-004/005 record form footer + relation managers */
+.fi-record-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-block-start: 1.5rem;
+}
+
+.fi-record-relation-managers {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* PANEL-009 SimpleLayout / PANEL-011 auth                             */
+/* ------------------------------------------------------------------ */
+
+/* TODO-VERIFY: simple-layout card width/padding (INFERRED §5). */
+.fi-simple-layout {
+  display: flex;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: var(--role-body-bg);
+  color: var(--role-text);
+}
+
+.fi-simple-layout-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.5rem;
+  inline-size: 100%;
+  max-inline-size: 28rem;
+}
+
+.fi-simple-logo {
+  display: flex;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  color: var(--role-text);
+}
+
+.fi-simple-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-surface);
+  background-color: var(--role-surface-bg);
+  box-shadow:
+    0 0 0 1px var(--role-ring-surface),
+    0 1px 2px 0 color-mix(in oklch, var(--gray-950) 5%, transparent);
+}
+
+.fi-simple-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.fi-simple-heading {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  color: var(--role-text);
+}
+
+.fi-simple-subheading {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--role-muted);
+}
+
+.fi-simple-footer {
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--role-muted);
+}
+
+.fi-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.fi-auth-submit {
+  inline-size: 100%;
+  justify-content: center;
+}
+
+.fi-auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.fi-profile-form {
+  max-inline-size: 42rem;
+}
+
+.fi-mfa-qr {
+  display: flex;
+  justify-content: center;
+}
+
+.fi-mfa-secret {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--role-muted);
+  overflow-wrap: anywhere;
+}
+
+.fi-mfa-recovery-heading {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--role-text);
+  margin-block-end: 0.5rem;
+}
+
+.fi-mfa-recovery-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: var(--radius-control);
+  background-color: var(--role-hover-fill);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* PANEL-012 Relation managers                                         */
+/* ------------------------------------------------------------------ */
+
+.fi-relation-managers {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fi-relation-group-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--role-muted);
+}
+
+.fi-relation-tabs {
+  display: flex;
+}
+
+.fi-relation-tab-panel {
+  min-inline-size: 0;
+}
+
+.fi-relation-manager {
+  min-inline-size: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* PANEL-013 Import / export surfaces                                  */
+/* ------------------------------------------------------------------ */
+
+.fi-import-export-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fi-import-export-jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fi-import-export-job {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid var(--role-subtle-divide);
+}
+
+.fi-import-export-job:last-child {
+  padding-block-end: 0;
+  border-block-end: none;
+}
+
+.fi-import-export-job-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fi-import-export-job-label {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--role-text);
+}
+
+.fi-import-export-job-date {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--role-muted);
+}
+
+.fi-import-export-progress {
+  inline-size: 100%;
+  block-size: 0.5rem;
+  border-radius: var(--radius-full);
+  background-color: var(--role-hover-fill);
+  overflow: hidden;
+}
+
+.fi-import-export-progress-bar {
+  block-size: 100%;
+  border-radius: var(--radius-full);
+  background-color: var(--primary-600);
+}
+
+.dark .fi-import-export-progress-bar {
+  background-color: var(--primary-500);
+}
+
+/* ------------------------------------------------------------------ */
+/* Cursor + focus contract                                             */
+/* ------------------------------------------------------------------ */
+
+.fi-panel a,
+.fi-panel button,
+.fi-page a,
+.fi-page button,
+.fi-simple-layout a,
+.fi-simple-layout button,
+.fi-relation-managers button,
+.fi-import-export-toolbar button {
+  cursor: pointer;
+}
+
+.fi-panel button:disabled,
+.fi-page button:disabled,
+.fi-simple-layout button:disabled,
+.fi-relation-managers button:disabled {
+  cursor: default;
+}
+
+.fi-panel :focus-visible,
+.fi-page :focus-visible,
+.fi-simple-layout :focus-visible {
+  outline: 2px solid var(--role-focus-ring);
+  outline-offset: 2px;
+}
