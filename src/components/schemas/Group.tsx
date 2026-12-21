@@ -29,7 +29,7 @@ import {
 import type { ColumnsConfig, SchemaComponentBaseProps } from './types';
 
 export interface GroupProps extends SchemaComponentBaseProps {
-  /** Optional column grid config; if omitted, stacks vertically in .fi-sc */
+  /** Column grid config (int = lg only); omitted = 1-column schema grid */
   columns?: ColumnsConfig;
   /** Enable schema gap (default inherits from parent schema, usually true) */
   gap?: boolean;
@@ -104,13 +104,14 @@ export function Group({
     return null;
   }
 
-  const gridConfig = columns !== undefined ? resolveGridProps(columns, 1) : null;
+  const gridConfig = resolveGridProps(columns, 1);
 
   const classes = [
     'fi-sc',
+    'fi-grid',
     effectiveGap ? 'fi-sc-has-gap' : '',
     effectiveDense ? 'fi-sc-dense' : '',
-    gridConfig ? `fi-grid ${gridConfig.className}` : 'flex flex-col',
+    gridConfig.className,
     className,
   ]
     .filter(Boolean)
@@ -126,21 +127,13 @@ export function Group({
       growable={growable}
       liberatedFromContainerGrid={liberatedFromContainerGrid}
     >
-      {gridConfig ? (
-        <div className="fi-grid-ctn">
-          <div id={id} className={classes} style={gridConfig.style}>
-            <SchemaContext.Provider value={childContext}>
-              {children}
-            </SchemaContext.Provider>
-          </div>
-        </div>
-      ) : (
-        <div id={id} className={classes}>
+      <div className="fi-grid-ctn">
+        <div id={id} className={classes} style={gridConfig.style}>
           <SchemaContext.Provider value={childContext}>
             {children}
           </SchemaContext.Provider>
         </div>
-      )}
+      </div>
     </MaybeSchemaCol>
   );
 }

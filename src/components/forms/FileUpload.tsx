@@ -2,47 +2,73 @@
  * FileUpload — FORM-013-001 (documents BaseFileUpload contract)
  *
  * Pinned source:
- * - packages/forms/src/Components/FileUpload.php (1223 lines)
- * - packages/forms/src/Components/BaseFileUpload.php
+ * - packages/forms/src/Components/FileUpload.php
  * - packages/forms/resources/css/components/file-upload.css
- * - packages/forms/resources/js/components/file-upload.js (FilePond)
+ * - packages/forms/resources/js/components/file-upload.js
  *
- * VERIFIED — SOURCE CONFIRMED:
- * - .fi-fo-file-upload flex flex-col gap-y-2 (alignment variants) > input ctn h-full w-full (avatar: w-32).
- * - Panel: rounded-lg bg-white/dark white/5 shadow-sm ring-1 gray-950/10, p-3 items.
- * - Panel layouts: 'compact' (default), 'grid', 'compact circle' (avatar()).
- * - Drop label: text-sm gray-600/dark gray-400; browse link text-primary-700 hover primary-600 font-medium.
- * - Progress bar: bg-gray-400/dark gray-500.
- * - Error text: text-danger-600/dark danger-400 text-sm.
+ * Filament bundles FilePond (package.json: "filepond": "^4.32.7") plus the
+ * file-validate-size, file-validate-type, image-crop, image-edit,
+ * image-exif-orientation, image-preview, image-resize and image-transform
+ * plugins and a local media-preview plugin. This component uses the exact
+ * pinned FilePond 4.32.7 with the validate-size (2.2.8), validate-type
+ * (1.2.8), image-preview (4.6.11) and image-exif-orientation (1.0.11)
+ * plugins, configured the way file-upload.js configures them
+ * (credits: false, allowRemove/allowReorder gated on disabled,
+ * stylePanelLayout, acceptedFileTypes, maxFiles, max/minFileSize,
+ * imagePreviewHeight, labelIdle only when a placeholder is set).
+ * The crop/edit/resize/transform plugins and Cropper image editor are not
+ * installed: no editor props exist in this component's public API yet, so
+ * registering them would only add dead weight (TODO-VERIFY when an
+ * imageEditor prop is added).
  *
- * Cursor contract:
- * - Dropzone / browse trigger: cursor-pointer (disabled: cursor-default opacity-70).
- * - Reorder handle: cursor-move.
+ * That is what gives the production anatomy the previous hand-rolled
+ * version missed:
+ * - Root panel: rounded-lg bg-white (dark white/5) shadow-sm
+ *   ring-1 ring-gray-950/10 (dark white/20), overflow-hidden, font-sans;
+ *   disabled bg-gray-50 (dark transparent, ring-white/10);
+ *   'compact circle' rounded-full (file-upload.css).
+ * - Drop label p-3, text-sm text-gray-600 (dark gray-400), default
+ *   FilePond label "Drag & Drop your files or Browse" with the browse
+ *   action text-primary-700 hover:text-primary-600 (dark primary-400 /
+ *   hover primary-400) font-medium no-underline; drop label cursor is
+ *   default, only the Browse action is cursor-pointer (FilePond CSS).
+ * - File items are FilePond cards: dark item panel (green when
+ *   processing-complete, red on error/invalid), white file-info
+ *   (name + size), circular black/50 remove button, progress indicator,
+ *   image-preview thumbnails covering the panel, drag reorder with
+ *   cursor-grab / grabbing while dragging.
+ * - Grid layout: items calc(50% - 0.5rem) wide, calc(33.33% - 0.5rem)
+ *   at lg (file-upload.css) — the "card mode" gallery variant.
+ * - Open/download links are prepended into .filepond--file-info-main
+ *   for local files only (not avatar), size-4 white icons, like
+ *   file-upload.js insertOpenLink/insertDownloadLink. Icons are cloned
+ *   from rendered Heroicons (no hand-drawn glyphs).
+ * - Error message below: text-sm text-danger-600 (dark danger-400).
  *
- * UNVERIFIED / TODO-VERIFY:
- * - FilePond plugin set/versions, chunking, Cropper image editor overlay, and
- *   exact preview dimensions per layout are TODO-VERIFY per spec §1 & §13.
- * - Client-side only implementation (no server/Livewire uploads). Local object URLs
- *   are created for previews and revoked cleanly on removal/unmount.
- *
- * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
- * Icons via @heroicons/react (Icon / IconButton) only. Tokens only.
+ * Client-side only: server.process simulates an upload with progress so
+ * the FilePond processing states render; server.load fetches the item URL
+ * like Filament's load. Local object URLs are revoked on removal/unmount.
+ * Tokens only (forms.css overrides); upstream FilePond CSS is imported
+ * before forms.css in index.css, mirroring Filament's cascade.
  */
 
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type ClipboardEvent,
-  type DragEvent,
-} from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import * as FilePond from 'filepond';
+import FilePondPluginFileValidateSize from 'filepond-plugin-file-validate-size';
+import FilePondPluginFileValidateType from 'filepond-plugin-file-validate-type';
+import FilePondPluginImageExifOrientation from 'filepond-plugin-image-exif-orientation';
+import FilePondPluginImagePreview from 'filepond-plugin-image-preview';
 import { Icon } from '../primitives/Icon';
-import { IconButton } from '../primitives/IconButton';
 import { resolveDisabled, useSchema } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
 import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
+
+FilePond.registerPlugin(
+  FilePondPluginFileValidateSize,
+  FilePondPluginFileValidateType,
+  FilePondPluginImageExifOrientation,
+  FilePondPluginImagePreview
+);
 
 export interface UploadedFileItem {
   id: string;
@@ -69,6 +95,8 @@ export interface FileUploadProps extends Omit<BaseFieldProps, 'placeholder'> {
   accept?: readonly string[];
   /** Maximum file size in kilobytes */
   maxSizeKb?: number;
+  /** Minimum file size in kilobytes */
+  minSizeKb?: number;
   /** Maximum number of files (when multiple=true) */
   maxFiles?: number;
   /** Preset for image files */
@@ -81,7 +109,7 @@ export interface FileUploadProps extends Omit<BaseFieldProps, 'placeholder'> {
   alignment?: FileUploadAlignment;
   /** Allow removing files (default true) */
   deletable?: boolean;
-  /** Allow drag-reordering files in multiple mode (cursor-move) */
+  /** Allow drag-reordering files in multiple mode (FilePond cursor-grab) */
   reorderable?: boolean;
   /** Show preview thumbnails for images (default true) */
   previewable?: boolean;
@@ -91,33 +119,45 @@ export interface FileUploadProps extends Omit<BaseFieldProps, 'placeholder'> {
   downloadable?: boolean;
   /** Accept pasted clipboard files (default false) */
   pasteable?: boolean;
-  /** Custom idle dropzone label */
+  /** Custom idle dropzone label (FilePond labelIdle; HTML allowed) */
   idleLabel?: string;
+  /** Fixed image preview height in px (FilePond imagePreviewHeight) */
+  imagePreviewHeight?: number;
+  /** Item panel aspect ratio, e.g. '1:1' (FilePond styleItemPanelAspectRatio) */
+  itemPanelAspectRatio?: string;
+  /** Panel aspect ratio, e.g. '16:9' (FilePond stylePanelAspectRatio) */
+  panelAspectRatio?: string;
 }
 
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const kb = bytes / 1024;
-  if (kb < 1024) return `${kb.toFixed(1)} KB`;
-  return `${(kb / 1024).toFixed(1)} MB`;
-}
+/** Extension -> MIME for the validate-type plugin, which only speaks MIME. */
+const EXTENSION_MIME: Record<string, string> = {
+  '.pdf': 'application/pdf',
+  '.txt': 'text/plain',
+  '.csv': 'text/csv',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.avif': 'image/avif',
+  '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
+  '.zip': 'application/zip',
+  '.doc': 'application/msword',
+  '.docx':
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xls': 'application/vnd.ms-excel',
+  '.xlsx':
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+};
 
-function matchesAccept(file: File, accept: readonly string[] | undefined): boolean {
-  if (!accept || accept.length === 0) return true;
-  const lowerName = file.name.toLowerCase();
-  const lowerType = file.type.toLowerCase();
-  return accept.some((rule) => {
+function toAcceptedFileTypes(accept: readonly string[] | undefined): string[] | undefined {
+  if (!accept || accept.length === 0) return undefined;
+  return accept.map((rule) => {
     const token = rule.trim().toLowerCase();
-    if (!token) return true;
-    if (token.startsWith('.')) return lowerName.endsWith(token);
-    if (token.endsWith('/*')) return lowerType.startsWith(token.slice(0, -1));
-    return lowerType === token;
+    return token.startsWith('.') ? (EXTENSION_MIME[token] ?? token) : token;
   });
-}
-
-function isImageItem(item: UploadedFileItem): boolean {
-  if (item.type.startsWith('image/')) return true;
-  return /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(item.name);
 }
 
 export function FileUpload({
@@ -128,6 +168,7 @@ export function FileUpload({
   multiple = false,
   accept,
   maxSizeKb,
+  minSizeKb,
   maxFiles,
   image = false,
   avatar = false,
@@ -140,6 +181,9 @@ export function FileUpload({
   downloadable = false,
   pasteable = false,
   idleLabel,
+  imagePreviewHeight,
+  itemPanelAspectRatio,
+  panelAspectRatio,
   label,
   hiddenLabel,
   disableLabel,
@@ -185,7 +229,16 @@ export function FileUpload({
   const id = providedId ?? `fi-upload-${autoId}`;
   const schema = useSchema();
   const inputRef = useRef<HTMLInputElement>(null);
+  const iconTemplateRef = useRef<HTMLSpanElement>(null);
+  const pondRef = useRef<FilePond.FilePond | null>(null);
   const ownedUrlsRef = useRef<Set<string>>(new Set());
+  /** pond file id -> item, for files added through the browser/drop/paste */
+  const addedItemsRef = useRef<Map<string, UploadedFileItem>>(new Map());
+  /** Pond ids FilePond rejected (type/size validation) — shown, not valued */
+  const invalidIdsRef = useRef<Set<string>>(new Set());
+  /** Signature of the last value we emitted, to tell external changes apart */
+  const lastEmittedRef = useRef<string | null>(null);
+  const [localError, setLocalError] = useState<string | null>(null);
 
   const isDisabled = resolveDisabled({
     disabled,
@@ -193,18 +246,7 @@ export function FileUpload({
     parentDisabled: schema.disabled,
     utilities: schema.utilities,
   });
-
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [localError, setLocalError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const owned = ownedUrlsRef.current;
-    return () => {
-      owned.forEach((url) => URL.revokeObjectURL(url));
-      owned.clear();
-    };
-  }, []);
+  const pondDisabled = isDisabled || readOnly;
 
   const resolvedLayout: FileUploadPanelLayout =
     panelLayout ?? (avatar ? 'compact circle' : 'compact');
@@ -225,122 +267,289 @@ export function FileUpload({
       : undefined;
   const describedBy = buildDescribedBy({ helperId, errorId, requiredId });
 
-  const processIncomingFiles = (incoming: FileList | File[]) => {
-    if (isDisabled || readOnly) return;
-    setLocalError(null);
-    const list = Array.from(incoming);
-    if (list.length === 0) return;
+  const latestRef = useRef({ onChange, multiple, openable, downloadable, avatar });
+  latestRef.current = { onChange, multiple, openable, downloadable, avatar };
 
-    const acceptedItems: UploadedFileItem[] = [];
-    for (const file of list) {
-      if (!matchesAccept(file, resolvedAccept)) {
-        setLocalError(`"${file.name}" is not an accepted file type.`);
-        continue;
-      }
-      if (maxSizeKb !== undefined && file.size > maxSizeKb * 1024) {
-        setLocalError(`"${file.name}" exceeds the maximum size of ${maxSizeKb} KB.`);
-        continue;
-      }
-      const objectUrl = URL.createObjectURL(file);
-      ownedUrlsRef.current.add(objectUrl);
-      acceptedItems.push({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        url: objectUrl,
-        progress: 100,
-      });
-    }
+  const signature = (items: UploadedFileItem[]) =>
+    items.map((item) => `${item.id}:${item.url ?? ''}:${item.name}`).join('|');
 
-    if (acceptedItems.length === 0) return;
+  const toPondFiles = (items: UploadedFileItem[]): FilePond.FilePondInitialFile[] =>
+    items.map((item) => ({
+      source: item.url ?? item.id,
+      options: {
+        type: 'local',
+        file: { name: item.name, size: item.size, type: item.type },
+        metadata: { itemId: item.id, itemUrl: item.url, item },
+      },
+    }));
 
-    if (!multiple) {
-      const prevUrl = files[0]?.url;
-      if (prevUrl && ownedUrlsRef.current.has(prevUrl)) {
-        URL.revokeObjectURL(prevUrl);
-        ownedUrlsRef.current.delete(prevUrl);
-      }
-      onChange(acceptedItems[0]);
-      return;
-    }
+  // Create the pond once; option changes are pushed via setOptions below.
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!input) return;
 
-    const combined = [...files, ...acceptedItems];
-    if (maxFiles !== undefined && combined.length > maxFiles) {
-      setLocalError(`Maximum of ${maxFiles} file${maxFiles === 1 ? '' : 's'} allowed.`);
-      const overflow = combined.slice(maxFiles);
-      overflow.forEach((item) => {
-        if (item.url && ownedUrlsRef.current.has(item.url)) {
-          URL.revokeObjectURL(item.url);
-          ownedUrlsRef.current.delete(item.url);
+    const emit = (pondFiles: FilePond.FilePondFile[]) => {
+      const items: UploadedFileItem[] = [];
+      for (const file of pondFiles) {
+        // Invalid / errored files stay visible in the pond (red panel,
+        // error message) but are not part of the field value.
+        if (
+          invalidIdsRef.current.has(file.id) ||
+          file.status === FilePond.FileStatus.PROCESSING_ERROR ||
+          file.status === FilePond.FileStatus.LOAD_ERROR
+        ) {
+          continue;
         }
-      });
-      onChange(combined.slice(0, maxFiles));
-      return;
-    }
-    onChange(combined);
-  };
+        const added = addedItemsRef.current.get(file.id);
+        if (added) {
+          items.push({
+            ...added,
+            progress:
+              file.status === FilePond.FileStatus.PROCESSING_COMPLETE
+                ? 100
+                : added.progress,
+          });
+          continue;
+        }
+        const metaItem = file.getMetadata('item') as UploadedFileItem | undefined;
+        if (metaItem) items.push(metaItem);
+      }
+      lastEmittedRef.current = signature(items);
+      const { onChange: emitChange, multiple: isMultiple } = latestRef.current;
+      emitChange(isMultiple ? items : (items[0] ?? null));
+    };
 
-  const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files) {
-      processIncomingFiles(event.target.files);
-    }
-    event.target.value = '';
-  };
+    const insertActionLink = (
+      file: FilePond.FilePondFile,
+      kind: 'open' | 'download'
+    ) => {
+      const { openable: canOpen, downloadable: canDownload, avatar: isAvatar } =
+        latestRef.current;
+      if (isAvatar || file.origin !== FilePond.FileOrigin.LOCAL) return;
+      if (kind === 'open' ? !canOpen : !canDownload) return;
+      const metaItem = file.getMetadata('item') as UploadedFileItem | undefined;
+      const href = metaItem?.url ?? (typeof file.source === 'string' ? file.source : undefined);
+      if (!href) return;
+      const main = document
+        .getElementById(`filepond--item-${file.id}`)
+        ?.querySelector('.filepond--file-info-main');
+      if (!main || main.querySelector(`.fi-fo-file-upload-${kind}-link`)) return;
+      const anchor = document.createElement('a');
+      anchor.className = `fi-fo-file-upload-${kind}-link`;
+      anchor.href = href;
+      if (kind === 'open') {
+        anchor.target = '_blank';
+        anchor.rel = 'noreferrer';
+        anchor.setAttribute('aria-label', 'Open');
+        anchor.title = 'Open';
+      } else {
+        anchor.download = file.filename;
+        anchor.setAttribute('aria-label', 'Download');
+        anchor.title = 'Download';
+      }
+      const template = iconTemplateRef.current?.querySelector(
+        `[data-icon="${kind}"] svg`
+      );
+      if (template) anchor.appendChild(template.cloneNode(true));
+      main.prepend(anchor);
+    };
 
-  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsDragging(false);
-    if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
-      processIncomingFiles(event.dataTransfer.files);
-    }
-  };
+    const pond = FilePond.create(input, {
+      acceptedFileTypes: toAcceptedFileTypes(resolvedAccept),
+      allowImageExifOrientation: true,
+      allowImagePreview: previewable,
+      allowMultiple: multiple,
+      allowPaste: pasteable && !pondDisabled,
+      allowRemove: deletable && !pondDisabled,
+      allowReorder: reorderable && !pondDisabled,
+      credits: false,
+      disabled: pondDisabled,
+      files: toPondFiles(files),
+      imagePreviewHeight,
+      itemInsertLocation: 'after',
+      ...(idleLabel != null && { labelIdle: idleLabel }),
+      maxFiles: multiple ? maxFiles : 1,
+      maxFileSize: maxSizeKb != null ? `${maxSizeKb}KB` : null,
+      minFileSize: minSizeKb != null ? `${minSizeKb}KB` : null,
+      name,
+      server: {
+        load: (source, load, error) => {
+          const item = files.find((f) => f.id === source || f.url === source);
+          if (!item?.url) {
+            load(new Blob([], { type: item?.type ?? '' }));
+            return;
+          }
+          fetch(item.url)
+            .then((response) => response.blob())
+            .then((blob) => load(blob))
+            .catch(() => error('Could not load file'));
+        },
+        process: (_fieldName, file, _metadata, load, _error, progress, abort) => {
+          // Client-side only: simulate the upload so FilePond's progress
+          // indicator and processing states render like production.
+          let uploaded = 0;
+          const total = Math.max(file.size, 1);
+          const timer = window.setInterval(() => {
+            uploaded = Math.min(total, uploaded + total / 8);
+            progress(true, uploaded, total);
+            if (uploaded >= total) {
+              window.clearInterval(timer);
+              load(`${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+            }
+          }, 60);
+          return {
+            abort: () => {
+              window.clearInterval(timer);
+              abort();
+            },
+          };
+        },
+        remove: (_source, load) => load(),
+        revert: (_uniqueFileId, load) => load(),
+      },
+      styleItemPanelAspectRatio: itemPanelAspectRatio,
+      stylePanelAspectRatio: panelAspectRatio,
+      // 'grid' is supported at runtime (Filament passes it through) but
+      // missing from FilePond's published types.
+      stylePanelLayout: resolvedLayout as FilePond.FilePondOptions['stylePanelLayout'],
+      onaddfilestart: (file) => {
+        setLocalError(null);
+        if (file.origin === FilePond.FileOrigin.INPUT && file.file instanceof File) {
+          const objectUrl = URL.createObjectURL(file.file);
+          ownedUrlsRef.current.add(objectUrl);
+          addedItemsRef.current.set(file.id, {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            name: file.file.name,
+            size: file.file.size,
+            type: file.file.type,
+            url: objectUrl,
+            progress: 0,
+          });
+        }
+      },
+      onaddfile: (addError, file) => {
+        if (addError) {
+          invalidIdsRef.current.add(file.id);
+          emit(pond.getFiles());
+          // FilePond renders the error on the item itself; in the compact
+          // circle layout there is no room, so surface it below the field
+          // (file-upload.js does the same).
+          if (resolvedLayout === 'compact circle') {
+            const { main, sub } = addError as unknown as {
+              main: string;
+              sub: string;
+            };
+            setLocalError(`${main}: ${sub}`.replace('Expects  or', 'Expects'));
+          }
+          return;
+        }
+        insertActionLink(file, 'download');
+        insertActionLink(file, 'open');
+        if (addedItemsRef.current.has(file.id)) emit(pond.getFiles());
+      },
+      onprocessfile: (_processError, file) => {
+        const added = addedItemsRef.current.get(file.id);
+        if (added) added.progress = 100;
+        emit(pond.getFiles());
+      },
+      onremovefile: (_removeError, file) => {
+        const added = addedItemsRef.current.get(file.id);
+        if (added?.url && ownedUrlsRef.current.has(added.url)) {
+          URL.revokeObjectURL(added.url);
+          ownedUrlsRef.current.delete(added.url);
+        }
+        addedItemsRef.current.delete(file.id);
+        invalidIdsRef.current.delete(file.id);
+        setLocalError(null);
+        emit(pond.getFiles());
+      },
+      onreorderfiles: (pondFiles) => emit(pondFiles),
+      onwarning: (warning) => {
+        if (warning.body === 'Max files' && maxFiles != null) {
+          setLocalError(
+            `Maximum of ${maxFiles} file${maxFiles === 1 ? '' : 's'} allowed.`
+          );
+        }
+      },
+    });
+    pondRef.current = pond;
+    lastEmittedRef.current = signature(files);
 
-  const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
-    if (!pasteable || isDisabled || readOnly) return;
-    if (event.clipboardData.files && event.clipboardData.files.length > 0) {
-      event.preventDefault();
-      processIncomingFiles(event.clipboardData.files);
-    }
-  };
+    const browser = pond.element?.querySelector('.filepond--browser');
+    browser?.setAttribute('aria-labelledby', `${id}-label`);
+    if (describedBy) browser?.setAttribute('aria-describedby', describedBy);
+    if (hasErrors) browser?.setAttribute('aria-invalid', 'true');
 
-  const handleRemove = (itemId: string) => {
-    if (isDisabled || readOnly || !deletable) return;
-    const target = files.find((f) => f.id === itemId);
-    if (target?.url && ownedUrlsRef.current.has(target.url)) {
-      URL.revokeObjectURL(target.url);
-      ownedUrlsRef.current.delete(target.url);
-    }
-    setLocalError(null);
-    if (!multiple) {
-      onChange(null);
-      return;
-    }
-    onChange(files.filter((f) => f.id !== itemId));
-  };
+    return () => {
+      pond.destroy();
+      pondRef.current = null;
+      ownedUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      ownedUrlsRef.current.clear();
+      addedItemsRef.current.clear();
+    };
+    // Created once per mount; live option/value sync happens below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const handleReorderDrop = (targetIndex: number, event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    if (!reorderable || !multiple || dragIndex === null || dragIndex === targetIndex) {
-      setDragIndex(null);
-      return;
-    }
-    const next = [...files];
-    const [moved] = next.splice(dragIndex, 1);
-    next.splice(targetIndex, 0, moved);
-    onChange(next);
-    setDragIndex(null);
-  };
+  // Push option changes into the existing pond.
+  const acceptKey = (resolvedAccept ?? []).join(',');
+  useEffect(() => {
+    pondRef.current?.setOptions({
+      acceptedFileTypes: toAcceptedFileTypes(resolvedAccept),
+      allowImagePreview: previewable,
+      allowMultiple: multiple,
+      allowPaste: pasteable && !pondDisabled,
+      allowRemove: deletable && !pondDisabled,
+      allowReorder: reorderable && !pondDisabled,
+      disabled: pondDisabled,
+      imagePreviewHeight,
+      ...(idleLabel != null && { labelIdle: idleLabel }),
+      maxFiles: multiple ? maxFiles : 1,
+      maxFileSize: maxSizeKb != null ? `${maxSizeKb}KB` : null,
+      minFileSize: minSizeKb != null ? `${minSizeKb}KB` : null,
+      styleItemPanelAspectRatio: itemPanelAspectRatio,
+      stylePanelAspectRatio: panelAspectRatio,
+      // 'grid' is supported at runtime (Filament passes it through) but
+      // missing from FilePond's published types.
+      stylePanelLayout: resolvedLayout as FilePond.FilePondOptions['stylePanelLayout'],
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    acceptKey,
+    previewable,
+    multiple,
+    pasteable,
+    deletable,
+    reorderable,
+    pondDisabled,
+    imagePreviewHeight,
+    idleLabel,
+    maxFiles,
+    maxSizeKb,
+    minSizeKb,
+    itemPanelAspectRatio,
+    panelAspectRatio,
+    resolvedLayout,
+  ]);
+
+  // Sync external value changes (not our own emissions) into the pond.
+  const valueSignature = signature(files);
+  useEffect(() => {
+    const pond = pondRef.current;
+    if (!pond || valueSignature === lastEmittedRef.current) return;
+    lastEmittedRef.current = valueSignature;
+    pond.files = toPondFiles(files);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valueSignature]);
 
   const alignmentClass =
     alignment === 'center'
       ? 'fi-align-center'
       : alignment === 'end'
         ? 'fi-align-end'
-        : '';
-
-  const isCircle = resolvedLayout === 'compact circle';
-  const isGrid = resolvedLayout === 'grid';
+        : alignment === 'start'
+          ? 'fi-align-start'
+          : '';
 
   return (
     <FieldWrapper
@@ -386,202 +595,41 @@ export function FileUpload({
       className={className}
     >
       <div
-        className={`fi-fo-file-upload ${alignmentClass}`.trim()}
-        onPaste={handlePaste}
+        className={[
+          'fi-fo-file-upload',
+          alignmentClass,
+          avatar ? 'fi-fo-file-upload-avatar' : '',
+          hasErrors ? 'fi-invalid' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
       >
-        <div
-          className={`fi-fo-file-upload-input-ctn ${avatar ? 'fi-fo-file-upload-avatar' : ''}`.trim()}
-        >
+        <div className="fi-fo-file-upload-input-ctn">
           <input
             ref={inputRef}
             id={id}
             name={name}
             type="file"
             multiple={multiple}
-            accept={resolvedAccept?.join(',')}
-            disabled={isDisabled || readOnly}
+            disabled={pondDisabled}
             required={required && files.length === 0}
             aria-invalid={hasErrors ? true : undefined}
             aria-describedby={describedBy}
-            onChange={handleInputChange}
-            className="sr-only"
           />
-
-          <div
-            onDragOver={(event) => {
-              if (!isDisabled && !readOnly) {
-                event.preventDefault();
-                setIsDragging(true);
-              }
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            className={[
-              'fi-fo-file-upload-panel',
-              isCircle ? 'fi-fo-file-upload-circle' : '',
-              isDragging ? 'fi-dragging' : '',
-              isDisabled ? 'fi-disabled' : '',
-              hasErrors ? 'fi-invalid' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
-            {isCircle && files[0] && previewable && isImageItem(files[0]) && files[0].url ? (
-              <div className="relative h-full w-full overflow-hidden rounded-full">
-                <img
-                  src={files[0].url}
-                  alt={files[0].name}
-                  className="aspect-square w-full object-cover"
-                />
-                {deletable && !isDisabled && !readOnly && (
-                  <div className="mt-1 flex justify-center">
-                    <IconButton
-                      icon="o-x-mark"
-                      color="danger"
-                      size="xs"
-                      label={`Remove ${files[0].name}`}
-                      onClick={() => handleRemove(files[0].id)}
-                    />
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div
-                role="button"
-                tabIndex={isDisabled || readOnly ? -1 : 0}
-                onClick={() => {
-                  if (!isDisabled && !readOnly) {
-                    inputRef.current?.click();
-                  }
-                }}
-                onKeyDown={(event) => {
-                  if (
-                    (event.key === 'Enter' || event.key === ' ') &&
-                    !isDisabled &&
-                    !readOnly
-                  ) {
-                    event.preventDefault();
-                    inputRef.current?.click();
-                  }
-                }}
-                className={`fi-fo-file-upload-dropzone ${isDisabled ? 'fi-disabled' : ''}`.trim()}
-              >
-                <Icon
-                  name={image || avatar ? 'o-photo' : 'o-arrow-up-tray'}
-                  size="md"
-                  className="text-gray-400 dark:text-gray-500"
-                />
-                <span>
-                  {idleLabel ?? (isCircle ? 'Upload' : 'Drag & drop files or ')}
-                  {!idleLabel && !isCircle && (
-                    <span className="fi-fo-file-upload-browse-link">Browse</span>
-                  )}
-                </span>
-              </div>
-            )}
-
-            {!isCircle && files.length > 0 && (
-              <div
-                className={`fi-fo-file-upload-list ${isGrid ? 'fi-fo-file-upload-grid' : ''}`.trim()}
-              >
-                {files.map((item, idx) => (
-                  <div
-                    key={item.id}
-                    draggable={reorderable && multiple && !isDisabled && !readOnly}
-                    onDragStart={() =>
-                      reorderable && multiple && !isDisabled && !readOnly && setDragIndex(idx)
-                    }
-                    onDragOver={(event) =>
-                      reorderable && multiple && !isDisabled && !readOnly && event.preventDefault()
-                    }
-                    onDrop={(event) => handleReorderDrop(idx, event)}
-                    onDragEnd={() => setDragIndex(null)}
-                    className={`fi-fo-file-upload-item ${isGrid ? 'fi-fo-file-upload-item-grid' : ''}`.trim()}
-                  >
-                    {reorderable && multiple && !isDisabled && !readOnly && !isGrid && (
-                      <span
-                        className="fi-fo-file-upload-reorder-handle"
-                        aria-label="Reorder file"
-                        title="Reorder file"
-                      >
-                        <Icon name="o-arrows-up-down" size="sm" />
-                      </span>
-                    )}
-
-                    {previewable && isImageItem(item) && item.url ? (
-                      <img
-                        src={item.url}
-                        alt={item.name}
-                        className={
-                          isGrid
-                            ? 'aspect-video w-full rounded-md object-cover'
-                            : 'size-10 shrink-0 rounded-md object-cover'
-                        }
-                      />
-                    ) : (
-                      <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-white text-gray-500 ring-1 ring-gray-950/5 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10">
-                        <Icon name="o-document" size="md" />
-                      </span>
-                    )}
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-gray-950 dark:text-white">
-                        {item.name}
-                      </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {formatFileSize(item.size)}
-                      </p>
-                      {item.progress !== undefined && item.progress < 100 && (
-                        <div className="fi-fo-file-upload-progress">
-                          <div
-                            className="fi-fo-file-upload-progress-bar"
-                            style={{ width: `${Math.max(0, Math.min(100, item.progress))}%` }}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1">
-                      {openable && item.url && (
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={`Open ${item.name}`}
-                          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition duration-75 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200"
-                        >
-                          <Icon name="o-arrow-top-right-on-square" size="sm" />
-                        </a>
-                      )}
-                      {downloadable && item.url && (
-                        <a
-                          href={item.url}
-                          download={item.name}
-                          aria-label={`Download ${item.name}`}
-                          className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-gray-500 transition duration-75 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200"
-                        >
-                          <Icon name="o-arrow-down-tray" size="sm" />
-                        </a>
-                      )}
-                      {deletable && !isDisabled && !readOnly && (
-                        <IconButton
-                          icon="o-trash"
-                          color="danger"
-                          size="sm"
-                          label={`Remove ${item.name}`}
-                          onClick={() => handleRemove(item.id)}
-                        />
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
 
+        {/* Heroicon templates cloned into FilePond item info (open/download) */}
+        <span ref={iconTemplateRef} hidden aria-hidden="true">
+          <span data-icon="open">
+            <Icon name="o-arrow-top-right-on-square" size="sm" />
+          </span>
+          <span data-icon="download">
+            <Icon name="o-arrow-down-tray" size="sm" />
+          </span>
+        </span>
+
         {localError && (
-          <p role="alert" className="fi-fo-file-upload-error">
+          <p role="alert" className="fi-fo-file-upload-error-message">
             {localError}
           </p>
         )}

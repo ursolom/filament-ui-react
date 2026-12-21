@@ -94,6 +94,7 @@ function resultMatches(
 ): boolean {
   const haystack = [
     result.title,
+    result.searchText ?? '',
     groupLabel,
     ...detailEntries(result).flatMap(([label, value]) => [label, value]),
   ]

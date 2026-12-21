@@ -148,6 +148,19 @@ export interface ShellChromeData {
   searchGroups?: GlobalSearchGroupDef[];
   /** Database notification records (empty until Phase 5/6 data). */
   notifications?: readonly DatabaseNotificationRecord[];
+  /**
+   * Controlled notification handlers (Phase 6: store-backed). When
+   * supplied, the bell renders `notifications` directly and reports
+   * read/remove/clear through these instead of local state.
+   */
+  notificationHandlers?: {
+    markAsRead: (id: string) => void;
+    markAllAsRead: () => void;
+    remove: (id: string) => void;
+    clearAll: () => void;
+  };
+  /** Sign-out handler (Phase 6 auth); defaults to gallery redirect. */
+  onLogout?: () => void;
 }
 
 export type { NavigationGroupDef, NavigationItemDef };

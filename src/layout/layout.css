@@ -273,21 +273,38 @@
   margin-inline-start: 0;
 }
 
-/* Header controls (LAYOUT-SIDEBAR-005): column with bottom divider
-   mx-4 mt-3 border-t gray-950/5 (dark white/10). */
+/* Header controls (LAYOUT-SIDEBAR-005, sidebar.css): flex shrink-0
+   flex-col, divider via after:mx-4 after:mt-3 after:border-t
+   gray-950/5 (dark white/10). Children carry their own insets:
+   tenant menu mx-4 mt-3 (tenant-menu.css, navigation.css), global
+   search mx-3 mt-3 (global-search.css). */
 .fi-layout-sidebar-header-controls {
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
-  gap: 0.75rem;
+}
+
+.fi-layout-sidebar-header-controls::after {
+  content: '';
   margin-inline: 1rem;
   margin-block-start: 0.75rem;
-  padding-block-end: 0.75rem;
-  border-block-end: 1px solid
+  border-block-start: 1px solid
     color-mix(in oklch, var(--gray-950) 5%, transparent);
 }
 
-.dark .fi-layout-sidebar-header-controls {
-  border-block-end-color: color-mix(in oklch, white 10%, transparent);
+.dark .fi-layout-sidebar-header-controls::after {
+  border-block-start-color: color-mix(in oklch, white 10%, transparent);
+}
+
+.fi-layout-sidebar-header-controls > .fi-global-search-trigger {
+  inline-size: calc(100% - 1.5rem);
+  margin-inline: 0.75rem;
+  margin-block-start: 0.75rem;
+}
+
+.fi-layout-sidebar-header-controls > .fi-global-search-trigger.fi-icon-only {
+  inline-size: auto;
+  margin-inline: auto;
 }
 
 .fi-layout-shell .fi-sidebar-header-slot {
@@ -390,13 +407,6 @@
   box-shadow: 0 0 0 1px color-mix(in oklch, white 10%, transparent);
 }
 
-/* Logo/start cluster hidden below lg (LAYOUT-TOPBAR-004). */
-@media (max-width: 63.999rem) {
-  .fi-layout-topbar-ctn .fi-topbar-logo {
-    display: none;
-  }
-}
-
 /* End cluster: ms-auto flex items-center gap-x-4
    (LAYOUT-TOPBAR-006). */
 .fi-layout-topbar-ctn .fi-topbar-end {
@@ -477,14 +487,16 @@
   flex-direction: column;
 }
 
-/* In the topbar end cluster the controls stay icon-only. */
-.fi-layout-topbar-ctn .fi-layout-theme-controls {
+/* Inside the user-menu dropdown (theme-switcher list) the controls
+   are one icon row, like the source theme-switcher. */
+.fi-user-menu-theme-switcher .fi-layout-theme-controls,
+.fi-user-menu-theme-switcher .fi-layout-theme-controls.fi-collapsed {
   flex-direction: row;
 }
 
-.fi-layout-topbar-ctn .fi-layout-theme-modes {
+.fi-user-menu-theme-switcher .fi-layout-theme-modes,
+.fi-user-menu-theme-switcher .fi-collapsed .fi-layout-theme-modes {
   flex-direction: row;
-  flex: 0 0 auto;
 }
 
 /* ------------------------------------------------------------------ */
@@ -880,6 +892,18 @@
   min-inline-size: 0;
 }
 
+.fi-layout-grid-item-hidden-default {
+  display: none;
+}
+
+.fi-layout-grid-item-start-default {
+  grid-column-start: var(--layout-col-start-default);
+}
+
+.fi-layout-grid-item-order-default {
+  order: var(--layout-col-order-default);
+}
+
 @media (min-width: 40rem) {
   .fi-layout-grid-item {
     grid-column: var(--layout-col-span-sm, var(--layout-col-span-default, auto));
@@ -915,4 +939,39 @@
   font-size: 0.875rem;
   line-height: 1.5rem;
   color: var(--role-muted);
+}
+
+@media (min-width: 40rem) {
+  .fi-layout-grid-item-hidden-sm { display: none; }
+  .fi-layout-grid-item-visible-sm { display: block; }
+  .fi-layout-grid-item-start-sm { grid-column-start: var(--layout-col-start-sm); }
+  .fi-layout-grid-item-order-sm { order: var(--layout-col-order-sm); }
+}
+
+@media (min-width: 48rem) {
+  .fi-layout-grid-item-hidden-md { display: none; }
+  .fi-layout-grid-item-visible-md { display: block; }
+  .fi-layout-grid-item-start-md { grid-column-start: var(--layout-col-start-md); }
+  .fi-layout-grid-item-order-md { order: var(--layout-col-order-md); }
+}
+
+@media (min-width: 64rem) {
+  .fi-layout-grid-item-hidden-lg { display: none; }
+  .fi-layout-grid-item-visible-lg { display: block; }
+  .fi-layout-grid-item-start-lg { grid-column-start: var(--layout-col-start-lg); }
+  .fi-layout-grid-item-order-lg { order: var(--layout-col-order-lg); }
+}
+
+@media (min-width: 80rem) {
+  .fi-layout-grid-item-hidden-xl { display: none; }
+  .fi-layout-grid-item-visible-xl { display: block; }
+  .fi-layout-grid-item-start-xl { grid-column-start: var(--layout-col-start-xl); }
+  .fi-layout-grid-item-order-xl { order: var(--layout-col-order-xl); }
+}
+
+@media (min-width: 96rem) {
+  .fi-layout-grid-item-hidden-2xl { display: none; }
+  .fi-layout-grid-item-visible-2xl { display: block; }
+  .fi-layout-grid-item-start-2xl { grid-column-start: var(--layout-col-start-2xl); }
+  .fi-layout-grid-item-order-2xl { order: var(--layout-col-order-2xl); }
 }

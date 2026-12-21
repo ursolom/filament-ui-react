@@ -108,8 +108,8 @@ export function Section({
   contentBefore,
   formBefore,
   columns,
-  gap = true,
-  dense = false,
+  gap,
+  dense,
   relationship,
   statePath,
   hidden,
@@ -161,8 +161,8 @@ export function Section({
       statePath: nextStatePath,
       disabled: isDisabled,
       columns: columns ?? parent.columns,
-      gap,
-      dense,
+      gap: gap ?? parent.gap,
+      dense: dense ?? parent.dense,
       headingLevel: nextHeadingLevel,
     }),
     [parent, nextStatePath, isDisabled, columns, gap, dense, nextHeadingLevel]
@@ -173,13 +173,18 @@ export function Section({
   }
 
   const resolvedContentBefore = contentBefore ?? formBefore ?? false;
-  const gridConfig = columns !== undefined ? resolveGridProps(columns, 1) : null;
+  // Child schema is always a grid upstream (default: 1 column);
+  // columns(n) on the section means lg: n.
+  const gridConfig = resolveGridProps(columns, 1);
+  const effectiveGap = gap ?? parent.gap;
+  const effectiveDense = dense ?? parent.dense;
 
   const innerContentClasses = [
     'fi-sc',
-    gap ? 'fi-sc-has-gap' : '',
-    dense ? 'fi-sc-dense' : '',
-    gridConfig ? `fi-grid ${gridConfig.className}` : 'flex flex-col',
+    'fi-grid',
+    effectiveGap ? 'fi-sc-has-gap' : '',
+    effectiveDense ? 'fi-sc-dense' : '',
+    gridConfig.className,
   ]
     .filter(Boolean)
     .join(' ');
@@ -225,21 +230,13 @@ export function Section({
           contentBefore={resolvedContentBefore}
         >
           <div className="fi-sc-section-content-slot">
-            {gridConfig ? (
-              <div className="fi-grid-ctn">
-                <div className={innerContentClasses} style={gridConfig.style}>
-                  <SchemaContext.Provider value={childContext}>
-                    {children}
-                  </SchemaContext.Provider>
-                </div>
-              </div>
-            ) : (
-              <div className={innerContentClasses}>
+            <div className="fi-grid-ctn">
+              <div className={innerContentClasses} style={gridConfig.style}>
                 <SchemaContext.Provider value={childContext}>
                   {children}
                 </SchemaContext.Provider>
               </div>
-            )}
+            </div>
           </div>
         </PrimitiveSection>
       </div>

@@ -115,6 +115,12 @@ export interface MenuItemDef {
   openUrlInNewTab?: boolean;
   visible?: NavigationVisibility;
   disabled?: boolean;
+  /**
+   * Menu sort (HasTenancy/HasUserMenu): negative sorts render before
+   * the tenant switcher / theme switcher; profile -2/-1, billing -1,
+   * register/logout PHP_INT_MAX (last).
+   */
+  sort?: number;
 }
 
 /** Tenant record for the switcher — NAV-007 (HasTenancy). */
@@ -144,6 +150,8 @@ export interface GlobalSearchResultDef {
   onSelect?: () => void;
   /** Per-result actions (NAV-006 §6). */
   actions?: MenuItemDef[];
+  /** Extra searchable text (globally searchable attributes, NAV-006 §3). */
+  searchText?: string;
 }
 
 /** Results grouped by resource — NAV-006 §3/§4. */

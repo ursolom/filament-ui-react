@@ -35,6 +35,7 @@ export interface IconButtonProps {
   loading?: boolean;
   loadingIndicator?: boolean;
   tooltip?: string;
+  tabIndex?: number;
   onClick?: MouseEventHandler<HTMLElement>;
   className?: string;
 }
@@ -55,6 +56,7 @@ export function IconButton({
   loading = false,
   loadingIndicator = true,
   tooltip,
+  tabIndex,
   onClick,
   className = '',
 }: IconButtonProps) {
@@ -95,6 +97,7 @@ export function IconButton({
         style={style}
         aria-label={label}
         title={tooltip ?? label}
+        tabIndex={tabIndex}
         aria-disabled={disabled || undefined}
         onClick={disabled ? (e) => e.preventDefault() : onClick}
       >
@@ -111,6 +114,7 @@ export function IconButton({
       style={style}
       aria-label={label}
       title={tooltip ?? label}
+      tabIndex={tabIndex}
       disabled={disabled}
       onClick={onClick}
     >

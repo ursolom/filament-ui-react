@@ -13,7 +13,7 @@
  */
 
 import type { ReactNode } from 'react';
-import type { ActionDef } from '../actions/types';
+import type { ActionDef, ActionGroupDef } from '../actions/types';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
 
@@ -237,10 +237,10 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   getRecordId?: (record: Row) => RowId;
   heading?: ReactNode;
   description?: ReactNode;
-  headerActions?: ActionDef<Row>[];
-  toolbarActions?: ActionDef<Row>[];
-  recordActions?: ActionDef<Row>[];
-  bulkActions?: ActionDef<Row>[];
+  headerActions?: (ActionDef<Row> | ActionGroupDef<Row>)[];
+  toolbarActions?: (ActionDef<Row> | ActionGroupDef<Row>)[];
+  recordActions?: (ActionDef<Row> | ActionGroupDef<Row>)[];
+  bulkActions?: (ActionDef<Row> | ActionGroupDef<Row>)[];
   filters?: FilterDef<Row>[];
   filtersLayout?: FiltersLayout;
   deferFilters?: boolean;

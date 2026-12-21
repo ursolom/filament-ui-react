@@ -2,50 +2,62 @@
  * Slider — FORM-023-001
  *
  * Pinned source:
- * - packages/forms/src/Components/Slider.php (656 lines)
+ * - packages/forms/src/Components/Slider.php
  * - packages/forms/resources/css/components/slider.css
- * - packages/forms/resources/js/components/slider.js (noUiSlider)
+ * - packages/forms/resources/js/components/slider.js
  *
- * VERIFIED — SOURCE CONFIRMED:
- * - .fi-fo-slider container: rounded-lg ring-1 gray-950/10 dark white/20 shadow-sm.
- * - Track: bg-gray-950/5 dark white/5 rounded-lg.
- * - Connect: bg-primary-500 dark primary-600.
- * - Handle: rounded-lg border gray-950/10 bg-white dark gray-700, focus outline-2 primary-600.
- * - Tooltip: rounded-md bg-white dark gray-800 shadow-sm ring-1.
- * - Vertical: h-40 mt-4 (ms-10 with tooltips); horizontal pips mb-8, tooltips mt-10.
+ * Filament bundles noUiSlider (package.json: "nouislider": "^15.8.1") and
+ * creates it directly on the field element; this component does the same
+ * with the exact pinned version (15.8.1) instead of hand-drawing a track.
+ * That is what gives the production geometry and cursors:
+ * - Horizontal target 18px tall, handle 34x28px; vertical target 18px wide,
+ *   handle 28x34px (noUiSlider CSS), restyled by Filament to rounded-lg,
+ *   border gray-950/10 (dark white/20), bg-white (dark gray-700), no shadow,
+ *   grip stripes bg-gray-400, focus outline-2 primary-600 (dark primary-500).
+ * - Connect bg-primary-500 (dark primary-600); connects bg-gray-950/5
+ *   (dark white/5) rounded-lg; whole field rounded-lg shadow-sm
+ *   ring-1 ring-gray-950/10 (dark white/20), bg-transparent, border-0.
+ * - Tooltip: rounded-md border-0 bg-white (dark gray-800) text-gray-950
+ *   (dark white) shadow-sm ring-1 ring-gray-950/10 (dark white/20);
+ *   noUiSlider positions it bottom:120% (horizontal) / right:120%,
+ *   top:50% translateY(-50%) (vertical) — i.e. to the left of a vertical
+ *   handle, which is why Filament adds ms-10 to a vertical slider with
+ *   tooltips, mt-4 h-40 for vertical, mt-10 for horizontal tooltips and
+ *   mb-8 for horizontal pips (slider.css).
+ * - Cursors are noUiSlider's: handle cursor-default, draggable connect
+ *   ew-resize (ns-resize when vertical), disabled not-allowed. The previous
+ *   hand-rolled version used a 16px square handle and cursor-pointer.
+ * - State is written on noUiSlider 'change' (release / tap / keyboard),
+ *   exactly like slider.js; external value changes are pushed via set().
+ * - Pips default to Filament's pips() defaults: mode 'range', density 10.
  *
- * Cursor contract:
- * - Enabled handle & pip labels: cursor-pointer.
- * - Disabled handle & pip labels: cursor-default opacity-70.
- *
- * INFERRED / TODO-VERIFY:
- * - Pure React pointer-drag + keyboard implementation (no noUiSlider package installed).
- * - Default step (1), decimalPlaces (0), and exact handle dimensions (noUiSlider CSS)
- *   are marked TODO-VERIFY per spec §13.
- *
- * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
- * Tokens only.
+ * Tokens only (forms.css overrides); upstream noUiSlider CSS is imported
+ * before forms.css in index.css, mirroring Filament's cascade.
  */
 
-import {
-  useCallback,
-  useId,
-  useMemo,
-  useRef,
-  type KeyboardEvent,
-  type PointerEvent,
-} from 'react';
+import { useEffect, useId, useRef } from 'react';
+import noUiSlider, {
+  PipsMode,
+  type API as NoUiSliderApi,
+  type Options as NoUiSliderOptions,
+} from 'nouislider';
 import { resolveDisabled, useSchema } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
 import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
 
 export interface SliderPipsConfig {
-  /** Number of pip ticks including start & end (default 5) */
+  /** Number of pip ticks including start & end (maps to noUiSlider 'count' mode) */
   count?: number;
-  /** Optional explicit tick values */
+  /** Explicit tick values (maps to noUiSlider 'values' mode) */
   values?: readonly number[];
   /** Custom label formatter */
   format?: (value: number) => string;
+  /** noUiSlider pips mode (Filament PipsMode); defaults to 'range' like pips() */
+  mode?: 'range' | 'steps' | 'positions' | 'count' | 'values';
+  /** Pip density (Filament pips() default 10) */
+  density?: number;
+  /** Snap pip values to steps */
+  stepped?: boolean;
 }
 
 export interface SliderProps extends Omit<BaseFieldProps, 'placeholder'> {
@@ -57,35 +69,32 @@ export interface SliderProps extends Omit<BaseFieldProps, 'placeholder'> {
   min: number;
   /** Maximum value */
   max: number;
-  /** Step increment (default 1 — TODO-VERIFY) */
+  /** Step increment */
   step?: number;
-  /** Decimal places for formatting tooltips/pips (default 0 — TODO-VERIFY) */
+  /** Decimal places for formatting tooltips/pips */
   decimalPlaces?: number;
   /** Vertical orientation */
   vertical?: boolean;
+  /** Orientation alias for `vertical` (additive) */
+  orientation?: 'horizontal' | 'vertical';
   /** Render scale pips */
   pips?: boolean | SliderPipsConfig;
-  /** Render value tooltips above/beside handles */
-  tooltips?: boolean;
-  /** Highlight track fill (single handle fills start->handle; range fills between handles) */
-  fillTrack?: boolean;
-  /** Optional minimum difference between adjacent handles */
+  /** Render value tooltips, or a formatter for them */
+  tooltips?: boolean | ((value: number) => string);
+  /** Highlight track fill: true/false, or per-segment like Filament fillTrack([...]) */
+  fillTrack?: boolean | boolean[];
+  /** Optional minimum difference between adjacent handles (noUiSlider margin) */
   minDifference?: number;
+  /** Optional maximum difference between adjacent handles (noUiSlider limit) */
+  maxDifference?: number;
+  /** noUiSlider behaviour string, e.g. 'tap-drag' (Filament Behavior enum) */
+  behavior?: string;
+  /** Right-to-left direction */
+  rtl?: boolean;
 }
 
 function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
-}
-
-function roundToStep(value: number, min: number, max: number, step: number): number {
-  const safeStep = step > 0 ? step : 1;
-  const snapped = Math.round((value - min) / safeStep) * safeStep + min;
-  const precision = Math.max(
-    0,
-    (String(safeStep).split('.')[1] ?? '').length,
-    (String(min).split('.')[1] ?? '').length
-  );
-  return clamp(Number(snapped.toFixed(precision)), min, max);
 }
 
 export function Slider({
@@ -95,13 +104,17 @@ export function Slider({
   onChange,
   min,
   max,
-  step = 1,
-  decimalPlaces = 0,
+  step,
+  decimalPlaces,
   vertical = false,
+  orientation,
   pips = false,
   tooltips = false,
   fillTrack = true,
-  minDifference = 0,
+  minDifference,
+  maxDifference,
+  behavior,
+  rtl,
   label,
   hiddenLabel,
   disableLabel,
@@ -147,8 +160,8 @@ export function Slider({
   const autoId = useId();
   const id = providedId ?? `fi-slider-${autoId}`;
   const schema = useSchema();
-  const trackRef = useRef<HTMLDivElement>(null);
-  const draggingIndexRef = useRef<number | null>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
+  const apiRef = useRef<NoUiSliderApi | null>(null);
 
   const isDisabled = resolveDisabled({
     disabled,
@@ -156,12 +169,9 @@ export function Slider({
     parentDisabled: schema.disabled,
     utilities: schema.utilities,
   });
-
+  const isVertical = orientation ? orientation === 'vertical' : vertical;
   const isMulti = Array.isArray(value);
-  const handles = useMemo<number[]>(
-    () => (isMulti ? value.map((v) => clamp(v, min, max)) : [clamp(value, min, max)]),
-    [isMulti, value, min, max]
-  );
+  const handles = (isMulti ? value : [value]).map((v) => clamp(v, min, max));
 
   const errors = resolveErrorList(error);
   const hasErrors = errors.length > 0;
@@ -173,123 +183,143 @@ export function Slider({
       : undefined;
   const describedBy = buildDescribedBy({ helperId, errorId, requiredId });
 
-  const span = max - min || 1;
-  const toPercent = useCallback(
-    (val: number) => clamp(((val - min) / span) * 100, 0, 100),
-    [min, span]
-  );
+  // Latest props for callbacks registered once per slider instance.
+  const latestRef = useRef({ onChange, isMulti, value });
+  latestRef.current = { onChange, isMulti, value };
 
-  const formatVal = useCallback(
-    (val: number) => {
-      if (typeof pips === 'object' && pips.format) {
-        return pips.format(val);
+  const pipsKey = JSON.stringify(
+    typeof pips === 'object'
+      ? { ...pips, format: pips.format ? 'fn' : undefined }
+      : pips
+  );
+  const fillKey = JSON.stringify(fillTrack);
+  const handleCount = handles.length;
+
+  // Create / recreate the noUiSlider instance when structural options change,
+  // mirroring slider.js init()/destroy().
+  useEffect(() => {
+    const el = sliderRef.current;
+    if (!el) return;
+
+    const formatValue = (val: number): string | number => {
+      if (typeof tooltips === 'function') return tooltips(val);
+      if (typeof pips === 'object' && pips.format) return pips.format(val);
+      return decimalPlaces != null ? Number(val.toFixed(decimalPlaces)) : val;
+    };
+
+    const pipsOptions: NoUiSliderOptions['pips'] = (() => {
+      if (!pips) return undefined;
+      const config: SliderPipsConfig = typeof pips === 'object' ? pips : {};
+      const mode =
+        config.mode ??
+        (config.values?.length ? 'values' : config.count ? 'count' : 'range');
+      const base = {
+        density: config.density ?? 10,
+        stepped: config.stepped,
+        format: { to: formatValue, from: (v: string) => Number(v) },
+      };
+      switch (mode) {
+        case 'values':
+          return { ...base, mode: PipsMode.Values, values: [...(config.values ?? [])] };
+        case 'positions':
+          return { ...base, mode: PipsMode.Positions, values: [...(config.values ?? [])] };
+        case 'count':
+          return { ...base, mode: PipsMode.Count, values: config.count ?? 5 };
+        case 'steps':
+          return { ...base, mode: PipsMode.Steps };
+        default:
+          return { ...base, mode: PipsMode.Range };
       }
-      return decimalPlaces > 0 ? val.toFixed(decimalPlaces) : String(Math.round(val));
-    },
-    [pips, decimalPlaces]
-  );
+    })();
 
-  const commitHandle = useCallback(
-    (index: number, rawVal: number) => {
-      if (isDisabled || readOnly) return;
-      const snapped = roundToStep(rawVal, min, max, step);
-      if (!isMulti) {
-        onChange(snapped);
-        return;
-      }
-      const next = [...handles];
-      const lowBound = index > 0 ? next[index - 1] + minDifference : min;
-      const highBound = index < next.length - 1 ? next[index + 1] - minDifference : max;
-      next[index] = clamp(snapped, lowBound, highBound);
-      onChange(next);
-    },
-    [handles, isDisabled, isMulti, max, min, minDifference, onChange, readOnly, step]
-  );
+    const isRtl =
+      rtl ??
+      (el.closest('[dir="rtl"]') !== null || document.documentElement.dir === 'rtl');
 
-  const pointerToValue = useCallback(
-    (clientX: number, clientY: number): number => {
-      const rect = trackRef.current?.getBoundingClientRect();
-      if (!rect) return min;
-      if (vertical) {
-        const ratio = clamp((rect.bottom - clientY) / (rect.height || 1), 0, 1);
-        return min + ratio * span;
-      }
-      const isRtl =
-        typeof document !== 'undefined' &&
-        (trackRef.current?.closest('[dir="rtl"]') !== null ||
-          document.documentElement.dir === 'rtl');
-      const rawRatio = (clientX - rect.left) / (rect.width || 1);
-      const ratio = clamp(isRtl ? 1 - rawRatio : rawRatio, 0, 1);
-      return min + ratio * span;
-    },
-    [min, span, vertical]
-  );
+    const api = noUiSlider.create(el, {
+      behaviour: behavior,
+      direction: isRtl ? 'rtl' : 'ltr',
+      connect: fillTrack,
+      format: {
+        from: (v: string) => Number(v),
+        to: (v: number) =>
+          decimalPlaces != null ? Number(v.toFixed(decimalPlaces)) : v,
+      },
+      limit: maxDifference,
+      margin: minDifference,
+      orientation: isVertical ? 'vertical' : 'horizontal',
+      pips: pipsOptions,
+      range: { min, max },
+      start: handles,
+      step,
+      tooltips: tooltips
+        ? { to: formatValue, from: (v: string) => Number(v) }
+        : false,
+    });
+    apiRef.current = api;
 
-  const handleTrackPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (isDisabled || readOnly) return;
-    const nextVal = pointerToValue(event.clientX, event.clientY);
-    let targetIdx = 0;
-    if (handles.length > 1) {
-      let bestDist = Infinity;
-      handles.forEach((h, idx) => {
-        const dist = Math.abs(h - nextVal);
-        if (dist < bestDist) {
-          bestDist = dist;
-          targetIdx = idx;
-        }
-      });
+    // noUiSlider handles are focusable role="slider" elements without an
+    // accessible name; Filament points them at the field label (slider.js).
+    el.querySelectorAll('.noUi-handle').forEach((handle) => {
+      handle.setAttribute('aria-labelledby', `${id}-label`);
+      if (describedBy) handle.setAttribute('aria-describedby', describedBy);
+      if (hasErrors) handle.setAttribute('aria-invalid', 'true');
+    });
+    if (autofocus) {
+      el.querySelector<HTMLElement>('.noUi-handle')?.focus();
     }
-    draggingIndexRef.current = targetIdx;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    commitHandle(targetIdx, nextVal);
-  };
 
-  const handleTrackPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (draggingIndexRef.current === null || isDisabled || readOnly) return;
-    commitHandle(draggingIndexRef.current, pointerToValue(event.clientX, event.clientY));
-  };
+    // Filament writes state on 'change', not on every drag frame.
+    api.on('change', (values) => {
+      const numeric = values.map((v) => Number(v));
+      const { onChange: emit, isMulti: multi } = latestRef.current;
+      emit(multi ? numeric : numeric[0]);
+    });
 
-  const handleTrackPointerUp = () => {
-    draggingIndexRef.current = null;
-  };
+    return () => {
+      api.destroy();
+      apiRef.current = null;
+    };
+    // handles/value are synced separately below; recreating on every value
+    // change would break dragging.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    id,
+    min,
+    max,
+    step,
+    decimalPlaces,
+    isVertical,
+    pipsKey,
+    Boolean(tooltips),
+    fillKey,
+    minDifference,
+    maxDifference,
+    behavior,
+    rtl,
+    handleCount,
+  ]);
 
-  const handleKeyDown = (index: number, event: KeyboardEvent<HTMLDivElement>) => {
-    if (isDisabled || readOnly) return;
-    const current = handles[index];
-    if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      commitHandle(index, current + step);
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
-      event.preventDefault();
-      commitHandle(index, current - step);
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      commitHandle(index, min);
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      commitHandle(index, max);
+  // Push external value changes into the slider (slider.js $watch('state')).
+  const valueKey = handles.join(',');
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!api) return;
+    const current = api.get(true);
+    const currentList = (Array.isArray(current) ? current : [current]).map(Number);
+    if (currentList.join(',') !== valueKey) {
+      api.set(handles);
     }
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valueKey]);
 
-  const pipTicks = useMemo(() => {
-    if (!pips) return [];
-    if (typeof pips === 'object' && pips.values && pips.values.length > 0) {
-      return pips.values.map((v) => clamp(v, min, max));
-    }
-    const count = typeof pips === 'object' && pips.count ? Math.max(2, pips.count) : 5;
-    return Array.from({ length: count }, (_, idx) => min + (span * idx) / (count - 1));
-  }, [pips, min, max, span]);
-
-  const connectStyle = useMemo(() => {
-    if (!fillTrack || handles.length === 0) return null;
-    const startPct = handles.length > 1 ? toPercent(Math.min(...handles)) : 0;
-    const endPct = toPercent(Math.max(...handles));
-    const sizePct = Math.max(0, endPct - startPct);
-    if (vertical) {
-      return { bottom: `${startPct}%`, height: `${sizePct}%`, insetInline: 0 };
-    }
-    return { insetInlineStart: `${startPct}%`, width: `${sizePct}%`, top: 0, bottom: 0 };
-  }, [fillTrack, handles, toPercent, vertical]);
+  // Disabled / readonly state (slider.js calls slider.disable()).
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!api) return;
+    if (isDisabled || readOnly) api.disable();
+    else api.enable();
+  }, [isDisabled, readOnly, id, isVertical, handleCount, pipsKey, fillKey, min, max, step]);
 
   return (
     <FieldWrapper
@@ -336,10 +366,11 @@ export function Slider({
       className={className}
     >
       <div
+        ref={sliderRef}
         id={id}
         className={[
           'fi-fo-slider',
-          vertical ? 'fi-fo-slider-vertical' : '',
+          isVertical ? 'fi-fo-slider-vertical' : '',
           pips ? 'fi-fo-slider-has-pips' : '',
           tooltips ? 'fi-fo-slider-has-tooltips' : '',
           isDisabled ? 'fi-disabled' : '',
@@ -347,97 +378,7 @@ export function Slider({
         ]
           .filter(Boolean)
           .join(' ')}
-      >
-        <div
-          ref={trackRef}
-          className={`fi-fo-slider-track ${vertical ? 'fi-fo-slider-track-vertical' : ''}`.trim()}
-          onPointerDown={handleTrackPointerDown}
-          onPointerMove={handleTrackPointerMove}
-          onPointerUp={handleTrackPointerUp}
-          onPointerCancel={handleTrackPointerUp}
-        >
-          {connectStyle && <div className="fi-fo-slider-connect" style={connectStyle} />}
-
-          {handles.map((handleVal, idx) => {
-            const pct = toPercent(handleVal);
-            const handlePosStyle = vertical
-              ? { bottom: `${pct}%`, left: '50%', transform: 'translate(-50%, 50%)' }
-              : { insetInlineStart: `${pct}%`, top: '50%' };
-
-            return (
-              <div
-                key={idx}
-                role="slider"
-                tabIndex={isDisabled ? -1 : 0}
-                autoFocus={autofocus && idx === 0}
-                aria-valuemin={min}
-                aria-valuemax={max}
-                aria-valuenow={handleVal}
-                aria-disabled={isDisabled || undefined}
-                aria-invalid={hasErrors ? true : undefined}
-                aria-describedby={describedBy}
-                aria-labelledby={`${id}-label`}
-                aria-orientation={vertical ? 'vertical' : 'horizontal'}
-                onKeyDown={(event) => handleKeyDown(idx, event)}
-                className={`fi-fo-slider-handle ${isDisabled ? 'fi-disabled' : ''}`.trim()}
-                style={handlePosStyle}
-              >
-                {tooltips && (
-                  <span
-                    className="fi-fo-slider-tooltip"
-                    style={
-                      vertical
-                        ? { insetInlineEnd: 'calc(100% + 0.5rem)', top: '50%', transform: 'translateY(-50%)' }
-                        : { bottom: 'calc(100% + 0.5rem)', left: '50%', transform: 'translateX(-50%)' }
-                    }
-                  >
-                    {formatVal(handleVal)}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-
-          {pips &&
-            pipTicks.map((tick, idx) => {
-              const pct = toPercent(tick);
-              return (
-                <div key={idx}>
-                  <span
-                    className="fi-fo-slider-pip-mark"
-                    style={
-                      vertical
-                        ? { bottom: `${pct}%`, left: '100%', width: '0.375rem', height: '1px', marginInlineStart: '0.25rem' }
-                        : { insetInlineStart: `${pct}%`, top: '100%', width: '1px', height: '0.375rem', marginTop: '0.25rem' }
-                    }
-                  />
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    disabled={isDisabled}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      const closestIdx = handles.reduce(
-                        (best, cur, i) =>
-                          Math.abs(cur - tick) < Math.abs(handles[best] - tick) ? i : best,
-                        0
-                      );
-                      commitHandle(closestIdx, tick);
-                    }}
-                    className={`fi-fo-slider-pip-label ${isDisabled ? 'fi-disabled' : ''}`.trim()}
-                    style={
-                      vertical
-                        ? { bottom: `${pct}%`, left: 'calc(100% + 0.75rem)', transform: 'translateY(50%)' }
-                        : { insetInlineStart: `${pct}%`, top: 'calc(100% + 0.75rem)', transform: 'translateX(-50%)' }
-                    }
-                  >
-                    {formatVal(tick)}
-                  </button>
-                </div>
-              );
-            })}
-        </div>
-      </div>
+      />
     </FieldWrapper>
   );
 }

@@ -43,10 +43,6 @@
     }
   }
 
-  .fi-sc-dense {
-    @apply gap-3;
-  }
-
   .fi-sc.fi-inline {
     @apply flex flex-wrap items-center gap-3;
   }
@@ -140,6 +136,11 @@
 
   .fi-grid-col {
     grid-column: var(--col-span-default, span 1 / span 1);
+    min-inline-size: 0;
+  }
+
+  .fi-grid-col.fi-col-hidden-default {
+    display: none;
   }
 
   .fi-grid-col.fi-col-start-default {
@@ -157,6 +158,8 @@
     .fi-grid-col.fi-col-span-sm { grid-column: var(--col-span-sm); }
     .fi-grid-col.fi-col-start-sm { grid-column-start: var(--col-start-sm); }
     .fi-grid-col.fi-col-order-sm { order: var(--col-order-sm); }
+    .fi-grid-col.fi-col-hidden-sm { display: none; }
+    .fi-grid-col.fi-col-visible-sm { display: block; }
   }
 
   @media (width >= 48rem) {
@@ -165,6 +168,8 @@
     .fi-grid-col.fi-col-span-md { grid-column: var(--col-span-md); }
     .fi-grid-col.fi-col-start-md { grid-column-start: var(--col-start-md); }
     .fi-grid-col.fi-col-order-md { order: var(--col-order-md); }
+    .fi-grid-col.fi-col-hidden-md { display: none; }
+    .fi-grid-col.fi-col-visible-md { display: block; }
   }
 
   @media (width >= 64rem) {
@@ -173,6 +178,8 @@
     .fi-grid-col.fi-col-span-lg { grid-column: var(--col-span-lg); }
     .fi-grid-col.fi-col-start-lg { grid-column-start: var(--col-start-lg); }
     .fi-grid-col.fi-col-order-lg { order: var(--col-order-lg); }
+    .fi-grid-col.fi-col-hidden-lg { display: none; }
+    .fi-grid-col.fi-col-visible-lg { display: block; }
   }
 
   @media (width >= 80rem) {
@@ -181,6 +188,8 @@
     .fi-grid-col.fi-col-span-xl { grid-column: var(--col-span-xl); }
     .fi-grid-col.fi-col-start-xl { grid-column-start: var(--col-start-xl); }
     .fi-grid-col.fi-col-order-xl { order: var(--col-order-xl); }
+    .fi-grid-col.fi-col-hidden-xl { display: none; }
+    .fi-grid-col.fi-col-visible-xl { display: block; }
   }
 
   @media (width >= 96rem) {
@@ -189,83 +198,124 @@
     .fi-grid-col.fi-col-span-2xl { grid-column: var(--col-span-2xl); }
     .fi-grid-col.fi-col-start-2xl { grid-column-start: var(--col-start-2xl); }
     .fi-grid-col.fi-col-order-2xl { order: var(--col-order-2xl); }
+    .fi-grid-col.fi-col-hidden-2xl { display: none; }
+    .fi-grid-col.fi-col-visible-2xl { display: block; }
   }
 
   /* Container-query breakpoints — @3xs..@7xl mapped to --cols-c-* */
   @container (width >= 16rem) {
     .fi-grid.fi-grid-cols-c-3xs { grid-template-columns: var(--cols-c-3xs); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-3xs { columns: var(--cols-c-3xs); }
+    .fi-grid-col.fi-col-hidden-c-3xs { display: none; }
+    .fi-grid-col.fi-col-visible-c-3xs { display: block; }
     .fi-grid-col.fi-col-span-c-3xs { grid-column: var(--col-span-c-3xs); }
     .fi-grid-col.fi-col-start-c-3xs { grid-column-start: var(--col-start-c-3xs); }
     .fi-grid-col.fi-col-order-c-3xs { order: var(--col-order-c-3xs); }
   }
   @container (width >= 18rem) {
     .fi-grid.fi-grid-cols-c-2xs { grid-template-columns: var(--cols-c-2xs); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-2xs { columns: var(--cols-c-2xs); }
+    .fi-grid-col.fi-col-hidden-c-2xs { display: none; }
+    .fi-grid-col.fi-col-visible-c-2xs { display: block; }
     .fi-grid-col.fi-col-span-c-2xs { grid-column: var(--col-span-c-2xs); }
     .fi-grid-col.fi-col-start-c-2xs { grid-column-start: var(--col-start-c-2xs); }
     .fi-grid-col.fi-col-order-c-2xs { order: var(--col-order-c-2xs); }
   }
   @container (width >= 20rem) {
     .fi-grid.fi-grid-cols-c-xs { grid-template-columns: var(--cols-c-xs); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-xs { columns: var(--cols-c-xs); }
+    .fi-grid-col.fi-col-hidden-c-xs { display: none; }
+    .fi-grid-col.fi-col-visible-c-xs { display: block; }
     .fi-grid-col.fi-col-span-c-xs { grid-column: var(--col-span-c-xs); }
     .fi-grid-col.fi-col-start-c-xs { grid-column-start: var(--col-start-c-xs); }
     .fi-grid-col.fi-col-order-c-xs { order: var(--col-order-c-xs); }
   }
   @container (width >= 24rem) {
     .fi-grid.fi-grid-cols-c-sm { grid-template-columns: var(--cols-c-sm); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-sm { columns: var(--cols-c-sm); }
+    .fi-grid-col.fi-col-hidden-c-sm { display: none; }
+    .fi-grid-col.fi-col-visible-c-sm { display: block; }
     .fi-grid-col.fi-col-span-c-sm { grid-column: var(--col-span-c-sm); }
     .fi-grid-col.fi-col-start-c-sm { grid-column-start: var(--col-start-c-sm); }
     .fi-grid-col.fi-col-order-c-sm { order: var(--col-order-c-sm); }
   }
   @container (width >= 28rem) {
     .fi-grid.fi-grid-cols-c-md { grid-template-columns: var(--cols-c-md); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-md { columns: var(--cols-c-md); }
+    .fi-grid-col.fi-col-hidden-c-md { display: none; }
+    .fi-grid-col.fi-col-visible-c-md { display: block; }
     .fi-grid-col.fi-col-span-c-md { grid-column: var(--col-span-c-md); }
     .fi-grid-col.fi-col-start-c-md { grid-column-start: var(--col-start-c-md); }
     .fi-grid-col.fi-col-order-c-md { order: var(--col-order-c-md); }
   }
   @container (width >= 32rem) {
     .fi-grid.fi-grid-cols-c-lg { grid-template-columns: var(--cols-c-lg); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-lg { columns: var(--cols-c-lg); }
+    .fi-grid-col.fi-col-hidden-c-lg { display: none; }
+    .fi-grid-col.fi-col-visible-c-lg { display: block; }
     .fi-grid-col.fi-col-span-c-lg { grid-column: var(--col-span-c-lg); }
     .fi-grid-col.fi-col-start-c-lg { grid-column-start: var(--col-start-c-lg); }
     .fi-grid-col.fi-col-order-c-lg { order: var(--col-order-c-lg); }
   }
   @container (width >= 36rem) {
     .fi-grid.fi-grid-cols-c-xl { grid-template-columns: var(--cols-c-xl); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-xl { columns: var(--cols-c-xl); }
+    .fi-grid-col.fi-col-hidden-c-xl { display: none; }
+    .fi-grid-col.fi-col-visible-c-xl { display: block; }
     .fi-grid-col.fi-col-span-c-xl { grid-column: var(--col-span-c-xl); }
     .fi-grid-col.fi-col-start-c-xl { grid-column-start: var(--col-start-c-xl); }
     .fi-grid-col.fi-col-order-c-xl { order: var(--col-order-c-xl); }
   }
   @container (width >= 42rem) {
     .fi-grid.fi-grid-cols-c-2xl { grid-template-columns: var(--cols-c-2xl); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-2xl { columns: var(--cols-c-2xl); }
+    .fi-grid-col.fi-col-hidden-c-2xl { display: none; }
+    .fi-grid-col.fi-col-visible-c-2xl { display: block; }
     .fi-grid-col.fi-col-span-c-2xl { grid-column: var(--col-span-c-2xl); }
     .fi-grid-col.fi-col-start-c-2xl { grid-column-start: var(--col-start-c-2xl); }
     .fi-grid-col.fi-col-order-c-2xl { order: var(--col-order-c-2xl); }
   }
   @container (width >= 48rem) {
     .fi-grid.fi-grid-cols-c-3xl { grid-template-columns: var(--cols-c-3xl); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-3xl { columns: var(--cols-c-3xl); }
+    .fi-grid-col.fi-col-hidden-c-3xl { display: none; }
+    .fi-grid-col.fi-col-visible-c-3xl { display: block; }
     .fi-grid-col.fi-col-span-c-3xl { grid-column: var(--col-span-c-3xl); }
     .fi-grid-col.fi-col-start-c-3xl { grid-column-start: var(--col-start-c-3xl); }
     .fi-grid-col.fi-col-order-c-3xl { order: var(--col-order-c-3xl); }
   }
   @container (width >= 56rem) {
     .fi-grid.fi-grid-cols-c-4xl { grid-template-columns: var(--cols-c-4xl); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-4xl { columns: var(--cols-c-4xl); }
+    .fi-grid-col.fi-col-hidden-c-4xl { display: none; }
+    .fi-grid-col.fi-col-visible-c-4xl { display: block; }
     .fi-grid-col.fi-col-span-c-4xl { grid-column: var(--col-span-c-4xl); }
     .fi-grid-col.fi-col-start-c-4xl { grid-column-start: var(--col-start-c-4xl); }
     .fi-grid-col.fi-col-order-c-4xl { order: var(--col-order-c-4xl); }
   }
   @container (width >= 64rem) {
     .fi-grid.fi-grid-cols-c-5xl { grid-template-columns: var(--cols-c-5xl); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-5xl { columns: var(--cols-c-5xl); }
+    .fi-grid-col.fi-col-hidden-c-5xl { display: none; }
+    .fi-grid-col.fi-col-visible-c-5xl { display: block; }
     .fi-grid-col.fi-col-span-c-5xl { grid-column: var(--col-span-c-5xl); }
     .fi-grid-col.fi-col-start-c-5xl { grid-column-start: var(--col-start-c-5xl); }
     .fi-grid-col.fi-col-order-c-5xl { order: var(--col-order-c-5xl); }
   }
   @container (width >= 72rem) {
     .fi-grid.fi-grid-cols-c-6xl { grid-template-columns: var(--cols-c-6xl); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-6xl { columns: var(--cols-c-6xl); }
+    .fi-grid-col.fi-col-hidden-c-6xl { display: none; }
+    .fi-grid-col.fi-col-visible-c-6xl { display: block; }
     .fi-grid-col.fi-col-span-c-6xl { grid-column: var(--col-span-c-6xl); }
     .fi-grid-col.fi-col-start-c-6xl { grid-column-start: var(--col-start-c-6xl); }
     .fi-grid-col.fi-col-order-c-6xl { order: var(--col-order-c-6xl); }
   }
   @container (width >= 80rem) {
     .fi-grid.fi-grid-cols-c-7xl { grid-template-columns: var(--cols-c-7xl); }
+    .fi-grid.fi-grid-direction-col.fi-grid-cols-c-7xl { columns: var(--cols-c-7xl); }
+    .fi-grid-col.fi-col-hidden-c-7xl { display: none; }
+    .fi-grid-col.fi-col-visible-c-7xl { display: block; }
     .fi-grid-col.fi-col-span-c-7xl { grid-column: var(--col-span-c-7xl); }
     .fi-grid-col.fi-col-start-c-7xl { grid-column-start: var(--col-start-c-7xl); }
     .fi-grid-col.fi-col-order-c-7xl { order: var(--col-order-c-7xl); }

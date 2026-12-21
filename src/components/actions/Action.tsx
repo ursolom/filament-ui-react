@@ -194,6 +194,30 @@ export function ActionRenderer<Row = unknown>({
     modal.submitLabel ?? (def.requiresConfirmation ? 'Confirm' : 'Submit');
   const cancelLabel =
     modal.cancelLabel ?? (modal.hideSubmit ? 'Close' : 'Cancel');
+  // CanOpenModal defaults (pinned source): width md for confirmation, 4xl
+  // otherwise; alignment center for confirmation or xs/sm width, else
+  // start; footer actions center for confirmation, else start; confirmation
+  // icon is outlined exclamation-triangle; submit color gray -> primary.
+  const modalWidth =
+    modal.width ?? (def.requiresConfirmation ? 'md' : '4xl');
+  const modalAlignment =
+    modal.alignment ??
+    (def.requiresConfirmation || modalWidth === 'xs' || modalWidth === 'sm'
+      ? 'center'
+      : 'start');
+  const modalFooterAlignment =
+    modal.footerActionsAlignment ??
+    (def.requiresConfirmation ? 'center' : 'start');
+  const modalIcon =
+    modal.icon ??
+    (def.requiresConfirmation ? 'o-exclamation-triangle' : undefined);
+  const modalDescription =
+    modal.description ??
+    (def.requiresConfirmation
+      ? 'Are you sure you would like to do this?'
+      : undefined);
+  const submitColor =
+    !def.color || def.color === 'gray' ? 'primary' : def.color;
 
   const trigger = (() => {
     switch (variant) {
@@ -302,42 +326,38 @@ export function ActionRenderer<Row = unknown>({
           onClose={() => {
             if (!submitting) setModalOpen(false);
           }}
-          width={modal.width ?? 'md'}
+          width={modalWidth}
           slideOver={modal.slideOver}
           slideOverPosition={modal.slideOverPosition}
-          alignment={modal.alignment ?? 'start'}
+          alignment={modalAlignment}
+          footerActionsAlignment={modalFooterAlignment}
+          stickyHeader={modal.stickyHeader}
+          stickyFooter={modal.stickyFooter}
+          closeButton={modal.closeButton}
           heading={modal.heading ?? def.label}
-          description={modal.description}
+          description={modalDescription}
           eyebrow={modal.eyebrow}
-          icon={modal.icon}
+          icon={modalIcon}
           iconColor={modal.iconColor ?? def.color ?? 'primary'}
           alert={def.requiresConfirmation}
           closeByClickingAway={modal.closeByClickingAway ?? true}
           closeByEscaping={modal.closeByEscaping ?? true}
           footer={
-            <div className="fi-ac-modal-actions flex flex-wrap items-center gap-3">
-              {!modal.hideSubmit && (
-                <Button
-                  color={def.color ?? 'primary'}
-                  processing={submitting}
-                  onClick={() => void submit()}
-                >
-                  {submitLabel}
-                </Button>
-              )}
+            <>
+              {/* Source order: array_reverse([submit, ...extra, cancel])
+                  => cancel, extra (reversed), submit. */}
               <Button
                 color="gray"
-                outlined
                 disabled={submitting}
                 onClick={() => setModalOpen(false)}
               >
                 {cancelLabel}
               </Button>
-              {modal.extraActions?.map((extra) => (
+              {[...(modal.extraActions ?? [])].reverse().map((extra) => (
                 <Button
                   key={extra.name}
                   color={extra.color ?? 'gray'}
-                  outlined={extra.outlined ?? true}
+                  outlined={extra.outlined}
                   icon={extra.icon}
                   disabled={submitting}
                   onClick={() =>
@@ -352,7 +372,16 @@ export function ActionRenderer<Row = unknown>({
                   {extra.label}
                 </Button>
               ))}
-            </div>
+              {!modal.hideSubmit && (
+                <Button
+                  color={submitColor}
+                  processing={submitting}
+                  onClick={() => void submit()}
+                >
+                  {submitLabel}
+                </Button>
+              )}
+            </>
           }
         >
           {def.form?.({

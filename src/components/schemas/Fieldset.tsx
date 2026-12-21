@@ -54,8 +54,8 @@ export function Fieldset({
   contained = true,
   required = false,
   columns = 2,
-  gap = true,
-  dense = false,
+  gap,
+  dense,
   relationship,
   statePath,
   hidden,
@@ -103,8 +103,8 @@ export function Fieldset({
       statePath: nextStatePath,
       disabled: isDisabled,
       columns,
-      gap,
-      dense,
+      gap: gap ?? parent.gap,
+      dense: dense ?? parent.dense,
     }),
     [parent, nextStatePath, isDisabled, columns, gap, dense]
   );
@@ -118,8 +118,8 @@ export function Fieldset({
   const innerClasses = [
     'fi-sc',
     'fi-grid',
-    gap ? 'fi-sc-has-gap' : '',
-    dense ? 'fi-sc-dense' : '',
+    (gap ?? parent.gap) ? 'fi-sc-has-gap' : '',
+    (dense ?? parent.dense) ? 'fi-sc-dense' : '',
     gridConfig.className,
   ]
     .filter(Boolean)

@@ -31,6 +31,7 @@ import {
 } from '../actions/presets';
 import type {
   ActionDef,
+  ActionGroupDef,
   ActionFormContext,
   ActionRunContext,
 } from '../actions/types';
@@ -96,7 +97,7 @@ export function RelationManager<Row = Record<string, unknown>>({
   canView = false,
   canDelete = true,
 }: RelationManagerProps<Row>) {
-  const headerActions: ActionDef<Row>[] = [
+  const headerActions: (ActionDef<Row> | ActionGroupDef<Row>)[] = [
     ...(canCreate && (form || onCreate)
       ? [
           createAction<Row>({
@@ -120,7 +121,7 @@ export function RelationManager<Row = Record<string, unknown>>({
       : []),
     ...(table.headerActions ?? []),
   ];
-  const recordActions: ActionDef<Row>[] = [
+  const recordActions: (ActionDef<Row> | ActionGroupDef<Row>)[] = [
     ...(canView && infolist
       ? [viewAction<Row>({ modelLabel, form: infolist })]
       : []),

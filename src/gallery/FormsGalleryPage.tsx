@@ -537,7 +537,10 @@ export function FormsGalleryPage({
   const [timeSecVal, setTimeSecVal] = useState<string | null>('16:45:30');
   const [nativeDateVal, setNativeDateVal] = useState<string | null>('2026-12-21');
 
-  const [colorHexVal, setColorHexVal] = useState<string | null>('hsl(217, 91%, 60%)');
+  const [colorHexVal, setColorHexVal] = useState<string | null>('#3b82f6');
+  const [colorRgbVal, setColorRgbVal] = useState<string | null>('rgb(220, 38, 38)');
+  const [colorEmptyVal, setColorEmptyVal] = useState<string | null>(null);
+  const [dateTimeNoSecVal, setDateTimeNoSecVal] = useState<string | null>('2026-12-21T09:15');
   const [colorRgbaVal, setColorRgbaVal] = useState<string | null>('rgba(16, 185, 129, 0.85)');
   const [colorHslVal, setColorHslVal] = useState<string | null>('hsl(38, 92%, 50%)');
 
@@ -558,8 +561,15 @@ export function FormsGalleryPage({
   const [otpCompleted, setOtpCompleted] = useState<string | null>(null);
 
   const [fileSingleVal, setFileSingleVal] = useState<UploadedFileItem | UploadedFileItem[] | null>(null);
-  const [fileMultiVal, setFileMultiVal] = useState<UploadedFileItem | UploadedFileItem[] | null>([]);
-  const [fileAvatarVal, setFileAvatarVal] = useState<UploadedFileItem | UploadedFileItem[] | null>(null);
+  const [fileMultiVal, setFileMultiVal] = useState<UploadedFileItem | UploadedFileItem[] | null>([
+    { id: 'team-ada', name: 'ada-lovelace.svg', size: 18432, type: 'image/svg+xml', url: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#0f766e"/><circle cx="320" cy="190" r="90" fill="#ccfbf1"/><rect x="170" y="320" width="300" height="160" rx="80" fill="#134e4a"/></svg>') },
+    { id: 'team-grace', name: 'grace-hopper.svg', size: 21504, type: 'image/svg+xml', url: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#b45309"/><circle cx="320" cy="190" r="90" fill="#fef3c7"/><rect x="170" y="320" width="300" height="160" rx="80" fill="#78350f"/></svg>') },
+    { id: 'team-alan', name: 'alan-turing.svg', size: 16384, type: 'image/svg+xml', url: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#334155"/><circle cx="320" cy="190" r="90" fill="#e2e8f0"/><rect x="170" y="320" width="300" height="160" rx="80" fill="#0f172a"/></svg>') },
+  ]);
+  const [fileAvatarVal, setFileAvatarVal] = useState<UploadedFileItem | UploadedFileItem[] | null>({
+    id: 'avatar-ada', name: 'ada-avatar.svg', size: 12288, type: 'image/svg+xml',
+    url: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480"><rect width="480" height="480" fill="#0f766e"/><circle cx="240" cy="185" r="85" fill="#ccfbf1"/><rect x="110" y="305" width="260" height="175" rx="85" fill="#134e4a"/></svg>'),
+  });
 
   const [morphSelectVal, setMorphSelectVal] = useState<MorphToSelectValue | null>({
     type: 'post',
@@ -606,6 +616,9 @@ export function FormsGalleryPage({
 
   const [markdownVal, setMarkdownVal] = useState(INITIAL_MARKDOWN_SAMPLE);
   const [richVal, setRichVal] = useState(INITIAL_RICH_HTML);
+  const [richExtendedVal, setRichExtendedVal] = useState(
+    '<h1>Extended toolbar</h1><p>Every documented Filament tool: headings, alignment, code, highlight, text color, table, grid, details and clear formatting. Click inside a table or grid for its floating toolbar.</p>',
+  );
   const [richLoading, setRichLoading] = useState(false);
 
   const [viewFieldVal, setViewFieldVal] = useState<number>(65);
@@ -1481,7 +1494,7 @@ export function FormsGalleryPage({
         {/* 11. DatePicker / DateTimePicker / TimePicker — FORM-011-001 / FORM-010-001 / FORM-012-001 */}
         <Section
           heading="DatePicker, DateTimePicker & TimePicker — FORM-011-001 / FORM-010-001 / FORM-012-001"
-          description="Interactive calendar panel with month select (cursor-pointer), year input, disabled dates (opacity-50 cursor-default), day cells (cursor-pointer), time inputs (rtl:flex-row-reverse), and native input mode."
+          description="Production panel: month select + year input header (no chevrons), empty out-of-month cells, disabled dates (opacity-50), cursor-pointer day cells, hour/minute/second number inputs (seconds on by default, wrap past bounds), Backspace clears, and native input mode."
           contained
         >
           <Grid columns={{ default: 1, md: 2, xl: 3 }}>
@@ -1497,23 +1510,32 @@ export function FormsGalleryPage({
             />
             <DateTimePicker
               name="completed_at"
-              label="DateTimePicker (with seconds)"
+              label="DateTimePicker (seconds, production default)"
               value={dateTimeVal}
               onChange={setDateTimeVal}
               seconds
               helperText={`Value: ${dateTimeVal ?? 'null'}`}
             />
+            <DateTimePicker
+              name="starts_at"
+              label="DateTimePicker (without seconds)"
+              value={dateTimeNoSecVal}
+              onChange={setDateTimeNoSecVal}
+              seconds={false}
+              helperText={`Value: ${dateTimeNoSecVal ?? 'null'}`}
+            />
             <TimePicker
               name="start_time"
-              label="TimePicker (HH:mm)"
+              label="TimePicker (HH:mm, minutesStep 5)"
               value={timeVal}
               onChange={setTimeVal}
+              seconds={false}
               minutesStep={5}
               helperText={`Value: ${timeVal ?? 'null'}`}
             />
             <TimePicker
               name="exact_time"
-              label="TimePicker (with seconds)"
+              label="TimePicker (seconds, production default)"
               value={timeSecVal}
               onChange={setTimeSecVal}
               seconds
@@ -1547,7 +1569,7 @@ export function FormsGalleryPage({
         {/* 12. ColorPicker — FORM-022-001 */}
         <Section
           heading="ColorPicker — FORM-022-001"
-          description="Preview swatch dot (size-5 rounded-full) inside InputWrapper toggling an interactive client-side picker panel with hex/rgb/rgba/hsl output formatting, HSL/alpha sliders, and preset swatches. Upstream JS picker library marked TODO-VERIFY."
+          description="Text input + preview dot (size-5 rounded-full); focusing the input opens the vanilla-colorful panel (saturation/value area + hue slider, alpha slider for rgba only). Format is fixed per field like hex()/rgb()/rgba()/hsl() — no swatches or format switcher in production."
           contained
         >
           <Grid columns={{ default: 1, md: 2, xl: 3 }}>
@@ -1558,7 +1580,14 @@ export function FormsGalleryPage({
               onChange={setColorHexVal}
               format="hex"
               required
-              helperText="Click the swatch dot to open the picker panel."
+              helperText="Focus the input or click the dot to open the picker panel."
+            />
+            <ColorPicker
+              name="danger_rgb"
+              label="RGB format"
+              value={colorRgbVal}
+              onChange={setColorRgbVal}
+              format="rgb"
             />
             <ColorPicker
               name="accent_rgba"
@@ -1577,8 +1606,8 @@ export function FormsGalleryPage({
             <ColorPicker
               name="color_empty"
               label="Empty swatch ring"
-              value={null}
-              onChange={() => {}}
+              value={colorEmptyVal}
+              onChange={setColorEmptyVal}
               placeholder="Pick a color"
             />
             <ColorPicker
@@ -1601,7 +1630,7 @@ export function FormsGalleryPage({
         {/* 13. Slider — FORM-023-001 */}
         <Section
           heading="Slider — FORM-023-001"
-          description="Pure React pointer-drag & keyboard slider supporting single/range multi-handle, horizontal/vertical orientations, pips, tooltips, invalid, and disabled states (noUiSlider internals marked TODO-VERIFY)."
+          description="Real noUiSlider 15.8.1 (the library Filament bundles) with Filament slider.css overrides: 34x28px handles, tooltips left of vertical handles, pips, keyboard, invalid and disabled states."
           contained
         >
           <Grid columns={{ default: 1, md: 2 }}>
@@ -1641,6 +1670,7 @@ export function FormsGalleryPage({
               step={10}
               vertical
               tooltips
+              helperText={`Value: ${Array.isArray(sliderVertVal) ? sliderVertVal.join(', ') : sliderVertVal} — tooltip sits left of the handle (ms-10)`}
             />
             <div className="grid gap-4">
               <Slider
@@ -1789,7 +1819,7 @@ export function FormsGalleryPage({
         {/* 17. FileUpload — FORM-013-001 (+ BaseFileUpload) */}
         <Section
           heading="FileUpload — FORM-013-001 (BaseFileUpload)"
-          description="Client-side only local file selector with drag/drop, preview, accept/size/count validation, compact/grid/avatar layouts, and drag reorder (cursor-move). FilePond plugin internals marked TODO-VERIFY."
+          description="Real FilePond 4.32.7 (the library Filament bundles) with validate-type/size, image-preview and EXIF plugins: drag & drop, image cards, progress, compact/grid (card)/avatar layouts, and drag reorder (cursor-grab)."
           contained
         >
           <Grid columns={{ default: 1, lg: 2 }}>
@@ -1807,7 +1837,7 @@ export function FormsGalleryPage({
             />
             <FileUpload
               name="gallery_files"
-              label="Multiple image grid (reorderable)"
+              label="Team members (card mode) — image grid, reorderable"
               value={fileMultiVal}
               onChange={setFileMultiVal}
               multiple
@@ -1815,7 +1845,9 @@ export function FormsGalleryPage({
               maxFiles={4}
               panelLayout="grid"
               reorderable
-              helperText="Accepts up to 4 images."
+              openable
+              downloadable
+              helperText="Grid panel layout: cards at 50% width, 33.33% on large screens. Drag cards to reorder; accepts up to 4 images."
             />
             <FileUpload
               name="avatar"
@@ -2231,7 +2263,7 @@ export function FormsGalleryPage({
         {/* 24. MarkdownEditor — FORM-015-001 */}
         <Section
           heading="MarkdownEditor — FORM-015-001"
-          description="Client-side Markdown surface with toolbar formatting actions (cursor-pointer, disabled wait state) and safe React-element preview (zero dangerouslySetInnerHTML)."
+          description="EasyMDE/CodeMirror surface exactly as Filament ships it: bold/italic/strike/link, heading, blockquote/code block/lists, table/attach files (drag-and-drop images), undo/redo. No write/preview tabs — Filament disables preview and side-by-side. Disabled renders static prose."
           contained
         >
           <Grid columns={{ default: 1, lg: 2 }}>
@@ -2241,7 +2273,7 @@ export function FormsGalleryPage({
               value={markdownVal}
               onChange={setMarkdownVal}
               required
-              helperText="Use toolbar buttons or switch between Write and Preview tabs."
+              helperText="Markdown source editing with inline image previews; drop an image to attach it."
             />
             <div className="grid gap-6">
               <MarkdownEditor
@@ -2254,7 +2286,7 @@ export function FormsGalleryPage({
               <MarkdownEditor
                 name="md_disabled"
                 label="Disabled MarkdownEditor"
-                value="Read-only **markdown** preview."
+                value={'## Disabled **markdown**\n\nRendered as static prose, like Filament — no toolbar.\n\n| Column | Value |\n| --- | --- |\n| Shape | fi-disabled |'}
                 onChange={() => {}}
                 disabled
               />
@@ -2265,7 +2297,7 @@ export function FormsGalleryPage({
         {/* 25. RichEditor — FORM-014-001 */}
         <Section
           heading="RichEditor — FORM-014-001"
-          description="Client-side WYSIWYG contentEditable surface with sticky toolbar, merge tags, custom blocks, DOMParser allowlist HTML sanitization, and loading wait cursor."
+          description="TipTap WYSIWYG with Filament default toolbar (bold…link, h2/h3, alignment, blockquote/code block/lists, table/attach/custom blocks/merge tags, undo/redo), floating table/grid toolbars, side panels and action modals."
           contained
         >
           <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -2287,7 +2319,7 @@ export function FormsGalleryPage({
               customBlocks={RICH_CUSTOM_BLOCKS}
               loading={richLoading}
               required
-              helperText="TipTap version, default toolbar list, and sanitization rules are TODO-VERIFY per spec §13."
+              helperText="Open the custom blocks / merge tags panels from the toolbar; insert a table, then click inside it for the floating table toolbar."
             />
             <div className="grid gap-6">
               <RichEditor
@@ -2306,6 +2338,38 @@ export function FormsGalleryPage({
               />
             </div>
           </Grid>
+          <div className="mt-6">
+            <RichEditor
+              name="body_extended"
+              label="Extended toolbar (all documented tools)"
+              value={richExtendedVal}
+              onChange={setRichExtendedVal}
+              customTextColors
+              searchableCustomBlocks
+              customBlocks={RICH_CUSTOM_BLOCKS}
+              mergeTags={RICH_MERGE_TAGS}
+              toolbarButtons={[
+                ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link', 'textColor', 'highlight', 'code'],
+                [
+                  {
+                    label: 'Paragraph',
+                    textualButtons: true,
+                    buttons: ['paragraph', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'],
+                  },
+                ],
+                [
+                  {
+                    label: 'Alignment',
+                    buttons: ['alignStart', 'alignCenter', 'alignEnd', 'alignJustify'],
+                  },
+                ],
+                ['blockquote', 'codeBlock', 'bulletList', 'orderedList', 'small', 'lead'],
+                ['table', 'attachFiles', 'grid', 'details', 'horizontalRule', 'customBlocks', 'mergeTags'],
+                ['clearFormatting', 'undo', 'redo'],
+              ]}
+              helperText="Dropdown button groups, text color / highlight / grid / details tools, and the full table + grid floating toolbars."
+            />
+          </div>
         </Section>
 
         {/* 26. ViewField & JsField — FORM-030-001 / FORM-031-001 */}

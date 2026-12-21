@@ -78,6 +78,11 @@ export interface ActionModalConfig {
   slideOver?: boolean;
   slideOverPosition?: 'start' | 'end';
   alignment?: 'start' | 'center';
+  /** Footer actions alignment (default: center for confirmation, else start) */
+  footerActionsAlignment?: 'start' | 'left' | 'center' | 'end' | 'right' | 'justify';
+  stickyHeader?: boolean;
+  stickyFooter?: boolean;
+  closeButton?: boolean;
   submitLabel?: string;
   cancelLabel?: string;
   /** ViewAction (ACTION-010): no submit, cancel relabelled "Close". */

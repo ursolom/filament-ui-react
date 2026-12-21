@@ -314,7 +314,14 @@ export type LayoutColumns =
 export type LayoutColumnSpan =
   | number
   | 'full'
-  | Partial<Record<LayoutBreakpoint, number | 'full'>>;
+  | 'hidden'
+  | Partial<Record<LayoutBreakpoint, number | 'full' | 'hidden'>>;
+export type LayoutColumnStart =
+  | number
+  | Partial<Record<LayoutBreakpoint, number>>;
+export type LayoutColumnOrder =
+  | number
+  | Partial<Record<LayoutBreakpoint, number>>;
 
 function columnsToVars(
   columns: LayoutColumns | undefined,
@@ -363,32 +370,71 @@ export function LayoutGrid({
 }
 
 export interface LayoutGridItemProps {
+  /** Scalar span applies at lg (default: 1), matching CanSpanColumns. */
   columnSpan?: LayoutColumnSpan;
+  /** Scalar start applies at lg, matching CanSpanColumns. */
+  columnStart?: LayoutColumnStart;
+  /** Scalar order applies at lg, matching CanOrderColumns. */
+  columnOrder?: LayoutColumnOrder;
   className?: string;
   children?: ReactNode;
 }
 
 export function LayoutGridItem({
   columnSpan,
+  columnStart,
+  columnOrder,
   className = '',
   children,
 }: LayoutGridItemProps) {
   const vars: Record<string, string> = {};
+  const classes: string[] = ['fi-layout-grid-item'];
   if (columnSpan !== undefined) {
-    const map: Partial<Record<LayoutBreakpoint, number | 'full'>> =
-      typeof columnSpan === 'number' || columnSpan === 'full'
-        ? { default: columnSpan }
+    const map: Partial<Record<LayoutBreakpoint, number | 'full' | 'hidden'>> =
+      typeof columnSpan === 'number' || typeof columnSpan === 'string'
+        ? { default: 1, lg: columnSpan }
         : columnSpan;
+    const hasHidden = Object.values(map).includes('hidden');
     for (const [breakpoint, value] of Object.entries(map)) {
-      if (value !== undefined) {
+      if (value === undefined) continue;
+      if (value === 'hidden') {
+        classes.push(`fi-layout-grid-item-hidden-${breakpoint}`);
+      } else {
         vars[`--layout-col-span-${breakpoint}`] =
           value === 'full' ? '1 / -1' : `span ${value} / span ${value}`;
+        if (hasHidden && breakpoint !== 'default') {
+          classes.push(`fi-layout-grid-item-visible-${breakpoint}`);
+        }
       }
+    }
+  }
+  const startMap: Partial<Record<LayoutBreakpoint, number>> | undefined =
+    columnStart === undefined
+      ? undefined
+      : typeof columnStart === 'number'
+        ? { lg: columnStart }
+        : columnStart;
+  for (const [breakpoint, value] of Object.entries(startMap ?? {})) {
+    if (value !== undefined && value !== 0) {
+      vars[`--layout-col-start-${breakpoint}`] = String(value);
+      classes.push(`fi-layout-grid-item-start-${breakpoint}`);
+    }
+  }
+  const orderMap: Partial<Record<LayoutBreakpoint, number>> | undefined =
+    columnOrder === undefined
+      ? undefined
+      : typeof columnOrder === 'number'
+        ? { lg: columnOrder }
+        : columnOrder;
+  for (const [breakpoint, value] of Object.entries(orderMap ?? {})) {
+    if (value !== undefined) {
+      vars[`--layout-col-order-${breakpoint}`] = String(value);
+      classes.push(`fi-layout-grid-item-order-${breakpoint}`);
     }
   }
   return (
     <div
-      className={`fi-layout-grid-item ${className}`.trim()}
+      className={[...classes, className].filter(Boolean).join(' ')}
       style={vars as CSSProperties}
     >
       {children}

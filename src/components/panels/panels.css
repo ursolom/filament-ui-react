@@ -431,9 +431,52 @@
   cursor: default;
 }
 
-.fi-panel :focus-visible,
-.fi-page :focus-visible,
-.fi-simple-layout :focus-visible {
+/* Safety-net focus outline for plain interactive elements only.
+   Form controls and anything inside .fi-input-wrp are excluded: Filament
+   production draws exactly one focus ring on the wrapper
+   (support input/wrapper.css: focus-within ring-2 primary-600/500,
+   danger-600/500 when invalid, none when disabled) and the inner control
+   is ringless/outline-none (input/index.css). This file is unlayered, so
+   an unscoped rule here beat the @layer components input styles and drew
+   a second square-cornered outline inside the rounded wrapper. Standalone
+   controls (checkbox/radio/toggle/OTP/key-value/tenant search) likewise
+   own their focus ring. */
+.fi-panel
+  :focus-visible:not(
+    input,
+    select,
+    textarea,
+    [contenteditable='true'],
+    .fi-input-wrp *,
+    .fi-btn,
+    .fi-icon-btn,
+    .fi-link,
+    .fi-toggle
+  ),
+.fi-page
+  :focus-visible:not(
+    input,
+    select,
+    textarea,
+    [contenteditable='true'],
+    .fi-input-wrp *,
+    .fi-btn,
+    .fi-icon-btn,
+    .fi-link,
+    .fi-toggle
+  ),
+.fi-simple-layout
+  :focus-visible:not(
+    input,
+    select,
+    textarea,
+    [contenteditable='true'],
+    .fi-input-wrp *,
+    .fi-btn,
+    .fi-icon-btn,
+    .fi-link,
+    .fi-toggle
+  ) {
   outline: 2px solid var(--role-focus-ring);
   outline-offset: 2px;
 }

@@ -14,14 +14,19 @@ import {
   type MenuItemDef,
 } from './types';
 
-export function MenuItemList({ items }: { items: readonly MenuItemDef[] }) {
+export function MenuItemList({
+  items,
+  bare = false,
+}: {
+  items: readonly MenuItemDef[];
+  /** Render items without the DropdownList wrapper (inside a list). */
+  bare?: boolean;
+}) {
   const visible = items.filter((item) => resolveVisibility(item.visible));
   if (visible.length === 0) {
     return null;
   }
-  return (
-    <DropdownList>
-      {visible.map((item) => {
+  const rendered = visible.map((item) => {
         const badge = resolveBadge(item.badge, item.badgeColor);
         const key = item.id ?? `${item.label}-${item.href ?? ''}`;
         const common = {
@@ -51,7 +56,6 @@ export function MenuItemList({ items }: { items: readonly MenuItemDef[] }) {
             {item.label}
           </DropdownListItem>
         );
-      })}
-    </DropdownList>
-  );
+  });
+  return bare ? <>{rendered}</> : <DropdownList>{rendered}</DropdownList>;
 }

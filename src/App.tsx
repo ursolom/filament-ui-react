@@ -10,14 +10,14 @@
  *   no topbar, Blue/Albert Sans, Cmd+K, database notifications).
  * - `/app/*` mounts the app/tenancy shell (DEMO-PANEL-002:
  *   production defaults, topbar shown, tenant menu).
- * Shell routes render a placeholder dashboard/page inside the
- * shell; Phase 6 fills in the Demo resources.
+ * Phase 6: shell routes render the full Demo recreation
+ * (src/demo/DemoApp.tsx) on the centralized store.
  *
  * SPA navigation is history.pushState + popstate (no router
  * library present); see src/layout/router.ts.
  */
 
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { ActionsGalleryPage } from './gallery/ActionsGalleryPage';
 import { ComponentsGalleryPage } from './gallery/ComponentsGalleryPage';
 import { DocsTopNav, GALLERY_LINKS, type GalleryPath } from './gallery/DocsTopNav';
@@ -30,16 +30,10 @@ import { SchemasGalleryPage } from './gallery/SchemasGalleryPage';
 import { TablesGalleryPage } from './gallery/TablesGalleryPage';
 import { TokensPreviewPage } from './gallery/TokensPreviewPage';
 import { WidgetsGalleryPage } from './gallery/WidgetsGalleryPage';
-import {
-  AppShell,
-  PlaceholderPage,
-  adminPanelLayout,
-  buildAppPanelLayout,
-  panelIdForPath,
-  placeholderChromeData,
-  tenantIdForPath,
-  usePathname,
-} from './layout';
+import { panelIdForPath, usePathname } from './layout';
+import { NotificationProvider } from './components/notifications';
+import { StoreProvider } from './state/react';
+import { DemoApp } from './demo/DemoApp';
 
 function normalizeGalleryPath(pathname: string): GalleryPath {
   const match = GALLERY_LINKS.find((link) => link.path === pathname);
@@ -57,36 +51,16 @@ export default function App() {
   }, [navigate]);
 
   const panelId = panelIdForPath(pathname);
-  const tenantId = tenantIdForPath(pathname) ?? 'team';
-  const panel = useMemo(
-    () =>
-      panelId === 'admin'
-        ? adminPanelLayout
-        : panelId === 'app'
-          ? buildAppPanelLayout(tenantId)
-          : null,
-    [panelId, tenantId],
-  );
-  const chrome = useMemo(
-    () => (panel ? placeholderChromeData(panel) : null),
-    [panel],
-  );
 
-  if (panel && chrome) {
+  // Phase 6: /admin/* and /app/* mount the full Demo recreation
+  // (dashboards, 15 resources, auth, tenancy) on the Phase 5 store.
+  if (panelId) {
     return (
-      <AppShell
-        key={panel.id}
-        panel={panel}
-        pathname={pathname}
-        onNavigate={navigate}
-        chrome={chrome}
-      >
-        <PlaceholderPage
-          panel={panel}
-          pathname={pathname}
-          onNavigate={navigate}
-        />
-      </AppShell>
+      <StoreProvider>
+        <NotificationProvider>
+          <DemoApp pathname={pathname} navigate={navigate} />
+        </NotificationProvider>
+      </StoreProvider>
     );
   }
 

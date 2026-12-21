@@ -133,6 +133,7 @@ export function NavigationGalleryPage() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [ordersBadge, setOrdersBadge] = useState(3);
   const [tenant, setTenant] = useState<TenantDef>(TENANTS[0]);
+  const [appSidebarCollapsed, setAppSidebarCollapsed] = useState(false);
   const [subNavPosition, setSubNavPosition] = useState<SubNavigationPosition>('start');
   const [subNavUrl, setSubNavUrl] = useState('/admin/products/1/edit');
   const [log, setLog] = useState('Interact with the shells below — actions are logged here.');
@@ -300,6 +301,7 @@ export function NavigationGalleryPage() {
                   user={USER}
                   variant="sidebar"
                   collapsed={sidebarCollapsed}
+                  profileLabel="Profile"
                   profileHref="/admin/profile"
                   onProfile={() => setLog('User menu: profile clicked')}
                   items={[
@@ -330,27 +332,95 @@ export function NavigationGalleryPage() {
 
         <Section
           heading="App panel shell — NAV-004 topbar + NAV-007 tenant menu"
-          description="Production/app variant: 64px topbar with toggle, breadcrumbs, top-navigation items, search, notifications trigger, tenant switcher (check on current, register link) and avatar user menu. The topbar search opens on click; Cmd+K is bound to the sidebar search above."
+          description="Demo app panel (sidebar navigation): 64px sticky topbar with desktop collapse chevron + logo at the start and only the avatar user menu at the end (no search/notifications configured, theme switcher inside the user dropdown). The tenant menu is NOT in the topbar — it sits in the sidebar header controls above the divider, dropdown opening bottom-start: switcher list (no check on the current tenant in the source), custom items, then 'New team' register last. Collapse the sidebar from the topbar chevron to see the avatar-only tenant trigger."
         >
           <div className="overflow-hidden rounded-xl border border-fi-border bg-fi-body">
             <Topbar
-              onSidebarToggle={() => setLog('Topbar: sidebar toggle clicked (mobile overlay)')}
-              logo="App Panel"
-              breadcrumbs={
-                <PanelBreadcrumbs
-                  clusterLabel="Shop"
-                  resourceLabel="Orders"
-                  resourceHref="/app/orders"
-                  recordTitle="#1042"
-                  pageLabel="Edit"
-                  onNavigate={(item) => setLog(`Breadcrumb clicked: ${item.label}`)}
+              onSidebarToggle={() => setLog('Topbar: open sidebar (mobile overlay)')}
+              sidebarCollapsed={appSidebarCollapsed}
+              onSidebarCollapsedChange={(collapsed) => {
+                setAppSidebarCollapsed(collapsed);
+                setLog(`Topbar: sidebar ${collapsed ? 'collapsed to 72px rail' : 'expanded'}`);
+              }}
+              topNavigation={false}
+              logo="Filament"
+              userMenu={
+                <UserMenu
+                  user={USER}
+                  variant="topbar"
+                  profileLabel="Profile"
+                  profileHref="/app/profile"
+                  onProfile={() => setLog('Topbar user menu: profile clicked')}
+                  onLogout={() => setLog('Topbar user menu: logout clicked')}
                 />
               }
+            />
+            <div className="flex h-[24rem]">
+              <Sidebar
+                items={[
+                  { label: 'Settings', icon: 'o-document-text', href: `/app/${tenant.id}/settings`, sort: 0 },
+                ]}
+                currentUrl={`/app/${tenant.id}/settings`}
+                collapsed={appSidebarCollapsed}
+                header={
+                  <TenantMenu
+                    current={tenant}
+                    tenants={TENANTS}
+                    variant="sidebar"
+                    collapsed={appSidebarCollapsed}
+                    onSwitch={(next) => {
+                      setTenant(next);
+                      setLog(`Tenant switched to ${next.name} (tenant-scoped URL /app/${next.id}/…)`);
+                    }}
+                    registerLabel="New team"
+                    onRegister={() => setLog('Tenant menu: New team (register) clicked')}
+                    items={[
+                      { label: 'Team settings', icon: 'cog-6-tooth', onClick: () => setLog('Tenant menu: Team settings clicked') },
+                      { label: 'Billing', icon: 'credit-card', onClick: () => setLog('Tenant menu: Billing clicked') },
+                    ]}
+                  />
+                }
+              />
+              <div className="flex min-w-0 flex-1 flex-col gap-2 overflow-y-auto p-6">
+                <h2 className="text-xl font-bold tracking-tight">Settings</h2>
+                <p className="text-sm text-fi-muted">
+                  Current tenant: <strong>{tenant.name}</strong>. Switch
+                  tenants from the sidebar tenant menu; routes are
+                  tenant-scoped (NAV-007 §7). On mobile the topbar shows
+                  only the hamburger + avatar, and the tenant menu moves
+                  with the sidebar drawer.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p className="mt-4 text-sm text-fi-muted">
+            Top-navigation variant (not the Demo app panel): only here —
+            or with no navigation — does the tenant menu enter the
+            topbar, before the nav groups and hidden below lg; the end
+            cluster is search, notifications, then the user menu.
+          </p>
+          <div className="mt-2 overflow-hidden rounded-xl border border-fi-border bg-fi-body">
+            <Topbar
+              topNavigation
+              logo="Filament"
               items={[
                 { label: 'Dashboard', icon: 'o-home', href: '/app', onClick: () => setLog('Topbar item: Dashboard') },
                 { label: 'Orders', icon: 'o-shopping-cart', href: '/app/orders', badge: ordersBadge, badgeColor: 'danger', active: true },
                 { label: 'Reports', icon: 'o-chart-bar', href: '/app/reports', onClick: () => setLog('Topbar item: Reports') },
               ]}
+              tenantMenu={
+                <TenantMenu
+                  current={tenant}
+                  tenants={TENANTS}
+                  variant="topbar"
+                  onSwitch={(next) => {
+                    setTenant(next);
+                    setLog(`Tenant switched to ${next.name}`);
+                  }}
+                  registerLabel="New team"
+                  onRegister={() => setLog('Tenant menu: New team (register) clicked')}
+                />
+              }
               search={
                 <div className="w-56">
                   <GlobalSearch
@@ -370,38 +440,16 @@ export function NavigationGalleryPage() {
                   onClick={() => setLog('Topbar: notifications trigger clicked (NOTIF-007 slot)')}
                 />
               }
-              tenantMenu={
-                <TenantMenu
-                  current={tenant}
-                  tenants={TENANTS}
-                  onSwitch={(next) => {
-                    setTenant(next);
-                    setLog(`Tenant switched to ${next.name}`);
-                  }}
-                  onRegister={() => setLog('Tenant menu: register tenant clicked')}
-                  items={[
-                    { label: 'Team settings', icon: 'o-cog-6-tooth', onClick: () => setLog('Tenant menu: Team settings clicked') },
-                    { label: 'Billing', icon: 'o-banknotes', onClick: () => setLog('Tenant menu: Billing clicked') },
-                  ]}
-                />
-              }
               userMenu={
                 <UserMenu
                   user={USER}
                   variant="topbar"
+                  profileLabel="Profile"
                   profileHref="/app/profile"
                   onLogout={() => setLog('Topbar user menu: logout clicked')}
                 />
               }
             />
-            <div className="flex flex-col gap-2 p-6">
-              <h2 className="text-xl font-bold tracking-tight">Order #1042</h2>
-              <p className="text-sm text-fi-muted">
-                Current tenant: <strong>{tenant.name}</strong>. Switch tenants
-                from the topbar menu; routes would be tenant-scoped
-                (NAV-007 §7).
-              </p>
-            </div>
           </div>
         </Section>
 

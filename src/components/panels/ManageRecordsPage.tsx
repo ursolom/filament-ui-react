@@ -21,6 +21,7 @@ import {
 } from '../actions/presets';
 import type {
   ActionDef,
+  ActionGroupDef,
   ActionFormContext,
   ActionRunContext,
 } from '../actions/types';
@@ -65,7 +66,7 @@ export function ManageRecordsPage<Row = Record<string, unknown>>({
   children,
   ...page
 }: ManageRecordsPageProps<Row>) {
-  const headerActions: ActionDef<Row>[] = [
+  const headerActions: (ActionDef<Row> | ActionGroupDef<Row>)[] = [
     ...(canCreate
       ? [
           createAction<Row>({
@@ -80,7 +81,7 @@ export function ManageRecordsPage<Row = Record<string, unknown>>({
       : []),
     ...(table.headerActions ?? []),
   ];
-  const recordActions: ActionDef<Row>[] = [
+  const recordActions: (ActionDef<Row> | ActionGroupDef<Row>)[] = [
     ...(canEdit
       ? [
           editAction<Row>({

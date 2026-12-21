@@ -1590,14 +1590,14 @@ export function ComponentsGalleryPage({
               iconColor="primary"
               footer={
                 <>
-                  <Button onClick={() => setModalDefaultOpen(false)}>
-                    Save changes
-                  </Button>
                   <Button
                     color="gray"
                     onClick={() => setModalDefaultOpen(false)}
                   >
                     Cancel
+                  </Button>
+                  <Button onClick={() => setModalDefaultOpen(false)}>
+                    Save changes
                   </Button>
                 </>
               }
@@ -1613,6 +1613,7 @@ export function ComponentsGalleryPage({
               onClose={() => setModalAlertOpen(false)}
               alert
               alignment="center"
+              footerActionsAlignment="center"
               heading="Delete order?"
               description="This action cannot be undone. All invoice line items will be permanently removed."
               icon="o-exclamation-triangle"
@@ -1692,14 +1693,14 @@ export function ComponentsGalleryPage({
               stickyFooter
               footer={
                 <>
-                  <Button onClick={() => setModalStickyOpen(false)}>
-                    Approve
-                  </Button>
                   <Button
                     color="gray"
                     onClick={() => setModalStickyOpen(false)}
                   >
                     Close
+                  </Button>
+                  <Button onClick={() => setModalStickyOpen(false)}>
+                    Approve
                   </Button>
                 </>
               }
@@ -1721,14 +1722,14 @@ export function ComponentsGalleryPage({
               description="Open the secondary modal to confirm only one overlay stays visible."
               footer={
                 <>
-                  <Button onClick={() => setModalStackTopOpen(true)}>
-                    Open stacked modal
-                  </Button>
                   <Button
                     color="gray"
                     onClick={() => setModalStackBaseOpen(false)}
                   >
                     Close
+                  </Button>
+                  <Button onClick={() => setModalStackTopOpen(true)}>
+                    Open stacked modal
                   </Button>
                 </>
               }

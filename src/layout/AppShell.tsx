@@ -118,10 +118,22 @@ export function AppShell({
   const topbarCtnRef = useRef<HTMLDivElement>(null);
   const skipLinkRef = useRef<HTMLAnchorElement>(null);
 
-  const notifications = useDatabaseNotifications({
+  const localNotifications = useDatabaseNotifications({
     initialItems: chrome.notifications ?? [],
     pollInterval: null,
   });
+  // Phase 6: store-backed controlled notifications when handlers given.
+  const notifications = chrome.notificationHandlers
+    ? {
+        items: [...(chrome.notifications ?? [])],
+        loading: false,
+        markAsRead: chrome.notificationHandlers.markAsRead,
+        markAsUnread: () => undefined,
+        markAllAsRead: chrome.notificationHandlers.markAllAsRead,
+        removeNotification: chrome.notificationHandlers.remove,
+        clearNotifications: chrome.notificationHandlers.clearAll,
+      }
+    : localNotifications;
 
   // The collapsed 72px rail is a desktop state (SIDEBAR §2:
   // lg:w-(--sidebar-collapsed-width)); the mobile drawer is always
@@ -332,8 +344,10 @@ export function AppShell({
       }
       variant={panel.topbar ? 'topbar' : 'sidebar'}
       collapsed={effectiveCollapsed && !panel.topbar}
-      // Placeholder until Phase 6 auth: logout returns to gallery.
-      onLogout={() => onNavigate('/gallery')}
+      // Theme switcher lives inside the user-menu dropdown
+      // (user-menu.blade.php), never in the topbar/sidebar chrome.
+      themeSwitcher={<ThemeControls collapsed />}
+      onLogout={chrome.onLogout ?? (() => onNavigate('/gallery'))}
     />
   );
 
@@ -352,10 +366,11 @@ export function AppShell({
       />
     ) : null;
 
-  // Sidebar header controls (LAYOUT-SIDEBAR-005): tenant menu
-  // and/or global search when they live in the sidebar.
-  // TODO-VERIFY tenant-menu placement (sidebar header controls vs
-  // topbar) against HasTenancy at the pinned SHA.
+  // Sidebar header controls (LAYOUT-SIDEBAR-005). Verified at the
+  // pinned SHA: with sidebar navigation the tenant menu lives here
+  // (sidebar.blade.php; tenant-menu.css mx-4 mt-3), NOT in the
+  // topbar — it only enters the topbar under top navigation / no
+  // navigation (topbar.blade.php). The app panel is sidebar-nav.
   const sidebarHeaderControls =
     tenantMenu || (!panel.topbar && globalSearch) ? (
       <div className="fi-layout-sidebar-header-controls">
@@ -368,11 +383,10 @@ export function AppShell({
     );
 
   // Sidebar footer (LAYOUT-SIDEBAR-009): database notifications +
-  // user menu when they live in the sidebar, plus theme controls.
+  // user menu when they live in the sidebar.
   const sidebarFooter = !panel.topbar ? (
     <div className="fi-layout-sidebar-footer">
       {databaseNotifications}
-      <ThemeControls collapsed={effectiveCollapsed} />
       {userMenu}
       {slots.sidebarEnd}
     </div>
@@ -407,18 +421,26 @@ export function AppShell({
           <div ref={topbarCtnRef} className="fi-layout-topbar-ctn">
             <Topbar
               onSidebarToggle={() => setMobileOpen(true)}
+              mobileSidebarOpen={mobileSidebarOpen}
+              onSidebarClose={() => setMobileOpen(false)}
+              sidebarCollapsed={effectiveCollapsed}
+              onSidebarCollapsedChange={
+                panel.sidebarCollapsibleOnDesktop ? setCollapsed : undefined
+              }
+              collapsibleOnDesktop={panel.sidebarCollapsibleOnDesktop}
+              // Sidebar navigation: tenant menu stays in the sidebar
+              // header controls; end cluster is search / notifications
+              // / user menu only (topbar.blade.php).
+              topNavigation={false}
               logo={brand}
               currentUrl={pathname}
               search={globalSearch}
               notifications={databaseNotifications}
-              tenantMenu={undefined}
               userMenu={userMenu}
+              startSlot={slots.topbarStart}
+              endSlot={slots.topbarEnd}
               onNavigate={navigateItem}
-            >
-              {slots.topbarStart}
-              <ThemeControls collapsed />
-              {slots.topbarEnd}
-            </Topbar>
+            />
           </div>
         ) : null}
 

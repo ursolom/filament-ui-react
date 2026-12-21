@@ -560,8 +560,27 @@ export function SchemasGalleryPage({
         <GalleryCard
           specId="SCHEMA-001-001"
           title="Grid"
-          description="Default 2 columns, 24px gap (dense 12px), viewport & @container breakpoints, columnSpan/columnStart/columnOrder, and multi-column direction='col'."
+          description="Integer columns apply at lg only (Grid default 2 = 1 column below lg, 2 at lg+), 24px gap (dense 12px), viewport & @container breakpoints, columnSpan/columnStart/columnOrder, hidden spans, and multi-column direction='col'."
         >
+          <Text content="Integer columns={3} — 1 column below lg, 3 columns at lg+; scalar columnSpan={2} / columnStart also apply at lg only" weight="medium" color="neutral" />
+          <Grid columns={3}>
+            <GridCol columnSpan={2}>
+              <GalleryBox title="Span 2 at lg" subtitle="columnSpan={2} (default: 1, lg: 2)" />
+            </GridCol>
+            <GridCol>
+              <GalleryBox title="Col" subtitle="1 column below lg" />
+            </GridCol>
+            <GridCol columnSpan={{ default: 'hidden', lg: 1 }}>
+              <GalleryBox title="Hidden below lg" subtitle="columnSpan default: 'hidden', lg: 1" />
+            </GridCol>
+            <GridCol columnStart={2}>
+              <GalleryBox title="Start 2 at lg" subtitle="columnStart={2} (lg only)" />
+            </GridCol>
+            <GridCol columnSpanFull>
+              <GalleryBox title="Full-width row" subtitle="columnSpanFull (default: 'full')" />
+            </GridCol>
+          </Grid>
+
           <Text content="Responsive viewport grid (default: 1, sm: 2, lg: 4)" weight="medium" color="neutral" />
           <Grid columns={{ default: 1, sm: 2, lg: 4 }}>
             <GridCol columnSpan={{ default: 1, sm: 2 }}>
@@ -578,7 +597,7 @@ export function SchemasGalleryPage({
             </GridCol>
           </Grid>
 
-          <Text content="Container-query grid (@md: 2, @2xl: 3) — compare narrow vs wide" weight="medium" color="neutral" />
+          <Text content="Container-query grid (default: 1, @sm: 2, @2xl: 3) — compare narrow vs wide" weight="medium" color="neutral" />
           <div className="flex flex-col gap-4 lg:flex-row">
             <div className="w-full max-w-sm rounded-lg border border-dashed border-fi-border p-3">
               <Grid columns={{ default: 1, '@sm': 2, '@2xl': 3 }} dense>

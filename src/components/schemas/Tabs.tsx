@@ -537,8 +537,7 @@ export function Tabs({
             const tabId = `${baseId}-tab-${tab.id}`;
             const panelId = `${baseId}-panel-${tab.id}`;
             const panelColumns = tab.columns ?? columns;
-            const gridConfig =
-              panelColumns !== undefined ? resolveGridProps(panelColumns, 1) : null;
+            const gridConfig = resolveGridProps(panelColumns, 1);
             const panelGap = tab.gap ?? parent.gap;
             const panelDense = tab.dense ?? parent.dense;
 
@@ -560,37 +559,22 @@ export function Tabs({
                     dense: panelDense,
                   }}
                 >
-                  {gridConfig ? (
-                    <div className="fi-grid-ctn">
-                      <div
-                        className={[
-                          'fi-sc',
-                          'fi-grid',
-                          panelGap ? 'fi-sc-has-gap' : '',
-                          panelDense ? 'fi-sc-dense' : '',
-                          gridConfig.className,
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                        style={gridConfig.style}
-                      >
-                        {tab.content}
-                      </div>
-                    </div>
-                  ) : (
+                  <div className="fi-grid-ctn">
                     <div
                       className={[
                         'fi-sc',
-                        'flex flex-col',
+                        'fi-grid',
                         panelGap ? 'fi-sc-has-gap' : '',
                         panelDense ? 'fi-sc-dense' : '',
+                        gridConfig.className,
                       ]
                         .filter(Boolean)
                         .join(' ')}
+                      style={gridConfig.style}
                     >
                       {tab.content}
                     </div>
-                  )}
+                  </div>
                 </SchemaContext.Provider>
               </div>
             );

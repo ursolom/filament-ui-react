@@ -375,7 +375,9 @@ export function Schema({
     ]
   );
 
-  const gridConfig = columns !== undefined ? resolveGridProps(columns, 1) : null;
+  // A schema is always a grid upstream (default: 1 column, gap-6);
+  // inline mode is the flex exception.
+  const gridConfig = inline ? null : resolveGridProps(columns, 1);
 
   const classes = [
     'fi-sc',
@@ -383,7 +385,7 @@ export function Schema({
     dense ? 'fi-sc-dense' : '',
     inline ? 'fi-inline' : '',
     alignment ? `fi-align-${alignment}` : '',
-    gridConfig ? `fi-grid ${gridConfig.className}` : 'flex flex-col',
+    gridConfig ? `fi-grid ${gridConfig.className}` : '',
     className,
   ]
     .filter(Boolean)

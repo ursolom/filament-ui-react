@@ -4,6 +4,24 @@
  * Emits --cols-*, --col-span-*, --col-start-*, --col-order-* CSS custom properties
  * and matching viewport/container-query classes backed by schemas.css.
  * Zero JS breakpoint measurement — CSS @container & @media drive responsiveness.
+ *
+ * VERIFIED — SOURCE CONFIRMED semantics (filament 5.x @ 5a081a5ee544):
+ * - HasColumns::columns(): an integer means `lg: n` only; the schema default
+ *   is `default: 1` (sm/md/lg/xl/2xl null). Grid::make() defaults to 2,
+ *   i.e. 1 column below lg (1024px), 2 columns at/above lg.
+ *   (packages/schemas/src/Concerns/HasColumns.php; Components/Grid.php make(2))
+ * - ComponentAttributeBag::grid(): int => ['lg' => n], `default ??= 1`,
+ *   falsy values filtered; row vars are `repeat(n, minmax(0, 1fr))`,
+ *   direction-col vars are the bare count.
+ *   (packages/support/src/View/ComponentAttributeBag.php grid())
+ * - CanSpanColumns::columnSpan(): a scalar means `{ default: 1, lg: span }`;
+ *   columnSpanFull() means `{ default: 'full' }` — a different thing.
+ *   columnStart() scalar means `{ lg: start }`.
+ *   (packages/support/src/Concerns/CanSpanColumns.php)
+ * - CanOrderColumns::columnOrder(): a scalar means `{ lg: order }`
+ *   (order 0 is kept; span/start 0 are filtered out upstream).
+ *   (packages/support/src/Concerns/CanOrderColumns.php)
+ * - gridColumn(): span 'hidden' at `default` adds fi-hidden.
  */
 
 import type { CSSProperties } from 'react';
@@ -27,91 +45,128 @@ function normalizeBreakpointSuffix(bp: SchemaBreakpoint): string {
   return bp;
 }
 
-export function resolveGridProps(
+/**
+ * Normalizes a columns config the way HasColumns + grid() do:
+ * int => { default: 1, lg: int }; map => { default: 1, ...map };
+ * undefined => the caller's integer default (Grid/Fieldset pass 2).
+ * Null/0/negative entries are dropped (upstream array_filter).
+ */
+function normalizeColumns(
   columns: ColumnsConfig | undefined,
-  defaultColumns = 1
+  defaultColumns: number
+): Partial<Record<SchemaBreakpoint, number>> {
+  if (typeof columns === 'number') {
+    return columns > 0 ? { default: 1, lg: columns } : { default: 1 };
+  }
+  if (!columns) {
+    return defaultColumns > 1
+      ? { default: 1, lg: defaultColumns }
+      : { default: 1 };
+  }
+  const map: Partial<Record<SchemaBreakpoint, number>> = { default: 1 };
+  for (const [bp, value] of Object.entries(columns) as [
+    SchemaBreakpoint,
+    number | null | undefined,
+  ][]) {
+    if (value === null || value === undefined || value <= 0) continue;
+    map[bp] = value;
+  }
+  return map;
+}
+
+function resolveColumns(
+  columns: ColumnsConfig | undefined,
+  defaultColumns: number,
+  format: (count: number) => string
 ): { className: string; style: GridCSSVars } {
   const classes: string[] = [];
   const style: GridCSSVars = {};
+  const map = normalizeColumns(columns, defaultColumns);
 
-  if (typeof columns === 'number') {
-    style['--cols-default'] = `repeat(${Math.max(1, columns)}, minmax(0, 1fr))`;
-    return { className: '', style };
-  }
-
-  if (!columns) {
-    style['--cols-default'] = `repeat(${Math.max(1, defaultColumns)}, minmax(0, 1fr))`;
-    return { className: '', style };
-  }
-
-  const entries = Object.entries(columns) as [SchemaBreakpoint, number | null | undefined][];
-  let hasDefault = false;
-
-  for (const [bp, value] of entries) {
-    if (value === null || value === undefined) continue;
-    const count = Math.max(1, value);
+  for (const [bp, count] of Object.entries(map) as [SchemaBreakpoint, number][]) {
     const suffix = normalizeBreakpointSuffix(bp);
-    if (bp === 'default') {
-      hasDefault = true;
-      style['--cols-default'] = `repeat(${count}, minmax(0, 1fr))`;
-    } else {
-      style[`--cols-${suffix}`] = `repeat(${count}, minmax(0, 1fr))`;
+    style[`--cols-${suffix}`] = format(count);
+    if (bp !== 'default') {
       classes.push(`fi-grid-cols-${suffix}`);
     }
   }
 
-  if (!hasDefault) {
-    style['--cols-default'] = `repeat(${Math.max(1, defaultColumns)}, minmax(0, 1fr))`;
-  }
-
   return { className: classes.join(' '), style };
+}
+
+export function resolveGridProps(
+  columns: ColumnsConfig | undefined,
+  defaultColumns = 1
+): { className: string; style: GridCSSVars } {
+  return resolveColumns(
+    columns,
+    defaultColumns,
+    (count) => `repeat(${count}, minmax(0, 1fr))`
+  );
 }
 
 export function resolveDirectionColProps(
   columns: ColumnsConfig | undefined,
   defaultColumns = 1
 ): { className: string; style: GridCSSVars } {
-  const classes: string[] = [];
-  const style: GridCSSVars = {};
-
-  if (typeof columns === 'number') {
-    style['--cols-default'] = String(Math.max(1, columns));
-    return { className: '', style };
-  }
-
-  if (!columns) {
-    style['--cols-default'] = String(Math.max(1, defaultColumns));
-    return { className: '', style };
-  }
-
-  const entries = Object.entries(columns) as [SchemaBreakpoint, number | null | undefined][];
-  let hasDefault = false;
-
-  for (const [bp, value] of entries) {
-    if (value === null || value === undefined) continue;
-    const count = String(Math.max(1, value));
-    const suffix = normalizeBreakpointSuffix(bp);
-    if (bp === 'default') {
-      hasDefault = true;
-      style['--cols-default'] = count;
-    } else {
-      style[`--cols-${suffix}`] = count;
-      classes.push(`fi-grid-cols-${suffix}`);
-    }
-  }
-
-  if (!hasDefault) {
-    style['--cols-default'] = String(Math.max(1, defaultColumns));
-  }
-
-  return { className: classes.join(' '), style };
+  return resolveColumns(columns, defaultColumns, (count) => String(count));
 }
 
 function formatSpanValue(val: number | 'full'): string {
   if (val === 'full') {
     return '1 / -1';
   }
-  return `span ${Math.max(1, val)} / span ${Math.max(1, val)}`;
+  return `span ${val} / span ${val}`;
+}
+
+type SpanMap = Partial<Record<SchemaBreakpoint, number | 'full' | 'hidden'>>;
+
+/**
+ * Normalizes columnSpan/columnSpanFull the way CanSpanColumns does:
+ * scalar span => { default: 1, lg: span }; map passes through;
+ * columnSpanFull => { default: 'full' } merged over the span map.
+ */
+function normalizeSpan(
+  columnSpan: ColumnSpan | undefined,
+  columnSpanFull: boolean | undefined
+): SpanMap | undefined {
+  let map: SpanMap | undefined;
+  if (typeof columnSpan === 'number' || typeof columnSpan === 'string') {
+    map = { default: 1, lg: columnSpan };
+  } else if (columnSpan) {
+    map = {};
+    for (const [bp, val] of Object.entries(columnSpan) as [
+      SchemaBreakpoint,
+      number | 'full' | 'hidden' | null | undefined,
+    ][]) {
+      if (val === null || val === undefined || val === 0) continue;
+      map[bp] = val;
+    }
+  }
+  if (columnSpanFull) {
+    map = { ...map, default: 'full' };
+  }
+  return map;
+}
+
+function normalizeStartOrOrder(
+  value: ColumnStart | ColumnOrder | undefined,
+  keepZero: boolean
+): Partial<Record<SchemaBreakpoint, number>> | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value === 'number') {
+    return keepZero || value !== 0 ? { lg: value } : {};
+  }
+  const map: Partial<Record<SchemaBreakpoint, number>> = {};
+  for (const [bp, val] of Object.entries(value) as [
+    SchemaBreakpoint,
+    number | null | undefined,
+  ][]) {
+    if (val === null || val === undefined) continue;
+    if (!keepZero && val === 0) continue;
+    map[bp] = val;
+  }
+  return map;
 }
 
 export function resolveGridColProps(options: {
@@ -128,67 +183,53 @@ export function resolveGridColProps(options: {
   const style: GridCSSVars = {};
   let hasGridPlacement = false;
 
-  const effectiveSpan: ColumnSpan | undefined = options.columnSpanFull
-    ? 'full'
-    : options.columnSpan;
-
-  if (effectiveSpan !== undefined) {
+  const spanMap = normalizeSpan(options.columnSpan, options.columnSpanFull);
+  if (spanMap && Object.keys(spanMap).length > 0) {
     hasGridPlacement = true;
-    if (typeof effectiveSpan === 'number' || effectiveSpan === 'full') {
-      style['--col-span-default'] = formatSpanValue(effectiveSpan);
-    } else {
-      const entries = Object.entries(effectiveSpan) as [
-        SchemaBreakpoint,
-        number | 'full' | null | undefined,
-      ][];
-      for (const [bp, val] of entries) {
-        if (val === null || val === undefined) continue;
-        const suffix = normalizeBreakpointSuffix(bp);
-        if (bp === 'default') {
-          style['--col-span-default'] = formatSpanValue(val);
-        } else {
-          style[`--col-span-${suffix}`] = formatSpanValue(val);
-          classes.push(`fi-col-span-${suffix}`);
+    const hasHiddenSpan = Object.values(spanMap).includes('hidden');
+    for (const [bp, val] of Object.entries(spanMap) as [
+      SchemaBreakpoint,
+      number | 'full' | 'hidden',
+    ][]) {
+      const suffix = normalizeBreakpointSuffix(bp);
+      if (val === 'hidden') {
+        // Upstream: default 'hidden' => fi-hidden. Per-breakpoint hidden is
+        // expressed with fi-col-hidden-* so a larger breakpoint can restore
+        // the cell (fi-col-visible-*) instead of hiding at every width.
+        classes.push(
+          bp === 'default' && !hasVisibleSpanAbove(spanMap)
+            ? 'fi-hidden'
+            : `fi-col-hidden-${suffix}`
+        );
+        continue;
+      }
+      style[`--col-span-${suffix}`] = formatSpanValue(val);
+      if (bp !== 'default') {
+        classes.push(`fi-col-span-${suffix}`);
+        if (hasHiddenSpan) {
+          classes.push(`fi-col-visible-${suffix}`);
         }
       }
     }
   }
 
-  if (options.columnStart !== undefined) {
+  const startMap = normalizeStartOrOrder(options.columnStart, false);
+  if (startMap && Object.keys(startMap).length > 0) {
     hasGridPlacement = true;
-    if (typeof options.columnStart === 'number') {
-      style['--col-start-default'] = String(options.columnStart);
-      classes.push('fi-col-start-default');
-    } else {
-      const entries = Object.entries(options.columnStart) as [
-        SchemaBreakpoint,
-        number | null | undefined,
-      ][];
-      for (const [bp, val] of entries) {
-        if (val === null || val === undefined) continue;
-        const suffix = normalizeBreakpointSuffix(bp);
-        style[`--col-start-${suffix}`] = String(val);
-        classes.push(`fi-col-start-${suffix}`);
-      }
+    for (const [bp, val] of Object.entries(startMap) as [SchemaBreakpoint, number][]) {
+      const suffix = normalizeBreakpointSuffix(bp);
+      style[`--col-start-${suffix}`] = String(val);
+      classes.push(`fi-col-start-${suffix}`);
     }
   }
 
-  if (options.columnOrder !== undefined) {
+  const orderMap = normalizeStartOrOrder(options.columnOrder, true);
+  if (orderMap && Object.keys(orderMap).length > 0) {
     hasGridPlacement = true;
-    if (typeof options.columnOrder === 'number') {
-      style['--col-order-default'] = String(options.columnOrder);
-      classes.push('fi-col-order-default');
-    } else {
-      const entries = Object.entries(options.columnOrder) as [
-        SchemaBreakpoint,
-        number | null | undefined,
-      ][];
-      for (const [bp, val] of entries) {
-        if (val === null || val === undefined) continue;
-        const suffix = normalizeBreakpointSuffix(bp);
-        style[`--col-order-${suffix}`] = String(val);
-        classes.push(`fi-col-order-${suffix}`);
-      }
+    for (const [bp, val] of Object.entries(orderMap) as [SchemaBreakpoint, number][]) {
+      const suffix = normalizeBreakpointSuffix(bp);
+      style[`--col-order-${suffix}`] = String(val);
+      classes.push(`fi-col-order-${suffix}`);
     }
   }
 
@@ -206,4 +247,10 @@ export function resolveGridColProps(options: {
   }
 
   return { className: classes.join(' '), style, hasGridPlacement };
+}
+
+function hasVisibleSpanAbove(spanMap: SpanMap): boolean {
+  return Object.entries(spanMap).some(
+    ([bp, val]) => bp !== 'default' && val !== 'hidden'
+  );
 }

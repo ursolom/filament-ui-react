@@ -1,36 +1,47 @@
 /**
  * ColorPicker — FORM-022-001
  *
- * Pinned source:
- * - packages/forms/src/Components/ColorPicker.php (223 lines)
- * - packages/forms/resources/css/components/color-picker.css
- * - packages/forms/resources/js/components/color-picker.js
+ * Pinned source (read as plain text):
+ * - packages/forms/src/Components/ColorPicker.php — embedded HTML: text input
+ *   (role="combobox", aria-haspopup="dialog", aria-controls="{id}-panel")
+ *   followed by preview dot div (aria-hidden, size-5 rounded-full me-3
+ *   my-auto shrink-0 select-none, fi-empty ring when no state, background =
+ *   state), then panel div (role="dialog", x-float bottom-start offset 8
+ *   flip/shift) containing ONLY a vanilla-colorful element whose tag is
+ *   chosen by format: hex / rgb-string / rgba-string / hsl-string
+ *   "-color-picker". Format is fixed server-side (hex() rgb() rgba() hsl());
+ *   there is no in-panel format switcher, no preset swatches, and no
+ *   in-panel text inputs in production.
+ * - packages/forms/resources/js/components/color-picker.js — imports
+ *   vanilla-colorful/{hex,hsl-string,rgb-string,rgba-string}-color-picker.js
+ *   (vanilla-colorful ^0.7.2 in the pinned root package.json). Input focus
+ *   opens the panel, Enter toggles it, preview click toggles it, Escape
+ *   closes and restores focus to the input, focus-out closes it. Typing
+ *   updates state (swatch) immediately; the picker syncs after a 200ms
+ *   debounce when the value is a valid CSS color.
+ * - packages/forms/resources/css/components/color-picker.css — content flex;
+ *   preview as above (empty: ring-1 ring-inset gray-200/dark white/10);
+ *   panel absolute z-20 hidden rounded-lg shadow-lg (no bg/padding/ring:
+ *   the picker element itself is the panel surface).
  *
- * VERIFIED — SOURCE CONFIRMED:
- * - InputWrapper containing preview dot (size-5 rounded-full me-3 my-auto shrink-0;
- *   empty: ring-1 ring-inset ring-gray-200/dark white/10) + text input.
- * - Panel: absolute z-20 rounded-lg shadow-lg.
- * - Formats: hex | rgb | rgba | hsl.
+ * Panel anatomy therefore replicates vanilla-colorful's default picker:
+ * 200x200px column, saturation/value area (flex-grow, rounded top) over a
+ * 24px hue slider, plus a 24px alpha slider only for rgba; 28px circular
+ * pointers with 2px white border and shadow. Implemented in React (the
+ * package is not a dependency of this app) with pointer drag + keyboard
+ * sliders (role="slider", arrows/Home/End).
  *
- * Cursor contract:
- * - Swatch preview toggle and preset swatch buttons: cursor-pointer (disabled: cursor-default).
- * - Text input: browser text cursor.
- *
- * UNVERIFIED / TODO-VERIFY:
- * - Upstream JS picker library identity and exact panel dimensions (spec §1 & §13).
- *   Implemented client-side with native <input type="color">, HSL/alpha sliders,
- *   and dynamically computed hsl() preset swatches (zero hard-coded hex literals).
- *
- * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
- * Tokens only.
+ * Tokens only: theme colors come from Tailwind token classes; gradient and
+ * pointer-fill colors below are runtime color data, not theme values.
  */
 
 import {
   useEffect,
   useId,
-  useMemo,
   useRef,
   useState,
+  type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
 } from 'react';
 import type { FilamentColor } from '../primitives/colors';
@@ -47,7 +58,7 @@ export interface ColorPickerProps extends BaseFieldProps {
   value: string | null;
   /** Change callback emitting formatted color string or null */
   onChange: (value: string | null) => void;
-  /** Output color format (default 'hex') */
+  /** Output color format, fixed like Filament's hex()/rgb()/rgba()/hsl() (default 'hex') */
   format?: ColorPickerFormat;
   prefix?: ReactNode;
   suffix?: ReactNode;
@@ -62,23 +73,26 @@ export interface ColorPickerProps extends BaseFieldProps {
   loading?: boolean;
 }
 
-interface HslaColor {
+/** vanilla-colorful's internal model. */
+interface HsvaColor {
   h: number; // 0-360
   s: number; // 0-100
-  l: number; // 0-100
+  v: number; // 0-100
   a: number; // 0-1
 }
+
+const DEFAULT_HSVA: HsvaColor = { h: 0, s: 0, v: 0, a: 1 };
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
 }
 
-function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+function hsvaToRgb({ h, s, v }: HsvaColor): [number, number, number] {
   const sn = s / 100;
-  const ln = l / 100;
-  const c = (1 - Math.abs(2 * ln - 1)) * sn;
+  const vn = v / 100;
+  const c = vn * sn;
   const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = ln - c / 2;
+  const m = vn - c;
   let r = 0;
   let g = 0;
   let b = 0;
@@ -95,102 +109,102 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   ];
 }
 
-function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+function rgbToHsva(r: number, g: number, b: number, a: number): HsvaColor {
   const rn = r / 255;
   const gn = g / 255;
   const bn = b / 255;
   const max = Math.max(rn, gn, bn);
   const min = Math.min(rn, gn, bn);
-  const l = (max + min) / 2;
-  if (max === min) return [0, 0, Math.round(l * 100)];
   const d = max - min;
-  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
   let h = 0;
-  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
-  else if (max === gn) h = (bn - rn) / d + 2;
-  else h = (rn - gn) / d + 4;
-  return [Math.round(h * 60), Math.round(s * 100), Math.round(l * 100)];
+  if (d !== 0) {
+    if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) * 60;
+    else if (max === gn) h = ((bn - rn) / d + 2) * 60;
+    else h = ((rn - gn) / d + 4) * 60;
+  }
+  return {
+    h: Math.round(h),
+    s: max === 0 ? 0 : Math.round((d / max) * 100),
+    v: Math.round(max * 100),
+    a,
+  };
 }
 
-function rgbToHex(r: number, g: number, b: number): string {
-  const toByte = (n: number) => clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0');
-  return `#${toByte(r)}${toByte(g)}${toByte(b)}`;
-}
-
-function formatHsla(hsla: HslaColor, format: ColorPickerFormat): string {
-  const [r, g, b] = hslToRgb(hsla.h, hsla.s, hsla.l);
+function formatHsva(hsva: HsvaColor, format: ColorPickerFormat): string {
+  const [r, g, b] = hsvaToRgb(hsva);
   switch (format) {
     case 'rgb':
       return `rgb(${r}, ${g}, ${b})`;
     case 'rgba':
-      return `rgba(${r}, ${g}, ${b}, ${Number(hsla.a.toFixed(2))})`;
-    case 'hsl':
-      return `hsl(${Math.round(hsla.h)}, ${Math.round(hsla.s)}%, ${Math.round(hsla.l)}%)`;
+      return `rgba(${r}, ${g}, ${b}, ${Number(hsva.a.toFixed(2))})`;
+    case 'hsl': {
+      // HSV -> HSL conversion (vanilla-colorful hsl-string output).
+      const l = (hsva.v / 100) * (1 - hsva.s / 200);
+      const s =
+        l === 0 || l === 1
+          ? 0
+          : ((hsva.v / 100 - l) / Math.min(l, 1 - l)) * 100;
+      return `hsl(${Math.round(hsva.h)}, ${Math.round(s)}%, ${Math.round(l * 100)}%)`;
+    }
     case 'hex':
-    default:
-      return rgbToHex(r, g, b);
+    default: {
+      const toByte = (n: number) =>
+        clamp(Math.round(n), 0, 255).toString(16).padStart(2, '0');
+      return `#${toByte(r)}${toByte(g)}${toByte(b)}`;
+    }
   }
 }
 
-function parseColorToHsla(raw: string | null | undefined): HslaColor | null {
+function parseColorToHsva(raw: string | null | undefined): HsvaColor | null {
   if (!raw) return null;
   const trimmed = raw.trim();
 
-  const hexMatch = trimmed.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  const hexMatch = trimmed.match(/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
   if (hexMatch) {
-    const rawHex = hexMatch[1];
-    const full =
-      rawHex.length === 3
-        ? rawHex
-            .split('')
-            .map((ch) => ch + ch)
-            .join('')
-        : rawHex;
-    const r = parseInt(full.slice(0, 2), 16);
-    const g = parseInt(full.slice(2, 4), 16);
-    const b = parseInt(full.slice(4, 6), 16);
-    const [h, s, l] = rgbToHsl(r, g, b);
-    return { h, s, l, a: 1 };
+    let hex = hexMatch[1];
+    if (hex.length <= 4) {
+      hex = hex
+        .split('')
+        .map((ch) => ch + ch)
+        .join('');
+    }
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    const a = hex.length === 8 ? parseInt(hex.slice(6, 8), 16) / 255 : 1;
+    return rgbToHsva(r, g, b, a);
   }
 
   const rgbMatch = trimmed.match(
     /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([\d.]+))?\s*\)$/i
   );
   if (rgbMatch) {
-    const r = clamp(Number(rgbMatch[1]), 0, 255);
-    const g = clamp(Number(rgbMatch[2]), 0, 255);
-    const b = clamp(Number(rgbMatch[3]), 0, 255);
-    const a = rgbMatch[4] !== undefined ? clamp(Number(rgbMatch[4]), 0, 1) : 1;
-    const [h, s, l] = rgbToHsl(r, g, b);
-    return { h, s, l, a };
+    return rgbToHsva(
+      clamp(Number(rgbMatch[1]), 0, 255),
+      clamp(Number(rgbMatch[2]), 0, 255),
+      clamp(Number(rgbMatch[3]), 0, 255),
+      rgbMatch[4] !== undefined ? clamp(Number(rgbMatch[4]), 0, 1) : 1
+    );
   }
 
   const hslMatch = trimmed.match(
     /^hsla?\(\s*(\d{1,3})\s*,\s*(\d{1,3})%\s*,\s*(\d{1,3})%(?:\s*,\s*([\d.]+))?\s*\)$/i
   );
   if (hslMatch) {
+    const h = clamp(Number(hslMatch[1]), 0, 360);
+    const s = clamp(Number(hslMatch[2]), 0, 100) / 100;
+    const l = clamp(Number(hslMatch[3]), 0, 100) / 100;
+    const v = l + s * Math.min(l, 1 - l);
     return {
-      h: clamp(Number(hslMatch[1]), 0, 360),
-      s: clamp(Number(hslMatch[2]), 0, 100),
-      l: clamp(Number(hslMatch[3]), 0, 100),
+      h,
+      s: v === 0 ? 0 : Math.round((2 * (1 - l / v)) * 100),
+      v: Math.round(v * 100),
       a: hslMatch[4] !== undefined ? clamp(Number(hslMatch[4]), 0, 1) : 1,
     };
   }
 
   return null;
 }
-
-// Dynamically computed hue presets (zero hard-coded hex literals)
-const PRESET_HUES: readonly HslaColor[] = [
-  { h: 217, s: 91, l: 60, a: 1 },
-  { h: 38, s: 92, l: 50, a: 1 },
-  { h: 142, s: 71, l: 45, a: 1 },
-  { h: 0, s: 84, l: 60, a: 1 },
-  { h: 262, s: 83, l: 58, a: 1 },
-  { h: 199, s: 89, l: 48, a: 1 },
-  { h: 330, s: 81, l: 60, a: 1 },
-  { h: 240, s: 5, l: 45, a: 1 },
-];
 
 export function ColorPicker({
   id: providedId,
@@ -256,6 +270,7 @@ export function ColorPicker({
   const id = providedId ?? `fi-color-${autoId}`;
   const schema = useSchema();
   const containerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const isDisabled = resolveDisabled({
     disabled,
@@ -263,32 +278,52 @@ export function ColorPicker({
     parentDisabled: schema.disabled,
     utilities: schema.utilities,
   });
+  const isInteractive = !isDisabled && !readOnly;
 
   const [open, setOpen] = useState(false);
+  // Internal HSVA is retained across emissions so hue survives s/v hitting
+  // 0 and typing partial values does not make the picker jump.
+  const [hsva, setHsva] = useState<HsvaColor>(
+    () => parseColorToHsva(value) ?? DEFAULT_HSVA
+  );
+  const lastEmittedRef = useRef<string | null>(null);
+  const hsvaRef = useRef(hsva);
+  hsvaRef.current = hsva;
 
-  const parsed = useMemo(() => parseColorToHsla(value), [value]);
-  const workingHsla: HslaColor = parsed ?? { h: 217, s: 91, l: 60, a: 1 };
-  const nativeHex = useMemo(() => formatHsla(workingHsla, 'hex'), [workingHsla]);
+  // Sync from the controlled value when it changes externally (typing a
+  // valid color, parent reset). Emissions from the panel itself are skipped
+  // so dragging never fights the round-trip.
+  useEffect(() => {
+    if (value === lastEmittedRef.current) return;
+    const parsed = parseColorToHsva(value);
+    if (parsed) {
+      setHsva((prev) =>
+        format === 'rgba' ? parsed : { ...parsed, a: prev.a }
+      );
+    }
+  }, [value, format]);
+
+  useEffect(() => {
+    if (autofocus && isInteractive) {
+      inputRef.current?.focus();
+    }
+    // Only on mount, like Filament's isAutofocused panel toggle.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!open) return;
     const handleOutsideClick = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setOpen(false);
-      }
-    };
-    const handleEscape = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
         setOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [open]);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [open ]);
 
   const errors = resolveErrorList(error);
   const hasErrors = errors.length > 0;
@@ -300,11 +335,89 @@ export function ColorPicker({
       : undefined;
   const describedBy = buildDescribedBy({ helperId, errorId, requiredId });
 
-  const commitHsla = (next: HslaColor) => {
-    onChange(formatHsla(next, format));
+  const commitHsva = (next: HsvaColor) => {
+    setHsva(next);
+    const formatted = formatHsva(next, format);
+    lastEmittedRef.current = formatted;
+    onChange(formatted);
   };
 
   const isEmpty = !value || value.trim().length === 0;
+  const parsedValue = parseColorToHsva(value);
+
+  const closeAndRestoreFocus = () => {
+    setOpen(false);
+    if (document.activeElement !== inputRef.current) {
+      inputRef.current?.focus();
+    }
+  };
+
+  /** Pointer drag on saturation / hue / alpha, vanilla-colorful style. */
+  const handleDrag = (
+    event: PointerEvent<HTMLDivElement>,
+    apply: (xRatio: number, yRatio: number) => void
+  ) => {
+    if (!isInteractive) return;
+    event.preventDefault();
+    const el = event.currentTarget;
+    el.setPointerCapture(event.pointerId);
+    const update = (clientX: number, clientY: number) => {
+      const rect = el.getBoundingClientRect();
+      apply(
+        clamp((clientX - rect.left) / rect.width, 0, 1),
+        clamp((clientY - rect.top) / rect.height, 0, 1)
+      );
+    };
+    update(event.clientX, event.clientY);
+    const onMove = (moveEvent: globalThis.PointerEvent) => {
+      update(moveEvent.clientX, moveEvent.clientY);
+    };
+    const onUp = () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+  };
+
+  const sliderKeyDown = (
+    event: KeyboardEvent<HTMLDivElement>,
+    apply: (delta: number, axis: 'x' | 'y') => void,
+    home: () => void,
+    end: () => void
+  ) => {
+    const step = event.shiftKey ? 10 : 1;
+    switch (event.key) {
+      case 'ArrowLeft':
+        apply(-step, 'x');
+        break;
+      case 'ArrowRight':
+        apply(step, 'x');
+        break;
+      case 'ArrowUp':
+        apply(step, 'y');
+        break;
+      case 'ArrowDown':
+        apply(-step, 'y');
+        break;
+      case 'Home':
+        home();
+        break;
+      case 'End':
+        end();
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+  };
+
+  // Runtime color data for gradients / pointer fills (not theme tokens).
+  const hueColor = `hsl(${Math.round(hsva.h)}, 100%, 50%)`;
+  const currentColor = formatHsva(hsva, 'rgba');
+  const opaqueColor = formatHsva({ ...hsva, a: 1 }, 'rgba');
 
   return (
     <FieldWrapper
@@ -349,7 +462,25 @@ export function ColorPicker({
       liberatedFromContainerGrid={liberatedFromContainerGrid}
       className={className}
     >
-      <div ref={containerRef} className="fi-fo-color-picker">
+      <div
+        ref={containerRef}
+        className="fi-fo-color-picker"
+        onKeyDown={(event) => {
+          if (open && event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            closeAndRestoreFocus();
+          }
+        }}
+        onBlur={(event) => {
+          if (
+            open &&
+            !event.currentTarget.contains(event.relatedTarget as Node | null)
+          ) {
+            setOpen(false);
+          }
+        }}
+      >
         <InputWrapper
           prefix={prefix}
           suffix={suffix}
@@ -358,145 +489,217 @@ export function ColorPicker({
           prefixIconColor={prefixIconColor}
           suffixIconColor={suffixIconColor}
           inlinePrefix={inlinePrefix}
-          inlineSuffix={inlineSuffix || true}
+          inlineSuffix={inlineSuffix}
           prefixActions={prefixActions}
-          suffixActions={
-            <>
-              {suffixActions}
-              <button
-                type="button"
-                disabled={isDisabled || readOnly}
-                aria-label="Open color picker"
-                aria-expanded={open}
-                onClick={() => {
-                  if (!isDisabled && !readOnly) {
-                    setOpen((prev) => !prev);
-                  }
-                }}
-                className={`fi-fo-color-picker-preview ${isEmpty ? 'fi-empty' : ''}`.trim()}
-                style={isEmpty ? undefined : { backgroundColor: value ?? undefined }}
-              />
-            </>
-          }
+          suffixActions={suffixActions}
           valid={!hasErrors}
           disabled={isDisabled}
           loading={loading}
         >
-          <input
-            id={id}
-            name={name}
-            type="text"
-            value={value ?? ''}
-            disabled={isDisabled}
-            readOnly={readOnly}
-            required={required}
-            autoFocus={autofocus}
-            placeholder={placeholder}
-            aria-invalid={hasErrors ? true : undefined}
-            aria-describedby={describedBy}
-            onChange={(event) => onChange(event.target.value || null)}
-            className="fi-input font-mono"
-          />
+          {/* Source DOM order: text input first, preview dot after it. */}
+          <div className="fi-fo-color-picker-content">
+            <input
+              ref={inputRef}
+              id={id}
+              name={name}
+              type="text"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-controls={`${id}-panel`}
+              aria-expanded={open}
+              autoComplete="off"
+              value={value ?? ''}
+              disabled={isDisabled}
+              readOnly={readOnly}
+              required={required}
+              placeholder={placeholder}
+              aria-invalid={hasErrors ? true : undefined}
+              aria-describedby={describedBy}
+              onFocus={() => {
+                if (isInteractive) setOpen(true);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && isInteractive) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setOpen((prev) => !prev);
+                }
+              }}
+              onChange={(event) => {
+                lastEmittedRef.current = null;
+                onChange(event.target.value || null);
+              }}
+              className="fi-input fi-fo-color-picker-input"
+            />
+            <div
+              aria-hidden="true"
+              className={`fi-fo-color-picker-preview ${isEmpty ? 'fi-empty' : ''}`.trim()}
+              style={
+                parsedValue
+                  ? { backgroundColor: value ?? undefined }
+                  : undefined
+              }
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                if (isInteractive) setOpen((prev) => !prev);
+              }}
+            />
+          </div>
         </InputWrapper>
 
-        {open && !isDisabled && !readOnly && (
+        {open && isInteractive && (
           <div
+            id={`${id}-panel`}
             role="dialog"
             aria-label="Color picker"
             className="fi-fo-color-picker-panel"
           >
-            <div className="flex items-center gap-3">
-              <input
-                type="color"
-                aria-label="Pick color"
-                value={nativeHex}
-                onChange={(event) => {
-                  const next = parseColorToHsla(event.target.value);
-                  if (next) commitHsla({ ...next, a: workingHsla.a });
+            <div className="fi-fo-color-picker-picker">
+              <div
+                role="slider"
+                tabIndex={0}
+                aria-label="Saturation and brightness"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(hsva.s)}
+                aria-valuetext={`Saturation ${Math.round(hsva.s)}%, brightness ${Math.round(hsva.v)}%`}
+                className="fi-fo-color-picker-saturation"
+                style={{
+                  backgroundColor: hueColor,
+                  backgroundImage:
+                    'linear-gradient(to top, rgb(0, 0, 0), transparent), linear-gradient(to right, rgb(255, 255, 255), transparent)',
                 }}
-                className="h-8 w-12 cursor-pointer rounded border border-gray-200 bg-transparent p-0 dark:border-white/10"
-              />
-              <span className="font-mono text-xs text-gray-600 dark:text-gray-300">
-                {formatHsla(workingHsla, format)}
-              </span>
-            </div>
-
-            <div className="grid gap-2">
-              <label className="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-400">
-                <span>Hue ({workingHsla.h})</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={360}
-                  value={workingHsla.h}
-                  onChange={(event) =>
-                    commitHsla({ ...workingHsla, h: Number(event.target.value) })
-                  }
-                  className="cursor-pointer accent-primary-600"
+                onPointerDown={(event) =>
+                  handleDrag(event, (x, y) =>
+                    commitHsva({
+                      ...hsvaRef.current,
+                      s: Math.round(x * 100),
+                      v: Math.round((1 - y) * 100),
+                    })
+                  )
+                }
+                onKeyDown={(event) =>
+                  sliderKeyDown(
+                    event,
+                    (delta, axis) =>
+                      commitHsva({
+                        ...hsva,
+                        s:
+                          axis === 'x'
+                            ? clamp(Math.round(hsva.s) + delta, 0, 100)
+                            : hsva.s,
+                        v:
+                          axis === 'y'
+                            ? clamp(Math.round(hsva.v) + delta, 0, 100)
+                            : hsva.v,
+                      }),
+                    () => commitHsva({ ...hsva, s: 0 }),
+                    () => commitHsva({ ...hsva, s: 100 })
+                  )
+                }
+              >
+                <div
+                  className="fi-fo-color-picker-pointer"
+                  style={{
+                    left: `${hsva.s}%`,
+                    top: `${100 - hsva.v}%`,
+                    backgroundColor: currentColor,
+                  }}
                 />
-              </label>
+              </div>
 
-              <label className="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-400">
-                <span>Saturation ({workingHsla.s}%)</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={workingHsla.s}
-                  onChange={(event) =>
-                    commitHsla({ ...workingHsla, s: Number(event.target.value) })
-                  }
-                  className="cursor-pointer accent-primary-600"
+              <div
+                role="slider"
+                tabIndex={0}
+                aria-label="Hue"
+                aria-valuemin={0}
+                aria-valuemax={360}
+                aria-valuenow={Math.round(hsva.h)}
+                className={`fi-fo-color-picker-hue ${format === 'rgba' ? '' : 'fi-last'}`.trim()}
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right, rgb(255, 0, 0) 0%, rgb(255, 255, 0) 17%, rgb(0, 255, 0) 33%, rgb(0, 255, 255) 50%, rgb(0, 0, 255) 67%, rgb(255, 0, 255) 83%, rgb(255, 0, 0) 100%)',
+                }}
+                onPointerDown={(event) =>
+                  handleDrag(event, (x) =>
+                    commitHsva({
+                      ...hsvaRef.current,
+                      h: Math.round(x * 360),
+                    })
+                  )
+                }
+                onKeyDown={(event) =>
+                  sliderKeyDown(
+                    event,
+                    (delta) =>
+                      commitHsva({
+                        ...hsva,
+                        h: clamp(Math.round(hsva.h) + delta, 0, 360),
+                      }),
+                    () => commitHsva({ ...hsva, h: 0 }),
+                    () => commitHsva({ ...hsva, h: 360 })
+                  )
+                }
+              >
+                <div
+                  className="fi-fo-color-picker-pointer"
+                  style={{
+                    left: `${(hsva.h / 360) * 100}%`,
+                    top: '50%',
+                    backgroundColor: hueColor,
+                  }}
                 />
-              </label>
-
-              <label className="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-400">
-                <span>Lightness ({workingHsla.l}%)</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={workingHsla.l}
-                  onChange={(event) =>
-                    commitHsla({ ...workingHsla, l: Number(event.target.value) })
-                  }
-                  className="cursor-pointer accent-primary-600"
-                />
-              </label>
+              </div>
 
               {format === 'rgba' && (
-                <label className="grid gap-1 text-xs font-medium text-gray-600 dark:text-gray-400">
-                  <span>Alpha ({workingHsla.a.toFixed(2)})</span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.05}
-                    value={workingHsla.a}
-                    onChange={(event) =>
-                      commitHsla({ ...workingHsla, a: Number(event.target.value) })
-                    }
-                    className="cursor-pointer accent-primary-600"
+                <div
+                  role="slider"
+                  tabIndex={0}
+                  aria-label="Alpha"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(hsva.a * 100)}
+                  className="fi-fo-color-picker-alpha fi-last"
+                  style={{
+                    // Alpha gradient over vanilla-colorful's checkerboard.
+                    backgroundImage: `linear-gradient(to right, transparent, ${opaqueColor}), repeating-conic-gradient(rgb(204, 204, 204) 0% 25%, rgb(255, 255, 255) 0% 50%)`,
+                    backgroundSize: '100% 100%, 12px 12px',
+                  }}
+                  onPointerDown={(event) =>
+                    handleDrag(event, (x) =>
+                      commitHsva({
+                        ...hsvaRef.current,
+                        a: Math.round(x * 100) / 100,
+                      })
+                    )
+                  }
+                  onKeyDown={(event) =>
+                    sliderKeyDown(
+                      event,
+                      (delta) =>
+                        commitHsva({
+                          ...hsva,
+                          a: clamp(
+                            Math.round(hsva.a * 100 + delta) / 100,
+                            0,
+                            1
+                          ),
+                        }),
+                      () => commitHsva({ ...hsva, a: 0 }),
+                      () => commitHsva({ ...hsva, a: 1 })
+                    )
+                  }
+                >
+                  <div
+                    className="fi-fo-color-picker-pointer"
+                    style={{
+                      left: `${hsva.a * 100}%`,
+                      top: '50%',
+                      backgroundColor: currentColor,
+                    }}
                   />
-                </label>
+                </div>
               )}
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {PRESET_HUES.map((preset, idx) => {
-                const formatted = formatHsla(preset, format);
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    title={formatted}
-                    aria-label={`Select color ${formatted}`}
-                    onClick={() => commitHsla(preset)}
-                    className="fi-fo-color-picker-swatch-btn"
-                    style={{ backgroundColor: formatHsla(preset, 'hsl') }}
-                  />
-                );
-              })}
             </div>
           </div>
         )}

@@ -111,7 +111,7 @@ export function Form({
     onSubmit?.(event);
   };
 
-  const gridConfig = columns !== undefined ? resolveGridProps(columns, 1) : null;
+  const gridConfig = resolveGridProps(columns, 1);
 
   const classes = [
     'fi-sc',
@@ -140,18 +140,14 @@ export function Form({
       >
         <SchemaContext.Provider value={childContext}>
           {header}
-          {gridConfig ? (
-            <div className="fi-grid-ctn">
-              <div
-                className={`fi-sc fi-grid fi-sc-has-gap ${dense ? 'fi-sc-dense' : ''} ${gridConfig.className}`.trim()}
-                style={gridConfig.style}
-              >
-                {children}
-              </div>
+          <div className="fi-grid-ctn">
+            <div
+              className={`fi-sc fi-grid fi-sc-has-gap ${dense ? 'fi-sc-dense' : ''} ${gridConfig.className}`.trim()}
+              style={gridConfig.style}
+            >
+              {children}
             </div>
-          ) : (
-            children
-          )}
+          </div>
           {footer}
         </SchemaContext.Provider>
       </form>

@@ -21,7 +21,7 @@
 
 import { useId } from 'react';
 import { InputRadio } from '../primitives/InputRadio';
-import { resolveGridProps } from '../schemas/gridUtils';
+import { resolveDirectionColProps, resolveGridProps } from '../schemas/gridUtils';
 import { resolveDisabled, useSchema } from '../schemas/schema';
 import type { ColumnsConfig } from '../schemas/types';
 import { FieldWrapper } from './FieldWrapper';
@@ -152,27 +152,23 @@ export function Radio({
     return value === opt.value;
   };
 
-  const resolvedGrid = resolveGridProps(columns, 1);
-  const numericCols = typeof columns === 'number' ? columns : 1;
+  // Options use the schema grid contract: fi-grid + --cols-* vars,
+  // integer columns apply at lg only (1 column below).
+  const resolvedGrid =
+    gridDirection === 'column'
+      ? resolveDirectionColProps(columns, 1)
+      : resolveGridProps(columns, 1);
 
   const listClasses = [
     'fi-fo-radio',
-    inline ? 'fi-inline' : '',
-    !inline && gridDirection === 'column'
-      ? 'fi-grid-direction-col'
-      : !inline
-        ? resolvedGrid.className
-        : '',
+    inline ? 'fi-inline' : 'fi-grid',
+    !inline && gridDirection === 'column' ? 'fi-grid-direction-col' : '',
+    !inline ? resolvedGrid.className : '',
   ]
     .filter(Boolean)
     .join(' ');
 
-  const listStyle =
-    inline
-      ? undefined
-      : gridDirection === 'column'
-        ? { columnCount: numericCols }
-        : resolvedGrid.style;
+  const listStyle = inline ? undefined : resolvedGrid.style;
 
   return (
     <FieldWrapper

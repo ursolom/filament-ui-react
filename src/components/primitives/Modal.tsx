@@ -1,28 +1,37 @@
 /**
  * Modal, ModalHeading & ModalDescription — PRIM-024-001
  *
- * Source:
+ * Source (pinned 5a081a5):
  * - packages/support/resources/views/components/modal/index.blade.php
- * - packages/support/resources/views/components/modal/heading.blade.php
- * - packages/support/resources/views/components/modal/description.blade.php
  * - packages/support/resources/css/components/modal.css
+ * - packages/support/resources/js/components/modal.js
+ * - packages/support/src/View/Components/ModalComponent.php (defaults:
+ *   closeButton / closeByClickingAway / closeByEscaping / autofocus = true)
  *
  * VERIFIED — SOURCE CONFIRMED:
- * - Overlay: fixed inset-0 z-40 (z-50 top stacked; lower stacked fades opacity-0),
- *   bg-gray-950/50 dark:bg-gray-950/75, duration-300.
- * - Window: centered rounded-xl shadow-xl ring, default width 'sm' (384px);
- *   slide-over full height (h-dvh) from start/end (RTL mirrored); screen full viewport.
- * - Header/content/footer 24px horizontal padding (px-6); align-start with icon content ps-[5.25rem].
- * - Sticky header/footer; close IconButton at end-4 top-4 (slide-over end-6 top-5).
- * - 300ms scale-95/opacity (centered) and translate-x-full (slide-over) transitions.
- * - role="dialog" or "alertdialog", aria-modal="true", aria-labelledby/describedby wired.
- *
- * INFERRED / TODO-VERIFY:
- * - Body scroll lock reference count & focus-trap loop implementation details
- *   (exact Alpine focus-trap/scroll-lock source is UNVERIFIED per §13).
- *
- * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
- * Icons via @heroicons/react (Icon / IconButton) only. Tokens only.
+ * - Root carries role/aria-modal/labelledby/describedby; overlay has NO click
+ *   handler or cursor — close is `click.self` on the window container, which
+ *   gets `fi-clickable` (cursor-pointer) when closeByClickingAway.
+ * - Close IconButton (gray, icon-size lg, button size md) lives INSIDE the
+ *   header, so it only renders with a heading/custom header; it is
+ *   tabindex=-1 while Escape also closes (keeps it out of autofocus), and
+ *   stays tabbable (window autofocused instead) when Escape does not close.
+ * - Header renders only for heading/custom header; eyebrow only with heading.
+ * - footerActionsAlignment defaults to 'start' (NOT the header alignment);
+ *   the actions layer passes 'center' for confirmations.
+ * - No-content spacing: footer mt-6; header pb-6 when no content and no
+ *   footer (both only when the footer is not sticky).
+ * - Slide-over: header gap-x-3 pt-5, icon tile -my-2 -ms-2, content flex-1,
+ *   footer mt-auto, translate-only 300ms transition (no opacity), close
+ *   button end-6 top-5. Width 'screen': fixed inset-0 window, no transition.
+ * - Scroll lock on <html> with scrollbar-width padding compensation
+ *   (modal.js acquireScrollLock), reference-counted across stacked modals.
+ * - Focus: trap activates after double rAF; autofocus moves to [autofocus],
+ *   else first tabbable; restore to previously focused element on close
+ *   (next tick, preventScroll). Text-selection close prevention: mousedown
+ *   inside window + mouseup outside after >=75ms suppresses the click.
+ * - Stacked: only the top overlay is visible (lower fades opacity-0), top
+ *   overlay/container z-50, Escape only closes the topmost.
  */
 
 import {
@@ -66,21 +75,23 @@ export type ModalWidth =
   | 'screen-2xl'
   | 'screen';
 
-export type ModalAlignment = 'start' | 'center';
-export type ModalFooterAlignment =
+/** Alignment enum (support/Enums/Alignment.php). Header uses start/center. */
+export type ModalAlignment =
   | 'start'
   | 'left'
   | 'center'
   | 'end'
   | 'right'
-  | 'between'
   | 'justify';
+export type ModalFooterAlignment = ModalAlignment | 'between';
 
-// Module-level modal stack & scroll-lock refcount
+// ---------------------------------------------------------------------------
+// Modal stack (stacked overlay/z-index/Escape) + scroll lock (modal.js)
+// ---------------------------------------------------------------------------
 let modalStack: string[] = [];
 const stackListeners = new Set<() => void>();
 let scrollLockCount = 0;
-let previousBodyOverflow = '';
+let restoreScroll: (() => void) | null = null;
 
 function notifyStack() {
   stackListeners.forEach((listener) => listener());
@@ -100,24 +111,40 @@ function removeModal(id: string) {
   }
 }
 
-function lockBodyScroll() {
-  if (typeof document === 'undefined') {
-    return;
-  }
+/** Verbatim port of modal.js acquireScrollLock/releaseScrollLock. */
+function acquireScrollLock() {
+  if (typeof document === 'undefined') return;
   if (scrollLockCount === 0) {
-    previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const root = document.documentElement;
+    const overflow = root.style.overflow;
+    const paddingRight = root.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - root.clientWidth;
+    const scrollbarGutter = window.getComputedStyle(root).scrollbarGutter;
+
+    root.style.overflow = 'hidden';
+
+    // A reserved scrollbar gutter already compensates for the scrollbar.
+    if (scrollbarGutter && scrollbarGutter !== 'auto') {
+      restoreScroll = () => {
+        root.style.overflow = overflow;
+      };
+    } else {
+      root.style.paddingRight = `${scrollbarWidth}px`;
+      restoreScroll = () => {
+        root.style.overflow = overflow;
+        root.style.paddingRight = paddingRight;
+      };
+    }
   }
   scrollLockCount += 1;
 }
 
-function unlockBodyScroll() {
-  if (typeof document === 'undefined') {
-    return;
-  }
-  scrollLockCount = Math.max(0, scrollLockCount - 1);
+function releaseScrollLock() {
+  if (scrollLockCount === 0) return;
+  scrollLockCount -= 1;
   if (scrollLockCount === 0) {
-    document.body.style.overflow = previousBodyOverflow;
+    restoreScroll?.();
+    restoreScroll = null;
   }
 }
 
@@ -128,10 +155,16 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
     'input:not([disabled]):not([type="hidden"])',
     'select:not([disabled])',
     'textarea:not([disabled])',
-    '[tabindex]:not([tabindex="-1"])',
+    '[contenteditable]:not([contenteditable="false"])',
+    '[tabindex]',
   ].join(', ');
   return Array.from(container.querySelectorAll<HTMLElement>(selector)).filter(
-    (el) => el.offsetParent !== null || el === document.activeElement
+    (el) =>
+      // tabindex=-1 (e.g. the close button while Escape closes) is
+      // programmatically focusable only — never a trap/autofocus target.
+      el.tabIndex >= 0 &&
+      !el.hasAttribute('disabled') &&
+      el.getClientRects().length > 0
   );
 }
 
@@ -188,38 +221,52 @@ export interface ModalProps {
   slideOverPosition?: 'start' | 'end';
   /** Header alignment (default 'start') */
   alignment?: ModalAlignment;
-  /** Heading content */
+  /** Heading content (header only renders with heading or custom header) */
   heading?: ReactNode;
-  /** Description content */
+  /** Description content (rendered under the heading) */
   description?: ReactNode;
-  /** Eyebrow label above heading */
+  /** Eyebrow label above heading (only rendered with a heading) */
   eyebrow?: ReactNode;
+  /** Custom header slot, replaces icon/eyebrow/heading/description */
+  header?: ReactNode;
   /** Optional header icon (Heroicon name or alias) */
   icon?: IconName;
   /** Semantic icon badge color (default 'primary') */
   iconColor?: FilamentColor;
-  /** Footer slot (typically wrapped in <Actions>) */
+  /** Footer actions, wrapped in .fi-modal-footer-actions */
   footer?: ReactNode;
-  /** Footer actions alignment (default matches header alignment) */
+  /** Custom footer slot, rendered unwrapped (wins over `footer`, as in source) */
+  footerSlot?: ReactNode;
+  /** Footer actions alignment (default 'start', independent of `alignment`) */
   footerActionsAlignment?: ModalFooterAlignment;
   /** Sticky header with bottom border */
   stickyHeader?: boolean;
   /** Sticky footer with top border */
   stickyFooter?: boolean;
-  /** Render close IconButton (default true) */
+  /** Render close IconButton (default true; needs heading/header) */
   closeButton?: boolean;
-  /** Close when clicking overlay backdrop (default true) */
+  /** Close when clicking the backdrop container (default true) */
   closeByClickingAway?: boolean;
   /** Close when pressing Escape (default true) */
   closeByEscaping?: boolean;
+  /**
+   * Initial focus (default true): [autofocus] element, else first tabbable.
+   * 'window' focuses the window itself (database-notifications slide-over).
+   * false = Alpine x-trap.noautofocus (focus is not moved on open).
+   */
+  autofocus?: boolean | 'window';
   /** Uses role="alertdialog" instead of "dialog" */
   alert?: boolean;
-  /** Allows pointer events through overlay container */
+  /** Allows pointer events through; disables overlay, scroll lock, trap */
   clickThrough?: boolean;
   /** Restore focus to previously focused element on close (default true) */
   restoresFocus?: boolean;
-  /** Optional id for modal window */
+  /** Optional id for the modal root (heading id becomes `${id}.heading`) */
   id?: string;
+  /** Explicit aria-labelledby (e.g. for a custom header heading) */
+  ariaLabelledBy?: string;
+  /** Extra class on .fi-modal-content (e.g. flush list content) */
+  contentClassName?: string;
   /** Optional trigger element rendered in place */
   trigger?: ReactNode;
   /** Optional modal body content */
@@ -238,35 +285,47 @@ export function Modal({
   heading,
   description,
   eyebrow,
+  header,
   icon,
   iconColor = 'primary',
   footer,
-  footerActionsAlignment,
+  footerSlot,
+  footerActionsAlignment = 'start',
   stickyHeader = false,
   stickyFooter = false,
   closeButton = true,
   closeByClickingAway = true,
   closeByEscaping = true,
+  autofocus = true,
   alert = false,
   clickThrough = false,
   restoresFocus = true,
   id,
+  ariaLabelledBy,
+  contentClassName = '',
   trigger,
   children,
 }: ModalProps) {
   const autoId = useId();
   const modalId = id ?? autoId;
-  const headingId = `${modalId}-heading`;
-  const descriptionId = `${modalId}-description`;
+  const headingId = `${modalId}.heading`;
+  const descriptionId = `${modalId}.description`;
 
   const [mounted, setMounted] = useState(open);
   const [entered, setEntered] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
   const [stackOrder, setStackOrder] = useState<string[]>(() => modalStack);
 
   const windowRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+
+  // Click-through and closing by clicking away are incompatible (source).
+  const effectiveCloseByClickingAway = clickThrough
+    ? false
+    : closeByClickingAway;
 
   useEffect(() => {
     const sync = () => setStackOrder(modalStack);
@@ -276,77 +335,108 @@ export function Modal({
     };
   }, []);
 
-  // Enter / exit mount lifecycle matching 300ms transition
+  // Open/close lifecycle: scroll lock + stack while open; 300ms leave.
   useEffect(() => {
     if (open) {
-      if (typeof document !== 'undefined') {
-        previousFocusRef.current = document.activeElement as HTMLElement | null;
+      if (!wasOpenRef.current && typeof document !== 'undefined') {
+        const active = document.activeElement as HTMLElement | null;
+        // Never capture focus from inside our own window (re-render/StrictMode).
+        if (active && !windowRef.current?.contains(active)) {
+          previousFocusRef.current = active;
+        }
       }
+      wasOpenRef.current = true;
       setMounted(true);
+      setTransitioning(true);
+      const transitionTimer = window.setTimeout(
+        () => setTransitioning(false),
+        MODAL_TRANSITION_MS + 50
+      );
       pushModal(modalId);
-      lockBodyScroll();
+      if (!clickThrough) acquireScrollLock();
 
-      const frame = requestAnimationFrame(() => {
-        setEntered(true);
+      // Double rAF (modal.js trap activation): let the enter-start state
+      // paint before flipping to enter-end, or no transition runs.
+      let inner = 0;
+      const outer = requestAnimationFrame(() => {
+        inner = requestAnimationFrame(() => setEntered(true));
       });
 
       return () => {
-        cancelAnimationFrame(frame);
+        cancelAnimationFrame(outer);
+        cancelAnimationFrame(inner);
+        window.clearTimeout(transitionTimer);
         removeModal(modalId);
-        unlockBodyScroll();
+        if (!clickThrough) releaseScrollLock();
       };
     }
 
-    setEntered(false);
-    const timer = window.setTimeout(() => {
-      setMounted(false);
-      if (restoresFocus && previousFocusRef.current) {
-        previousFocusRef.current.focus();
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      // Restore focus on close (next tick, preventScroll — modal.js), not
+      // after the leave transition.
+      if (restoresFocus && !clickThrough && previousFocusRef.current) {
+        const target = previousFocusRef.current;
         previousFocusRef.current = null;
+        requestAnimationFrame(() => {
+          if (target.isConnected) target.focus({ preventScroll: true });
+        });
       }
-    }, MODAL_TRANSITION_MS);
-
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [open, modalId, restoresFocus]);
-
-  // Initial focus inside modal window when opened
-  useEffect(() => {
-    if (!open || !mounted) {
-      return;
     }
-    const timer = requestAnimationFrame(() => {
-      const win = windowRef.current;
-      if (!win) {
-        return;
-      }
-      const autoFocusEl = win.querySelector<HTMLElement>('[autofocus]');
-      if (autoFocusEl) {
-        autoFocusEl.focus();
-        return;
-      }
-      const focusables = getFocusableElements(win);
-      if (focusables.length > 0) {
-        focusables[0].focus();
-      } else {
-        win.focus();
-      }
-    });
-    return () => cancelAnimationFrame(timer);
-  }, [open, mounted]);
+    setEntered(false);
+    setTransitioning(true);
+    const timer = window.setTimeout(
+      () => setMounted(false),
+      MODAL_TRANSITION_MS
+    );
+    return () => window.clearTimeout(timer);
+  }, [open, modalId, clickThrough, restoresFocus]);
 
   const stackIndex = stackOrder.indexOf(modalId);
   const isTopModal =
     stackOrder.length === 0 || stackIndex === stackOrder.length - 1;
   const isStackedTop = stackOrder.length > 1 && isTopModal;
-  const isStackedUnder = stackOrder.length > 1 && stackIndex >= 0 && !isTopModal;
+  const isStackedUnder =
+    stackOrder.length > 1 && stackIndex >= 0 && !isTopModal;
 
-  // Escape key & focus trap (top modal only)
+  const hasHeader = Boolean(heading || header);
+  // When Escape does not close, the close button stays tabbable as the only
+  // keyboard dismissal, so the window itself takes initial focus (source).
+  const windowAutofocusedByDefault =
+    closeButton && !closeByEscaping && hasHeader;
+
+  // Initial focus (Alpine x-trap autofocus), top modal only.
   useEffect(() => {
-    if (!open || !isTopModal) {
-      return;
-    }
+    if (!open || !mounted || clickThrough || autofocus === false) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        const win = windowRef.current;
+        if (!win) return;
+        if (autofocus === 'window' || windowAutofocusedByDefault) {
+          win.focus({ preventScroll: true });
+          return;
+        }
+        const autoFocusEl = win.querySelector<HTMLElement>('[autofocus]');
+        if (autoFocusEl) {
+          autoFocusEl.focus({ preventScroll: true });
+          return;
+        }
+        const focusables = getFocusableElements(win);
+        (focusables[0] ?? win).focus({ preventScroll: true });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+    // windowAutofocusedByDefault is derived from props fixed per open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mounted, clickThrough, autofocus]);
+
+  // Escape (topmost only) + focus trap.
+  useEffect(() => {
+    if (!open || !isTopModal) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && closeByEscaping) {
@@ -354,51 +444,107 @@ export function Modal({
         onCloseRef.current();
         return;
       }
-
-      if (event.key === 'Tab' && windowRef.current) {
-        const focusables = getFocusableElements(windowRef.current);
-        if (focusables.length === 0) {
+      if (event.key !== 'Tab' || clickThrough || !windowRef.current) return;
+      const focusables = getFocusableElements(windowRef.current);
+      if (focusables.length === 0) {
+        event.preventDefault();
+        windowRef.current.focus({ preventScroll: true });
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (event.shiftKey) {
+        if (active === first || !windowRef.current.contains(active)) {
           event.preventDefault();
-          windowRef.current.focus();
-          return;
+          last.focus({ preventScroll: true });
         }
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        const active = document.activeElement as HTMLElement | null;
-
-        if (event.shiftKey) {
-          if (active === first || !windowRef.current.contains(active)) {
-            event.preventDefault();
-            last.focus();
-          }
-        } else if (active === last || !windowRef.current.contains(active)) {
-          event.preventDefault();
-          first.focus();
-        }
+      } else if (active === last || !windowRef.current.contains(active)) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [open, isTopModal, closeByEscaping]);
+  }, [open, isTopModal, closeByEscaping, clickThrough]);
+
+  // Text-selection close prevention (modal.js): a drag that starts inside
+  // the window and ends on the backdrop must not close the modal.
+  useEffect(() => {
+    if (!open || !effectiveCloseByClickingAway) return;
+    let mouseDownTime = 0;
+    let mouseDownOnWindow = false;
+    let suppressClick = false;
+
+    const onMouseDown = (event: MouseEvent) => {
+      mouseDownTime = Date.now();
+      mouseDownOnWindow = Boolean(
+        windowRef.current?.contains(event.target as Node)
+      );
+    };
+    const onMouseUp = (event: MouseEvent) => {
+      const isClick = Date.now() - mouseDownTime < 75;
+      const upOutsideWindow = !windowRef.current?.contains(
+        event.target as Node
+      );
+      suppressClick = mouseDownOnWindow && upOutsideWindow && !isClick;
+      mouseDownOnWindow = false;
+    };
+    const onClickCapture = (event: MouseEvent) => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      event.stopPropagation();
+      event.preventDefault();
+    };
+
+    document.addEventListener('mousedown', onMouseDown, true);
+    document.addEventListener('mouseup', onMouseUp, true);
+    document.addEventListener('click', onClickCapture, true);
+    return () => {
+      document.removeEventListener('mousedown', onMouseDown, true);
+      document.removeEventListener('mouseup', onMouseUp, true);
+      document.removeEventListener('click', onClickCapture, true);
+    };
+  }, [open, effectiveCloseByClickingAway]);
 
   const isScreen = width === 'screen';
-  const hasHeader = Boolean(heading || description || eyebrow || icon);
-  const hasSticky = stickyHeader || stickyFooter;
+  const hasContent =
+    children !== undefined && children !== null && children !== false;
+  const hasFooter =
+    (footerSlot !== undefined && footerSlot !== null && footerSlot !== false) ||
+    (footer !== undefined && footer !== null && footer !== false);
+  const isStartAlignment = alignment === 'start' || alignment === 'left';
   const isColoredIcon = iconColor !== 'gray';
   const iconBadgeStyle = isColoredIcon
     ? getSemanticColorStyle(iconColor, 'text')
     : undefined;
+  // Icon + heading only (no eyebrow/description), start-aligned: the header
+  // row vertically centers (fi-vertical-align-center).
+  const verticalAlignCenter = Boolean(
+    icon && heading && !eyebrow && !description && isStartAlignment && !header
+  );
 
-  const resolvedFooterAlign = footerActionsAlignment ?? alignment;
-
-  const isBackdropClickable = closeByClickingAway && !clickThrough;
+  const rootClasses = [
+    'fi-modal',
+    'fi-modal-open',
+    slideOver ? 'fi-modal-slide-over' : '',
+    slideOver
+      ? slideOverPosition === 'start'
+        ? 'fi-modal-slide-over-from-start'
+        : 'fi-modal-slide-over-from-end'
+      : '',
+    stickyHeader ? 'fi-modal-has-sticky-header' : '',
+    stickyFooter ? 'fi-modal-has-sticky-footer' : '',
+    isScreen ? 'fi-width-screen' : '',
+    clickThrough ? 'fi-modal-click-through' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   const overlayClasses = [
     'fi-modal-close-overlay',
-    isBackdropClickable ? 'fi-modal-clickable' : '',
     isStackedTop ? 'fi-modal-stacked-top' : '',
-    isStackedUnder ? 'fi-modal-stacked-under' : '',
     entered && !isStackedUnder ? 'opacity-100' : 'opacity-0',
   ]
     .filter(Boolean)
@@ -406,38 +552,43 @@ export function Modal({
 
   const ctnClasses = [
     'fi-modal-window-ctn',
-    isBackdropClickable ? 'fi-modal-clickable' : '',
+    effectiveCloseByClickingAway ? 'fi-clickable' : '',
     isStackedTop ? 'fi-modal-stacked-top' : '',
-    slideOver ? 'fi-modal-slide-over' : '',
-    isScreen ? 'fi-modal-screen' : '',
-    clickThrough ? 'fi-modal-click-through' : '',
+    // Non-sticky centered modals scroll on the container; sticky ones
+    // scroll inside the window (max-h) instead.
+    !slideOver && !isScreen && !stickyHeader && !stickyFooter
+      ? 'fi-modal-ctn-scrolls'
+      : '',
   ]
     .filter(Boolean)
     .join(' ');
 
-  const transitionClasses = slideOver
-    ? slideOverPosition === 'start'
-      ? entered
-        ? 'translate-x-0 opacity-100'
-        : '-translate-x-full rtl:translate-x-full opacity-0'
+  // Enter/leave states (modal.css fi-transition-*): slide-over translates
+  // only; centered scales+fades; screen width has no window transition.
+  const transitionClasses = isScreen
+    ? ''
+    : slideOver
+      ? slideOverPosition === 'start'
+        ? entered
+          ? 'translate-x-0'
+          : '-translate-x-full rtl:translate-x-full'
+        : entered
+          ? 'translate-x-0'
+          : 'translate-x-full rtl:-translate-x-full'
       : entered
-        ? 'translate-x-0 opacity-100'
-        : 'translate-x-full rtl:-translate-x-full opacity-0'
-    : entered
-      ? 'scale-100 opacity-100'
-      : 'scale-95 opacity-0';
+        ? 'scale-100 opacity-100'
+        : 'scale-95 opacity-0';
 
   const windowClasses = [
     'fi-modal-window',
+    closeButton && hasHeader ? 'fi-modal-window-has-close-btn' : '',
+    hasContent ? 'fi-modal-window-has-content' : '',
+    hasFooter ? 'fi-modal-window-has-footer' : '',
+    icon && !header ? 'fi-modal-window-has-icon' : '',
+    `fi-align-${alignment}`,
     `fi-width-${width}`,
-    slideOver ? 'fi-modal-slide-over-window' : '',
-    slideOver
-      ? slideOverPosition === 'start'
-        ? 'fi-modal-slide-over-from-start'
-        : 'fi-modal-slide-over-from-end'
-      : '',
-    isScreen ? 'fi-modal-screen-window' : '',
-    hasSticky ? 'fi-modal-has-sticky' : '',
+    // duration-300 applies only during enter/leave (fi-transition-enter/leave)
+    transitioning ? 'fi-transition-enter fi-transition-leave' : '',
     transitionClasses,
   ]
     .filter(Boolean)
@@ -446,21 +597,28 @@ export function Modal({
   const modalPortal =
     mounted && typeof document !== 'undefined'
       ? createPortal(
-          <div className="fi-modal fi-modal-open">
+          <div
+            id={modalId}
+            role={alert ? 'alertdialog' : 'dialog'}
+            aria-modal={clickThrough ? false : true}
+            aria-labelledby={
+              ariaLabelledBy ?? (heading ? headingId : undefined)
+            }
+            aria-describedby={
+              description && heading && !header ? descriptionId : undefined
+            }
+            tabIndex={-1}
+            className={rootClasses}
+          >
             {!clickThrough && (
-              <div
-                aria-hidden="true"
-                className={overlayClasses}
-                onClick={closeByClickingAway ? onClose : undefined}
-              />
+              <div aria-hidden="true" className={overlayClasses} />
             )}
 
             <div
               className={ctnClasses}
               onClick={(event) => {
                 if (
-                  closeByClickingAway &&
-                  !clickThrough &&
+                  effectiveCloseByClickingAway &&
                   event.target === event.currentTarget
                 ) {
                   onClose();
@@ -469,87 +627,73 @@ export function Modal({
             >
               <div
                 ref={windowRef}
-                id={modalId}
-                role={alert ? 'alertdialog' : 'dialog'}
-                aria-modal="true"
-                aria-labelledby={heading ? headingId : undefined}
-                aria-describedby={description ? descriptionId : undefined}
                 tabIndex={-1}
                 className={windowClasses}
               >
-                {closeButton && (
-                  <div
-                    className={`fi-modal-close-btn ${slideOver ? 'fi-modal-close-btn-slide-over' : ''}`.trim()}
-                  >
-                    <IconButton
-                      icon="o-x-mark"
-                      label="Close"
-                      color="gray"
-                      size="lg"
-                      onClick={onClose}
-                    />
-                  </div>
-                )}
-
                 {hasHeader && (
                   <div
-                    className={`fi-modal-header fi-align-${alignment} ${stickyHeader ? 'fi-sticky' : ''}`.trim()}
+                    className={`fi-modal-header ${verticalAlignCenter ? 'fi-vertical-align-center' : ''}`.trim()}
                   >
-                    {icon && (
-                      <div className="fi-modal-icon-ctn">
-                        <div
-                          className={`fi-modal-icon-bg ${alignment === 'center' ? 'fi-align-center' : ''} ${isColoredIcon ? 'fi-color' : ''}`.trim()}
-                          style={iconBadgeStyle}
-                        >
-                          <Icon name={icon} size="lg" />
-                        </div>
-                      </div>
+                    {closeButton && (
+                      <IconButton
+                        icon="o-x-mark"
+                        label="Close"
+                        color="gray"
+                        iconSize="lg"
+                        tabIndex={closeByEscaping ? -1 : undefined}
+                        className="fi-modal-close-btn"
+                        onClick={onClose}
+                      />
                     )}
 
-                    <div className="min-w-0 flex-1">
-                      {eyebrow && (
-                        <p className="fi-modal-eyebrow">{eyebrow}</p>
-                      )}
-                      {heading && (
-                        <ModalHeading
-                          id={headingId}
-                          className={
-                            closeButton
-                              ? alignment === 'center'
-                                ? 'fi-has-close-btn-center'
-                                : 'fi-has-close-btn-start'
-                              : ''
-                          }
-                        >
-                          {heading}
-                        </ModalHeading>
-                      )}
-                      {description && (
-                        <ModalDescription id={descriptionId}>
-                          {description}
-                        </ModalDescription>
-                      )}
-                    </div>
+                    {header ?? (
+                      <>
+                        {icon && (
+                          <div className="fi-modal-icon-ctn">
+                            <div
+                              className={`fi-modal-icon-bg ${isColoredIcon ? 'fi-color' : ''}`.trim()}
+                              style={iconBadgeStyle}
+                            >
+                              <Icon name={icon} size="lg" />
+                            </div>
+                          </div>
+                        )}
+
+                        <div>
+                          {heading && eyebrow && (
+                            <p className="fi-modal-eyebrow">{eyebrow}</p>
+                          )}
+                          {heading && (
+                            <ModalHeading id={headingId}>
+                              {heading}
+                            </ModalHeading>
+                          )}
+                          {description && (
+                            <ModalDescription id={descriptionId}>
+                              {description}
+                            </ModalDescription>
+                          )}
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
 
-                {children !== undefined && (
+                {hasContent && (
                   <div
-                    className={`fi-modal-content ${alignment === 'start' && icon ? 'fi-align-start-with-icon' : ''}`.trim()}
+                    className={`fi-modal-content ${contentClassName}`.trim()}
                   >
                     {children}
                   </div>
                 )}
 
-                {footer !== undefined && (
+                {hasFooter && (
                   <div
-                    className={`fi-modal-footer ${stickyFooter ? 'fi-sticky' : ''}`.trim()}
+                    className={`fi-modal-footer fi-align-${footerActionsAlignment}`}
                   >
-                    <div
-                      className={`fi-modal-footer-actions fi-align-${resolvedFooterAlign}`}
-                    >
-                      {footer}
-                    </div>
+                    {footerSlot ?? (
+                      <div className="fi-modal-footer-actions">{footer}</div>
+                    )}
                   </div>
                 )}
               </div>

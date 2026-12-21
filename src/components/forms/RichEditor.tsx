@@ -1,191 +1,795 @@
 /**
  * RichEditor — FORM-014-001
  *
- * Pinned source:
- * - packages/forms/src/Components/RichEditor.php (2206 lines)
- * - packages/forms/resources/css/components/rich-editor.css (666 lines)
- * - packages/forms/resources/js/components/rich-editor.js (TipTap)
+ * Rebuilt to match Filament production (pinned source read as text):
+ * - packages/forms/src/Components/RichEditor.php
+ *   getDefaultToolbarButtons(): [['bold','italic','underline','strike',
+ *   'subscript','superscript','link'],['h2','h3'],['alignStart','alignCenter',
+ *   'alignEnd'],['blockquote','codeBlock','bulletList','orderedList'],
+ *   ['table','attachFiles', customBlocks?, mergeTags?],['undo','redo']].
+ *   Full tool registry from setUp() is implemented (see RichEditorToolbarButton):
+ *   h1/h4/h5/h6, paragraph, code, textColor, highlight, small, lead,
+ *   horizontalRule, details, grid + grid column tools, table + all table
+ *   edit tools, alignJustify, clearFormatting, customBlocks, mergeTags.
+ *   There is NO task-list tool in Filament's registry.
+ *   getDefaultFloatingToolbars(): grid + table toolbars shown inside those
+ *   nodes. Link/textColor/attachFiles/grid open action modals
+ *   (Actions/{Link,TextColor,AttachFiles,Grid}Action.php). Merge tags and
+ *   custom blocks open side panels (fi-fo-rich-editor-panels), not dropdowns.
+ *   stickyToolbar/stickyPanels/stickyOffset, activePanel, customBlocksGrid,
+ *   searchableCustomBlocks, textColors (Tailwind palette, 600 light / 400
+ *   dark), customTextColors, resizableImages, linkProtocols defaults.
+ * - packages/forms/resources/js/components/rich-editor/extensions.js
+ *   TipTap extensions: Blockquote, Bold, BulletList, Code, CodeBlock, Details,
+ *   Document, Dropcursor, Gapcursor, HardBreak, Heading, Highlight,
+ *   HorizontalRule, Italic, Image (inline, resize), Lead, Link (autolink,
+ *   openOnClick:false), ListItem, OrderedList, Paragraph, Placeholder
+ *   (showOnlyWhenEditable:false), Small, Strike, Subscript, Superscript,
+ *   TableKit (resizable), Text, TextAlign (heading/paragraph,
+ *   start/center/end/justify/left/right, default start), Underline, UndoRedo,
+ *   plus Filament-custom TextColor (span.color[data-color] with
+ *   --color/--dark-color), Grid/GridColumn (div.grid-layout[data-cols]
+ *   [data-from-breakpoint] > div.grid-layout-col[data-col-span]), MergeTag
+ *   (span[data-type=mergeTag][data-id]), CustomBlock (div[data-type=customBlock]).
+ * - packages/forms/resources/css/components/rich-editor.css
+ *   Toolbar relative flex flex-wrap gap-x-3 gap-y-1 border-b gray-200
+ *   px-2.5 py-2 (sticky only with stickyToolbar, z-5 rounded-t-lg); groups
+ *   flex gap-x-1; tool h-8 min-w-8 rounded-lg text-sm font-semibold gray-700,
+ *   hover/focus bg-gray-50, active primary-600 on bg-gray-50, disabled
+ *   pointer-events-none opacity-70; floating toolbar absolute z-5 rounded-lg
+ *   border gray-300 p-1 shadow; dropdown panel z-30 rounded-lg border
+ *   gray-300 p-1 shadow-lg, textual menu min-w-32; content px-5 py-3
+ *   min-h-12; panels border-b bg-gray-50, side panel max-w-3xs at @2xl.
+ * - Upstream libs (root package.json): @tiptap/* ^3.31.4.
+ *   Installed pinned: @tiptap/react + core + extensions + every
+ *   @tiptap/extension-* above at 3.31.4.
  *
- * VERIFIED — SOURCE CONFIRMED:
- * - Sticky toolbar (z-10, rounded-t-lg) flex flex-wrap gap-x-3 gap-y-1 border-b gray-200 px-2.5 py-2.
- * - Button groups flex gap-x-1; button h-8 min-w-8 rounded-lg px-1 text-sm font-semibold gray-700,
- *   hover/focus bg-gray-50, active text-primary-600 bg-gray-50.
- * - Disabled/loading toolbar: pointer-events-none cursor-wait opacity-50.
- * - Dropdown panels z-30 min-w-32; content area prose.
- *
- * Cursor contract:
- * - Enabled toolbar & panel buttons: cursor-pointer.
- * - Disabled/loading toolbar & buttons: pointer-events-none cursor-wait opacity-50.
- *
- * UNVERIFIED / TODO-VERIFY:
- * - Spec §13 leaves default toolbar list (getDefaultToolbarButtons body), TipTap version,
- *   and HTML sanitization rules UNVERIFIED. Implemented as a faithful client-side
- *   WYSIWYG contentEditable surface without guessing unpinned TipTap packages.
- * - External HTML hydration is sanitized via DOMParser allowlist before insertion.
- *
- * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
- * Icons via @heroicons/react (Icon) only. Tokens only.
+ * Cursor contract: enabled tools/panel buttons cursor-pointer, merge-tag and
+ * custom-block panel buttons cursor-move (draggable, per source CSS),
+ * disabled/loading toolbar pointer-events-none cursor-wait opacity-50.
+ * Icons via @heroicons/react only (Filament fi-o-* custom glyphs mapped to
+ * closest Heroicons; h1–h6/sub/superscript rendered as text glyphs like the
+ * source icons). Tokens only.
  */
 
 import {
+  useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from 'react';
+import { EditorContent, useEditor, type Editor } from '@tiptap/react';
+import { Mark, Node as TipTapNode, mergeAttributes } from '@tiptap/core';
+import Blockquote from '@tiptap/extension-blockquote';
+import Bold from '@tiptap/extension-bold';
+import Code from '@tiptap/extension-code';
+import CodeBlock from '@tiptap/extension-code-block';
+import { Details, DetailsContent, DetailsSummary } from '@tiptap/extension-details';
+import Document from '@tiptap/extension-document';
+import HardBreak from '@tiptap/extension-hard-break';
+import Heading from '@tiptap/extension-heading';
+import Highlight from '@tiptap/extension-highlight';
+import HorizontalRule from '@tiptap/extension-horizontal-rule';
+import Image from '@tiptap/extension-image';
+import Italic from '@tiptap/extension-italic';
+import Link from '@tiptap/extension-link';
+import { BulletList, ListItem, OrderedList } from '@tiptap/extension-list';
+import Paragraph from '@tiptap/extension-paragraph';
+import Placeholder from '@tiptap/extension-placeholder';
+import Strike from '@tiptap/extension-strike';
+import Subscript from '@tiptap/extension-subscript';
+import Superscript from '@tiptap/extension-superscript';
+import { TableKit } from '@tiptap/extension-table';
+import Text from '@tiptap/extension-text';
+import TextAlign from '@tiptap/extension-text-align';
+import Underline from '@tiptap/extension-underline';
+import { Dropcursor, Gapcursor, UndoRedo } from '@tiptap/extensions';
 import { Icon, type IconName } from '../primitives/Icon';
+import { Modal } from '../primitives/Modal';
 import { resolveDisabled, useSchema } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
 import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
+
+declare module '@tiptap/core' {
+  interface Commands<ReturnType> {
+    textColor: {
+      setTextColor: (options: { color: string }) => ReturnType;
+      unsetTextColor: () => ReturnType;
+    };
+    small: {
+      toggleSmall: () => ReturnType;
+    };
+    lead: {
+      toggleLead: () => ReturnType;
+    };
+    grid: {
+      insertGrid: (options?: { columns?: number[]; fromBreakpoint?: string }) => ReturnType;
+      addGridColumnBefore: () => ReturnType;
+      addGridColumnAfter: () => ReturnType;
+      deleteGridColumn: () => ReturnType;
+      deleteGrid: () => ReturnType;
+    };
+  }
+}
 
 export type RichEditorToolbarButton =
   | 'bold'
   | 'italic'
   | 'underline'
   | 'strike'
+  | 'subscript'
+  | 'superscript'
   | 'link'
+  | 'textColor'
+  | 'h1'
   | 'h2'
   | 'h3'
+  | 'paragraph'
+  | 'h4'
+  | 'h5'
+  | 'h6'
   | 'blockquote'
+  | 'code'
   | 'codeBlock'
   | 'bulletList'
   | 'orderedList'
+  | 'table'
+  | 'tableAddColumnBefore'
+  | 'tableAddColumnAfter'
+  | 'tableDeleteColumn'
+  | 'tableAddRowBefore'
+  | 'tableAddRowAfter'
+  | 'tableDeleteRow'
+  | 'tableMergeCells'
+  | 'tableSplitCell'
+  | 'tableToggleHeaderRow'
+  | 'tableToggleHeaderCell'
+  | 'tableDelete'
+  | 'attachFiles'
+  | 'customBlocks'
+  | 'mergeTags'
+  | 'horizontalRule'
+  | 'highlight'
+  | 'small'
+  | 'lead'
   | 'undo'
   | 'redo'
+  | 'alignStart'
+  | 'alignCenter'
+  | 'alignEnd'
+  | 'alignJustify'
+  | 'grid'
+  | 'gridAddColumnBefore'
+  | 'gridAddColumnAfter'
+  | 'gridDeleteColumn'
+  | 'gridDelete'
+  | 'details'
   | 'clearFormatting';
 
-const DEFAULT_GROUPS: readonly (readonly RichEditorToolbarButton[])[] = [
-  ['bold', 'italic', 'underline', 'strike', 'link'],
-  ['h2', 'h3'],
-  ['blockquote', 'codeBlock', 'bulletList', 'orderedList'],
-  ['undo', 'redo', 'clearFormatting'],
-];
-
-const BUTTON_META: Record<
-  RichEditorToolbarButton,
-  { label: string; icon?: IconName; shortText?: string }
-> = {
-  bold: { label: 'Bold', icon: 'o-bold' },
-  italic: { label: 'Italic', icon: 'o-italic' },
-  underline: { label: 'Underline', icon: 'o-underline' },
-  strike: { label: 'Strikethrough', icon: 'o-strikethrough' },
-  link: { label: 'Link', icon: 'o-link' },
-  h2: { label: 'Heading 2', shortText: 'H2' },
-  h3: { label: 'Heading 3', shortText: 'H3' },
-  blockquote: { label: 'Blockquote', icon: 'o-chat-bubble-bottom-center-text' },
-  codeBlock: { label: 'Code block', icon: 'o-code-bracket-square' },
-  bulletList: { label: 'Bullet list', icon: 'o-list-bullet' },
-  orderedList: { label: 'Ordered list', icon: 'o-numbered-list' },
-  undo: { label: 'Undo', icon: 'o-arrow-uturn-left' },
-  redo: { label: 'Redo', icon: 'o-arrow-uturn-right' },
-  clearFormatting: { label: 'Clear formatting', icon: 'o-no-symbol' },
-};
-
-const ALLOWED_TAGS = new Set([
-  'P',
-  'BR',
-  'STRONG',
-  'B',
-  'EM',
-  'I',
-  'U',
-  'S',
-  'STRIKE',
-  'H2',
-  'H3',
-  'UL',
-  'OL',
-  'LI',
-  'BLOCKQUOTE',
-  'PRE',
-  'CODE',
-  'A',
-  'SPAN',
-  'DIV',
-]);
-
-/**
- * Sanitizes HTML strings using DOMParser allowlist before writing into contentEditable.
- * Prevents untrusted scripts or inline event handlers from entering the DOM.
- */
-function sanitizeToFragment(html: string): DocumentFragment {
-  const fragment = document.createDocumentFragment();
-  if (!html) return fragment;
-  const parsed = new DOMParser().parseFromString(html, 'text/html');
-
-  const cloneSafe = (node: Node): Node | null => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      return document.createTextNode(node.textContent ?? '');
-    }
-    if (node.nodeType !== Node.ELEMENT_NODE) {
-      return null;
-    }
-    const el = node as HTMLElement;
-    const tag = el.tagName.toUpperCase();
-    if (!ALLOWED_TAGS.has(tag)) {
-      const passthrough = document.createDocumentFragment();
-      el.childNodes.forEach((child) => {
-        const safeChild = cloneSafe(child);
-        if (safeChild) passthrough.appendChild(safeChild);
-      });
-      return passthrough;
-    }
-    const cleanEl = document.createElement(tag.toLowerCase());
-    if (tag === 'A') {
-      const href = el.getAttribute('href') ?? '';
-      if (/^https?:\/\/|^mailto:|^\//i.test(href)) {
-        cleanEl.setAttribute('href', href);
-        cleanEl.setAttribute('target', '_blank');
-        cleanEl.setAttribute('rel', 'noreferrer');
-      }
-    }
-    el.childNodes.forEach((child) => {
-      const safeChild = cloneSafe(child);
-      if (safeChild) cleanEl.appendChild(safeChild);
-    });
-    return cleanEl;
-  };
-
-  parsed.body.childNodes.forEach((child) => {
-    const safeChild = cloneSafe(child);
-    if (safeChild) fragment.appendChild(safeChild);
-  });
-  return fragment;
+/** Filament ToolbarButtonGroup: related tools behind one dropdown trigger. */
+export interface RichEditorToolbarButtonGroup {
+  label: string;
+  buttons: readonly RichEditorToolbarButton[];
+  /** Fixed trigger icon; by default the active/first button's icon is shown. */
+  icon?: IconName;
+  /** Show icon + text label rows instead of an icon-only menu. */
+  textualButtons?: boolean;
 }
+
+export type RichEditorToolbarItem = RichEditorToolbarButton | RichEditorToolbarButtonGroup;
 
 export interface RichEditorCustomBlockDef {
   id: string;
   label: string;
   templateText: string;
+  icon?: IconName;
+  group?: string;
+}
+
+export interface RichEditorTextColor {
+  label: string;
+  color: string;
+  darkColor?: string;
 }
 
 export interface RichEditorProps extends BaseFieldProps {
   /** Controlled HTML string value */
   value: string | null;
-  /** Change callback emitting sanitized HTML string */
+  /** Change callback emitting HTML string */
   onChange: (value: string) => void;
-  /** Toolbar button groups */
-  toolbarButtons?: readonly (readonly RichEditorToolbarButton[])[];
-  /** Merge tag tokens insertable from toolbar panel */
-  mergeTags?: readonly string[];
-  /** Custom block definitions insertable from toolbar panel */
+  /** Toolbar button groups (Filament toolbarButtons()) */
+  toolbarButtons?: readonly (readonly RichEditorToolbarItem[])[];
+  /** Floating toolbars by node name; false disables (Filament floatingToolbars()) */
+  floatingToolbars?: Readonly<Record<string, readonly RichEditorToolbarItem[]>> | false;
+  /** Merge tags: ids, or id → label map (Filament mergeTags()) */
+  mergeTags?: readonly string[] | Readonly<Record<string, string>>;
+  /** Custom block definitions (Filament customBlocks()) */
   customBlocks?: readonly RichEditorCustomBlockDef[];
+  /** Panel open on load: 'customBlocks' | 'mergeTags' (Filament activePanel()) */
+  activePanel?: 'customBlocks' | 'mergeTags' | null;
+  /** Custom blocks panel as grid (Filament customBlocksGrid()) */
+  customBlocksGrid?: boolean;
+  /** Search field in custom blocks panel (Filament searchableCustomBlocks()) */
+  searchableCustomBlocks?: boolean;
+  /** Keep toolbar visible while scrolling (Filament stickyToolbar()) */
+  stickyToolbar?: boolean;
+  /** Keep panels visible while scrolling (Filament stickyPanels()) */
+  stickyPanels?: boolean;
+  /** Sticky offset CSS length (Filament stickyOffset()) */
+  stickyOffset?: string;
+  /** Text color palette: name → hex or {label,color,darkColor} (Filament textColors()) */
+  textColors?: Readonly<Record<string, string | RichEditorTextColor>>;
+  /** Allow custom colors in the text color modal (Filament customTextColors()) */
+  customTextColors?: boolean;
+  /** Allow drag-resizing images (Filament resizableImages()) */
+  resizableImages?: boolean;
+  /** Attachment upload hook; resolves to the inserted image URL */
+  onUploadAttachment?: (file: File) => Promise<string>;
+  /** Accepted attachment MIME types (default png/jpeg/gif/webp) */
+  fileAttachmentsAcceptedFileTypes?: readonly string[];
+  /** Max attachment size in KB (default 12288) */
+  fileAttachmentsMaxSize?: number;
+  /** Allowed link protocols (Filament linkProtocols()) */
+  linkProtocols?: readonly string[];
   /** Show loading state on toolbar (pointer-events-none cursor-wait opacity-50) */
   loading?: boolean;
-  /** Minimum height CSS value */
-  minHeight?: string;
-  /** Maximum height CSS value */
-  maxHeight?: string;
+  /** Minimum height CSS value; null → intrinsic 3rem */
+  minHeight?: string | null;
+  /** Maximum height CSS value; null removes the cap */
+  maxHeight?: string | null;
 }
+
+/** Tailwind palette defaults (600 light / 400 dark) — TextColor::getDefaults(). */
+const DEFAULT_TEXT_COLORS: Record<string, RichEditorTextColor> = {
+  slate: { label: 'Slate', color: '#475569', darkColor: '#94a3b8' },
+  gray: { label: 'Gray', color: '#4b5563', darkColor: '#9ca3af' },
+  zinc: { label: 'Zinc', color: '#52525b', darkColor: '#a1a1aa' },
+  neutral: { label: 'Neutral', color: '#525252', darkColor: '#a3a3a3' },
+  stone: { label: 'Stone', color: '#57534e', darkColor: '#a8a29e' },
+  red: { label: 'Red', color: '#dc2626', darkColor: '#f87171' },
+  orange: { label: 'Orange', color: '#ea580c', darkColor: '#fb923c' },
+  amber: { label: 'Amber', color: '#d97706', darkColor: '#fbbf24' },
+  yellow: { label: 'Yellow', color: '#ca8a04', darkColor: '#facc15' },
+  lime: { label: 'Lime', color: '#65a30d', darkColor: '#a3e635' },
+  green: { label: 'Green', color: '#16a34a', darkColor: '#4ade80' },
+  emerald: { label: 'Emerald', color: '#059669', darkColor: '#34d399' },
+  teal: { label: 'Teal', color: '#0d9488', darkColor: '#2dd4bf' },
+  cyan: { label: 'Cyan', color: '#0891b2', darkColor: '#22d3ee' },
+  sky: { label: 'Sky', color: '#0284c7', darkColor: '#38bdf8' },
+  blue: { label: 'Blue', color: '#2563eb', darkColor: '#60a5fa' },
+  indigo: { label: 'Indigo', color: '#4f46e5', darkColor: '#818cf8' },
+  violet: { label: 'Violet', color: '#7c3aed', darkColor: '#a78bfa' },
+  purple: { label: 'Purple', color: '#9333ea', darkColor: '#c084fc' },
+  fuchsia: { label: 'Fuchsia', color: '#c026d3', darkColor: '#e879f9' },
+  pink: { label: 'Pink', color: '#db2777', darkColor: '#f472b6' },
+  rose: { label: 'Rose', color: '#e11d48', darkColor: '#fb7185' },
+};
+
+function resolveTextColors(
+  input: RichEditorProps['textColors'],
+): Record<string, RichEditorTextColor> {
+  if (!input) return DEFAULT_TEXT_COLORS;
+  const resolved: Record<string, RichEditorTextColor> = {};
+  for (const [name, value] of Object.entries(input)) {
+    resolved[name] =
+      typeof value === 'string' ? { label: value, color: name } : value;
+  }
+  return resolved;
+}
+
+const SAFE_COLOR =
+  /^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+|(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\([^();:"']*\))$/i;
+
+/* ------------------------------------------------------------------ */
+/* Filament-custom TipTap extensions (shapes per extension-*.js)       */
+/* ------------------------------------------------------------------ */
+
+function createTextColorExtension(colors: Record<string, RichEditorTextColor>) {
+  return Mark.create({
+    name: 'textColor',
+    parseHTML() {
+      return [
+        {
+          tag: 'span',
+          getAttrs: (element) =>
+            (element as HTMLElement).classList?.contains('color') ? null : false,
+        },
+      ];
+    },
+    renderHTML({ HTMLAttributes }) {
+      const colorName = HTMLAttributes['data-color'] as string | undefined;
+      const config = colorName ? colors[colorName] : undefined;
+      const style = config
+        ? `--color: ${config.color}; --dark-color: ${config.darkColor ?? config.color}`
+        : colorName && SAFE_COLOR.test(colorName)
+          ? `--color: ${colorName}; --dark-color: ${colorName}`
+          : undefined;
+      return [
+        'span',
+        mergeAttributes(HTMLAttributes, { class: 'color', ...(style ? { style } : {}) }),
+        0,
+      ];
+    },
+    addAttributes() {
+      return {
+        'data-color': {
+          default: null,
+          parseHTML: (element: HTMLElement) => element.getAttribute('data-color'),
+          renderHTML: (attributes: Record<string, unknown>) =>
+            attributes['data-color'] ? { 'data-color': attributes['data-color'] } : {},
+        },
+      };
+    },
+    addCommands() {
+      return {
+        setTextColor:
+          ({ color }) =>
+          ({ commands }) =>
+            commands.setMark(this.name, { 'data-color': color }),
+        unsetTextColor:
+          () =>
+          ({ commands }) =>
+            commands.unsetMark(this.name),
+      };
+    },
+  });
+}
+
+const SmallMark = Mark.create({
+  name: 'small',
+  parseHTML() {
+    return [{ tag: 'small' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['small', HTMLAttributes, 0];
+  },
+  addCommands() {
+    return {
+      toggleSmall:
+        () =>
+        ({ commands }) =>
+          commands.toggleMark(this.name),
+    };
+  },
+});
+
+const LeadNode = TipTapNode.create({
+  name: 'lead',
+  group: 'block',
+  content: 'block+',
+  parseHTML() {
+    return [
+      {
+        tag: 'div',
+        getAttrs: (element) =>
+          (element as HTMLElement).classList.contains('lead') ? null : false,
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['div', mergeAttributes(HTMLAttributes, { class: 'lead' }), 0];
+  },
+  addCommands() {
+    return {
+      toggleLead:
+        () =>
+        ({ commands }) =>
+          commands.toggleWrap(this.name),
+    };
+  },
+});
+
+const GridColumnNode = TipTapNode.create({
+  name: 'gridColumn',
+  content: 'block+',
+  isolating: true,
+  addAttributes() {
+    return {
+      'data-col-span': {
+        default: 1,
+        parseHTML: (element: HTMLElement) =>
+          Number(element.getAttribute('data-col-span')) || 1,
+      },
+    };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: 'div',
+        getAttrs: (element) =>
+          (element as HTMLElement).classList.contains('grid-layout-col') ? null : false,
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['div', mergeAttributes(HTMLAttributes, { class: 'grid-layout-col' }), 0];
+  },
+});
+
+function findAncestor(editor: Editor, name: string): { pos: number; nodeSize: number } | null {
+  const { $from } = editor.state.selection;
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    const node = $from.node(depth);
+    if (node.type.name === name) return { pos: $from.before(depth), nodeSize: node.nodeSize };
+  }
+  return null;
+}
+
+const GridNode = TipTapNode.create({
+  name: 'grid',
+  group: 'block',
+  defining: true,
+  isolating: true,
+  allowGapCursor: false,
+  content: 'gridColumn+',
+  addAttributes() {
+    return {
+      'data-cols': {
+        default: 2,
+        parseHTML: (element: HTMLElement) =>
+          Number(element.getAttribute('data-cols')) || 2,
+      },
+      'data-from-breakpoint': {
+        default: 'lg',
+        parseHTML: (element: HTMLElement) =>
+          element.getAttribute('data-from-breakpoint') ?? 'lg',
+      },
+      style: {
+        default: null,
+        parseHTML: () => null,
+        renderHTML: (attributes: Record<string, unknown>) => ({
+          style: `--cols: repeat(${Math.max(1, Number(attributes['data-cols']) || 1)}, minmax(0, 1fr))`,
+        }),
+      },
+    };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: 'div',
+        getAttrs: (element) =>
+          (element as HTMLElement).classList.contains('grid-layout') ? null : false,
+      },
+    ];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['div', mergeAttributes(HTMLAttributes, { class: 'grid-layout' }), 0];
+  },
+  addCommands() {
+    return {
+      insertGrid:
+        (options = {}) =>
+        ({ chain }) => {
+          const spans = options.columns?.length ? options.columns : [1, 1];
+          return chain()
+            .insertContent({
+              type: this.name,
+              attrs: {
+                'data-cols': spans.reduce((a, b) => a + b, 0),
+                'data-from-breakpoint': options.fromBreakpoint ?? 'lg',
+              },
+              content: spans.map((span) => ({
+                type: 'gridColumn',
+                attrs: { 'data-col-span': span },
+                content: [{ type: 'paragraph' }],
+              })),
+            })
+            .run();
+        },
+      addGridColumnBefore:
+        () =>
+        ({ editor }) => addGridColumn(editor, false),
+      addGridColumnAfter:
+        () =>
+        ({ editor }) => addGridColumn(editor, true),
+      deleteGridColumn:
+        () =>
+        ({ editor }) => {
+          const grid = findAncestor(editor, 'grid');
+          const column = findAncestor(editor, 'gridColumn');
+          if (!grid || !column) return false;
+          const gridNode = editor.state.doc.nodeAt(grid.pos);
+          if (!gridNode || gridNode.childCount <= 1) return false;
+          const { tr } = editor.state;
+          tr.delete(column.pos, column.pos + column.nodeSize);
+          tr.setNodeMarkup(grid.pos, undefined, {
+            ...gridNode.attrs,
+            'data-cols': Math.max(1, Number(gridNode.attrs['data-cols']) - 1),
+          });
+          editor.view.dispatch(tr.scrollIntoView());
+          return true;
+        },
+      deleteGrid:
+        () =>
+        ({ editor }) => {
+          const grid = findAncestor(editor, 'grid');
+          if (!grid) return false;
+          const gridNode = editor.state.doc.nodeAt(grid.pos);
+          if (!gridNode) return false;
+          const content: unknown[] = [];
+          gridNode.forEach((column) => column.forEach((node) => content.push(node.toJSON())));
+          return editor
+            .chain()
+            .focus()
+            .deleteRange({ from: grid.pos, to: grid.pos + grid.nodeSize })
+            .insertContentAt(grid.pos, content as never)
+            .run();
+        },
+    };
+  },
+});
+
+function addGridColumn(editor: Editor, after: boolean): boolean {
+  const grid = findAncestor(editor, 'grid');
+  const column = findAncestor(editor, 'gridColumn');
+  if (!grid || !column) return false;
+  const gridNode = editor.state.doc.nodeAt(grid.pos);
+  if (!gridNode || gridNode.childCount >= 12) return false;
+  // Filament only adds columns to symmetric grids.
+  let symmetric = true;
+  gridNode.forEach((col) => {
+    if (Number(col.attrs['data-col-span']) !== 1) symmetric = false;
+  });
+  if (!symmetric) return false;
+  const columnNode = editor.schema.nodes.gridColumn.createAndFill({ 'data-col-span': 1 });
+  if (!columnNode) return false;
+  const { tr } = editor.state;
+  tr.setNodeMarkup(grid.pos, undefined, {
+    ...gridNode.attrs,
+    'data-cols': gridNode.childCount + 1,
+  });
+  tr.insert(after ? column.pos + column.nodeSize : column.pos, columnNode);
+  editor.view.dispatch(tr.scrollIntoView());
+  return true;
+}
+
+const MergeTagNode = TipTapNode.create({
+  name: 'mergeTag',
+  group: 'inline',
+  inline: true,
+  atom: true,
+  selectable: true,
+  addAttributes() {
+    return {
+      'data-id': {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute('data-id'),
+      },
+      label: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.textContent,
+        renderHTML: () => ({}),
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: 'span[data-type="mergeTag"]' }];
+  },
+  renderHTML({ node, HTMLAttributes }) {
+    return [
+      'span',
+      mergeAttributes(HTMLAttributes, { 'data-type': 'mergeTag' }),
+      String(node.attrs.label ?? node.attrs['data-id'] ?? ''),
+    ];
+  },
+});
+
+const CustomBlockNode = TipTapNode.create({
+  name: 'customBlock',
+  group: 'block',
+  atom: true,
+  selectable: true,
+  draggable: true,
+  addAttributes() {
+    return {
+      'data-id': {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute('data-id'),
+      },
+      label: {
+        default: null,
+        parseHTML: (element: HTMLElement) =>
+          element.querySelector('.fi-fo-rich-editor-custom-block-heading')?.textContent ??
+          element.getAttribute('data-label'),
+        renderHTML: () => ({}),
+      },
+      templateText: {
+        default: null,
+        parseHTML: (element: HTMLElement) =>
+          element.querySelector('.fi-fo-rich-editor-custom-block-preview')?.textContent ??
+          element.getAttribute('data-template'),
+        renderHTML: () => ({}),
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: 'div[data-type="customBlock"]' }];
+  },
+  renderHTML({ node, HTMLAttributes }) {
+    return [
+      'div',
+      mergeAttributes(HTMLAttributes, { 'data-type': 'customBlock' }),
+      [
+        'div',
+        { class: 'fi-fo-rich-editor-custom-block-header' },
+        [
+          'span',
+          { class: 'fi-fo-rich-editor-custom-block-heading' },
+          String(node.attrs.label ?? node.attrs['data-id'] ?? ''),
+        ],
+      ],
+      [
+        'div',
+        { class: 'fi-fo-rich-editor-custom-block-preview' },
+        String(node.attrs.templateText ?? ''),
+      ],
+    ];
+  },
+});
+
+/* ------------------------------------------------------------------ */
+/* Tool registry (labels/icons/active state per RichEditor.php setUp)  */
+/* ------------------------------------------------------------------ */
+
+interface ToolDef {
+  label: string;
+  icon?: IconName;
+  glyph?: ReactNode;
+  toggle?: boolean;
+  /** editor.isActive(name, options) */
+  activeName?: string;
+  activeOptions?: Record<string, unknown>;
+}
+
+const headingGlyph = (level: number) => (
+  <span aria-hidden="true">
+    H<sub>{level}</sub>
+  </span>
+);
+
+const TOOL_DEFS: Record<RichEditorToolbarButton, ToolDef> = {
+  bold: { label: 'Bold', icon: 'o-bold', toggle: true },
+  italic: { label: 'Italic', icon: 'o-italic', toggle: true },
+  underline: { label: 'Underline', icon: 'o-underline', toggle: true },
+  strike: { label: 'Strikethrough', icon: 'o-strikethrough', toggle: true },
+  subscript: {
+    label: 'Subscript',
+    glyph: (
+      <span aria-hidden="true">
+        x<sub>2</sub>
+      </span>
+    ),
+    toggle: true,
+  },
+  superscript: {
+    label: 'Superscript',
+    glyph: (
+      <span aria-hidden="true">
+        x<sup>2</sup>
+      </span>
+    ),
+    toggle: true,
+  },
+  link: { label: 'Link', icon: 'o-link', toggle: true },
+  textColor: { label: 'Text color', icon: 'o-swatch', toggle: true },
+  h1: { label: 'Heading 1', glyph: headingGlyph(1), toggle: true, activeName: 'heading', activeOptions: { level: 1 } },
+  h2: { label: 'Heading 2', glyph: headingGlyph(2), toggle: true, activeName: 'heading', activeOptions: { level: 2 } },
+  h3: { label: 'Heading 3', glyph: headingGlyph(3), toggle: true, activeName: 'heading', activeOptions: { level: 3 } },
+  paragraph: { label: 'Paragraph', glyph: <span aria-hidden="true">¶</span>, toggle: true },
+  h4: { label: 'Heading 4', glyph: headingGlyph(4), toggle: true, activeName: 'heading', activeOptions: { level: 4 } },
+  h5: { label: 'Heading 5', glyph: headingGlyph(5), toggle: true, activeName: 'heading', activeOptions: { level: 5 } },
+  h6: { label: 'Heading 6', glyph: headingGlyph(6), toggle: true, activeName: 'heading', activeOptions: { level: 6 } },
+  blockquote: { label: 'Blockquote', icon: 'o-chat-bubble-bottom-center-text', toggle: true },
+  code: { label: 'Code', icon: 'o-code-bracket', toggle: true },
+  codeBlock: { label: 'Code block', icon: 'o-code-bracket-square', toggle: true },
+  bulletList: { label: 'Bullet list', icon: 'o-list-bullet', toggle: true },
+  orderedList: { label: 'Ordered list', icon: 'o-numbered-list', toggle: true },
+  table: { label: 'Table', icon: 'o-table-cells' },
+  tableAddColumnBefore: { label: 'Add column before', icon: 'o-table-cells' },
+  tableAddColumnAfter: { label: 'Add column after', icon: 'o-table-cells' },
+  tableDeleteColumn: { label: 'Delete column', icon: 'o-table-cells' },
+  tableAddRowBefore: { label: 'Add row before', icon: 'o-table-cells' },
+  tableAddRowAfter: { label: 'Add row after', icon: 'o-table-cells' },
+  tableDeleteRow: { label: 'Delete row', icon: 'o-table-cells' },
+  tableMergeCells: { label: 'Merge cells', icon: 'o-squares-plus' },
+  tableSplitCell: { label: 'Split cell', icon: 'o-squares-2x2' },
+  tableToggleHeaderRow: { label: 'Toggle header row', icon: 'o-rectangle-group' },
+  tableToggleHeaderCell: { label: 'Toggle header cell', icon: 'o-rectangle-stack' },
+  tableDelete: { label: 'Delete table', icon: 'o-trash' },
+  attachFiles: { label: 'Attach files', icon: 'o-paper-clip', activeName: 'image' },
+  customBlocks: { label: 'Custom blocks', icon: 'o-squares-plus' },
+  mergeTags: { label: 'Merge tags', icon: 'o-variable' },
+  horizontalRule: { label: 'Horizontal rule', icon: 'o-minus' },
+  highlight: { label: 'Highlight', icon: 'o-paint-brush', toggle: true },
+  small: {
+    label: 'Small',
+    glyph: (
+      <span aria-hidden="true" className="text-xs">
+        A
+      </span>
+    ),
+    toggle: true,
+  },
+  lead: {
+    label: 'Lead',
+    glyph: (
+      <span aria-hidden="true" className="text-base">
+        A
+      </span>
+    ),
+    toggle: true,
+  },
+  undo: { label: 'Undo', icon: 'o-arrow-uturn-left' },
+  redo: { label: 'Redo', icon: 'o-arrow-uturn-right' },
+  alignStart: { label: 'Align start', icon: 'o-bars-3-bottom-left', toggle: true },
+  alignCenter: { label: 'Align center', icon: 'o-bars-3', toggle: true },
+  alignEnd: { label: 'Align end', icon: 'o-bars-3-bottom-right', toggle: true },
+  alignJustify: { label: 'Align justify', icon: 'o-bars-4', toggle: true },
+  grid: { label: 'Grid', icon: 'o-squares-2x2' },
+  gridAddColumnBefore: { label: 'Add column before', icon: 'o-table-cells' },
+  gridAddColumnAfter: { label: 'Add column after', icon: 'o-table-cells' },
+  gridDeleteColumn: { label: 'Delete column', icon: 'o-table-cells' },
+  gridDelete: { label: 'Delete grid', icon: 'o-trash' },
+  details: { label: 'Details', icon: 'o-window' },
+  clearFormatting: { label: 'Clear formatting', icon: 'o-no-symbol' },
+};
+
+const DEFAULT_FLOATING_TOOLBARS: Record<string, RichEditorToolbarButton[]> = {
+  grid: ['gridAddColumnBefore', 'gridAddColumnAfter', 'gridDeleteColumn', 'gridDelete'],
+  table: [
+    'tableAddColumnBefore',
+    'tableAddColumnAfter',
+    'tableDeleteColumn',
+    'tableAddRowBefore',
+    'tableAddRowAfter',
+    'tableDeleteRow',
+    'tableMergeCells',
+    'tableSplitCell',
+    'tableToggleHeaderRow',
+    'tableToggleHeaderCell',
+    'tableDelete',
+  ],
+};
+
+type PanelName = 'customBlocks' | 'mergeTags';
+type ActionName = 'link' | 'textColor' | 'attachFiles' | 'grid';
+
+const GRID_PRESETS: Record<string, { label: string; columns: number[] }> = {
+  two: { label: 'Two columns', columns: [1, 1] },
+  three: { label: 'Three columns', columns: [1, 1, 1] },
+  four: { label: 'Four columns', columns: [1, 1, 1, 1] },
+  five: { label: 'Five columns', columns: [1, 1, 1, 1, 1] },
+  two_start_third: { label: 'Two columns, start third', columns: [1, 2] },
+  two_end_third: { label: 'Two columns, end third', columns: [2, 1] },
+  two_start_fourth: { label: 'Two columns, start fourth', columns: [1, 3] },
+  two_end_fourth: { label: 'Two columns, end fourth', columns: [3, 1] },
+};
 
 export function RichEditor({
   id: providedId,
   name,
   value,
   onChange,
-  toolbarButtons = DEFAULT_GROUPS,
+  toolbarButtons,
+  floatingToolbars,
   mergeTags,
   customBlocks,
+  activePanel: activePanelProp = null,
+  customBlocksGrid = false,
+  searchableCustomBlocks = false,
+  stickyToolbar = false,
+  stickyPanels = false,
+  stickyOffset,
+  textColors: textColorsProp,
+  customTextColors = false,
+  resizableImages = false,
+  onUploadAttachment,
+  fileAttachmentsAcceptedFileTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'],
+  fileAttachmentsMaxSize = 12288,
+  linkProtocols = ['http', 'https', 'ftp', 'ftps', 'mailto', 'tel', 'callto', 'sms', 'cid', 'xmpp'],
   loading = false,
   minHeight = '10rem',
   maxHeight,
@@ -234,10 +838,15 @@ export function RichEditor({
   const autoId = useId();
   const id = providedId ?? `fi-rich-${autoId}`;
   const schema = useSchema();
-  const editorRef = useRef<HTMLDivElement>(null);
-  const lastHtmlRef = useRef<string>('');
-  const [openPanel, setOpenPanel] = useState<'mergeTags' | 'blocks' | null>(null);
-  const [activeFormats, setActiveFormats] = useState<Set<string>>(new Set());
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const uploadRef = useRef(onUploadAttachment);
+  uploadRef.current = onUploadAttachment;
+  const placeholderRef = useRef(placeholder);
+  placeholderRef.current = placeholder;
+  const lastHtmlRef = useRef<string>(value ?? '');
 
   const isDisabled = resolveDisabled({
     disabled,
@@ -245,18 +854,60 @@ export function RichEditor({
     parentDisabled: schema.disabled,
     utilities: schema.utilities,
   });
-
   const isBlocked = isDisabled || readOnly || loading;
 
-  useEffect(() => {
-    const el = editorRef.current;
-    if (!el) return;
-    const nextHtml = value ?? '';
-    if (nextHtml !== lastHtmlRef.current) {
-      lastHtmlRef.current = nextHtml;
-      el.replaceChildren(sanitizeToFragment(nextHtml));
-    }
-  }, [value]);
+  const textColors = useMemo(() => resolveTextColors(textColorsProp), [textColorsProp]);
+  const mergeTagEntries = useMemo<[string, string][]>(() => {
+    if (!mergeTags) return [];
+    if (Array.isArray(mergeTags)) return mergeTags.map((tag) => [tag, tag]);
+    return Object.entries(mergeTags as Record<string, string>);
+  }, [mergeTags]);
+
+  const resolvedToolbar = useMemo<readonly (readonly RichEditorToolbarItem[])[]>(() => {
+    if (toolbarButtons) return toolbarButtons;
+    return [
+      ['bold', 'italic', 'underline', 'strike', 'subscript', 'superscript', 'link'],
+      ['h2', 'h3'],
+      ['alignStart', 'alignCenter', 'alignEnd'],
+      ['blockquote', 'codeBlock', 'bulletList', 'orderedList'],
+      [
+        'table',
+        'attachFiles',
+        ...(customBlocks?.length ? (['customBlocks'] as const) : []),
+        ...(mergeTagEntries.length ? (['mergeTags'] as const) : []),
+      ],
+      ['undo', 'redo'],
+    ];
+  }, [toolbarButtons, customBlocks, mergeTagEntries]);
+
+  const resolvedFloating = useMemo(() => {
+    if (floatingToolbars === false) return {};
+    return floatingToolbars ?? DEFAULT_FLOATING_TOOLBARS;
+  }, [floatingToolbars]);
+
+  const [openPanel, setOpenPanel] = useState<PanelName | null>(activePanelProp);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [openAction, setOpenAction] = useState<ActionName | null>(null);
+  const [customBlockSearch, setCustomBlockSearch] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [fileMessage, setFileMessage] = useState<string | null>(null);
+  const [, setEditorTick] = useState(0);
+  const [floating, setFloating] = useState<{
+    node: string;
+    top: number;
+    left: number;
+  } | null>(null);
+
+  // Action modal form state
+  const [linkUrl, setLinkUrl] = useState('');
+  const [linkNewTab, setLinkNewTab] = useState(false);
+  const [colorChoice, setColorChoice] = useState('');
+  const [customColor, setCustomColor] = useState('#000000');
+  const [attachAlt, setAttachAlt] = useState('');
+  const [attachFile, setAttachFile] = useState<File | null>(null);
+  const [gridPreset, setGridPreset] = useState('two');
+  const [gridBreakpoint, setGridBreakpoint] = useState('lg');
+  const [gridColumns, setGridColumns] = useState(2);
 
   const errors = resolveErrorList(error);
   const hasErrors = errors.length > 0;
@@ -268,108 +919,667 @@ export function RichEditor({
       : undefined;
   const describedBy = buildDescribedBy({ helperId, errorId, requiredId });
 
-  const emitHtml = () => {
-    const el = editorRef.current;
-    if (!el) return;
-    const next = el.innerHTML;
-    lastHtmlRef.current = next;
-    onChange(next);
-  };
+  const validateFile = useCallback(
+    (file: File): string | null => {
+      if (
+        fileAttachmentsAcceptedFileTypes.length &&
+        !fileAttachmentsAcceptedFileTypes.includes(file.type)
+      ) {
+        return `File type not accepted. Accepted types: ${fileAttachmentsAcceptedFileTypes.join(', ')}`;
+      }
+      if (fileAttachmentsMaxSize && file.size > fileAttachmentsMaxSize * 1024) {
+        return `File is too large. Maximum size: ${fileAttachmentsMaxSize} KB`;
+      }
+      return null;
+    },
+    [fileAttachmentsAcceptedFileTypes, fileAttachmentsMaxSize],
+  );
 
-  const refreshActiveFormats = () => {
-    if (typeof document === 'undefined' || !document.queryCommandState) return;
-    const next = new Set<string>();
-    const map: Record<string, string> = {
-      bold: 'bold',
-      italic: 'italic',
-      underline: 'underline',
-      strike: 'strikeThrough',
-      bulletList: 'insertUnorderedList',
-      orderedList: 'insertOrderedList',
-    };
-    for (const [key, cmd] of Object.entries(map)) {
+  const uploadFile = useCallback(
+    async (file: File): Promise<string | null> => {
+      const problem = validateFile(file);
+      if (problem) {
+        setFileMessage(problem);
+        return null;
+      }
+      setFileMessage(null);
+      setUploading(true);
       try {
-        if (document.queryCommandState(cmd)) {
-          next.add(key);
-        }
+        return uploadRef.current
+          ? await uploadRef.current(file)
+          : URL.createObjectURL(file);
       } catch {
-        // Ignore unsupported queryCommandState in non-interactive environments
+        setFileMessage('Upload failed');
+        return null;
+      } finally {
+        setUploading(false);
       }
-    }
-    setActiveFormats(next);
-  };
+    },
+    [validateFile],
+  );
 
-  const execCommand = (btn: RichEditorToolbarButton) => {
-    const el = editorRef.current;
-    if (!el || isBlocked) return;
-    el.focus();
-
-    switch (btn) {
-      case 'bold':
-        document.execCommand('bold');
-        break;
-      case 'italic':
-        document.execCommand('italic');
-        break;
-      case 'underline':
-        document.execCommand('underline');
-        break;
-      case 'strike':
-        document.execCommand('strikeThrough');
-        break;
-      case 'h2':
-        document.execCommand('formatBlock', false, '<h2>');
-        break;
-      case 'h3':
-        document.execCommand('formatBlock', false, '<h3>');
-        break;
-      case 'blockquote':
-        document.execCommand('formatBlock', false, '<blockquote>');
-        break;
-      case 'codeBlock':
-        document.execCommand('formatBlock', false, '<pre>');
-        break;
-      case 'bulletList':
-        document.execCommand('insertUnorderedList');
-        break;
-      case 'orderedList':
-        document.execCommand('insertOrderedList');
-        break;
-      case 'undo':
-        document.execCommand('undo');
-        break;
-      case 'redo':
-        document.execCommand('redo');
-        break;
-      case 'clearFormatting':
-        document.execCommand('removeFormat');
-        break;
-      case 'link': {
-        const selection = window.getSelection()?.toString() ?? 'link';
-        const anchor = `<a href="https://example.com" target="_blank" rel="noreferrer">${selection}</a>`;
-        const frag = sanitizeToFragment(anchor);
-        const sel = window.getSelection();
-        if (sel && sel.rangeCount > 0) {
-          const range = sel.getRangeAt(0);
-          range.deleteContents();
-          range.insertNode(frag);
-          range.collapse(false);
+  const editor = useEditor({
+    immediatelyRender: false,
+    editable: !isBlocked,
+    content: value ?? '',
+    extensions: [
+      Document,
+      Paragraph,
+      Text,
+      Blockquote,
+      Bold,
+      BulletList,
+      Code,
+      CodeBlock,
+      CustomBlockNode,
+      Details,
+      DetailsSummary,
+      DetailsContent,
+      Dropcursor.configure({ class: 'fi-not-prose' }),
+      Gapcursor,
+      GridNode,
+      GridColumnNode,
+      HardBreak,
+      Heading,
+      Highlight,
+      HorizontalRule,
+      Italic,
+      Image.configure({
+        inline: true,
+        allowBase64: true,
+        resize: {
+          enabled: resizableImages,
+          alwaysPreserveAspectRatio: true,
+        },
+      }),
+      LeadNode,
+      Link.configure({
+        autolink: true,
+        HTMLAttributes: { target: null, rel: null },
+        openOnClick: false,
+        protocols: [...linkProtocols],
+      }),
+      ListItem,
+      MergeTagNode,
+      OrderedList,
+      Placeholder.configure({
+        placeholder: () => placeholderRef.current ?? '',
+        showOnlyWhenEditable: false,
+      }),
+      createTextColorExtension(textColors),
+      SmallMark,
+      Strike,
+      Subscript,
+      Superscript,
+      TableKit.configure({ table: { resizable: true } }),
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+        alignments: ['start', 'center', 'end', 'justify', 'left', 'right'],
+        defaultAlignment: 'start',
+      }),
+      Underline,
+      UndoRedo,
+    ],
+    editorProps: {
+      attributes: {
+        id: `${id}-content`,
+        role: 'textbox',
+        'aria-multiline': 'true',
+        'aria-labelledby': `${id}-label`,
+        ...(describedBy ? { 'aria-describedby': describedBy } : {}),
+        ...(hasErrors ? { 'aria-invalid': 'true' } : {}),
+        ...(label ? { 'aria-label': String(label) } : {}),
+      },
+      handleDrop: (view, event) => {
+        const files = Array.from(event.dataTransfer?.files ?? []).filter((file) =>
+          file.type.startsWith('image/'),
+        );
+        const mergeTag = event.dataTransfer?.getData('mergeTag');
+        const customBlock = event.dataTransfer?.getData('customBlock');
+        if (!files.length && !mergeTag && !customBlock) return false;
+        event.preventDefault();
+        const coords = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        const pos = coords?.pos;
+        if (mergeTag) {
+          const entry = mergeTagEntries.find(([tagId]) => tagId === mergeTag);
+          insertMergeTag(mergeTag, entry?.[1] ?? mergeTag, pos);
+        } else if (customBlock) {
+          const block = customBlocks?.find((b) => b.id === customBlock);
+          if (block) insertCustomBlock(block, pos);
+        } else {
+          files.forEach((file) => {
+            void uploadFile(file).then((src) => {
+              if (src) insertImage(src, file.name, pos);
+            });
+          });
         }
-        break;
-      }
+        return true;
+      },
+      handlePaste: (_view, event) => {
+        const files = Array.from(event.clipboardData?.files ?? []).filter((file) =>
+          file.type.startsWith('image/'),
+        );
+        if (!files.length) return false;
+        event.preventDefault();
+        files.forEach((file) => {
+          void uploadFile(file).then((src) => {
+            if (src) insertImage(src, file.name);
+          });
+        });
+        return true;
+      },
+    },
+    onUpdate: ({ editor: current }) => {
+      const html = current.getHTML();
+      lastHtmlRef.current = html;
+      onChangeRef.current(html === '<p></p>' ? '' : html);
+      setEditorTick((tick) => tick + 1);
+    },
+    onSelectionUpdate: () => setEditorTick((tick) => tick + 1),
+    onFocus: () => setEditorTick((tick) => tick + 1),
+    onBlur: () => {
+      setFloating(null);
+      setEditorTick((tick) => tick + 1);
+    },
+  });
+
+  useEffect(() => {
+    editor?.setEditable(!isBlocked);
+  }, [editor, isBlocked]);
+
+  // External value sync (skip echoes of our own updates).
+  useEffect(() => {
+    if (!editor) return;
+    const next = value ?? '';
+    if (next !== lastHtmlRef.current && next !== editor.getHTML()) {
+      lastHtmlRef.current = next;
+      editor.commands.setContent(next, { emitUpdate: false });
     }
-    emitHtml();
-    refreshActiveFormats();
+  }, [editor, value]);
+
+  // Floating toolbar positioning for table/grid (Filament default floating toolbars).
+  useEffect(() => {
+    if (!editor || isBlocked) {
+      setFloating(null);
+      return;
+    }
+    const update = () => {
+      const wrapper = wrapperRef.current;
+      if (!wrapper || !editor.isFocused) {
+        setFloating(null);
+        return;
+      }
+      const node = Object.keys(resolvedFloating).find((name) => editor.isActive(name));
+      if (!node) {
+        setFloating(null);
+        return;
+      }
+      const { from } = editor.state.selection;
+      const coords = editor.view.coordsAtPos(from);
+      const rect = wrapper.getBoundingClientRect();
+      setFloating({
+        node,
+        top: coords.bottom - rect.top + 4,
+        left: Math.max(0, coords.left - rect.left),
+      });
+    };
+    editor.on('selectionUpdate', update);
+    editor.on('update', update);
+    editor.on('focus', update);
+    return () => {
+      editor.off('selectionUpdate', update);
+      editor.off('update', update);
+      editor.off('focus', update);
+    };
+  }, [editor, isBlocked, resolvedFloating]);
+
+  const insertImage = useCallback(
+    (src: string, alt: string, pos?: number) => {
+      if (!editor) return;
+      const chain = editor.chain().focus();
+      if (pos !== undefined) chain.setTextSelection(pos);
+      chain.setImage({ src, alt }).run();
+    },
+    [editor],
+  );
+
+  const insertMergeTag = useCallback(
+    (tagId: string, tagLabel: string, pos?: number) => {
+      if (!editor || isBlocked) return;
+      const chain = editor.chain().focus();
+      if (pos !== undefined) chain.setTextSelection(pos);
+      chain
+        .insertContent({ type: 'mergeTag', attrs: { 'data-id': tagId, label: tagLabel } })
+        .run();
+    },
+    [editor, isBlocked],
+  );
+
+  const insertCustomBlock = useCallback(
+    (block: RichEditorCustomBlockDef, pos?: number) => {
+      if (!editor || isBlocked) return;
+      const chain = editor.chain().focus();
+      if (pos !== undefined) chain.setTextSelection(pos);
+      chain
+        .insertContent({
+          type: 'customBlock',
+          attrs: { 'data-id': block.id, label: block.label, templateText: block.templateText },
+        })
+        .run();
+    },
+    [editor, isBlocked],
+  );
+
+  const isToolActive = (tool: RichEditorToolbarButton): boolean => {
+    if (!editor) return false;
+    if (tool === 'customBlocks') return openPanel === 'customBlocks';
+    if (tool === 'mergeTags') return openPanel === 'mergeTags';
+    if (tool.startsWith('align')) {
+      const alignment = tool.replace('align', '').toLowerCase();
+      return editor.isActive({ textAlign: alignment });
+    }
+    if (tool.startsWith('grid') && tool !== 'grid') {
+      return editor.isActive('grid');
+    }
+    const def = TOOL_DEFS[tool];
+    return editor.isActive(def.activeName ?? tool, def.activeOptions);
   };
 
-  const insertTextToken = (tokenText: string) => {
-    const el = editorRef.current;
-    if (!el || isBlocked) return;
-    el.focus();
-    document.execCommand('insertText', false, tokenText);
-    emitHtml();
-    setOpenPanel(null);
+  const openToolAction = (action: ActionName) => {
+    if (!editor) return;
+    if (action === 'link') {
+      setLinkUrl(editor.getAttributes('link').href ?? '');
+      setLinkNewTab(editor.getAttributes('link').target === '_blank');
+    } else if (action === 'textColor') {
+      const current = editor.getAttributes('textColor')['data-color'] ?? '';
+      setColorChoice(current in textColors ? current : '');
+      if (current && !(current in textColors)) setCustomColor(current);
+    } else if (action === 'attachFiles') {
+      setAttachAlt(editor.getAttributes('image').alt ?? '');
+      setAttachFile(null);
+    }
+    setOpenAction(action);
   };
+
+  const runTool = (tool: RichEditorToolbarButton) => {
+    if (!editor || isBlocked) return;
+    setOpenDropdown(null);
+    const chain = () => editor.chain().focus();
+    switch (tool) {
+      case 'bold': chain().toggleBold().run(); break;
+      case 'italic': chain().toggleItalic().run(); break;
+      case 'underline': chain().toggleUnderline().run(); break;
+      case 'strike': chain().toggleStrike().run(); break;
+      case 'subscript': chain().toggleSubscript().run(); break;
+      case 'superscript': chain().toggleSuperscript().run(); break;
+      case 'link': openToolAction('link'); break;
+      case 'textColor': openToolAction('textColor'); break;
+      case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
+        chain().toggleHeading({ level: Number(tool.slice(1)) as 1 | 2 | 3 | 4 | 5 | 6 }).run();
+        break;
+      case 'paragraph': chain().setParagraph().run(); break;
+      case 'blockquote': chain().toggleBlockquote().run(); break;
+      case 'code': chain().toggleCode().run(); break;
+      case 'codeBlock': chain().toggleCodeBlock().run(); break;
+      case 'bulletList': chain().toggleBulletList().run(); break;
+      case 'orderedList': chain().toggleOrderedList().run(); break;
+      case 'table': editor.commands.insertTable({ rows: 2, cols: 3, withHeaderRow: true }); break;
+      case 'tableAddColumnBefore': chain().addColumnBefore().run(); break;
+      case 'tableAddColumnAfter': chain().addColumnAfter().run(); break;
+      case 'tableDeleteColumn': chain().deleteColumn().run(); break;
+      case 'tableAddRowBefore': chain().addRowBefore().run(); break;
+      case 'tableAddRowAfter': chain().addRowAfter().run(); break;
+      case 'tableDeleteRow': chain().deleteRow().run(); break;
+      case 'tableMergeCells': chain().mergeCells().run(); break;
+      case 'tableSplitCell': chain().splitCell().run(); break;
+      case 'tableToggleHeaderRow': chain().toggleHeaderRow().run(); break;
+      case 'tableToggleHeaderCell': chain().toggleHeaderCell().run(); break;
+      case 'tableDelete': chain().deleteTable().run(); break;
+      case 'attachFiles': openToolAction('attachFiles'); break;
+      case 'customBlocks':
+        setOpenPanel((prev) => (prev === 'customBlocks' ? null : 'customBlocks'));
+        break;
+      case 'mergeTags':
+        setOpenPanel((prev) => (prev === 'mergeTags' ? null : 'mergeTags'));
+        break;
+      case 'horizontalRule': chain().setHorizontalRule().run(); break;
+      case 'highlight': chain().toggleHighlight().run(); break;
+      case 'small': chain().toggleSmall().run(); break;
+      case 'lead': chain().toggleLead().run(); break;
+      case 'undo': chain().undo().run(); break;
+      case 'redo': chain().redo().run(); break;
+      case 'alignStart': chain().setTextAlign('start').run(); break;
+      case 'alignCenter': chain().setTextAlign('center').run(); break;
+      case 'alignEnd': chain().setTextAlign('end').run(); break;
+      case 'alignJustify': chain().setTextAlign('justify').run(); break;
+      case 'grid': openToolAction('grid'); break;
+      case 'gridAddColumnBefore': chain().addGridColumnBefore().run(); break;
+      case 'gridAddColumnAfter': chain().addGridColumnAfter().run(); break;
+      case 'gridDeleteColumn': chain().deleteGridColumn().run(); break;
+      case 'gridDelete': chain().deleteGrid().run(); break;
+      case 'details': chain().setDetails().run(); break;
+      case 'clearFormatting': chain().clearNodes().unsetAllMarks().run(); break;
+    }
+    setEditorTick((tick) => tick + 1);
+  };
+
+  const renderToolButton = (
+    tool: RichEditorToolbarButton,
+    options: { textual?: boolean; inDropdown?: boolean } = {},
+  ) => {
+    const def = TOOL_DEFS[tool];
+    const active = isToolActive(tool);
+    const gridToolDisabled =
+      tool.startsWith('grid') && tool !== 'grid' && !editor?.isActive('grid');
+    return (
+      <button
+        key={tool}
+        type="button"
+        data-rich-editor-tool={tool}
+        title={def.label}
+        aria-label={def.label}
+        aria-pressed={def.toggle ? active : undefined}
+        disabled={isBlocked || gridToolDisabled}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => runTool(tool)}
+        className={[
+          options.inDropdown
+            ? 'fi-fo-rich-editor-dropdown-tool-option'
+            : 'fi-fo-rich-editor-tool',
+          active ? 'fi-active' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        {def.icon ? <Icon name={def.icon} /> : def.glyph}
+        {options.textual ? <span>{def.label}</span> : null}
+      </button>
+    );
+  };
+
+  const renderToolbarItem = (item: RichEditorToolbarItem, key: string) => {
+    if (typeof item === 'string') return renderToolButton(item);
+    const activeTool = item.buttons.find((tool) => isToolActive(tool));
+    const triggerTool = activeTool ?? item.buttons[0];
+    const triggerDef = TOOL_DEFS[triggerTool];
+    const isOpen = openDropdown === key;
+    return (
+      <div
+        key={key}
+        className={[
+          'fi-fo-rich-editor-dropdown-tool',
+          item.textualButtons ? 'fi-fo-rich-editor-dropdown-tool-textual' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <button
+          type="button"
+          title={item.label}
+          aria-label={item.label}
+          aria-haspopup="menu"
+          aria-expanded={isOpen}
+          disabled={isBlocked}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => setOpenDropdown(isOpen ? null : key)}
+          className={`fi-fo-rich-editor-dropdown-tool-trigger ${activeTool ? 'fi-active' : ''}`.trim()}
+        >
+          {item.icon ? (
+            <Icon name={item.icon} />
+          ) : triggerDef.icon ? (
+            <Icon name={triggerDef.icon} />
+          ) : (
+            triggerDef.glyph
+          )}
+          <Icon name="o-chevron-down" size="xs" className="fi-fo-rich-editor-dropdown-tool-chevron" />
+        </button>
+        {isOpen ? (
+          <div className="fi-fo-rich-editor-dropdown-tool-panel" role="menu" aria-label={item.label}>
+            <div className="fi-fo-rich-editor-dropdown-tool-menu">
+              {item.buttons.map((tool) =>
+                renderToolButton(tool, { textual: item.textualButtons, inDropdown: true }),
+              )}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    );
+  };
+
+  const submitAction = async () => {
+    if (!editor || !openAction) return;
+    if (openAction === 'link') {
+      const chain = editor.chain().focus().extendMarkRange('link');
+      if (!linkUrl.trim()) chain.unsetLink().run();
+      else chain.setLink({ href: linkUrl.trim(), target: linkNewTab ? '_blank' : null }).run();
+    } else if (openAction === 'textColor') {
+      const color = colorChoice || (customTextColors ? customColor : '');
+      const chain = editor.chain().focus().extendMarkRange('textColor');
+      if (!color) chain.unsetTextColor().run();
+      else chain.setTextColor({ color }).run();
+    } else if (openAction === 'attachFiles') {
+      const existingSrc = editor.getAttributes('image').src as string | undefined;
+      if (attachFile) {
+        const src = await uploadFile(attachFile);
+        if (!src) return;
+        if (existingSrc) {
+          editor.chain().focus().updateAttributes('image', { src, alt: attachAlt }).run();
+        } else {
+          insertImage(src, attachAlt);
+        }
+      } else if (existingSrc) {
+        editor.chain().focus().updateAttributes('image', { alt: attachAlt }).run();
+      } else {
+        return;
+      }
+    } else if (openAction === 'grid') {
+      const preset = GRID_PRESETS[gridPreset];
+      const columns =
+        gridPreset === 'custom'
+          ? Array.from({ length: Math.min(12, Math.max(2, gridColumns)) }, () => 1)
+          : preset.columns;
+      editor.chain().focus().insertGrid({ columns, fromBreakpoint: gridBreakpoint }).run();
+    }
+    setOpenAction(null);
+    setEditorTick((tick) => tick + 1);
+  };
+
+  const visibleCustomBlocks = (customBlocks ?? []).filter((block) => {
+    if (!searchableCustomBlocks || !customBlockSearch.trim()) return true;
+    const query = customBlockSearch.trim().toLowerCase();
+    return (
+      block.label.toLowerCase().includes(query) ||
+      (block.group ?? '').toLowerCase().includes(query)
+    );
+  });
+  const customBlockGroups = useMemo(() => {
+    const groups = new Map<string, RichEditorCustomBlockDef[]>();
+    visibleCustomBlocks.forEach((block) => {
+      const group = block.group ?? '';
+      groups.set(group, [...(groups.get(group) ?? []), block]);
+    });
+    return [...groups.entries()];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [customBlocks, customBlockSearch, searchableCustomBlocks]);
+
+  const actionModal = openAction ? (
+    <Modal
+      open
+      onClose={() => setOpenAction(null)}
+      width="lg"
+      heading={
+        {
+          link: 'Link',
+          textColor: 'Text color',
+          attachFiles: 'Attach files',
+          grid: 'Grid',
+        }[openAction]
+      }
+      footer={
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => void submitAction()}
+            className="fi-fo-rich-editor-action-btn fi-fo-rich-editor-action-btn-primary"
+          >
+            {openAction === 'grid' ? 'Insert' : 'Apply'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpenAction(null)}
+            className="fi-fo-rich-editor-action-btn"
+          >
+            Cancel
+          </button>
+        </div>
+      }
+    >
+      {openAction === 'link' ? (
+        <div className="grid gap-4">
+          <label className="grid gap-1.5 text-sm font-medium">
+            URL
+            <input
+              type="url"
+              inputMode="url"
+              value={linkUrl}
+              onChange={(event) => setLinkUrl(event.target.value)}
+              className="fi-fo-rich-editor-action-input"
+              placeholder="https://example.com"
+            />
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={linkNewTab}
+              onChange={(event) => setLinkNewTab(event.target.checked)}
+            />
+            Open in new tab
+          </label>
+        </div>
+      ) : null}
+      {openAction === 'textColor' ? (
+        <div className="grid gap-4">
+          <div className="grid gap-1.5">
+            <span className="text-sm font-medium">Color</span>
+            <div className="fi-fo-rich-editor-text-color-grid" role="listbox" aria-label="Color">
+              <button
+                type="button"
+                role="option"
+                aria-selected={colorChoice === ''}
+                onClick={() => setColorChoice('')}
+                className={`fi-fo-rich-editor-text-color-option ${colorChoice === '' ? 'fi-active' : ''}`.trim()}
+              >
+                <span className="fi-fo-rich-editor-text-color-preview fi-fo-rich-editor-text-color-preview-none" />
+                None
+              </button>
+              {Object.entries(textColors).map(([name, color]) => (
+                <button
+                  key={name}
+                  type="button"
+                  role="option"
+                  aria-selected={colorChoice === name}
+                  onClick={() => setColorChoice(name)}
+                  className={`fi-fo-rich-editor-text-color-option ${colorChoice === name ? 'fi-active' : ''}`.trim()}
+                >
+                  <span
+                    className="fi-fo-rich-editor-text-color-preview"
+                    style={
+                      {
+                        '--color': color.color,
+                        '--dark-color': color.darkColor ?? color.color,
+                      } as React.CSSProperties
+                    }
+                  />
+                  {color.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {customTextColors && !colorChoice ? (
+            <label className="grid gap-1.5 text-sm font-medium">
+              Custom color
+              <input
+                type="color"
+                value={customColor}
+                onChange={(event) => setCustomColor(event.target.value)}
+                className="fi-fo-rich-editor-action-input h-10 cursor-pointer p-1"
+              />
+            </label>
+          ) : null}
+        </div>
+      ) : null}
+      {openAction === 'attachFiles' ? (
+        <div className="grid gap-4">
+          <label className="grid gap-1.5 text-sm font-medium">
+            File
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={fileAttachmentsAcceptedFileTypes.join(',')}
+              onChange={(event) => setAttachFile(event.target.files?.[0] ?? null)}
+              className="fi-fo-rich-editor-action-input cursor-pointer"
+            />
+          </label>
+          <label className="grid gap-1.5 text-sm font-medium">
+            Alt text
+            <input
+              type="text"
+              maxLength={1000}
+              value={attachAlt}
+              onChange={(event) => setAttachAlt(event.target.value)}
+              className="fi-fo-rich-editor-action-input"
+            />
+          </label>
+        </div>
+      ) : null}
+      {openAction === 'grid' ? (
+        <div className="grid grid-cols-2 gap-4">
+          <label className="grid gap-1.5 text-sm font-medium">
+            Preset
+            <select
+              value={gridPreset}
+              onChange={(event) => setGridPreset(event.target.value)}
+              className="fi-fo-rich-editor-action-input cursor-pointer"
+            >
+              {Object.entries(GRID_PRESETS).map(([name, preset]) => (
+                <option key={name} value={name}>
+                  {preset.label}
+                </option>
+              ))}
+              <option value="custom">Custom columns</option>
+            </select>
+          </label>
+          <label className="grid gap-1.5 text-sm font-medium">
+            From breakpoint
+            <select
+              value={gridBreakpoint}
+              onChange={(event) => setGridBreakpoint(event.target.value)}
+              className="fi-fo-rich-editor-action-input cursor-pointer"
+            >
+              {['default', 'sm', 'md', 'lg', 'xl', '2xl'].map((bp) => (
+                <option key={bp} value={bp}>
+                  {bp}
+                </option>
+              ))}
+            </select>
+          </label>
+          {gridPreset === 'custom' ? (
+            <label className="grid gap-1.5 text-sm font-medium">
+              Columns
+              <input
+                type="number"
+                min={2}
+                max={12}
+                value={gridColumns}
+                onChange={(event) => setGridColumns(Number(event.target.value))}
+                className="fi-fo-rich-editor-action-input"
+              />
+            </label>
+          ) : null}
+        </div>
+      ) : null}
+    </Modal>
+  ) : null;
 
   return (
     <FieldWrapper
@@ -416,131 +1626,205 @@ export function RichEditor({
       className={className}
     >
       <div
+        ref={wrapperRef}
+        id={id}
+        role="group"
+        aria-labelledby={`${id}-label`}
         className={[
           'fi-fo-rich-editor',
           isDisabled ? 'fi-disabled' : '',
-          loading ? 'fi-loading' : '',
+          loading || uploading ? 'fi-loading' : '',
           hasErrors ? 'fi-invalid' : '',
         ]
           .filter(Boolean)
           .join(' ')}
+        style={
+          {
+            '--min-height': minHeight ?? undefined,
+            '--max-height': maxHeight ?? undefined,
+            '--rich-editor-sticky-offset': stickyOffset,
+          } as React.CSSProperties
+        }
       >
-        <div
-          role="toolbar"
-          aria-label="Rich text formatting"
-          className={[
-            'fi-fo-rich-editor-toolbar',
-            isDisabled ? 'fi-disabled' : '',
-            loading ? 'fi-loading' : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
-          {toolbarButtons.map((group, gIdx) => (
-            <div key={gIdx} className="fi-fo-rich-editor-toolbar-group">
-              {group.map((btn) => {
-                const meta = BUTTON_META[btn];
-                const isActive = activeFormats.has(btn);
-                return (
-                  <button
-                    key={btn}
-                    type="button"
-                    title={meta.label}
-                    aria-label={meta.label}
-                    aria-pressed={isActive}
-                    disabled={isBlocked}
-                    onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => execCommand(btn)}
-                    className={`fi-fo-rich-editor-toolbar-btn ${isActive ? 'fi-active' : ''}`.trim()}
-                  >
-                    {meta.icon ? <Icon name={meta.icon} size="sm" /> : meta.shortText}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+        {!isDisabled && resolvedToolbar.length ? (
+          <div
+            role="toolbar"
+            aria-label="Rich text formatting"
+            data-rich-editor-toolbar="main"
+            className={[
+              'fi-fo-rich-editor-toolbar',
+              stickyToolbar ? 'fi-fo-rich-editor-sticky-toolbar' : '',
+              loading ? 'fi-loading' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {resolvedToolbar.map((group, groupIndex) => (
+              <div key={groupIndex} className="fi-fo-rich-editor-toolbar-group">
+                {group.map((item, itemIndex) =>
+                  renderToolbarItem(item, `${groupIndex}-${itemIndex}`),
+                )}
+              </div>
+            ))}
+          </div>
+        ) : null}
 
-          {(mergeTags?.length || customBlocks?.length) && (
-            <div className="relative ms-auto flex items-center gap-x-1">
-              {mergeTags && mergeTags.length > 0 && (
-                <button
-                  type="button"
-                  disabled={isBlocked}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() =>
-                    setOpenPanel((prev) => (prev === 'mergeTags' ? null : 'mergeTags'))
-                  }
-                  className={`fi-fo-rich-editor-toolbar-btn px-2 text-xs ${openPanel === 'mergeTags' ? 'fi-active' : ''}`.trim()}
-                >
-                  Merge tags
-                </button>
-              )}
+        {uploading ? (
+          <div className="fi-fo-rich-editor-uploading-file-message" role="status">
+            <Icon name="o-arrow-path" className="animate-spin" />
+            <span>Uploading file…</span>
+          </div>
+        ) : fileMessage ? (
+          <div className="fi-fo-rich-editor-file-validation-message" role="alert">
+            <span>{fileMessage}</span>
+          </div>
+        ) : null}
 
-              {customBlocks && customBlocks.length > 0 && (
-                <button
-                  type="button"
-                  disabled={isBlocked}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => setOpenPanel((prev) => (prev === 'blocks' ? null : 'blocks'))}
-                  className={`fi-fo-rich-editor-toolbar-btn px-2 text-xs ${openPanel === 'blocks' ? 'fi-active' : ''}`.trim()}
-                >
-                  Blocks
-                </button>
-              )}
+        <div className="fi-fo-rich-editor-main">
+          <div
+            className="fi-fo-rich-editor-content fi-prose"
+            style={{ minHeight: minHeight ?? undefined, maxHeight: maxHeight ?? undefined }}
+          >
+            <EditorContent editor={editor} />
+          </div>
 
-              {openPanel === 'mergeTags' && mergeTags && (
-                <div className="fi-fo-rich-editor-panel" role="menu">
-                  {mergeTags.map((tag) => (
-                    <button
-                      key={tag}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => insertTextToken(`{{ ${tag} }}`)}
-                      className="fi-fo-rich-editor-panel-item font-mono text-xs"
-                    >
-                      {`{{ ${tag} }}`}
-                    </button>
-                  ))}
+          {!isDisabled && openPanel ? (
+            <div
+              className={[
+                'fi-fo-rich-editor-panels',
+                stickyPanels ? 'fi-fo-rich-editor-sticky-panels' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
+              {openPanel === 'customBlocks' ? (
+                <div className="fi-fo-rich-editor-panel">
+                  <div className="fi-fo-rich-editor-panel-header">
+                    <p className="fi-fo-rich-editor-panel-heading">Custom blocks</p>
+                    <div className="fi-fo-rich-editor-panel-close-btn-ctn">
+                      <button
+                        type="button"
+                        aria-label="Close panel"
+                        onClick={() => setOpenPanel(null)}
+                        className="fi-fo-rich-editor-panel-close-btn"
+                      >
+                        <Icon name="o-x-mark" />
+                      </button>
+                    </div>
+                  </div>
+                  {searchableCustomBlocks ? (
+                    <div className="fi-fo-rich-editor-custom-blocks-search">
+                      <Icon name="o-magnifying-glass" size="sm" />
+                      <input
+                        type="search"
+                        value={customBlockSearch}
+                        onChange={(event) => setCustomBlockSearch(event.target.value)}
+                        aria-label="Search custom blocks"
+                        placeholder="Search"
+                        className="fi-fo-rich-editor-custom-blocks-search-input"
+                      />
+                    </div>
+                  ) : null}
+                  <div className="fi-fo-rich-editor-custom-blocks-ctn">
+                    {customBlockGroups.map(([groupLabel, blocks]) => (
+                      <div key={groupLabel || 'ungrouped'}>
+                        {groupLabel ? (
+                          <h4 className="fi-fo-rich-editor-custom-blocks-group-header">
+                            {groupLabel}
+                          </h4>
+                        ) : null}
+                        <div
+                          className={[
+                            'fi-fo-rich-editor-custom-blocks-list',
+                            customBlocksGrid ? 'fi-fo-rich-editor-custom-blocks-grid' : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
+                        >
+                          {blocks.map((block) => (
+                            <button
+                              key={block.id}
+                              type="button"
+                              draggable
+                              data-block-id={block.id}
+                              onClick={() => insertCustomBlock(block)}
+                              onDragStart={(event) =>
+                                event.dataTransfer.setData('customBlock', block.id)
+                              }
+                              className="fi-fo-rich-editor-custom-block-btn"
+                            >
+                              {block.icon ? (
+                                <span className="fi-fo-rich-editor-custom-block-icon">
+                                  <Icon name={block.icon} />
+                                </span>
+                              ) : null}
+                              <span>{block.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    {searchableCustomBlocks && visibleCustomBlocks.length === 0 ? (
+                      <p className="fi-fo-rich-editor-custom-blocks-no-results" role="status">
+                        No custom blocks found.
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
-              )}
+              ) : null}
 
-              {openPanel === 'blocks' && customBlocks && (
-                <div className="fi-fo-rich-editor-panel" role="menu">
-                  {customBlocks.map((block) => (
-                    <button
-                      key={block.id}
-                      type="button"
-                      role="menuitem"
-                      onClick={() => insertTextToken(`[${block.label}: ${block.templateText}]`)}
-                      className="fi-fo-rich-editor-panel-item"
-                    >
-                      {block.label}
-                    </button>
-                  ))}
+              {openPanel === 'mergeTags' ? (
+                <div className="fi-fo-rich-editor-panel">
+                  <div className="fi-fo-rich-editor-panel-header">
+                    <p className="fi-fo-rich-editor-panel-heading">Merge tags</p>
+                    <div className="fi-fo-rich-editor-panel-close-btn-ctn">
+                      <button
+                        type="button"
+                        aria-label="Close panel"
+                        onClick={() => setOpenPanel(null)}
+                        className="fi-fo-rich-editor-panel-close-btn"
+                      >
+                        <Icon name="o-x-mark" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="fi-fo-rich-editor-merge-tags-list">
+                    {mergeTagEntries.map(([tagId, tagLabel]) => (
+                      <button
+                        key={tagId}
+                        type="button"
+                        draggable
+                        onClick={() => insertMergeTag(tagId, tagLabel)}
+                        onDragStart={(event) =>
+                          event.dataTransfer.setData('mergeTag', tagId)
+                        }
+                        className="fi-fo-rich-editor-merge-tag-btn"
+                      >
+                        <span data-type="mergeTag" data-id={tagId}>
+                          {tagLabel}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
+              ) : null}
             </div>
-          )}
+          ) : null}
         </div>
-
-        <div
-          ref={editorRef}
-          id={id}
-          role="textbox"
-          aria-multiline="true"
-          aria-labelledby={`${id}-label`}
-          aria-invalid={hasErrors ? true : undefined}
-          aria-describedby={describedBy}
-          aria-disabled={isDisabled || undefined}
-          contentEditable={!isBlocked}
-          suppressContentEditableWarning
-          data-placeholder={placeholder}
-          onInput={emitHtml}
-          onKeyUp={refreshActiveFormats}
-          onMouseUp={refreshActiveFormats}
-          className={`fi-fo-rich-editor-content ${isDisabled ? 'fi-disabled' : ''}`.trim()}
-          style={{ minHeight, maxHeight }}
-        />
+        {floating && !isBlocked ? (
+          <div
+            role="toolbar"
+            aria-label="Rich text formatting"
+            data-rich-editor-toolbar={floating.node}
+            className="fi-fo-rich-editor-floating-toolbar fi-not-prose"
+            style={{ top: floating.top, left: floating.left }}
+          >
+            {(resolvedFloating[floating.node] ?? []).map((item, index) =>
+              renderToolbarItem(item, `floating-${floating.node}-${index}`),
+            )}
+          </div>
+        ) : null}
+        {actionModal}
       </div>
     </FieldWrapper>
   );

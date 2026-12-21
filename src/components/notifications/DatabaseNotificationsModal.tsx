@@ -8,8 +8,10 @@
  *
  * VERIFIED — SOURCE CONFIRMED:
  * - Bell trigger: IconButton + unread Badge (absolute start-full -top-1 ms-1).
- * - Modal: slide-over with heading + unread badge, header actions (mark all read / clear),
- *   flush divided list (divide-y gray-200 / dark white/10), footer pagination.
+ * - Modal: slide-over md; with notifications custom header (heading + xs unread
+ *   badge + link header actions), sticky header, flush list content (p-0),
+ *   pagination footer slot (pt-6, simplePaginate 50), window autofocus;
+ *   empty = centered gray bell-slash icon + heading/description, no content.
  * - Loading state: flex justify-center p-6 gray-400/500 spinner container.
  * - Default polling interval: 30000ms ('30s'); null disables.
  *
@@ -22,10 +24,10 @@
  */
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Actions } from '../primitives/Actions';
 import { Badge } from '../primitives/Badge';
-import { Button } from '../primitives/Button';
-import { EmptyState } from '../primitives/EmptyState';
 import { IconButton } from '../primitives/IconButton';
+import { Link } from '../primitives/Link';
 import { LoadingIndicator } from '../primitives/LoadingIndicator';
 import { Modal } from '../primitives/Modal';
 import { Pagination } from '../primitives/Pagination';
@@ -143,7 +145,7 @@ export function DatabaseNotificationsModal({
   items,
   loading = false,
   paginated = true,
-  perPage = 5,
+  perPage = 50,
   onMarkAsRead,
   onMarkAsUnread,
   onMarkAllAsRead,
@@ -169,18 +171,28 @@ export function DatabaseNotificationsModal({
     ? items.slice((safePage - 1) * perPage, safePage * perPage)
     : items;
 
-  const headingNode = (
-    <span className="fi-no-db-heading-badge">
-      <span>{heading}</span>
-      {unreadCount > 0 && (
-        <span className="fi-no-db-heading-badge-ctn">
-          <Badge color="primary" size="sm">
-            {unreadCount}
-          </Badge>
-        </span>
-      )}
-    </span>
-  );
+  // Source structure (database-notifications.blade.php): with notifications
+  // a custom header (heading + xs unread badge + link header actions),
+  // sticky header, flush list content, pagination footer slot; empty is a
+  // centered icon/heading/description modal with no content or footer.
+  const hasNotifications = items.length > 0 || loading;
+
+  if (!hasNotifications) {
+    return (
+      <Modal
+        open={open}
+        onClose={onClose}
+        slideOver
+        width="md"
+        alignment="center"
+        autofocus="window"
+        icon="o-bell-slash"
+        iconColor="gray"
+        heading="No notifications"
+        description="Please check again later."
+      />
+    );
+  }
 
   return (
     <Modal
@@ -189,51 +201,56 @@ export function DatabaseNotificationsModal({
       slideOver
       width="md"
       stickyHeader
-      stickyFooter={paginated && pageCount > 1}
-      heading={headingNode}
-      description={
-        items.length > 0 && (onMarkAllAsRead || onClearAll) ? (
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {unreadCount > 0 && onMarkAllAsRead && (
-              <Button size="xs" color="gray" onClick={onMarkAllAsRead}>
-                Mark all as read
-              </Button>
+      autofocus="window"
+      ariaLabelledBy="database-notifications.heading"
+      contentClassName="fi-no-db-content"
+      header={
+        <div>
+          <h2 id="database-notifications.heading" className="fi-modal-heading">
+            {heading}
+            {unreadCount > 0 && (
+              <Badge color="primary" size="xs" className="ms-2 align-middle">
+                {unreadCount}
+              </Badge>
             )}
-            {onClearAll && (
-              <Button size="xs" color="danger" outlined onClick={onClearAll}>
-                Clear all
-              </Button>
-            )}
+          </h2>
+          {(onMarkAllAsRead || onClearAll) && (
+            <Actions className="fi-no-db-header-actions">
+              {unreadCount > 0 && onMarkAllAsRead && (
+                <Link color="primary" onClick={onMarkAllAsRead}>
+                  Mark all as read
+                </Link>
+              )}
+              {onClearAll && (
+                <Link color="danger" onClick={onClearAll}>
+                  Clear all
+                </Link>
+              )}
+            </Actions>
+          )}
+        </div>
+      }
+      footerSlot={
+        paginated && pageCount > 1 ? (
+          <div className="fi-no-db-footer">
+            <Pagination
+              page={safePage}
+              pageCount={pageCount}
+              total={items.length}
+              perPage={perPage}
+              simple
+              onPageChange={setPage}
+            />
           </div>
         ) : undefined
       }
-      footer={
-        paginated && pageCount > 1 ? (
-          <Pagination
-            page={safePage}
-            pageCount={pageCount}
-            total={items.length}
-            perPage={perPage}
-            simple
-            onPageChange={setPage}
-          />
-        ) : undefined
-      }
     >
-      {loading ? (
-        <div className="fi-no-db-loading">
+      {loading && items.length === 0 ? (
+        <div className="fi-no-db-loading" role="status" aria-busy="true">
           <LoadingIndicator />
         </div>
-      ) : items.length === 0 ? (
-        <EmptyState
-          contained={false}
-          icon="o-bell-slash"
-          iconColor="gray"
-          heading="No notifications"
-          description="Please check again later."
-        />
       ) : (
-        <div className="fi-no-db-list">
+        <div className="fi-no-db-list" role="list" aria-label={heading}>
           {visibleItems.map((record) => (
             <DatabaseNotificationItem
               key={record.id}

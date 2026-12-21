@@ -45,7 +45,8 @@ export type ColumnsConfig =
 export type ColumnSpan =
   | number
   | 'full'
-  | Partial<Record<SchemaBreakpoint, number | 'full' | null>>;
+  | 'hidden'
+  | Partial<Record<SchemaBreakpoint, number | 'full' | 'hidden' | null>>;
 
 export type ColumnStart =
   | number

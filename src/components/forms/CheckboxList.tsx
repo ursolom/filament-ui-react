@@ -25,7 +25,7 @@ import { Input } from '../primitives/Input';
 import { InputCheckbox } from '../primitives/InputCheckbox';
 import { InputWrapper } from '../primitives/InputWrapper';
 import { Link } from '../primitives/Link';
-import { resolveGridProps } from '../schemas/gridUtils';
+import { resolveDirectionColProps, resolveGridProps } from '../schemas/gridUtils';
 import { resolveDisabled, useSchema } from '../schemas/schema';
 import type { ColumnsConfig } from '../schemas/types';
 import { FieldWrapper } from './FieldWrapper';
@@ -192,20 +192,23 @@ export function CheckboxList({
     onChange(value.filter((k) => !removeSet.has(k)));
   };
 
-  const resolvedGrid = resolveGridProps(columns, 1);
-  const numericCols = typeof columns === 'number' ? columns : 1;
+  // Options use the schema grid contract: fi-grid + --cols-* vars,
+  // integer columns apply at lg only (1 column below).
+  const resolvedGrid =
+    gridDirection === 'column'
+      ? resolveDirectionColProps(columns, 1)
+      : resolveGridProps(columns, 1);
 
   const optionsClasses = [
     'fi-fo-checkbox-list-options',
-    gridDirection === 'column' ? 'fi-grid-direction-col' : resolvedGrid.className,
+    'fi-grid',
+    gridDirection === 'column' ? 'fi-grid-direction-col' : '',
+    resolvedGrid.className,
   ]
     .filter(Boolean)
     .join(' ');
 
-  const optionsStyle =
-    gridDirection === 'column'
-      ? { columnCount: numericCols }
-      : resolvedGrid.style;
+  const optionsStyle = resolvedGrid.style;
 
   return (
     <FieldWrapper

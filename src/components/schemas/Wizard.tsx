@@ -343,8 +343,7 @@ export function Wizard({
         {visibleSteps.map((step, index) => {
           const active = index === activeIndex;
           const panelColumns = step.columns;
-          const gridConfig =
-            panelColumns !== undefined ? resolveGridProps(panelColumns, 1) : null;
+          const gridConfig = resolveGridProps(panelColumns, 1);
           const stepGap = step.gap ?? parent.gap;
           const stepDense = step.dense ?? parent.dense;
 
@@ -365,37 +364,22 @@ export function Wizard({
                   dense: stepDense,
                 }}
               >
-                {gridConfig ? (
-                  <div className="fi-grid-ctn">
-                    <div
-                      className={[
-                        'fi-sc',
-                        'fi-grid',
-                        stepGap ? 'fi-sc-has-gap' : '',
-                        stepDense ? 'fi-sc-dense' : '',
-                        gridConfig.className,
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      style={gridConfig.style}
-                    >
-                      {step.content}
-                    </div>
-                  </div>
-                ) : (
+                <div className="fi-grid-ctn">
                   <div
                     className={[
                       'fi-sc',
-                      'flex flex-col',
+                      'fi-grid',
                       stepGap ? 'fi-sc-has-gap' : '',
                       stepDense ? 'fi-sc-dense' : '',
+                      gridConfig.className,
                     ]
                       .filter(Boolean)
                       .join(' ')}
+                    style={gridConfig.style}
                   >
                     {step.content}
                   </div>
-                )}
+                </div>
               </SchemaContext.Provider>
             </div>
           );

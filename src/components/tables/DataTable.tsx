@@ -32,8 +32,8 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { ActionRenderer, BulkAction } from '../actions';
-import type { ActionDef } from '../actions/types';
+import { ActionGroup, ActionRenderer, BulkAction, BulkActionGroup } from '../actions';
+import { isActionGroup, type ActionDef, type ActionGroupDef } from '../actions/types';
 import { Button } from '../primitives/Button';
 import { Dropdown } from '../primitives/Dropdown';
 import { EmptyState } from '../primitives/EmptyState';
@@ -866,14 +866,25 @@ export function DataTable<Row = Record<string, unknown>>(
   const totalColumnCount =
     leadingCellCount + cellColumns.length + (hasRecordActions ? 1 : 0);
 
-  const renderActions = (defs: ActionDef<Row>[], record?: Row) =>
-    defs.map((def, index) => (
-      <ActionRenderer
-        key={`${def.name}-${index}`}
-        def={def}
-        record={record}
-      />
-    ));
+  const renderActions = (
+    defs: (ActionDef<Row> | ActionGroupDef<Row>)[],
+    record?: Row
+  ) =>
+    defs.map((def, index) =>
+      isActionGroup(def) ? (
+        <ActionGroup
+          key={`${def.label ?? 'group'}-${index}`}
+          def={def}
+          record={record}
+        />
+      ) : (
+        <ActionRenderer
+          key={`${def.name}-${index}`}
+          def={def}
+          record={record}
+        />
+      )
+    );
 
   const renderCell = (column: ColumnDef<Row>, record: Row): ReactNode =>
     renderColumnCell(column, {
@@ -1891,15 +1902,24 @@ export function DataTable<Row = Record<string, unknown>>(
         </button>
         {bulkActions && bulkActions.length > 0 && (
           <div className="fi-ta-selection-actions">
-            {bulkActions.map((def, index) => (
-              <BulkAction
-                key={`${def.name}-${index}`}
-                def={def}
-                records={selectedRecords}
-                selectedIds={selectedIds}
-                onDeselect={() => setSelectedIds([])}
-              />
-            ))}
+            {bulkActions.map((def, index) =>
+              isActionGroup(def) ? (
+                <BulkActionGroup
+                  key={`${def.label ?? 'group'}-${index}`}
+                  def={def}
+                  records={selectedRecords}
+                  selectedIds={selectedIds}
+                />
+              ) : (
+                <BulkAction
+                  key={`${def.name}-${index}`}
+                  def={def}
+                  records={selectedRecords}
+                  selectedIds={selectedIds}
+                  onDeselect={() => setSelectedIds([])}
+                />
+              )
+            )}
           </div>
         )}
       </div>

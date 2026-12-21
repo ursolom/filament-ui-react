@@ -52,7 +52,7 @@ export function Flex({
   from = 'default',
   alignment,
   verticalAlignment,
-  dense = false,
+  dense,
   hidden,
   visible,
   hiddenOn,
@@ -97,7 +97,7 @@ export function Flex({
       ...parent,
       statePath: nextStatePath,
       disabled: isDisabled,
-      dense,
+      dense: dense ?? parent.dense,
     }),
     [parent, nextStatePath, isDisabled, dense]
   );
@@ -112,7 +112,7 @@ export function Flex({
     `fi-from-${from}`,
     alignment ? `fi-align-${alignment}` : '',
     verticalAlignment ? `fi-vertical-align-${verticalAlignment}` : '',
-    dense ? 'fi-dense' : '',
+    (dense ?? parent.dense) ? 'fi-dense' : '',
     className,
   ]
     .filter(Boolean)

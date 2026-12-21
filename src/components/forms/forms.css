@@ -421,12 +421,26 @@
 
   /* ========================================================================
      DateTimePicker / DatePicker / TimePicker — FORM-010-001 / FORM-011-001 / FORM-012-001
+     Values mirror packages/forms/resources/css/components/date-time-picker.css.
      ======================================================================== */
   .fi-fo-date-time-picker {
     @apply relative;
 
+    & input::-webkit-datetime-edit {
+      display: block;
+      padding: 0;
+    }
+
+    & input:disabled,
+    & input[readonly] {
+      &::-webkit-calendar-picker-indicator,
+      &::-webkit-inner-spin-button {
+        @apply hidden;
+      }
+    }
+
     & .fi-fo-date-time-picker-trigger {
-      @apply w-full cursor-pointer text-start;
+      @apply w-full cursor-pointer;
 
       &:disabled {
         @apply cursor-default;
@@ -434,169 +448,234 @@
     }
 
     & .fi-fo-date-time-picker-display-text-input {
-      @apply w-full cursor-pointer bg-transparent px-3 py-1.5 text-sm leading-6 text-gray-950 outline-none placeholder:text-gray-400 dark:text-white dark:placeholder:text-gray-500;
-
-      &:disabled {
-        @apply cursor-default text-gray-500 dark:text-gray-400;
-      }
+      @apply w-full border-none bg-transparent px-3 py-1.5 text-sm leading-6 text-gray-950 outline-hidden transition duration-75 placeholder:text-gray-400 focus:ring-0 disabled:text-gray-500 dark:text-white dark:placeholder:text-gray-500 dark:disabled:text-gray-400;
     }
 
     & .fi-fo-date-time-picker-panel {
-      @apply absolute start-0 top-full z-20 mt-1 rounded-lg bg-white p-4 shadow-lg ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+      /* x-float / floating-ui offset: 8px below the trigger, bottom-start. */
+      @apply absolute start-0 top-full z-20 mt-2 rounded-lg bg-white p-4 shadow-lg ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+
+      & .fi-fo-date-time-picker-panel-header {
+        @apply mb-3 flex items-center justify-between gap-x-3;
+      }
     }
 
-    & .fi-fo-date-time-picker-panel-header {
-      @apply mb-3 flex items-center justify-between gap-x-2;
+    & .fi-fo-date-time-picker-month-select,
+    & .fi-fo-date-time-picker-year-input,
+    & .fi-fo-date-time-picker-calendar-day,
+    & .fi-fo-date-time-picker-time-inputs input {
+      @apply rounded-lg outline-none;
+
+      &:focus-visible {
+        @apply outline-2 outline-solid outline-primary-600 dark:outline-primary-500;
+      }
     }
 
     & .fi-fo-date-time-picker-month-select {
-      @apply grow cursor-pointer rounded-lg border-none bg-transparent py-1 pe-6 ps-2 text-sm font-medium text-gray-950 focus-visible:outline-2 focus-visible:outline-primary-600 dark:bg-gray-900 dark:text-white dark:focus-visible:outline-primary-500;
+      @apply grow cursor-pointer border-none bg-transparent p-0 text-sm font-medium text-gray-950 focus:ring-0 dark:bg-gray-900 dark:text-white;
     }
 
     & .fi-fo-date-time-picker-year-input {
-      @apply w-16 rounded-lg border-none bg-transparent px-2 py-1 text-end text-sm font-medium text-gray-950 focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-white dark:focus-visible:outline-primary-500;
+      @apply w-16 border-none bg-transparent p-0 text-right text-sm text-gray-950 focus:ring-0 dark:text-white;
+    }
+
+    & .fi-fo-date-time-picker-calendar-description {
+      @apply sr-only;
     }
 
     & .fi-fo-date-time-picker-calendar-header {
       @apply mb-2 grid grid-cols-7 gap-1;
-    }
 
-    & .fi-fo-date-time-picker-calendar-header-day {
-      @apply text-center text-xs font-medium text-gray-500 dark:text-gray-400;
+      & .fi-fo-date-time-picker-calendar-header-day {
+        @apply text-center text-xs font-medium text-gray-500 dark:text-gray-400;
+      }
     }
 
     & .fi-fo-date-time-picker-calendar {
-      @apply grid grid-cols-7 gap-1;
+      @apply grid gap-1 outline-none;
+
+      & .fi-fo-date-time-picker-calendar-week {
+        @apply grid grid-cols-[repeat(7,minmax(--spacing(7),1fr))] gap-1;
+      }
+
+      & .fi-fo-date-time-picker-calendar-day {
+        @apply text-center text-sm leading-loose select-none;
+
+        &.fi-disabled {
+          @apply opacity-50;
+        }
+
+        &:focus {
+          @apply opacity-100;
+        }
+
+        &:not(.fi-disabled):is(:hover, :focus-visible) {
+          @apply bg-gray-50 dark:bg-white/5;
+        }
+
+        &:not(.fi-disabled) {
+          @apply cursor-pointer;
+        }
+
+        &.fi-selected {
+          @apply bg-gray-50 text-primary-700 dark:bg-white/5 dark:text-primary-400;
+        }
+
+        &.fi-fo-date-time-picker-calendar-day-today:not(.fi-selected):not(
+            .fi-disabled
+          ) {
+          @apply text-primary-700 dark:text-primary-400;
+        }
+
+        &:not(.fi-fo-date-time-picker-calendar-day-today):not(.fi-selected) {
+          @apply text-gray-950 dark:text-white;
+        }
+
+        &.fi-disabled:focus {
+          @apply text-gray-500 dark:text-gray-400;
+        }
+      }
     }
 
-    & .fi-fo-date-time-picker-calendar-day {
-      @apply min-w-7 cursor-pointer rounded-lg text-center text-sm leading-loose text-gray-950 transition duration-75 hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-white dark:hover:bg-white/5 dark:focus-visible:bg-white/5 dark:focus-visible:outline-primary-500;
-
-      &.fi-fo-date-time-picker-calendar-day-outside {
-        @apply text-gray-400 dark:text-gray-500;
-      }
-
-      &.fi-fo-date-time-picker-calendar-day-today {
-        @apply font-semibold text-primary-700 dark:text-primary-400;
-      }
-
-      &.fi-selected {
-        @apply bg-gray-50 font-semibold text-primary-700 dark:bg-white/5 dark:text-primary-400;
-      }
-
-      &.fi-disabled,
-      &:disabled {
-        @apply cursor-default opacity-50 hover:bg-transparent dark:hover:bg-transparent;
-      }
+    & .fi-fo-date-time-picker-calendar + .fi-fo-date-time-picker-time-inputs {
+      @apply mt-3;
     }
 
     & .fi-fo-date-time-picker-time-inputs {
-      @apply mt-3 flex items-center justify-center gap-x-1 rtl:flex-row-reverse;
+      @apply flex items-center justify-center gap-x-1 rtl:flex-row-reverse;
 
-      &.fi-has-date {
-        @apply border-t border-gray-200 pt-3 dark:border-white/10;
+      & input {
+        @apply w-10 border-none bg-transparent p-0 text-center text-sm text-gray-950 focus:ring-0 dark:text-white;
       }
-    }
 
-    & .fi-fo-date-time-picker-time-input {
-      @apply w-10 rounded-lg border-none bg-transparent p-1 text-center text-sm text-gray-950 focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-white dark:focus-visible:outline-primary-500;
-    }
-
-    & .fi-fo-date-time-picker-time-input-separator {
-      @apply text-sm font-medium text-gray-500 dark:text-gray-400;
+      & .fi-fo-date-time-picker-time-input-separator {
+        @apply text-sm font-medium text-gray-500 dark:text-gray-400;
+      }
     }
   }
 
   /* ========================================================================
      ColorPicker — FORM-022-001
+     Trigger/panel values mirror color-picker.css; the panel surface is
+     vanilla-colorful's default 200x200 picker (saturation/value area over
+     24px hue slider, + 24px alpha slider for rgba, 28px pointers).
      ======================================================================== */
   .fi-fo-color-picker {
     @apply relative;
 
+    & .fi-fo-color-picker-content {
+      @apply flex items-center;
+    }
+
+    & .fi-fo-color-picker-input {
+      @apply min-w-0 flex-1;
+    }
+
     & .fi-fo-color-picker-preview {
-      @apply my-auto me-3 size-5 shrink-0 cursor-pointer rounded-full transition duration-75;
+      @apply my-auto me-3 size-5 shrink-0 cursor-pointer rounded-full select-none;
 
       &.fi-empty {
         @apply ring-1 ring-inset ring-gray-200 dark:ring-white/10;
       }
-
-      &:disabled {
-        @apply cursor-default opacity-70;
-      }
     }
 
     & .fi-fo-color-picker-panel {
-      @apply absolute start-0 top-full z-20 mt-1 grid gap-3 rounded-lg bg-white p-3 shadow-lg ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+      /* x-float offset: 8px below the input, bottom-start. No bg/padding:
+         the picker itself is the surface. */
+      @apply absolute start-0 top-full z-20 mt-2 rounded-lg shadow-lg;
     }
 
-    & .fi-fo-color-picker-swatch-btn {
-      @apply size-6 cursor-pointer rounded-md ring-1 ring-inset ring-gray-950/10 transition duration-75 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-600 dark:ring-white/20 dark:focus-visible:outline-primary-500;
+    & .fi-fo-color-picker-picker {
+      @apply flex h-[200px] w-[200px] flex-col;
+    }
+
+    & .fi-fo-color-picker-saturation {
+      @apply relative min-h-0 flex-grow cursor-pointer touch-none rounded-t-lg outline-none;
+    }
+
+    & .fi-fo-color-picker-hue,
+    & .fi-fo-color-picker-alpha {
+      @apply relative h-6 shrink-0 cursor-pointer touch-none outline-none;
+
+      &.fi-last {
+        @apply rounded-b-lg;
+      }
+    }
+
+    & .fi-fo-color-picker-pointer {
+      @apply pointer-events-none absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-md;
+    }
+
+    & .fi-fo-color-picker-saturation:focus-visible .fi-fo-color-picker-pointer,
+    & .fi-fo-color-picker-hue:focus-visible .fi-fo-color-picker-pointer,
+    & .fi-fo-color-picker-alpha:focus-visible .fi-fo-color-picker-pointer {
+      @apply scale-110;
     }
   }
 
   /* ========================================================================
-     Slider — FORM-023-001
+     Slider — FORM-023-001 (noUiSlider 15.8.1, Filament slider.css overrides)
+     Geometry/cursors come from upstream noUiSlider CSS: horizontal target
+     18px / handle 34x28px, vertical target 18px / handle 28x34px, handle
+     cursor-default, connect ew-resize (ns-resize vertical), tooltip
+     bottom:120% horizontal / right:120% vertical. Only Filament's
+     restyle lives here.
      ======================================================================== */
   .fi-fo-slider {
-    @apply relative flex items-center rounded-lg bg-white p-3 shadow-sm ring-1 ring-gray-950/10 dark:bg-white/5 dark:ring-white/20;
-
-    &.fi-disabled {
-      @apply bg-gray-50 ring-gray-950/10 dark:bg-transparent dark:ring-white/10;
-    }
+    @apply gap-4 rounded-lg border-0 bg-transparent shadow-sm ring-1 ring-gray-950/10 dark:ring-white/20;
 
     &.fi-invalid {
       @apply ring-danger-600 dark:ring-danger-500;
     }
 
-    &.fi-fo-slider-has-pips:not(.fi-fo-slider-vertical) {
-      @apply mb-8;
+    & .noUi-connect {
+      @apply bg-primary-500 dark:bg-primary-600;
     }
 
-    &.fi-fo-slider-has-tooltips:not(.fi-fo-slider-vertical) {
-      @apply mt-10;
+    & .noUi-connects {
+      @apply rounded-lg bg-gray-950/5 dark:bg-white/5;
+    }
+
+    & .noUi-handle {
+      @apply absolute rounded-lg border border-gray-950/10 bg-white shadow-none backface-hidden focus:outline-2 focus:outline-primary-600 dark:border-white/20 dark:bg-gray-700 dark:focus:outline-primary-500;
+
+      &::before,
+      &::after {
+        @apply border-0 bg-gray-400;
+      }
+    }
+
+    & .noUi-tooltip {
+      @apply rounded-md border-0 bg-white text-gray-950 shadow-sm ring-1 ring-gray-950/10 dark:bg-gray-800 dark:text-white dark:ring-white/20;
+    }
+
+    & .noUi-pips {
+      & .noUi-value {
+        @apply text-gray-950 dark:text-white;
+      }
     }
 
     &.fi-fo-slider-vertical {
-      @apply mt-4 h-40 w-fit flex-col justify-center;
+      @apply mt-4 h-40;
 
       &.fi-fo-slider-has-tooltips {
         @apply ms-10;
       }
     }
 
-    & .fi-fo-slider-track {
-      @apply relative h-2 w-full rounded-lg bg-gray-950/5 dark:bg-white/5;
-
-      &.fi-fo-slider-track-vertical {
-        @apply h-full w-2;
+    &:not(.fi-fo-slider-vertical) {
+      &.fi-fo-slider-has-pips {
+        @apply mb-8;
       }
-    }
 
-    & .fi-fo-slider-connect {
-      @apply absolute rounded-lg bg-primary-500 dark:bg-primary-600;
-    }
-
-    & .fi-fo-slider-handle {
-      @apply absolute flex size-4 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg border border-gray-950/10 bg-white shadow-sm transition-shadow duration-75 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-600 dark:border-white/20 dark:bg-gray-700 dark:focus-visible:outline-primary-500;
-
-      &.fi-disabled {
-        @apply cursor-default opacity-70;
+      &.fi-fo-slider-has-tooltips {
+        @apply mt-10;
       }
-    }
 
-    & .fi-fo-slider-tooltip {
-      @apply pointer-events-none absolute whitespace-nowrap rounded-md bg-white px-1.5 py-0.5 text-xs font-medium text-gray-950 shadow-sm ring-1 ring-gray-950/10 dark:bg-gray-800 dark:text-white dark:ring-white/20;
-    }
-
-    & .fi-fo-slider-pip-mark {
-      @apply absolute bg-gray-300 dark:bg-gray-600;
-    }
-
-    & .fi-fo-slider-pip-label {
-      @apply absolute cursor-pointer whitespace-nowrap text-xs text-gray-500 dark:text-gray-400;
-
-      &.fi-disabled {
-        @apply cursor-default;
+      & .noUi-pips {
+        & .noUi-value {
+          @apply mt-1;
+        }
       }
     }
   }
@@ -696,10 +775,17 @@
   }
 
   /* ========================================================================
-     FileUpload — FORM-013-001 (BaseFileUpload documented inside)
+     FileUpload — FORM-013-001 (FilePond 4.32.7, Filament file-upload.css
+     overrides). Drop area, file cards, image previews, progress, remove
+     button and grab/grabbing reorder cursors come from upstream FilePond
+     CSS; only Filament's restyle lives here.
      ======================================================================== */
   .fi-fo-file-upload {
     @apply flex flex-col gap-y-2;
+
+    &.fi-align-start {
+      @apply items-start;
+    }
 
     &.fi-align-center {
       @apply items-center;
@@ -711,74 +797,98 @@
 
     & .fi-fo-file-upload-input-ctn {
       @apply h-full w-full;
+    }
 
-      &.fi-fo-file-upload-avatar {
-        @apply w-32;
+    &.fi-fo-file-upload-avatar {
+      & .fi-fo-file-upload-input-ctn {
+        @apply h-full w-32;
       }
     }
 
-    & .fi-fo-file-upload-panel {
-      @apply rounded-lg bg-white p-3 shadow-sm ring-1 ring-gray-950/10 transition duration-75 dark:bg-white/5 dark:ring-white/20;
+    & .fi-fo-file-upload-error-message {
+      @apply text-sm text-danger-600 dark:text-danger-400;
+    }
 
-      &.fi-dragging {
-        @apply ring-2 ring-primary-600 dark:ring-primary-500;
-      }
-
-      &.fi-disabled {
-        @apply bg-gray-50 dark:bg-transparent dark:ring-white/10;
-      }
-
-      &.fi-invalid {
+    &.fi-invalid {
+      & .filepond--root {
         @apply ring-danger-600 dark:ring-danger-500;
       }
+    }
 
-      &.fi-fo-file-upload-circle {
-        @apply flex aspect-square items-center justify-center rounded-full p-2 text-center;
+    & .filepond--root {
+      @apply mb-0 overflow-hidden rounded-lg bg-white font-sans shadow-sm ring-1 ring-gray-950/10 dark:bg-white/5 dark:ring-white/20;
+    }
+
+    & .filepond--root[data-disabled='disabled'] {
+      @apply bg-gray-50 dark:bg-transparent dark:ring-white/10;
+    }
+
+    & .filepond--root[data-style-panel-layout='compact circle'] {
+      @apply rounded-full;
+    }
+
+    & .filepond--panel-root {
+      @apply bg-transparent;
+    }
+
+    & .filepond--file-info-sub {
+      @apply opacity-100;
+    }
+
+    & .filepond--drop-label {
+      @apply h-auto! p-3!;
+    }
+
+    & .filepond--root[data-disabled]:has(.filepond--item)
+      .filepond--drop-label:has(> label:empty) {
+      @apply hidden;
+    }
+
+    & .filepond--drop-label[style*='visibility: hidden'] {
+      @apply min-h-0!;
+    }
+
+    & .filepond--drop-label label {
+      @apply p-0!;
+    }
+
+    & .filepond--drop-label,
+    & .filepond--drop-label label {
+      @apply text-sm text-gray-600! opacity-100! dark:text-gray-400!;
+    }
+
+    & .filepond--label-action {
+      @apply font-medium text-primary-700 no-underline transition duration-75 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-400;
+    }
+
+    & .filepond--drip-blob {
+      @apply bg-gray-400 dark:bg-gray-500;
+    }
+
+    /* Grid ("card") mode item widths — file-upload.css */
+    & .filepond--root[data-style-panel-layout='grid'] .filepond--item {
+      @apply inline;
+      width: calc(50% - 0.5rem);
+    }
+
+    @variant lg {
+      & .filepond--root[data-style-panel-layout='grid'] .filepond--item {
+        width: calc(33.33% - 0.5rem);
       }
     }
 
-    & .fi-fo-file-upload-dropzone {
-      @apply flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-md px-3 py-2 text-center text-sm text-gray-600 dark:text-gray-400;
+    /* Open/download links prepended into file info (Heroicon clones) */
+    & .fi-fo-file-upload-open-link,
+    & .fi-fo-file-upload-download-link {
+      @apply pointer-events-auto me-1 inline-block size-4 align-bottom text-white hover:text-white/70;
 
-      &.fi-disabled {
-        @apply cursor-default opacity-70;
+      & svg {
+        @apply size-4;
       }
     }
 
-    & .fi-fo-file-upload-browse-link {
-      @apply cursor-pointer font-medium text-primary-700 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300;
-    }
-
-    & .fi-fo-file-upload-list {
-      @apply mt-2 flex flex-col gap-2;
-
-      &.fi-fo-file-upload-grid {
-        @apply grid grid-cols-2 gap-2 sm:grid-cols-3;
-      }
-    }
-
-    & .fi-fo-file-upload-item {
-      @apply flex items-center gap-3 rounded-lg bg-gray-50 p-3 ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
-
-      &.fi-fo-file-upload-item-grid {
-        @apply flex-col items-stretch gap-2 p-2;
-      }
-    }
-
-    & .fi-fo-file-upload-reorder-handle {
-      @apply shrink-0 cursor-move text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400;
-    }
-
-    & .fi-fo-file-upload-progress {
-      @apply mt-1 h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-white/10;
-    }
-
-    & .fi-fo-file-upload-progress-bar {
-      @apply h-full bg-gray-400 transition-all duration-150 dark:bg-gray-500;
-    }
-
-    & .fi-fo-file-upload-error {
-      @apply text-sm text-danger-600 dark:text-danger-400;
+    & .filepond--file-action-button.filepond--action-edit-item {
+      @apply bg-black/50;
     }
   }
 
@@ -1064,199 +1174,639 @@
 
   /* ========================================================================
      MarkdownEditor — FORM-015-001
+     EasyMDE/CodeMirror surface per markdown-editor.css: toolbar flex
+     flex-wrap gap-1 border-b gray-200 px-2.5 py-2, buttons grid size-8
+     rounded-lg icon size-5 gray-700, active bg-gray-50 + primary-600 icon,
+     separator w-1, CodeMirror px-4 font-mono, lines py-3, statusbar hidden,
+     disabled static prose block. No preview/fullscreen UI (source disables
+     togglePreview/toggleSideBySide shortcuts and ships no such buttons).
      ======================================================================== */
   .fi-fo-markdown-editor {
-    @apply overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-950/10 dark:bg-white/5 dark:ring-white/20;
+    @apply max-w-full overflow-hidden rounded-lg bg-white text-sm text-gray-950 shadow-sm ring-1 ring-gray-950/10 dark:bg-white/5 dark:text-white dark:ring-white/20;
 
     &:focus-within:not(.fi-disabled) {
       @apply ring-2 ring-primary-600 dark:ring-primary-500;
-    }
-
-    &.fi-disabled {
-      @apply bg-gray-50 ring-gray-950/10 dark:bg-transparent dark:ring-white/10;
     }
 
     &.fi-invalid {
       @apply ring-danger-600 dark:ring-danger-500;
     }
 
-    & .fi-fo-markdown-editor-toolbar {
-      @apply flex flex-wrap items-center gap-1 border-b border-gray-200 px-2.5 py-2 dark:border-white/10;
+    &.fi-disabled {
+      @apply block w-full rounded-lg bg-gray-50 px-3 py-3 text-sm text-gray-500 shadow-xs ring-1 ring-gray-950/10 dark:bg-transparent dark:text-gray-400 dark:ring-white/10;
+
+      &[style*='--min-height'] {
+        min-height: var(--min-height);
+      }
+
+      &[style*='--max-height'] {
+        @apply overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-600 dark:focus-visible:ring-primary-500;
+        scrollbar-gutter: stable;
+        max-height: var(--max-height);
+      }
     }
 
-    & .fi-fo-markdown-editor-toolbar-group {
-      @apply flex items-center gap-1;
+    &.fi-readonly .EasyMDEContainer .editor-toolbar {
+      @apply pointer-events-none opacity-50;
     }
 
-    & .fi-fo-markdown-editor-toolbar-btn {
-      @apply grid size-8 cursor-pointer place-items-center rounded-lg text-gray-700 transition duration-75 hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-gray-200 dark:hover:bg-white/5 dark:focus-visible:bg-white/5 dark:focus-visible:outline-primary-500;
+    & .fi-fo-markdown-editor-placeholder {
+      @apply text-gray-400 dark:text-gray-500;
+    }
 
-      &.fi-active {
+    & .EasyMDEContainer {
+      @apply flex flex-col;
+    }
+
+    & .EasyMDEContainer .editor-toolbar {
+      @apply flex flex-wrap gap-1 rounded-none border-0 border-b border-gray-200 px-2.5 py-2 dark:border-white/10;
+    }
+
+    & .EasyMDEContainer .editor-toolbar button {
+      @apply grid size-8 cursor-pointer place-content-center rounded-lg border-none bg-transparent p-0 text-gray-700 transition duration-75 hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-gray-300 dark:hover:bg-white/5 dark:focus-visible:bg-white/5 dark:focus-visible:outline-primary-500;
+
+      & .fi-icon {
+        @apply size-5;
+      }
+
+      &.active {
         @apply bg-gray-50 text-primary-600 dark:bg-white/5 dark:text-primary-400;
       }
-
-      &:disabled {
-        @apply pointer-events-none cursor-wait opacity-50;
-      }
     }
 
-    & .fi-fo-markdown-editor-textarea {
-      @apply block w-full resize-y border-0 bg-transparent px-3 py-1.5 font-mono text-sm leading-6 text-gray-950 outline-none placeholder:text-gray-400 disabled:cursor-default disabled:text-gray-500 dark:text-white dark:placeholder:text-gray-500 dark:disabled:text-gray-400;
+    & .EasyMDEContainer .editor-toolbar .separator {
+      @apply m-0 w-1 border-none;
     }
 
-    & .fi-fo-markdown-editor-preview {
-      @apply max-w-none overflow-y-auto px-4 py-3 text-sm leading-6 text-gray-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-600 dark:text-gray-100 dark:focus-visible:ring-primary-500;
-
-      & h1 {
-        @apply mb-2 text-3xl font-bold;
-      }
-
-      & h2 {
-        @apply mb-2 text-2xl font-bold;
-      }
-
-      & h3 {
-        @apply mb-1.5 text-xl font-semibold;
-      }
-
-      & h4 {
-        @apply mb-1.5 text-lg font-semibold;
-      }
-
-      & h5 {
-        @apply mb-1 text-base font-semibold;
-      }
-
-      & h6 {
-        @apply mb-1 text-sm font-semibold;
-      }
-
-      & blockquote {
-        @apply border-s-4 border-gray-300 ps-3 italic text-gray-600 dark:border-white/20 dark:text-gray-400;
-      }
-
-      & code {
-        @apply rounded bg-gray-100 px-1 py-0.5 font-mono text-xs dark:bg-white/10;
-      }
-
-      & pre {
-        @apply overflow-x-auto rounded-lg bg-gray-100 p-3 font-mono text-xs dark:bg-gray-950;
-      }
-
-      & a {
-        @apply text-primary-600 underline hover:text-primary-500 dark:text-primary-400;
-      }
-
-      & ul {
-        @apply list-disc ps-5;
-      }
-
-      & ol {
-        @apply list-decimal ps-5;
-      }
+    & .EasyMDEContainer .CodeMirror {
+      @apply h-auto border-none bg-transparent px-4 py-0 font-mono text-sm text-inherit;
     }
 
-    & .fi-fo-markdown-editor-preview-empty {
-      @apply rounded-lg bg-gray-50 px-3 py-3 text-sm text-gray-500 ring-1 ring-gray-950/5 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10;
+    & .EasyMDEContainer .CodeMirror-scroll {
+      @apply h-auto;
+    }
+
+    & .EasyMDEContainer .CodeMirror-lines {
+      @apply py-3;
+    }
+
+    & .EasyMDEContainer .CodeMirror-cursor {
+      border-color: currentColor;
+    }
+
+    & .EasyMDEContainer .CodeMirror-placeholder {
+      @apply text-gray-400 dark:text-gray-500;
+    }
+
+    & .EasyMDEContainer .editor-statusbar {
+      @apply hidden;
+    }
+
+    /* In-editor markdown scale + syntax colors (markdown-editor.css). */
+    & .cm-s-easymde .cm-header-1 {
+      @apply text-3xl;
+    }
+    & .cm-s-easymde .cm-header-2 {
+      @apply text-2xl;
+    }
+    & .cm-s-easymde .cm-header-3 {
+      @apply text-xl;
+    }
+    & .cm-s-easymde .cm-header-4 {
+      @apply text-lg;
+    }
+    & .cm-s-easymde .cm-header-5 {
+      @apply text-base;
+    }
+    & .cm-s-easymde .cm-header-6 {
+      @apply text-sm;
+    }
+    & .cm-s-easymde .cm-link {
+      @apply text-blue-600 dark:text-blue-400;
+    }
+    & .cm-s-easymde .cm-quote {
+      @apply text-gray-500 dark:text-gray-400;
+    }
+    & .cm-s-easymde .cm-comment {
+      @apply bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300;
+    }
+    & .cm-s-easymde .cm-keyword,
+    & .cm-s-easymde .cm-builtin {
+      @apply text-violet-700 dark:text-violet-400;
+    }
+    & .cm-s-easymde .cm-string,
+    & .cm-s-easymde .cm-string-2 {
+      @apply text-rose-700 dark:text-rose-400;
+    }
+    & .cm-s-easymde .cm-number,
+    & .cm-s-easymde .cm-tag {
+      @apply text-green-700 dark:text-green-400;
+    }
+    & .cm-s-easymde .cm-atom,
+    & .cm-s-easymde .cm-def,
+    & .cm-s-easymde .cm-variable-2 {
+      @apply text-blue-700 dark:text-blue-400;
+    }
+    & .cm-s-easymde .cm-variable {
+      @apply text-yellow-700 dark:text-yellow-400;
+    }
+    & .cm-s-easymde .cm-variable-3 {
+      @apply text-emerald-700 dark:text-emerald-400;
+    }
+    & .cm-s-easymde .cm-attribute {
+      @apply text-amber-700 dark:text-amber-400;
+    }
+    & .cm-s-easymde .cm-error {
+      @apply text-red-700 dark:text-red-400;
+    }
+    & .cm-s-easymde .cm-hr,
+    & .cm-s-easymde .cm-meta,
+    & .cm-s-easymde .cm-bracket {
+      @apply text-gray-500 dark:text-gray-400;
     }
   }
 
   /* ========================================================================
      RichEditor — FORM-014-001
+     TipTap surface per rich-editor.css (see RichEditor.tsx header for the
+     exact source values). Toolbar is NOT sticky unless .fi-fo-rich-editor-
+     sticky-toolbar (stickyToolbar()); content px-5 py-3 min-h-12; panels
+     are side panels at @2xl, stacked otherwise.
      ======================================================================== */
   .fi-fo-rich-editor {
+    --rich-editor-sticky-offset: 0px;
     @apply relative rounded-lg bg-white shadow-sm ring-1 ring-gray-950/10 dark:bg-white/5 dark:ring-white/20;
 
     &:focus-within:not(.fi-disabled):not(.fi-loading) {
       @apply ring-2 ring-primary-600 dark:ring-primary-500;
     }
 
-    &.fi-disabled {
-      @apply bg-gray-50 ring-gray-950/10 dark:bg-transparent dark:ring-white/10;
-    }
-
     &.fi-invalid {
       @apply ring-danger-600 dark:ring-danger-500;
     }
 
-    & .fi-fo-rich-editor-toolbar {
-      @apply sticky top-0 z-10 flex flex-wrap gap-x-3 gap-y-1 rounded-t-lg border-b border-gray-200 bg-white px-2.5 py-2 dark:border-white/10 dark:bg-gray-900;
+    &.fi-loading .fi-fo-rich-editor-toolbar {
+      @apply pointer-events-none cursor-wait opacity-50;
+    }
 
-      &.fi-disabled,
+    & .fi-fo-rich-editor-toolbar {
+      @apply relative flex flex-wrap gap-x-3 gap-y-1 border-b border-gray-200 px-2.5 py-2 dark:border-white/10;
+
+      &.fi-fo-rich-editor-sticky-toolbar {
+        @apply sticky z-5 rounded-t-lg bg-white dark:bg-gray-900;
+        top: var(--rich-editor-sticky-offset, 0px);
+      }
+
       &.fi-loading {
         @apply pointer-events-none cursor-wait opacity-50;
       }
     }
 
     & .fi-fo-rich-editor-toolbar-group {
-      @apply flex items-center gap-x-1;
+      @apply flex gap-x-1;
     }
 
-    & .fi-fo-rich-editor-toolbar-btn {
-      @apply inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg px-1 text-sm font-semibold text-gray-700 transition duration-75 hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-gray-200 dark:hover:bg-white/5 dark:focus-visible:bg-white/5 dark:focus-visible:outline-primary-500;
+    & .fi-fo-rich-editor-tool {
+      @apply flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg px-1 text-sm font-semibold text-gray-700 transition duration-75 hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-600 dark:text-gray-200 dark:hover:bg-white/5 dark:focus-visible:bg-white/5 dark:focus-visible:outline-primary-400;
+
+      & .fi-icon {
+        @apply size-5;
+      }
 
       &.fi-active {
         @apply bg-gray-50 text-primary-600 dark:bg-white/5 dark:text-primary-400;
       }
 
       &:disabled {
-        @apply pointer-events-none cursor-wait opacity-50;
+        @apply pointer-events-none cursor-default opacity-70;
       }
     }
 
     & .fi-fo-rich-editor-floating-toolbar {
-      @apply absolute z-20 flex items-center gap-x-1 rounded-lg border border-gray-300 bg-white p-1 shadow-md dark:border-white/15 dark:bg-gray-900;
+      @apply absolute z-5 flex max-w-full flex-wrap gap-x-1 gap-y-1 rounded-lg border border-gray-300 bg-white p-1 shadow dark:border-gray-600 dark:bg-gray-800;
     }
 
-    & .fi-fo-rich-editor-panel {
-      @apply absolute end-0 top-full z-30 mt-1 min-w-32 rounded-lg bg-white p-1.5 shadow-lg ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10;
+    & .fi-fo-rich-editor-dropdown-tool {
+      @apply relative inline-flex;
     }
 
-    & .fi-fo-rich-editor-panel-item {
-      @apply flex w-full cursor-pointer items-center gap-x-2 rounded-md px-2.5 py-1.5 text-start text-sm text-gray-700 transition duration-75 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-white/5;
+    & .fi-fo-rich-editor-dropdown-tool-trigger {
+      @apply flex h-8 cursor-pointer items-center justify-center gap-0.5 rounded-lg border-none bg-transparent px-1 text-sm font-semibold text-gray-700 transition duration-75 outline-none hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-600 dark:text-gray-200 dark:hover:bg-white/5 dark:focus-visible:bg-white/5 dark:focus-visible:outline-primary-400;
+
+      & .fi-icon {
+        @apply size-5;
+      }
+
+      & .fi-fo-rich-editor-dropdown-tool-chevron {
+        @apply size-3 text-gray-400 dark:text-gray-500;
+      }
+
+      &.fi-active {
+        @apply bg-gray-50 text-primary-600 dark:bg-white/5 dark:text-primary-400;
+      }
+
+      &:disabled {
+        @apply pointer-events-none cursor-default opacity-70;
+      }
+    }
+
+    & .fi-fo-rich-editor-dropdown-tool-panel {
+      @apply absolute start-0 top-full z-30 mt-1 w-max rounded-lg border border-gray-300 bg-white p-1 shadow-lg dark:border-gray-600 dark:bg-gray-800;
+    }
+
+    & .fi-fo-rich-editor-dropdown-tool-menu {
+      @apply flex gap-1;
+    }
+
+    & .fi-fo-rich-editor-dropdown-tool-option {
+      @apply flex h-8 w-auto min-w-8 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent p-0 text-sm font-semibold text-gray-700 transition duration-75 outline-none hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-600 dark:text-gray-200 dark:hover:bg-white/5 dark:focus-visible:bg-white/5 dark:focus-visible:outline-primary-400;
+
+      & .fi-icon {
+        @apply size-5;
+      }
+
+      &.fi-active {
+        @apply bg-gray-50 text-primary-600 dark:bg-white/5 dark:text-primary-400;
+      }
+
+      &:disabled {
+        @apply cursor-default opacity-70;
+      }
+    }
+
+    & .fi-fo-rich-editor-dropdown-tool-textual {
+      & .fi-fo-rich-editor-dropdown-tool-menu {
+        @apply min-w-32 flex-col;
+      }
+
+      & .fi-fo-rich-editor-dropdown-tool-option {
+        @apply min-w-0 justify-start gap-2 px-2 py-1 text-[0.8125rem] font-normal whitespace-nowrap;
+
+        &.fi-active {
+          @apply text-primary-700 dark:text-primary-400;
+        }
+      }
+    }
+
+    & .fi-fo-rich-editor-uploading-file-message {
+      @apply flex items-center gap-x-3 border-b border-gray-200 bg-gray-50 px-5 py-1.5 text-sm leading-6 font-medium text-gray-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-200;
+    }
+
+    & .fi-fo-rich-editor-file-validation-message {
+      @apply flex items-center gap-x-3 border-b border-danger-200 bg-danger-50 px-5 py-1.5 text-sm leading-6 font-medium text-danger-700 dark:border-white/10 dark:bg-white/5 dark:text-danger-200;
+    }
+
+    & .fi-fo-rich-editor-main {
+      @apply flex flex-col-reverse;
     }
 
     & .fi-fo-rich-editor-content {
-      @apply min-h-32 overflow-y-auto px-3 py-2 text-sm leading-6 text-gray-950 outline-none dark:text-gray-100;
+      @apply relative flex min-h-12 w-full flex-1 flex-col overflow-y-auto px-5 py-3;
+      scrollbar-gutter: stable;
+    }
 
-      &.fi-disabled {
-        @apply cursor-default text-gray-500 dark:text-gray-400;
-      }
+    & .fi-fo-rich-editor-panels {
+      @apply w-full overflow-clip border-b border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-gray-900/30;
+    }
 
-      & h2 {
-        @apply mb-2 text-xl font-bold;
-      }
+    & .fi-fo-rich-editor-panel {
+      @apply grid grid-cols-1 divide-y divide-gray-200 dark:divide-white/10;
+    }
 
-      & h3 {
-        @apply mb-1.5 text-lg font-semibold;
-      }
+    & .fi-fo-rich-editor-panel-header {
+      @apply flex items-start gap-3 px-4 py-3;
+    }
 
-      & blockquote {
-        @apply border-s-4 border-gray-300 ps-3 italic text-gray-600 dark:border-white/20 dark:text-gray-400;
-      }
+    & .fi-fo-rich-editor-panel-heading {
+      @apply flex-1 text-sm font-semibold text-gray-950 dark:text-white;
+    }
 
-      & pre {
-        @apply overflow-x-auto rounded-lg bg-gray-100 p-3 font-mono text-xs dark:bg-gray-950;
-      }
+    & .fi-fo-rich-editor-panel-close-btn {
+      @apply grid size-8 cursor-pointer place-items-center rounded-lg text-gray-500 transition duration-75 hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200 dark:focus-visible:outline-primary-500;
 
-      & a {
-        @apply text-primary-600 underline hover:text-primary-500 dark:text-primary-400;
-      }
-
-      & ul {
-        @apply list-disc ps-5;
-      }
-
-      & ol {
-        @apply list-decimal ps-5;
-      }
-
-      &[data-placeholder]:empty::before {
-        content: attr(data-placeholder);
-        @apply pointer-events-none text-gray-400 dark:text-gray-500;
+      & .fi-icon {
+        @apply size-5;
       }
     }
+
+    & .fi-fo-rich-editor-merge-tags-list {
+      @apply flex flex-wrap gap-2 px-4 py-3;
+    }
+
+    & .fi-fo-rich-editor-merge-tag-btn {
+      @apply cursor-move rounded-lg bg-white p-1 text-start text-sm text-gray-600 ring-1 ring-gray-600/10 dark:bg-gray-400/10 dark:text-gray-200 dark:ring-gray-400/20;
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-ctn {
+      @apply grid overflow-y-auto border-b border-gray-200 dark:border-white/10;
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-group-header {
+      @apply sticky -top-px z-1 border-b border-gray-200 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-950 dark:border-white/10 dark:bg-gray-800 dark:text-white;
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-list {
+      @apply flex flex-wrap gap-2 px-4 py-3;
+
+      &.fi-fo-rich-editor-custom-blocks-grid {
+        @apply grid grid-cols-2;
+      }
+    }
+
+    & .fi-fo-rich-editor-custom-block-btn {
+      @apply flex cursor-move items-center gap-1.5 rounded-lg bg-white px-2 py-1 text-start text-sm text-gray-600 ring-1 ring-gray-600/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 dark:bg-gray-400/10 dark:text-gray-200 dark:ring-gray-400/20 dark:focus-visible:ring-primary-500;
+
+      & .fi-fo-rich-editor-custom-block-icon {
+        @apply size-4 shrink-0;
+
+        & .fi-icon {
+          @apply size-full;
+        }
+      }
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-grid .fi-fo-rich-editor-custom-block-btn {
+      @apply min-h-20 flex-col justify-center gap-2 p-3 text-center text-xs;
+
+      & .fi-fo-rich-editor-custom-block-icon {
+        @apply size-6;
+      }
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-search {
+      @apply flex items-center gap-2 px-4;
+
+      & > .fi-icon {
+        @apply size-4 shrink-0 text-gray-400 dark:text-gray-500;
+      }
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-search-input {
+      @apply block min-w-0 flex-1 border-0 bg-transparent px-0 py-2.5 text-base text-gray-950 outline-none placeholder:text-gray-500 focus:ring-0 sm:text-sm dark:text-white dark:placeholder:text-gray-400;
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-no-results {
+      @apply px-4 py-3 text-sm text-gray-500 dark:text-gray-400;
+    }
+
+    @supports (container-type: inline-size) {
+      @apply @container;
+
+      & .fi-fo-rich-editor-main {
+        @apply @2xl:flex-row;
+      }
+
+      & .fi-fo-rich-editor-panels {
+        @apply @2xl:max-w-3xs @2xl:rounded-ee-lg @2xl:border-s @2xl:border-b-0;
+      }
+
+      & .fi-fo-rich-editor-panels.fi-fo-rich-editor-sticky-panels > .fi-fo-rich-editor-panel {
+        @apply @2xl:sticky @2xl:overflow-y-auto;
+        top: var(--rich-editor-sticky-offset, 0px);
+      }
+    }
+
+    /* TipTap content */
+    & .tiptap {
+      @apply h-full flex-1 outline-none;
+
+      & p.is-editor-empty:first-child::before {
+        @apply pointer-events-none float-start h-0 text-gray-400 dark:text-gray-500;
+        content: attr(data-placeholder);
+      }
+
+      & .ProseMirror-selectednode {
+        @apply ring-2 ring-primary-600 dark:ring-primary-500;
+      }
+
+      & table {
+        @apply m-0 w-full table-fixed border-collapse overflow-hidden;
+
+        & td,
+        & th {
+          @apply relative min-w-[1em] border border-gray-300 p-2 align-top dark:border-gray-600;
+
+          & > * {
+            @apply mb-0;
+          }
+        }
+
+        & th {
+          @apply bg-gray-100 text-start font-bold dark:bg-gray-800 dark:text-white;
+        }
+
+        & .selectedCell::after {
+          @apply pointer-events-none absolute inset-0 z-2 bg-gray-200/80 content-[''] dark:bg-gray-800/80;
+        }
+
+        & .column-resize-handle {
+          @apply pointer-events-none absolute end-0 top-0 bottom-0 m-0 w-1 bg-primary-600;
+        }
+      }
+
+      & .tableWrapper {
+        @apply overflow-x-auto;
+      }
+
+      &.resize-cursor {
+        @apply cursor-col-resize;
+      }
+
+      & [data-type='details'] {
+        @apply my-6 flex gap-1 rounded-md border border-gray-950/20 p-4 dark:border-white/20;
+
+        & summary {
+          @apply list-none font-medium;
+        }
+      }
+
+      & .grid-layout {
+        @apply my-4 grid gap-4;
+        grid-template-columns: var(--cols, repeat(2, minmax(0, 1fr)));
+
+        & > .grid-layout-col {
+          @apply rounded-md border border-gray-950/20 p-4 dark:border-white/20;
+        }
+      }
+
+      & img {
+        @apply inline-block max-w-full;
+      }
+    }
+
+    & span[data-type='mergeTag'] {
+      @apply my-0 inline-block whitespace-nowrap;
+
+      &::before {
+        @apply me-1 font-normal opacity-60;
+        content: '{{';
+      }
+
+      &::after {
+        @apply ms-1 font-normal opacity-60;
+        content: '}}';
+      }
+    }
+
+    & span[data-type='mention'] {
+      @apply my-0 inline-block rounded bg-primary-50 px-1 font-medium whitespace-nowrap text-primary-700 dark:bg-primary-400/10 dark:text-primary-400;
+    }
+
+    & span.color {
+      color: var(--color);
+    }
+
+    & div[data-type='customBlock'] {
+      @apply grid divide-y divide-gray-200 overflow-hidden rounded-lg shadow-sm ring-1 ring-gray-950/10 dark:divide-white/10 dark:ring-white/20;
+    }
+
+    & .fi-fo-rich-editor-custom-block-header {
+      @apply flex items-start gap-3 bg-gray-50 px-4 py-3 dark:bg-gray-900/30;
+    }
+
+    & .fi-fo-rich-editor-custom-block-heading {
+      @apply flex-1 text-sm font-semibold text-gray-950 dark:text-white;
+    }
+
+    & .fi-fo-rich-editor-custom-block-preview {
+      @apply px-4 py-3;
+    }
+  }
+
+  :where(.dark, .dark *) .fi-fo-rich-editor span.color {
+    color: var(--dark-color, var(--color));
+  }
+
+  /* Rich editor action modals (link / text color / attach / grid) */
+  .fi-fo-rich-editor-action-input {
+    @apply block w-full rounded-lg border-0 bg-white px-3 py-1.5 text-sm text-gray-950 shadow-xs ring-1 ring-gray-950/10 outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-primary-600 dark:bg-white/5 dark:text-white dark:ring-white/20 dark:placeholder:text-gray-500 dark:focus:ring-primary-500;
+  }
+
+  .fi-fo-rich-editor-action-btn {
+    @apply inline-flex h-9 cursor-pointer items-center justify-center rounded-lg px-3 text-sm font-semibold text-gray-700 ring-1 ring-gray-950/10 transition duration-75 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-gray-200 dark:ring-white/20 dark:hover:bg-white/5 dark:focus-visible:outline-primary-500;
+
+    &.fi-fo-rich-editor-action-btn-primary {
+      @apply bg-primary-600 text-white ring-primary-600 hover:bg-primary-500 dark:bg-primary-500 dark:ring-primary-500 dark:hover:bg-primary-400;
+    }
+  }
+
+  .fi-fo-rich-editor-text-color-grid {
+    @apply grid max-h-64 grid-cols-2 gap-1 overflow-y-auto sm:grid-cols-3;
+  }
+
+  .fi-fo-rich-editor-text-color-option {
+    @apply flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-start text-sm text-gray-700 transition duration-75 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-gray-200 dark:hover:bg-white/5 dark:focus-visible:outline-primary-500;
+
+    &.fi-active {
+      @apply bg-gray-50 text-primary-700 ring-1 ring-primary-600/30 dark:bg-white/5 dark:text-primary-400;
+    }
+  }
+
+  .fi-fo-rich-editor-text-color-preview {
+    @apply size-5 shrink-0 rounded-full ring-1 ring-gray-950/10 dark:ring-white/20;
+    background-color: var(--color);
+
+    &.fi-fo-rich-editor-text-color-preview-none {
+      @apply bg-transparent;
+    }
+  }
+
+  :where(.dark, .dark *) .fi-fo-rich-editor-text-color-preview {
+    background-color: var(--dark-color, var(--color));
+  }
+
+  /* fi-prose: rendered rich/markdown content (headings, lists, tables…) */
+  .fi-prose {
+    @apply text-sm leading-6 text-gray-950 dark:text-gray-100;
+
+    & > :first-child {
+      @apply mt-0;
+    }
+    & > :last-child {
+      @apply mb-0;
+    }
+    & p {
+      @apply my-3;
+    }
+    & h1 {
+      @apply mt-6 mb-3 text-3xl font-bold tracking-tight;
+    }
+    & h2 {
+      @apply mt-6 mb-3 text-2xl font-bold tracking-tight;
+    }
+    & h3 {
+      @apply mt-5 mb-2 text-xl font-semibold;
+    }
+    & h4 {
+      @apply mt-4 mb-2 text-lg font-semibold;
+    }
+    & h5 {
+      @apply mt-4 mb-1.5 text-base font-semibold;
+    }
+    & h6 {
+      @apply mt-4 mb-1.5 text-sm font-semibold;
+    }
+    & a {
+      @apply font-medium text-primary-600 underline hover:text-primary-500 dark:text-primary-400;
+    }
+    & strong {
+      @apply font-semibold;
+    }
+    & blockquote {
+      @apply my-4 border-s-4 border-gray-300 ps-4 italic text-gray-600 dark:border-white/20 dark:text-gray-400;
+    }
+    & ul {
+      @apply my-3 list-disc ps-6;
+    }
+    & ol {
+      @apply my-3 list-decimal ps-6;
+    }
+    & li {
+      @apply my-1;
+    }
+    & code {
+      @apply rounded bg-gray-100 px-1 py-0.5 font-mono text-[0.8125rem] dark:bg-white/10;
+    }
+    & pre {
+      @apply my-4 overflow-x-auto rounded-lg bg-gray-100 p-3 font-mono text-xs leading-5 dark:bg-gray-950;
+
+      & code {
+        @apply bg-transparent p-0;
+      }
+    }
+    & hr {
+      @apply my-6 border-gray-200 dark:border-white/10;
+    }
+    & table {
+      @apply my-4 w-full border-collapse text-sm;
+
+      & th,
+      & td {
+        @apply border border-gray-300 px-3 py-2 text-start align-top dark:border-gray-600;
+      }
+      & th {
+        @apply bg-gray-100 font-semibold dark:bg-gray-800;
+      }
+    }
+    & img {
+      @apply my-4 max-w-full rounded-lg;
+    }
+    & mark {
+      @apply rounded-sm bg-yellow-200 px-0.5 text-inherit dark:bg-yellow-500/40;
+    }
+    & small {
+      @apply text-xs;
+    }
+    & .lead {
+      @apply text-lg leading-7 text-gray-700 dark:text-gray-300;
+    }
+    & .grid-layout {
+      @apply my-4 grid gap-4;
+      grid-template-columns: var(--cols, repeat(2, minmax(0, 1fr)));
+    }
+  }
+
+  .fi-fo-markdown-editor.fi-disabled {
+    @apply text-gray-500 dark:text-gray-400;
   }
 }
-
-

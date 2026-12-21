@@ -8,7 +8,10 @@
  * - packages/schemas/resources/css/schema.css (144 lines)
  *
  * VERIFIED — SOURCE CONFIRMED:
- * - Default columns = 2, gap-6 (24px), dense gap-3 (12px).
+ * - Grid::make() defaults to 2 columns at lg only (1 column below lg);
+ *   an integer columns value always means `lg: n` (HasColumns).
+ * - gap-6 (24px), dense gap-3 (12px); gap/dense inherit from the
+ *   container schema when unset (HasGap).
  * - Container queries (.fi-grid-ctn) drive @3xs..@7xl responsiveness; viewport sm..2xl fallbacks.
  * - Direction 'col' switches to CSS multi-column (columns-(--cols-*)).
  * - Zero visual chrome (no bg/border/padding).
@@ -33,13 +36,13 @@ import {
 import type { ColumnsConfig, SchemaComponentBaseProps } from './types';
 
 export interface GridProps extends SchemaComponentBaseProps {
-  /** Column count or breakpoint/container map (default 2) */
+  /** Column count (applies at lg, 1 column below) or breakpoint/container map (default 2) */
   columns?: ColumnsConfig;
   /** Row CSS grid (default) or CSS multi-column masonry ('col') */
   direction?: 'row' | 'col';
-  /** Enable schema gap (default true = gap-6 / 24px) */
+  /** Enable schema gap (default inherits container, root true = gap-6 / 24px) */
   gap?: boolean;
-  /** Dense gap (gap-3 / 12px) */
+  /** Dense gap (gap-3 / 12px; default inherits container) */
   dense?: boolean;
 }
 
@@ -48,8 +51,8 @@ export function Grid({
   className = '',
   columns = 2,
   direction = 'row',
-  gap = true,
-  dense = false,
+  gap,
+  dense,
   hidden,
   visible,
   hiddenOn,
@@ -89,16 +92,19 @@ export function Grid({
       : statePath
     : parent.statePath;
 
+  const effectiveGap = gap ?? parent.gap;
+  const effectiveDense = dense ?? parent.dense;
+
   const childContext = useMemo(
     () => ({
       ...parent,
       statePath: nextStatePath,
       disabled: isDisabled,
       columns,
-      gap,
-      dense,
+      gap: effectiveGap,
+      dense: effectiveDense,
     }),
-    [parent, nextStatePath, isDisabled, columns, gap, dense]
+    [parent, nextStatePath, isDisabled, columns, effectiveGap, effectiveDense]
   );
 
   if (!isVisible) {
@@ -114,8 +120,8 @@ export function Grid({
     'fi-sc',
     'fi-grid',
     direction === 'col' ? 'fi-grid-direction-col' : '',
-    gap ? 'fi-sc-has-gap' : '',
-    dense ? 'fi-sc-dense' : '',
+    effectiveGap ? 'fi-sc-has-gap' : '',
+    effectiveDense ? 'fi-sc-dense' : '',
     resolved.className,
     className,
   ]

@@ -128,7 +128,10 @@ export {
   RichEditor,
   type RichEditorCustomBlockDef,
   type RichEditorProps,
+  type RichEditorTextColor,
   type RichEditorToolbarButton,
+  type RichEditorToolbarButtonGroup,
+  type RichEditorToolbarItem,
 } from './RichEditor';
 export {
   ViewField,
