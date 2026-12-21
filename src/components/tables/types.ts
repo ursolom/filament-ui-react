@@ -1,0 +1,286 @@
+/**
+ * Tables system — TABLE-001 (overview) shared contracts
+ *
+ * Spec: 03-components/tables/TABLE_OVERVIEW.md §10 (React translation),
+ * table-columns/* (TABLE-COLUMN-001..018), table-filters/*
+ * (TABLE-FILTER-001..007), tables/grouping.md (TABLE-002),
+ * tables/summarizers.md (TABLE-003), tables/column-manager.md (TABLE-004).
+ *
+ * One controlled DataTable driven by definition objects. Client-side query
+ * pipeline mirrors the original order (TABLE-001 §8): filters → search →
+ * grouping → sort → pagination → summaries. Definitions are data; cell and
+ * filter renderers live in columns.tsx / filters.tsx.
+ */
+
+import type { ReactNode } from 'react';
+import type { ActionDef } from '../actions/types';
+import type { FilamentColor } from '../primitives/colors';
+import type { IconName } from '../primitives/Icon';
+
+export type RowId = string | number;
+export type SortDirection = 'asc' | 'desc';
+export type Alignment = 'start' | 'center' | 'end';
+
+/** Resolve a dotted path (`author.name`) against a record. */
+export function getPathValue(record: unknown, path: string): unknown {
+  let current: unknown = record;
+  for (const part of path.split('.')) {
+    if (current === null || typeof current !== 'object') return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
+}
+
+export interface ColumnContext<Row> {
+  record: Row;
+  value: unknown;
+  /** Persist an inline-editable cell change (checkbox/select/text-input/toggle). */
+  onUpdate?: (value: unknown) => void;
+  disabled?: boolean;
+}
+
+export type ColumnKind =
+  | 'text' // TABLE-COLUMN-001
+  | 'badge' // TABLE-COLUMN-002 (deprecated alias of text badge)
+  | 'boolean' // TABLE-COLUMN-003 (deprecated alias of icon boolean)
+  | 'checkbox' // TABLE-COLUMN-004
+  | 'color' // TABLE-COLUMN-005
+  | 'icon' // TABLE-COLUMN-006
+  | 'image' // TABLE-COLUMN-007
+  | 'select' // TABLE-COLUMN-008
+  | 'tags' // TABLE-COLUMN-009
+  | 'text-input' // TABLE-COLUMN-010
+  | 'toggle' // TABLE-COLUMN-011
+  | 'view' // TABLE-COLUMN-012
+  | 'column-group' // TABLE-COLUMN-013
+  | 'layout-grid' // TABLE-COLUMN-014
+  | 'layout-panel' // TABLE-COLUMN-015
+  | 'layout-split' // TABLE-COLUMN-016
+  | 'layout-stack' // TABLE-COLUMN-017
+  | 'layout-view'; // TABLE-COLUMN-018
+
+export interface ColumnDef<Row = Record<string, unknown>> {
+  /** State path, e.g. `name` or `author.name`. Layout defs may omit meaning. */
+  name: string;
+  kind?: ColumnKind; // default 'text'
+  label?: string;
+  /** Header tooltip / description under label where documented. */
+  description?: string;
+  sortable?: boolean;
+  searchable?: boolean;
+  /** Per-column search input row (TABLE-001 §8 individual search). */
+  individuallySearchable?: boolean;
+  toggleable?: boolean;
+  /** Initially hidden when toggleable (column manager). */
+  toggledHiddenByDefault?: boolean;
+  alignment?: Alignment;
+  width?: string;
+  wrap?: boolean;
+  lineClamp?: number;
+  placeholder?: string;
+  /** Custom state resolver; defaults to getPathValue(record, name). */
+  getState?: (record: Row) => unknown;
+  formatState?: (value: unknown, record: Row) => ReactNode;
+  /** Description above/below cell content (text column). */
+  descriptionAbove?: (record: Row) => ReactNode;
+  descriptionBelow?: (record: Row) => ReactNode;
+  icon?: IconName | ((value: unknown, record: Row) => IconName | undefined);
+  iconColor?: FilamentColor | ((value: unknown, record: Row) => FilamentColor | undefined);
+  color?: FilamentColor | ((value: unknown, record: Row) => FilamentColor | undefined);
+  badge?: boolean;
+  /** text: numeric/money/date formatting shortcuts per spec. */
+  numeric?: boolean;
+  money?: string; // currency code
+  date?: boolean;
+  dateTime?: boolean;
+  since?: boolean;
+  limit?: number;
+  words?: number;
+  copyable?: boolean;
+  url?: (record: Row) => string | undefined;
+  openUrlInNewTab?: boolean;
+  /** badge/tags: value → label/color maps. */
+  options?: Record<string, string>;
+  /** select column options. */
+  selectOptions?: { value: string; label: string }[];
+  /** image column. */
+  circular?: boolean;
+  square?: boolean;
+  imageSize?: number;
+  stacked?: boolean;
+  overlap?: number;
+  ring?: number;
+  limitImages?: number;
+  defaultImageUrl?: string;
+  /** boolean/icon column truthy/falsy icons. */
+  trueIcon?: IconName;
+  falseIcon?: IconName;
+  trueColor?: FilamentColor;
+  falseColor?: FilamentColor;
+  boolean?: boolean;
+  /** Inline editable columns. */
+  disabled?: boolean | ((record: Row) => boolean);
+  onUpdate?: (record: Row, value: unknown) => void;
+  inputType?: string;
+  /** Layout columns (grid/panel/split/stack/view) + column-group children. */
+  columns?: ColumnDef<Row>[];
+  /** layout-grid column count / layout-split widths. */
+  gridColumns?: number;
+  collapsible?: boolean;
+  collapsedByDefault?: boolean;
+  /** view / layout-view custom renderer. */
+  render?: (ctx: ColumnContext<Row>) => ReactNode;
+  /** Summaries attached to this column (TABLE-003). */
+  summaries?: SummarizerDef<Row>[];
+  extraAttributes?: Record<string, string>;
+}
+
+export interface SummarizerDef<Row = Record<string, unknown>> {
+  kind: 'sum' | 'average' | 'count' | 'range' | 'values' | 'custom';
+  label?: string;
+  /** 'page' summarizes visible page, 'all' the filtered set (TABLE-003). */
+  scope?: 'page' | 'all';
+  money?: string;
+  numeric?: boolean;
+  prefix?: string;
+  suffix?: string;
+  calculate?: (records: Row[]) => ReactNode;
+}
+
+export interface GroupDef<Row = Record<string, unknown>> {
+  name: string; // state path
+  label?: string;
+  collapsible?: boolean;
+  collapsedByDefault?: boolean;
+  /** Group title resolver; defaults to the group value. */
+  getTitle?: (value: unknown, records: Row[]) => ReactNode;
+  getDescription?: (value: unknown, records: Row[]) => ReactNode;
+}
+
+export type FilterValue = unknown;
+export type FilterState = Record<string, FilterValue>;
+
+export interface FilterIndicator {
+  label: string;
+  /** Removing clears this filter (or one value of it). */
+  onRemove: () => void;
+}
+
+export interface FilterDef<Row = Record<string, unknown>> {
+  name: string;
+  kind?:
+    | 'filter' // TABLE-FILTER-001 (custom form schema)
+    | 'select' // TABLE-FILTER-002
+    | 'multi-select' // TABLE-FILTER-003
+    | 'ternary' // TABLE-FILTER-004
+    | 'trashed' // TABLE-FILTER-005
+    | 'query-builder'; // TABLE-FILTER-006
+  label?: string;
+  /** Attribute path filtered on; defaults to name. */
+  attribute?: string;
+  options?: { value: string; label: string }[];
+  multiple?: boolean;
+  searchable?: boolean;
+  placeholder?: string;
+  /** Ternary labels. */
+  trueLabel?: string;
+  falseLabel?: string;
+  /** Query builder constraint fields. */
+  constraints?: QueryConstraintDef[];
+  /** Custom form renderer for kind 'filter'. */
+  renderForm?: (ctx: {
+    value: FilterValue;
+    onChange: (value: FilterValue) => void;
+  }) => ReactNode;
+  /** Custom predicate; defaults per kind. Return true to keep record. */
+  apply?: (record: Row, value: FilterValue) => boolean;
+  /** Indicator labels for active value (TABLE-FILTER-007). */
+  indicators?: (value: FilterValue) => string[];
+  defaultValue?: FilterValue;
+}
+
+export interface QueryConstraintDef {
+  name: string;
+  label?: string;
+  type: 'text' | 'number' | 'boolean' | 'date' | 'select';
+  options?: { value: string; label: string }[];
+}
+
+export type QueryRule =
+  | { type: 'constraint'; field: string; operator: string; value?: unknown }
+  | { type: 'group'; boolean: 'and' | 'or'; rules: QueryRule[] };
+
+export type FiltersLayout =
+  | 'dropdown'
+  | 'modal'
+  | 'above-content'
+  | 'above-content-collapsible'
+  | 'below-content'
+  | 'before-content'
+  | 'after-content'
+  | 'hidden';
+
+export interface TableQueryState {
+  search: string;
+  columnSearch: Record<string, string>;
+  filters: FilterState;
+  sortColumn?: string;
+  sortDirection: SortDirection;
+  page: number;
+  perPage: number | 'all';
+  group?: string;
+}
+
+export interface DataTableProps<Row = Record<string, unknown>> {
+  records: Row[];
+  columns: ColumnDef<Row>[];
+  getRecordId?: (record: Row) => RowId;
+  heading?: ReactNode;
+  description?: ReactNode;
+  headerActions?: ActionDef<Row>[];
+  toolbarActions?: ActionDef<Row>[];
+  recordActions?: ActionDef<Row>[];
+  bulkActions?: ActionDef<Row>[];
+  filters?: FilterDef<Row>[];
+  filtersLayout?: FiltersLayout;
+  deferFilters?: boolean;
+  searchable?: boolean;
+  searchPlaceholder?: string;
+  /** Search debounce ms; original default 500 (TABLE-001 §8). */
+  searchDebounceMs?: number;
+  defaultSort?: { column: string; direction?: SortDirection };
+  paginated?: boolean;
+  paginationMode?: 'default' | 'simple' | 'cursor';
+  pageSizeOptions?: (number | 'all')[];
+  defaultPerPage?: number | 'all';
+  selectable?: boolean;
+  maxSelectableRecords?: number;
+  checkIfRecordIsSelectable?: (record: Row) => boolean;
+  groups?: GroupDef<Row>[];
+  defaultGroup?: string;
+  reorderable?: boolean;
+  onReorder?: (records: Row[]) => void;
+  striped?: boolean;
+  stackedOnMobile?: boolean;
+  contentGrid?: number; // cards per row when set
+  columnManager?: boolean;
+  columnManagerLayout?: 'dropdown' | 'modal';
+  isLoading?: boolean;
+  emptyState?: {
+    heading?: string;
+    description?: string;
+    icon?: IconName;
+    actions?: ActionDef<Row>[];
+  };
+  recordUrl?: (record: Row) => string | undefined;
+  onRecordClick?: (record: Row) => void;
+  /** Inline cell update persistence. */
+  onRecordUpdate?: (record: Row, column: string, value: unknown) => void;
+  /** Controlled selection (ids as strings). */
+  selectedIds?: string[];
+  onSelectionChange?: (ids: string[]) => void;
+  pollIntervalMs?: number;
+  onPoll?: () => void;
+  /** Expose query state changes (URL/session persistence by host). */
+  onQueryChange?: (query: TableQueryState) => void;
+}

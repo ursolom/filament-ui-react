@@ -18,20 +18,21 @@ Frontend-only React 19 + TypeScript + Tailwind CSS 4. Tokens only (zero hard-cod
 | Phase 3 — Forms (Batches 1–3) | `FIELD_OVERVIEW` (`FieldWrapper`) + TextInput, Textarea, Select, MultiSelect, Checkbox, CheckboxList, Toggle, ToggleButtons, Radio, Hidden, Placeholder, DateTimePicker, DatePicker, TimePicker, FileUpload, KeyValue, TagsInput, ColorPicker, Slider, OneTimeCodeInput, MorphToSelect, ModalTableSelect, TableSelect, RichEditor, MarkdownEditor, CodeEditor, Repeater, RelationshipRepeater, Builder, ViewField, JsField, LivewireField | **33/33** component `.tsx` files (36 total files w/ `types.ts`, `index.ts`, `forms.css`) | `/gallery/forms` | DONE |
 | Phase 3 — Infolists | `INFO-001` (`Infolist` & `EntryShell`) + `TextEntry`, `IconEntry`, `ImageEntry`, `ColorEntry`, `CodeEntry`, `KeyValueEntry`, `RepeatableEntry`, `ViewEntry` | **9/9** specs (`INFO-001`–`INFO-009`) | `/gallery/infolists` | DONE |
 | Phase 3 — Notifications | `NOTIF-001` (`NotificationProvider` / overview), `NOTIF-002` (`Notification` toast), `NOTIF-003` (`DatabaseNotificationItem`), `NOTIF-004` (`BroadcastNotification` contract), `NOTIF-005` (`NotificationMailbox`), `NOTIF-006` (`ToastViewport` stack), `NOTIF-007` (`DatabaseNotificationsModal` + `DatabaseNotificationsBell`) | **7/7** specs (`NOTIF-001`–`NOTIF-007`) | `/gallery/notifications` | DONE |
-| **Phase 3 — Actions (Current)** | `ACTION-000` overview/types, `ACTION-001` Action renderer + modal host, `ACTION-002` ActionGroup, `ACTION-003` BulkAction, `ACTION-004` BulkActionGroup, deprecated variant factories `ACTION-005/006/007`, presets Create/Edit/View/Delete/DeleteBulk/ForceDelete/ForceDeleteBulk/Restore/RestoreBulk/Replicate/Attach/Detach/DetachBulk/Associate/Dissociate/DissociateBulk/Import/Export/ExportBulk (`ACTION-008`–`ACTION-026`), `ACTION-027` SelectAction | **28/28** specs (`ACTION-000`–`ACTION-027`) | `/gallery/actions` | DONE |
+| Phase 3 — Actions | `ACTION-000` overview/types, `ACTION-001` Action renderer + modal host, `ACTION-002` ActionGroup, `ACTION-003` BulkAction, `ACTION-004` BulkActionGroup, deprecated variant factories `ACTION-005/006/007`, presets Create/Edit/View/Delete/DeleteBulk/ForceDelete/ForceDeleteBulk/Restore/RestoreBulk/Replicate/Attach/Detach/DetachBulk/Associate/Dissociate/DissociateBulk/Import/Export/ExportBulk (`ACTION-008`–`ACTION-026`), `ACTION-027` SelectAction | **28/28** specs (`ACTION-000`–`ACTION-027`) | `/gallery/actions` | DONE |
+
+| **Phase 3 — Tables (Current)** | `TABLE-001` DataTable engine (search 500ms debounce, sort, pagination default/simple/cursor, selection + bulk toolbar, grouping `TABLE-002`, summarizers `TABLE-003`, column manager `TABLE-004`, reorder drag, content grid, stacked, striped, empty/loading, polling), all 18 column kinds `TABLE-COLUMN-001`–`018` (text/badge/boolean/checkbox/color/icon/image/select/tags/text-input/toggle/view/column-group/layout-grid/panel/split/stack/view), all 7 filters `TABLE-FILTER-001`–`007` (custom/select/multi-select/ternary/trashed/query-builder/indicators); `TableSelect`/`ModalTableSelect` wired to real engine in gallery | **29/29** specs (4 tables + 18 columns + 7 filters) | `/gallery/tables` | DONE |
 
 ---
 
 ## Next Categories & Phases (In Order)
 
-1. **Phase 3 — Tables / Columns / Filters**
-2. **Phase 3 — Widgets**
-3. **Phase 3 — Navigation**
-4. **Phase 3 — Panels**
-5. **Phase 4 — Layout System**
-6. **Phase 5 — State Management (centralized LocalStorage persistence)**
-7. **Phase 6 — Demo Recreation (`DEMO-*` screens)**
-8. **Phase 7 — QA / Visual Audit**
+1. **Phase 3 — Widgets**
+2. **Phase 3 — Navigation**
+3. **Phase 3 — Panels**
+4. **Phase 4 — Layout System**
+5. **Phase 5 — State Management (centralized LocalStorage persistence)**
+6. **Phase 6 — Demo Recreation (`DEMO-*` screens)**
+7. **Phase 7 — QA / Visual Audit**
 
 ---
 
@@ -44,7 +45,7 @@ Frontend-only React 19 + TypeScript + Tailwind CSS 4. Tokens only (zero hard-cod
 | Primitives / Inputs | `InputCheckbox`, `InputRadio`, `Toggle` | Exact ARIA/focus details marked `INFERRED`/`UNVERIFIED` in primitive specs |
 | Forms | `Toggle` (`FORM-007-001`) | `role="switch"` ARIA semantics on underlying primitive |
 | Forms | `FileUpload` (`FORM-013-001`) | FilePond internals not documented; implemented client-side local preview/list/remove only |
-| Forms | `TableSelect` / `ModalTableSelect` (`FORM-027/028`) | Documented placeholder table contract until Phase 3 Tables engine lands |
+| Forms | `TableSelect` / `ModalTableSelect` (`FORM-027/028`) | Wired to real DataTable via renderTable in gallery; modal width/selection UX still TODO-VERIFY per form specs |
 | Forms | `RichEditor` (`FORM-014-001`) | TipTap version, `getDefaultToolbarButtons` body, and HTML sanitization rules (§13); client-side `contentEditable` + DOMParser allowlist used |
 | Forms | `MarkdownEditor` (`FORM-015-001`) | JS editor library (`EasyMDE/CodeMirror` `INFERRED`) and full default toolbar button list (§1, §2, §13); client-side surface + safe React preview used |
 | Forms | `CodeEditor` (`FORM-016-001`) | CodeMirror 6 theme, `tabSize` default, line-number defaults, and `@codemirror/*` packages/versions (§13); client-side guttered surface used |
@@ -66,4 +67,7 @@ Frontend-only React 19 + TypeScript + Tailwind CSS 4. Tokens only (zero hard-cod
 | Actions | `ImportAction` (`ACTION-024`) | Exact importer column-mapping UI + queued job/notification payloads; client-side upload/mapping contract only, no backend invented |
 | Actions | `ExportAction`/`ExportBulkAction` (`ACTION-025/026`) | Queued exporter + signed-download notification contract is caller's handler |
 | Actions | `BulkActionGroup` (`ACTION-004`) | Exact bulk visibility gating lives in table rendering (INFERRED in spec) |
+| Tables | `DataTable` (`TABLE-001`) | Exact UI copy (selection/indicator/reorder/empty strings), trigger icons, search-field width, striped shade, content-grid/stacked metrics; cursor pagination emulated client-side; reorder HTML5 mouse-only (no touch/keyboard); column reordering in manager + record-url new-tab have no props yet |
+| Tables | Columns (`TABLE-COLUMN-*`) | Exact CanFormatState formats (date/money locale, since phrasing), default placeholder glyph, badge default color, boolean default glyphs, icon size/toggle colors/image alt (no ColumnDef fields), image default size/shape, layout gaps/breakpoints, per-child inline updates inside layouts |
+| Tables | Filters (`TABLE-FILTER-*`) | QueryBuilder exact spacing (spec UNVERIFIED), operators beyond verified list + labels, relationship constraints/aggregates, exact lang wording, SQL-vs-client semantics (case-insensitive text, isNot includes nulls), maxRules/maxNestingDepth defaults |
 | QA | All implemented batches | Static checks only (`vite build`, `tsc --noEmit`, regex audits); no headless browser visual/pointer/drag verification yet |

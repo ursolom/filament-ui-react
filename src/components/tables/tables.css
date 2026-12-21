@@ -1,0 +1,1138 @@
+/**
+ * Tables — TABLE-001 (overview), TABLE-002 (grouping),
+ * TABLE-003 (summarizers), TABLE-004 (column manager)
+ *
+ * Spec: 03-components/tables/TABLE_OVERVIEW.md §5 (VERIFIED measurements),
+ * grouping.md §5, summarizers.md §5, column-manager.md §5.
+ * Token vars only (src/tokens/tokens.css) — no hard-coded hex.
+ * Measurements are the spec's Tailwind utilities expressed in rem
+ * (p-4 = 1rem, px-3 = 0.75rem, py-1.5 = 0.375rem, …).
+ * Cursor contract: sort/group triggers pointer, drag handles move,
+ * disabled controls default.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Container (TABLE-001 §5: rounded-xl, shadow-sm, ring-1)            */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-ctn {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-surface);
+  background-color: var(--role-surface-bg);
+  box-shadow:
+    0 0 0 1px var(--role-ring-surface),
+    0 1px 2px 0 color-mix(in oklch, var(--gray-950) 5%, transparent);
+  color: var(--role-text);
+}
+
+/* Side filter layouts flank the main column (TABLE-001 §4.1/§4.7) */
+.fi-ta-ctn.fi-ta-has-side-filters {
+  display: flex;
+  align-items: stretch;
+}
+
+.fi-ta-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header (TABLE-001 §5: flex flex-col gap-3 border-b p-4 sm:px-6)    */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--role-border);
+  padding: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-header {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-inline: 1.5rem;
+  }
+}
+
+.fi-ta-header-heading {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--role-text);
+}
+
+.fi-ta-header-description {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--gray-600);
+}
+
+.dark .fi-ta-header-description {
+  color: var(--gray-400);
+}
+
+.fi-ta-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Toolbar (TABLE-001 §5: flex flex-wrap items-center gap-4 border-b  */
+/* px-4 py-3 sm:px-6; children min-h-9 gap-x-4)                        */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-header-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--role-border);
+  padding: 0.75rem 1rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-header-toolbar {
+    padding-inline: 1.5rem;
+  }
+}
+
+.fi-ta-toolbar-start,
+.fi-ta-toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: var(--control-height);
+  column-gap: 1rem;
+  row-gap: 0.75rem;
+}
+
+.fi-ta-toolbar-end {
+  margin-inline-start: auto;
+}
+
+.fi-ta-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Grouping settings (TABLE-002 §4: group-by + direction selects) */
+.fi-ta-grouping-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fi-ta-grouping-label {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--gray-700);
+}
+
+.dark .fi-ta-grouping-label {
+  color: var(--gray-200);
+}
+
+/* Search field — TODO-VERIFY width (TABLE-001 §5: sizing lives in
+   forms input CSS, UNVERIFIED in the table spec). */
+.fi-ta-search-field {
+  min-width: 12rem;
+}
+
+/* Active-filter count badge on the filters trigger */
+.fi-ta-filter-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius-small);
+  background-color: var(--primary-600);
+  color: white;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+
+.dark .fi-ta-filter-count {
+  background-color: var(--primary-500);
+}
+
+/* ------------------------------------------------------------------ */
+/* Indicator bars (TABLE-001 §5: px-3 py-1.5 sm:px-6, bg-gray-50 /    */
+/* dark white/5, border-b; label text-sm leading-6 font-medium)       */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-filter-indicators,
+.fi-ta-selection-indicator,
+.fi-ta-reorder-indicator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--role-border);
+  background-color: var(--role-hover-fill);
+  padding: 0.375rem 0.75rem;
+}
+
+.fi-ta-selection-indicator {
+  padding-block: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-filter-indicators,
+  .fi-ta-selection-indicator,
+  .fi-ta-reorder-indicator {
+    padding-inline: 1.5rem;
+  }
+
+  .fi-ta-selection-indicator {
+    padding-block: 0.375rem;
+  }
+}
+
+.fi-ta-indicators-label,
+.fi-ta-selection-indicator-label,
+.fi-ta-reorder-indicator-label {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--gray-700);
+}
+
+.dark .fi-ta-indicators-label,
+.dark .fi-ta-selection-indicator-label,
+.dark .fi-ta-reorder-indicator-label {
+  color: var(--gray-200);
+}
+
+.fi-ta-filter-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-small);
+  background-color: var(--role-surface-bg);
+  box-shadow: inset 0 0 0 1px var(--role-ring-control);
+  padding: 0.125rem 0.25rem 0.125rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--gray-700);
+}
+
+.dark .fi-ta-filter-indicator {
+  color: var(--gray-200);
+}
+
+.fi-ta-filter-indicator-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-checkbox);
+  background: transparent;
+  padding: 0.125rem;
+  color: var(--role-muted);
+  cursor: pointer;
+}
+
+.fi-ta-filter-indicator-remove:hover {
+  color: var(--role-text);
+}
+
+.fi-ta-indicator-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--primary-700);
+  cursor: pointer;
+}
+
+.fi-ta-indicator-link:hover {
+  text-decoration: underline;
+}
+
+.dark .fi-ta-indicator-link {
+  color: var(--primary-400);
+}
+
+.fi-ta-indicator-link:disabled {
+  color: var(--role-disabled-text);
+  cursor: default;
+  text-decoration: none;
+}
+
+.fi-ta-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-inline-start: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Filters region (TABLE-001 §4.7 layouts)                             */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-filters {
+  border-bottom: 1px solid var(--role-border);
+  padding: 1.5rem;
+}
+
+.fi-ta-filters.fi-ta-filters-below-content {
+  border-bottom: none;
+  border-top: 1px solid var(--role-border);
+}
+
+.fi-ta-filters-heading {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--role-text);
+  margin-bottom: 1rem;
+}
+
+.fi-ta-filters-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* Dropdown / modal filter panels */
+.fi-ta-filters-panel {
+  padding: 1.5rem;
+}
+
+/* Side filters (TABLE-001 §5: w-screen max-w-[14rem], panel p-6
+   lg:py-4; absolute overlay below lg, static column at lg) */
+.fi-ta-filters-side {
+  width: 100vw;
+  max-width: 14rem;
+  flex-shrink: 0;
+  padding: 1.5rem;
+  background-color: var(--role-surface-bg);
+}
+
+.fi-ta-filters-before-content {
+  border-inline-end: 1px solid var(--role-border);
+}
+
+.fi-ta-filters-after-content {
+  border-inline-start: 1px solid var(--role-border);
+}
+
+@media (min-width: 64rem) {
+  .fi-ta-filters-side {
+    padding-block: 1rem;
+  }
+}
+
+@media (max-width: 63.999rem) {
+  .fi-ta-filters-side {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: var(--z-dropdown);
+    box-shadow:
+      0 0 0 1px var(--role-ring-surface),
+      0 10px 15px -3px color-mix(in oklch, var(--gray-950) 10%, transparent);
+    overflow-y: auto;
+  }
+
+  .fi-ta-filters-before-content {
+    inset-inline-start: 0;
+  }
+
+  .fi-ta-filters-after-content {
+    inset-inline-end: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Content table (TABLE-001 §5 header/body cells)                      */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-content-ctn {
+  overflow-x: auto;
+}
+
+.fi-ta-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+/* Header band: bg-gray-50 / dark white/5 (= --role-hover-fill) */
+.fi-ta-table thead {
+  background-color: var(--role-hover-fill);
+}
+
+.fi-ta-header-cell {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--gray-700);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.dark .fi-ta-header-cell {
+  color: var(--gray-200);
+}
+
+.fi-ta-header-cell:first-child {
+  padding-inline-start: 1rem;
+}
+
+.fi-ta-header-cell:last-child {
+  padding-inline-end: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-header-cell:first-child {
+    padding-inline-start: 1.5rem;
+  }
+
+  .fi-ta-header-cell:last-child {
+    padding-inline-end: 1.5rem;
+  }
+}
+
+.fi-ta-header-cell.fi-align-center {
+  text-align: center;
+}
+
+.fi-ta-header-cell.fi-align-end {
+  text-align: end;
+}
+
+/* Column-group header row (TABLE-001 §4.8) */
+.fi-ta-column-group-header-cell {
+  border-bottom: 1px solid var(--role-border);
+  text-align: center;
+}
+
+/* Sort trigger: cursor-pointer + direction chevron (TABLE-001 §8) */
+.fi-ta-header-cell-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fi-ta-header-cell-sort-btn:hover {
+  color: var(--role-text);
+}
+
+.fi-ta-header-cell-sort-btn:focus-visible {
+  outline: 2px solid var(--role-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-checkbox);
+}
+
+.fi-ta-header-cell-sort-btn:disabled {
+  cursor: default;
+}
+
+.fi-ta-sort-icon {
+  color: var(--role-muted);
+  flex-shrink: 0;
+}
+
+.fi-ta-header-cell-description {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 400;
+  color: var(--role-muted);
+  white-space: normal;
+}
+
+/* Individual column search row (TABLE-001 §8) */
+.fi-ta-individual-search-cell {
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--role-border);
+}
+
+.fi-ta-individual-search-cell:first-child {
+  padding-inline-start: 1rem;
+}
+
+.fi-ta-individual-search-cell:last-child {
+  padding-inline-end: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-individual-search-cell:first-child {
+    padding-inline-start: 1.5rem;
+  }
+
+  .fi-ta-individual-search-cell:last-child {
+    padding-inline-end: 1.5rem;
+  }
+}
+
+/* Body rows / cells: column content px-3 py-4; first/last ps-1/pe-1
+   sm:ps-3/sm:pe-3 (TABLE-001 §5) */
+.fi-ta-row {
+  border-top: 1px solid var(--role-subtle-divide);
+}
+
+.fi-ta-table tbody .fi-ta-row:first-child {
+  border-top: none;
+}
+
+.fi-ta-cell {
+  padding: 1rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--role-text);
+  vertical-align: middle;
+}
+
+.fi-ta-cell:first-child {
+  padding-inline-start: 0.25rem;
+}
+
+.fi-ta-cell:last-child {
+  padding-inline-end: 0.25rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-cell:first-child {
+    padding-inline-start: 0.75rem;
+  }
+
+  .fi-ta-cell:last-child {
+    padding-inline-end: 0.75rem;
+  }
+}
+
+.fi-ta-cell.fi-align-center {
+  text-align: center;
+}
+
+.fi-ta-cell.fi-align-end {
+  text-align: end;
+}
+
+/* Checkbox / actions / reorder cells: w-1 px-3 py-4, edge ps-4/pe-4
+   sm:ps-6/sm:pe-6 (TABLE-001 §5) */
+.fi-ta-checkbox-cell,
+.fi-ta-reorder-cell,
+.fi-ta-actions-cell {
+  width: 0.25rem;
+  padding: 1rem 0.75rem;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.fi-ta-checkbox-cell:first-child,
+.fi-ta-reorder-cell:first-child {
+  padding-inline-start: 1rem;
+}
+
+.fi-ta-actions-cell:last-child {
+  padding-inline-end: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-checkbox-cell:first-child,
+  .fi-ta-reorder-cell:first-child {
+    padding-inline-start: 1.5rem;
+  }
+
+  .fi-ta-actions-cell:last-child {
+    padding-inline-end: 1.5rem;
+  }
+}
+
+.fi-ta-header-cell.fi-ta-checkbox-header-cell,
+.fi-ta-header-cell.fi-ta-reorder-header-cell,
+.fi-ta-header-cell.fi-ta-actions-header-cell {
+  width: 0.25rem;
+}
+
+/* Striped rows (TABLE-001 §6 striped()) — TODO-VERIFY exact shade:
+   row.css alternate bg, value not quoted in spec §5. */
+.fi-ta-row.fi-striped {
+  background-color: var(--role-hover-fill);
+}
+
+.fi-ta-row.fi-selected {
+  background-color: color-mix(in oklch, var(--primary-500) 5%, transparent);
+}
+
+.fi-ta-row.fi-clickable {
+  cursor: pointer;
+}
+
+.fi-ta-row.fi-clickable:hover {
+  background-color: var(--role-hover-fill);
+}
+
+/* Reorder drag handle: cursor-move (TABLE-004 §5 handle rule applied
+   to row reordering, TABLE-001 §8) */
+.fi-ta-reorder-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  padding: 0.25rem;
+  color: var(--role-muted);
+  cursor: move;
+}
+
+.fi-ta-reorder-handle:hover {
+  color: var(--role-text);
+}
+
+.fi-ta-reorder-handle:disabled {
+  cursor: default;
+  color: var(--role-disabled-text);
+}
+
+.fi-ta-row.fi-dragging {
+  opacity: var(--opacity-disabled);
+}
+
+.fi-ta-row.fi-drag-over {
+  box-shadow: inset 0 2px 0 0 var(--role-focus-ring);
+}
+
+/* ------------------------------------------------------------------ */
+/* Group header rows (TABLE-002 §5: flex items-center gap-x-3 py-2;   */
+/* heading text-sm font-medium, description text-sm gray-500;         */
+/* collapsed chevron -rotate-180, collapsible header cursor-pointer)  */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-group-header-row {
+  border-top: 1px solid var(--role-border);
+  background-color: var(--role-hover-fill);
+}
+
+.fi-ta-group-header-cell {
+  padding: 0 0.75rem;
+}
+
+.fi-ta-group-header-cell:first-child {
+  padding-inline-start: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-group-header-cell:first-child {
+    padding-inline-start: 1.5rem;
+  }
+}
+
+.fi-ta-group-header-wrap {
+  display: flex;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.fi-ta-group-header-wrap .fi-ta-group-header {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fi-ta-group-header {
+  display: flex;
+  align-items: center;
+  column-gap: 0.75rem;
+  padding-block: 0.5rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+}
+
+button.fi-ta-group-header {
+  cursor: pointer;
+}
+
+button.fi-ta-group-header:focus-visible {
+  outline: 2px solid var(--role-focus-ring);
+  outline-offset: -2px;
+}
+
+.fi-ta-group-heading {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--role-text);
+}
+
+.fi-ta-group-description {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--gray-500);
+}
+
+.dark .fi-ta-group-description {
+  color: var(--gray-400);
+}
+
+.fi-ta-group-collapse-icon {
+  margin-inline-start: auto;
+  color: var(--role-muted);
+  transition: transform var(--motion-toggle) ease-in-out;
+  flex-shrink: 0;
+}
+
+.fi-ta-group-header.fi-collapsed .fi-ta-group-collapse-icon {
+  transform: rotate(-180deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Summary rows (TABLE-003 §5: cell grid gap-y-1 px-3 py-4 text-sm    */
+/* tabular-nums gray-500; value font-medium gray-950/dark white;      */
+/* heading cell px-3 py-4 text-sm font-medium; header cell px-3 py-2) */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-summary-row {
+  border-top: 1px solid var(--role-border);
+}
+
+.fi-ta-summary-header-row {
+  border-top: 1px solid var(--role-border);
+  background-color: var(--role-hover-fill);
+}
+
+.fi-ta-summary-header-cell {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--gray-700);
+  text-align: start;
+}
+
+.dark .fi-ta-summary-header-cell {
+  color: var(--gray-200);
+}
+
+.fi-ta-summary-header-cell:first-child {
+  padding-inline-start: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-summary-header-cell:first-child {
+    padding-inline-start: 1.5rem;
+  }
+}
+
+.fi-ta-summary-cell {
+  padding: 1rem 0.75rem;
+  vertical-align: top;
+}
+
+.fi-ta-summary-cell:first-child {
+  padding-inline-start: 0.25rem;
+}
+
+.fi-ta-summary-cell:last-child {
+  padding-inline-end: 0.25rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-summary-cell:first-child {
+    padding-inline-start: 0.75rem;
+  }
+
+  .fi-ta-summary-cell:last-child {
+    padding-inline-end: 0.75rem;
+  }
+}
+
+.fi-ta-summary-cell.fi-align-center {
+  text-align: center;
+}
+
+.fi-ta-summary-cell.fi-align-end {
+  text-align: end;
+}
+
+.fi-ta-text-summary,
+.fi-ta-range-summary,
+.fi-ta-values-summary {
+  display: grid;
+  row-gap: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--role-muted);
+}
+
+.fi-ta-summary-label {
+  font-weight: 400;
+}
+
+.fi-ta-summary-value {
+  font-weight: 500;
+  color: var(--role-text);
+}
+
+/* Icon-count summary (TABLE-003 §5: gap-y-1.5, icon rows gap-x-1.5) */
+.fi-ta-icon-count-summary {
+  display: grid;
+  row-gap: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--role-muted);
+}
+
+.fi-ta-icon-count-summary-row {
+  display: flex;
+  align-items: center;
+  column-gap: 0.375rem;
+}
+
+.fi-ta-values-summary-list {
+  display: grid;
+  row-gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Empty state (TABLE-001 §5: centered icon/heading/description/      */
+/* actions via EmptyState primitive, uncontained inside the card)     */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-empty-state-cell {
+  padding: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Loading (TABLE-001 §5: .fi-loading animate-pulse; skeleton pulsing */
+/* gray-200/dark white/10 blocks, pointer-events-none)                */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-ctn.fi-loading .fi-ta-content-ctn,
+.fi-ta-ctn.fi-loading .fi-ta-content-grid {
+  pointer-events: none;
+}
+
+.fi-ta-loading-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--role-muted);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+@keyframes fi-ta-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.fi-ta-skeleton-bar {
+  display: block;
+  height: 1rem;
+  border-radius: var(--radius-small);
+  background-color: var(--gray-200);
+  animation: fi-ta-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.dark .fi-ta-skeleton-bar {
+  background-color: color-mix(in oklch, white 10%, transparent);
+}
+
+.fi-ta-content-pulse {
+  animation: fi-ta-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fi-ta-skeleton-bar,
+  .fi-ta-content-pulse {
+    animation: none;
+  }
+
+  .fi-ta-group-collapse-icon {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Content grid cards (TABLE-001 §6 contentGrid())                     */
+/* TODO-VERIFY card metrics — not quoted in TABLE-001 §5.              */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-content-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--fi-ta-grid-cols, 1), minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-content-grid {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (max-width: 39.999rem) {
+  .fi-ta-content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fi-ta-record-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-radius: var(--radius-surface);
+  background-color: var(--role-surface-bg);
+  box-shadow: inset 0 0 0 1px var(--role-ring-surface);
+  padding: 1rem;
+}
+
+.fi-ta-record-card.fi-selected {
+  box-shadow: inset 0 0 0 2px var(--role-selected-row);
+}
+
+.fi-ta-record-card.fi-clickable {
+  cursor: pointer;
+}
+
+.fi-ta-record-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fi-ta-record-card-cells {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.fi-ta-record-card-cell {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--role-text);
+}
+
+.fi-ta-record-card-cell-label {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  color: var(--role-muted);
+}
+
+.fi-ta-grid-group-heading {
+  padding: 1rem 1rem 0;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-grid-group-heading {
+    padding-inline: 1.5rem;
+  }
+}
+
+.fi-ta-grid-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  border-top: 1px solid var(--role-border);
+  padding: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-grid-summary {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Stacked on mobile (TABLE-001 §6 stackedOnMobile())                  */
+/* TODO-VERIFY exact stacked metrics — not quoted in TABLE-001 §5.    */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 39.999rem) {
+  .fi-ta-stacked-on-mobile .fi-ta-table thead {
+    display: none;
+  }
+
+  .fi-ta-stacked-on-mobile .fi-ta-row {
+    display: block;
+    padding-block: 0.5rem;
+  }
+
+  .fi-ta-stacked-on-mobile .fi-ta-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.5rem;
+  }
+
+  .fi-ta-stacked-on-mobile .fi-ta-cell::before {
+    content: attr(data-label);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--role-muted);
+  }
+
+  .fi-ta-stacked-on-mobile .fi-ta-checkbox-cell,
+  .fi-ta-stacked-on-mobile .fi-ta-actions-cell,
+  .fi-ta-stacked-on-mobile .fi-ta-reorder-cell {
+    display: flex;
+    width: auto;
+    padding-block: 0.5rem;
+  }
+
+  .fi-ta-stacked-on-mobile .fi-ta-summary-row,
+  .fi-ta-stacked-on-mobile .fi-ta-group-header-row {
+    display: block;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Column manager (TABLE-004 §5: panel grid gap-4, dropdown p-6;      */
+/* heading text-base leading-6 font-semibold; items flex items-center */
+/* gap-3, label text-sm font-medium, group children ps-8; actions     */
+/* flex gap-3; reorder handle cursor-move)                            */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-col-manager {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.fi-ta-col-manager-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.fi-ta-col-manager-heading {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+  color: var(--role-text);
+}
+
+.fi-ta-col-manager-items {
+  display: grid;
+}
+
+.fi-ta-col-manager-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* Spec §5 quotes pt-6 on items; applied as list rhythm except the
+     first item. TODO-VERIFY against column-manager.css. */
+  padding-top: 1.5rem;
+}
+
+.fi-ta-col-manager-item:first-child {
+  padding-top: 0;
+}
+
+.fi-ta-col-manager-item.fi-grouped {
+  padding-inline-start: 2rem;
+}
+
+.fi-ta-col-manager-group-label {
+  padding-top: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--role-text);
+}
+
+.fi-ta-col-manager-group-label:first-child {
+  padding-top: 0;
+}
+
+.fi-ta-col-manager-item-label {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--role-text);
+  cursor: pointer;
+}
+
+.fi-ta-col-manager-handle {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  color: var(--role-muted);
+  cursor: move;
+}
+
+.fi-ta-col-manager-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Pagination footer (TABLE-001 §5: border-t px-3 py-3 sm:px-6)       */
+/* ------------------------------------------------------------------ */
+
+.fi-ta-pagination-ctn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  border-top: 1px solid var(--role-border);
+  padding: 0.75rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-ta-pagination-ctn {
+    padding-inline: 1.5rem;
+  }
+}
+
+.fi-ta-pagination-ctn .fi-pagination {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fi-ta-per-page-select {
+  flex-shrink: 0;
+}

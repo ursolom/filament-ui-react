@@ -13,6 +13,7 @@ import { FormsGalleryPage } from './gallery/FormsGalleryPage';
 import { InfolistsGalleryPage } from './gallery/InfolistsGalleryPage';
 import { NotificationsGalleryPage } from './gallery/NotificationsGalleryPage';
 import { SchemasGalleryPage } from './gallery/SchemasGalleryPage';
+import { TablesGalleryPage } from './gallery/TablesGalleryPage';
 import { TokensPreviewPage } from './gallery/TokensPreviewPage';
 
 type GalleryRoute =
@@ -22,7 +23,8 @@ type GalleryRoute =
   | '/gallery/forms'
   | '/gallery/infolists'
   | '/gallery/notifications'
-  | '/gallery/actions';
+  | '/gallery/actions'
+  | '/gallery/tables';
 
 function normalizePath(pathname: string): GalleryRoute {
   if (pathname === '/gallery/tokens') {
@@ -42,6 +44,9 @@ function normalizePath(pathname: string): GalleryRoute {
   }
   if (pathname === '/gallery/actions') {
     return '/gallery/actions';
+  }
+  if (pathname === '/gallery/tables') {
+    return '/gallery/tables';
   }
   return '/gallery';
 }
@@ -143,6 +148,10 @@ export default function App() {
 
   if (path === '/gallery/actions') {
     return <ActionsGalleryPage onNavigate={navigate} />;
+  }
+
+  if (path === '/gallery/tables') {
+    return <TablesGalleryPage />;
   }
 
   return <ComponentsGalleryPage onNavigate={navigate} />;
