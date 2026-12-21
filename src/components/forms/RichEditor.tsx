@@ -644,11 +644,40 @@ interface ToolDef {
   activeOptions?: Record<string, unknown>;
 }
 
+// Filament's fi-o-h* / fi-o-subscript / fi-o-superscript / fi-o-align-*
+// glyphs are text/line marks, not Heroicons; render them at the same
+// 20px optical size as the Heroicon tools beside them.
 const headingGlyph = (level: number) => (
-  <span aria-hidden="true">
-    H<sub>{level}</sub>
+  <span aria-hidden="true" className="fi-fo-rich-editor-glyph">
+    H{level}
   </span>
 );
+
+const alignGlyph = (align: 'start' | 'center' | 'end' | 'justify') => {
+  const lines: [number, number][] =
+    align === 'justify'
+      ? [[3, 21], [3, 21], [3, 21], [3, 21]]
+      : align === 'center'
+        ? [[3, 21], [6, 18], [3, 21], [7.5, 16.5]]
+        : align === 'end'
+          ? [[3, 21], [9, 21], [3, 21], [12, 21]]
+          : [[3, 21], [3, 15], [3, 21], [3, 12]];
+  return (
+    <svg
+      aria-hidden="true"
+      className="fi-fo-rich-editor-glyph-svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    >
+      {lines.map(([x1, x2], i) => (
+        <line key={i} x1={x1} x2={x2} y1={5 + i * 4.5} y2={5 + i * 4.5} />
+      ))}
+    </svg>
+  );
+};
 
 const TOOL_DEFS: Record<RichEditorToolbarButton, ToolDef> = {
   bold: { label: 'Bold', icon: 'o-bold', toggle: true },
@@ -658,7 +687,7 @@ const TOOL_DEFS: Record<RichEditorToolbarButton, ToolDef> = {
   subscript: {
     label: 'Subscript',
     glyph: (
-      <span aria-hidden="true">
+      <span aria-hidden="true" className="fi-fo-rich-editor-glyph">
         x<sub>2</sub>
       </span>
     ),
@@ -667,7 +696,7 @@ const TOOL_DEFS: Record<RichEditorToolbarButton, ToolDef> = {
   superscript: {
     label: 'Superscript',
     glyph: (
-      <span aria-hidden="true">
+      <span aria-hidden="true" className="fi-fo-rich-editor-glyph">
         x<sup>2</sup>
       </span>
     ),
@@ -678,7 +707,7 @@ const TOOL_DEFS: Record<RichEditorToolbarButton, ToolDef> = {
   h1: { label: 'Heading 1', glyph: headingGlyph(1), toggle: true, activeName: 'heading', activeOptions: { level: 1 } },
   h2: { label: 'Heading 2', glyph: headingGlyph(2), toggle: true, activeName: 'heading', activeOptions: { level: 2 } },
   h3: { label: 'Heading 3', glyph: headingGlyph(3), toggle: true, activeName: 'heading', activeOptions: { level: 3 } },
-  paragraph: { label: 'Paragraph', glyph: <span aria-hidden="true">¶</span>, toggle: true },
+  paragraph: { label: 'Paragraph', glyph: <span aria-hidden="true" className="fi-fo-rich-editor-glyph">¶</span>, toggle: true },
   h4: { label: 'Heading 4', glyph: headingGlyph(4), toggle: true, activeName: 'heading', activeOptions: { level: 4 } },
   h5: { label: 'Heading 5', glyph: headingGlyph(5), toggle: true, activeName: 'heading', activeOptions: { level: 5 } },
   h6: { label: 'Heading 6', glyph: headingGlyph(6), toggle: true, activeName: 'heading', activeOptions: { level: 6 } },
@@ -695,7 +724,7 @@ const TOOL_DEFS: Record<RichEditorToolbarButton, ToolDef> = {
   tableAddRowAfter: { label: 'Add row after', icon: 'o-table-cells' },
   tableDeleteRow: { label: 'Delete row', icon: 'o-table-cells' },
   tableMergeCells: { label: 'Merge cells', icon: 'o-squares-plus' },
-  tableSplitCell: { label: 'Split cell', icon: 'o-squares-2x2' },
+  tableSplitCell: { label: 'Split cell', icon: 'o-squares-2-x-2' },
   tableToggleHeaderRow: { label: 'Toggle header row', icon: 'o-rectangle-group' },
   tableToggleHeaderCell: { label: 'Toggle header cell', icon: 'o-rectangle-stack' },
   tableDelete: { label: 'Delete table', icon: 'o-trash' },
@@ -707,7 +736,7 @@ const TOOL_DEFS: Record<RichEditorToolbarButton, ToolDef> = {
   small: {
     label: 'Small',
     glyph: (
-      <span aria-hidden="true" className="text-xs">
+      <span aria-hidden="true" className="fi-fo-rich-editor-glyph fi-fo-rich-editor-glyph-small">
         A
       </span>
     ),
@@ -716,7 +745,7 @@ const TOOL_DEFS: Record<RichEditorToolbarButton, ToolDef> = {
   lead: {
     label: 'Lead',
     glyph: (
-      <span aria-hidden="true" className="text-base">
+      <span aria-hidden="true" className="fi-fo-rich-editor-glyph fi-fo-rich-editor-glyph-lead">
         A
       </span>
     ),
@@ -724,11 +753,11 @@ const TOOL_DEFS: Record<RichEditorToolbarButton, ToolDef> = {
   },
   undo: { label: 'Undo', icon: 'o-arrow-uturn-left' },
   redo: { label: 'Redo', icon: 'o-arrow-uturn-right' },
-  alignStart: { label: 'Align start', icon: 'o-bars-3-bottom-left', toggle: true },
-  alignCenter: { label: 'Align center', icon: 'o-bars-3', toggle: true },
-  alignEnd: { label: 'Align end', icon: 'o-bars-3-bottom-right', toggle: true },
-  alignJustify: { label: 'Align justify', icon: 'o-bars-4', toggle: true },
-  grid: { label: 'Grid', icon: 'o-squares-2x2' },
+  alignStart: { label: 'Align start', glyph: alignGlyph('start'), toggle: true },
+  alignCenter: { label: 'Align center', glyph: alignGlyph('center'), toggle: true },
+  alignEnd: { label: 'Align end', glyph: alignGlyph('end'), toggle: true },
+  alignJustify: { label: 'Align justify', glyph: alignGlyph('justify'), toggle: true },
+  grid: { label: 'Grid', icon: 'o-squares-2-x-2' },
   gridAddColumnBefore: { label: 'Add column before', icon: 'o-table-cells' },
   gridAddColumnAfter: { label: 'Add column after', icon: 'o-table-cells' },
   gridDeleteColumn: { label: 'Delete column', icon: 'o-table-cells' },

@@ -41,21 +41,46 @@ function Sparkline({ data, color }: { data: number[]; color: FilamentColor }) {
   const height = 24; // h-6 canvas (VERIFIED)
   const min = Math.min(...data);
   const max = Math.max(...data);
-  const range = max - min || 1;
+  const range = max - min;
   const points = data.map((value, i) => {
     const x = data.length === 1 ? width / 2 : (i / (data.length - 1)) * width;
-    // Small inset so the stroke is not clipped at the extremes.
-    const y = 2 + (1 - (value - min) / range) * (height - 4);
+    // Flat series sits mid-strip; otherwise small inset so the stroke
+    // is not clipped at the extremes.
+    const y =
+      range === 0 ? height / 2 : 2 + (1 - (value - min) / range) * (height - 4);
     return [x, y] as const;
   });
-  const line = points.map(([x, y]) => `${x},${y}`).join(' ');
-  const area = `0,${height} ${line} ${width},${height}`;
+  // Smooth path through every point (Chart.js-style tension), pinned to
+  // the card bottom by .fi-wi-stats-overview-stat-chart (absolute
+  // inset-x-0 bottom-0); the area path closes along the bottom edge.
+  const linePath =
+    points.length < 2
+      ? `M 0 ${points[0]?.[1] ?? height / 2} L ${width} ${points[0]?.[1] ?? height / 2}`
+      : points
+          .map(([x, y], i) => {
+            if (i === 0) return `M ${x} ${y}`;
+            const [px, py] = points[i - 1];
+            const [nx, ny] = points[Math.min(i + 1, points.length - 1)];
+            const [ppx, ppy] = points[Math.max(i - 2, 0)];
+            const c1x = px + (x - ppx) / 6;
+            const c1y = py + (y - ppy) / 6;
+            const c2x = x - (nx - px) / 6;
+            const c2y = y - (ny - py) / 6;
+            return `C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x} ${y}`;
+          })
+          .join(' ');
+  const areaPath = `${linePath} L ${width} ${height} L 0 ${height} Z`;
 
   return (
-    <div className="fi-wi-stats-overview-stat-chart" style={chartColorVars(color)} aria-hidden="true">
+    <div
+      className="fi-wi-stats-overview-stat-chart"
+      style={chartColorVars(color)}
+      aria-hidden="true"
+      data-sparkline=""
+    >
       <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" focusable="false">
-        <polygon className="fi-wi-chart-fill" points={area} />
-        <polyline className="fi-wi-chart-line" points={line} vectorEffect="non-scaling-stroke" />
+        <path className="fi-wi-chart-fill" d={areaPath} />
+        <path className="fi-wi-chart-line" d={linePath} vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
   );

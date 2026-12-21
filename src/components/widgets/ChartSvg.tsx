@@ -192,13 +192,26 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
   /* ---------------- cartesian (line/bar/scatter/bubble) ---------------- */
   function renderCartesian(): ReactNode {
     const longestLabel = Math.max(0, ...labels.map((l) => l.length));
+    // Y-axis tick labels must never clip: size the left margin from the
+    // widest formatted tick (same tick domain as the axis below).
+    const provisionalY = visibleDatasets.flatMap(({ dataset }) =>
+      numericValues(dataset),
+    );
+    const widestTick = Math.max(
+      0,
+      ...ticks(Math.min(...provisionalY, 0), Math.max(...provisionalY, 0)).map(
+        (t) => formatTick(t).length,
+      ),
+    );
     const margin = {
       top: 8,
       right: 12,
       bottom: 28,
       // Horizontal bars carry category names on the left axis; reserve
       // room for them (truncated) instead of clipping at a fixed 44px.
-      left: horizontal ? Math.min(176, Math.max(72, longestLabel * 6.5 + 16)) : 44,
+      left: horizontal
+        ? Math.min(176, Math.max(72, longestLabel * 6.5 + 16))
+        : Math.max(36, widestTick * 7 + 14),
     };
     const plotW = Math.max(10, size.width - margin.left - margin.right);
     const plotH = Math.max(10, size.height - margin.top - margin.bottom);
@@ -269,7 +282,7 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
           );
         }
       } else {
-        const labelStep = Math.max(1, Math.ceil(labels.length / Math.max(1, Math.floor(plotW / 56))));
+        const labelStep = Math.max(1, Math.ceil(labels.length / Math.max(1, Math.floor(plotW / 72))));
         labels.forEach((label, i) => {
           if (i % labelStep !== 0 && i !== labels.length - 1) return;
           const x = type === 'bar'
@@ -518,8 +531,7 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
   const legendItems =
     options?.legend === false
       ? []
-      : (isPieLike || (type === 'bar' && Array.isArray(data.datasets[0]?.color))) &&
-          data.datasets.length === 1
+      : isPieLike && data.datasets.length === 1
         ? labels.map((label, i) => ({
             key: i,
             label,

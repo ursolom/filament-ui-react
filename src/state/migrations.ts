@@ -9,16 +9,63 @@
 
 import type { StorageEnvelope } from './types';
 
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export type Migration = (envelope: Record<string, unknown>) => Record<string, unknown>;
 
 /**
  * Registry keyed by the version being migrated *from*.
- * Empty at v1: there is no older shape yet. Example for the next bump:
- *   1: (env) => ({ ...env, schemaVersion: 2, preferences: { ... } })
+ * v1 -> v2: seeded product/post images were local placeholder paths
+ * (`/images/products/<slug>.jpg`) that never existed, so thumbnails
+ * broke and the edit-page preview rendered a black bar. Rewrite
+ * those legacy paths to the deterministic picsum seed URL the seed
+ * now emits; user-supplied image URLs are left untouched.
  */
-export const migrations: Record<number, Migration> = {};
+export const migrations: Record<number, Migration> = {
+  1: (env) => {
+    const entities = (env.entities ?? {}) as Record<
+      string,
+      Record<string, Record<string, unknown>>
+    >;
+    const rewrite = (
+      collection: Record<string, Record<string, unknown>> | undefined,
+      apply: (record: Record<string, unknown>) => Record<string, unknown>,
+    ) =>
+      collection
+        ? Object.fromEntries(
+            Object.entries(collection).map(([id, record]) => [
+              id,
+              apply(record),
+            ]),
+          )
+        : collection;
+    const isLegacy = (value: unknown): value is string =>
+      typeof value === 'string' && value.startsWith('/images/');
+    return {
+      ...env,
+      schemaVersion: 2,
+      entities: {
+        ...entities,
+        products: rewrite(entities.products, (record) => ({
+          ...record,
+          images: Array.isArray(record.images)
+            ? record.images.map((image) =>
+                isLegacy(image)
+                  ? `https://picsum.photos/seed/${String(record.id)}/80/80`
+                  : image,
+              )
+            : record.images,
+        })),
+        posts: rewrite(entities.posts, (record) => ({
+          ...record,
+          image: isLegacy(record.image)
+            ? `https://picsum.photos/seed/${String(record.id)}/80/80`
+            : record.image,
+        })),
+      },
+    };
+  },
+};
 
 export type MigrationResult =
   | { ok: true; envelope: StorageEnvelope; migratedFrom: number | null }

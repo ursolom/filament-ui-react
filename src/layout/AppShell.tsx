@@ -271,9 +271,10 @@ export function AppShell({
     >
       {/* Official logo is the lowercase filament wordmark (~120x28);
           the collapsed rail keeps only its initial. */}
-      <span className="fi-layout-brand-wordmark" aria-hidden="true">
-        filament
-      </span>
+      <svg className="fi-layout-brand-wordmark" viewBox="0 0 102 26" width="102" height="26" aria-hidden="true">
+        <text x="0" y="20" fontSize="21" fontWeight="700" letterSpacing="-0.5" fill="currentColor" fontFamily="inherit">f&#305;lament</text>
+        <circle cx="13.5" cy="4.5" r="2.4" fill="var(--warning-500)" />
+      </svg>
       <span className="fi-layout-brand-initial" aria-hidden="true">
         f
       </span>
@@ -381,6 +382,12 @@ export function AppShell({
   // user menu when they live in the sidebar.
   const sidebarFooter = !panel.topbar ? (
     <div className="fi-layout-sidebar-footer">
+      {panel.sidebarCollapsibleOnDesktop && (
+        <button type="button" className="fi-layout-db-notifications-btn" aria-label={effectiveCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(!effectiveCollapsed)}>
+          <Icon name={effectiveCollapsed ? 'o-chevron-double-right' : 'o-chevron-double-left'} size="md" />
+          {!effectiveCollapsed && <span className="fi-layout-db-notifications-label">Collapse</span>}
+        </button>
+      )}
       {databaseNotifications}
       {userMenu}
       {slots.sidebarEnd}
@@ -452,7 +459,7 @@ export function AppShell({
               onCollapsedChange={
                 panel.sidebarCollapsibleOnDesktop ? setCollapsed : undefined
               }
-              collapsibleOnDesktop={panel.sidebarCollapsibleOnDesktop}
+              collapsibleOnDesktop={false}
               mobileOpen={mobileOpen}
               onMobileClose={() => setMobileOpen(false)}
               logo={brand}

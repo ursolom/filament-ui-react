@@ -316,7 +316,7 @@
    28px is the component's own chrome. */
 .fi-layout-shell .fi-sidebar-nav {
   gap: 1.75rem;
-  padding: 2rem 1.5rem;
+  padding: 2rem 1.5rem; /* source sidebar.css px-6 py-8 */
   scrollbar-gutter: stable;
 }
 

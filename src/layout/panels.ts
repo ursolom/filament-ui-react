@@ -67,17 +67,17 @@ export const adminNavigation: NavigationGroupDef[] = [
       { id: 'products', label: 'Products', icon: 'o-bolt', href: '/admin/shop/products', sort: 0 },
       { id: 'orders', label: 'Orders', icon: 'o-shopping-bag', href: '/admin/shop/orders', sort: 1 },
       { id: 'customers', label: 'Customers', icon: 'o-user-group', href: '/admin/shop/customers', sort: 2 },
-      { id: 'brands', label: 'Brands', icon: 'o-bookmark-square', href: '/admin/shop/brands', sort: 3 },
-      { id: 'shop-categories', label: 'Categories', icon: 'o-tag', href: '/admin/shop/categories', sort: 4 },
+      { id: 'brands', label: 'Brands', icon: 'o-bookmark', href: '/admin/shop/brands', sort: 3 },
+      { id: 'shop-categories', label: 'Product Categories', icon: 'o-tag', href: '/admin/shop/categories', sort: 4 },
     ],
   },
   {
     label: 'HR',
     items: [
       { id: 'employees', label: 'Employees', icon: 'o-identification', href: '/admin/hr/employees', sort: 0 },
-      { id: 'departments', label: 'Departments', icon: 'o-building-office-2', href: '/admin/hr/departments', sort: 1 },
+      { id: 'departments', label: 'Departments', icon: 'o-building-office', href: '/admin/hr/departments', sort: 1 },
       { id: 'leave-requests', label: 'Leave Requests', icon: 'o-calendar-days', href: '/admin/hr/leave-requests', sort: 2 },
-      { id: 'expenses', label: 'Expenses', icon: 'o-receipt-percent', href: '/admin/hr/expenses', sort: 3 },
+      { id: 'expenses', label: 'Expenses', icon: 'o-receipt-refund', href: '/admin/hr/expenses', sort: 3 },
     ],
   },
   {

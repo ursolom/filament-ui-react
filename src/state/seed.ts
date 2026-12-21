@@ -464,6 +464,7 @@ export function buildSeedState(
   }
 
   const products: Product[] = Array.from({ length: counts.products }, (_, i) => {
+    const id = nextId('product');
     const name = PRODUCT_WORDS[i % PRODUCT_WORDS.length];
     // Margin 20-70%, stock inversely correlated (DEMO_DATA_MODELS.md §4).
     const margin = rng.int(20, 70) / 100;
@@ -472,7 +473,7 @@ export function buildSeedState(
     const qty = Math.max(0, Math.round((1 - margin) * rng.int(20, 160)));
     const securityStock = rng.int(5, 25);
     return {
-      id: nextId('product'),
+      id,
       brandId: rng.pick(brands).id,
       name,
       slug: slugify(name),
@@ -503,7 +504,8 @@ export function buildSeedState(
       volumeValue: null,
       volumeUnit: null,
       categoryIds: rng.shuffle(productCategories.map((c) => c.id)).slice(0, rng.int(1, 2)),
-      images: [`/images/products/${slugify(name)}.jpg`],
+      // Deterministic real thumbnail (seeded by record id).
+      images: [`https://picsum.photos/seed/${id}/80/80`],
       ...stamps(spreadDaysAgo(rng)),
     };
   });
@@ -653,6 +655,7 @@ export function buildSeedState(
   );
 
   const posts: Post[] = Array.from({ length: counts.posts }, (_, i) => {
+    const id = nextId('post');
     const title = POST_TITLES[i % POST_TITLES.length];
     // Mix of published (past) and draft (future/null) — derived status.
     const publishedAt =
@@ -660,7 +663,7 @@ export function buildSeedState(
         ? dateOnly(daysBeforeAnchor(rng, -rng.int(3, 30))) // future = draft
         : dateOnly(daysBeforeAnchor(rng, spreadDaysAgo(rng)));
     return {
-      id: nextId('post'),
+      id,
       authorId: authors[i % authors.length].id,
       postCategoryId: rng.pick(postCategories).id,
       title,
@@ -670,7 +673,7 @@ export function buildSeedState(
       seoTitle: null,
       seoDescription: null,
       tags: rng.shuffle([...TAGS]).slice(0, rng.int(1, 3)),
-      image: `/images/posts/${slugify(title)}.jpg`,
+      image: `https://picsum.photos/seed/${id}/80/80`,
       ...stamps(spreadDaysAgo(rng)),
     };
   });

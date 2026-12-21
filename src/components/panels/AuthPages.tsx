@@ -217,12 +217,13 @@ export function LoginPage({
       <AuthForm onSubmit={submit} submitLabel="Sign in" submitting={submitting}>
         <TextInput
           name="email"
-          label="Email address"
+          label="Email"
           type="email"
           value={email}
           onChange={(value) => setEmail(String(value ?? ''))}
           autoComplete="email"
           required
+          requiredDescription="Required"
           autofocus
           error={errors?.email}
         />
@@ -235,6 +236,7 @@ export function LoginPage({
           autoComplete="current-password"
           revealable
           required
+          requiredDescription="Required"
           error={errors?.password}
           hint={
             passwordResetUrl ? (
@@ -327,12 +329,13 @@ export function RegisterPage({
           onChange={(value) => set({ name: String(value ?? '') })}
           autoComplete="name"
           required
+          requiredDescription="Required"
           autofocus
           error={errors?.name}
         />
         <TextInput
           name="email"
-          label="Email address"
+          label="Email"
           type="email"
           value={values.email}
           onChange={(value) => set({ email: String(value ?? '') })}
@@ -349,6 +352,7 @@ export function RegisterPage({
           autoComplete="new-password"
           revealable
           required
+          requiredDescription="Required"
           error={errors?.password}
         />
         <TextInput
@@ -362,6 +366,7 @@ export function RegisterPage({
           autoComplete="new-password"
           revealable
           required
+          requiredDescription="Required"
           error={errors?.passwordConfirmation}
         />
       </AuthForm>
@@ -438,7 +443,7 @@ export function RequestPasswordResetPage({
         >
           <TextInput
             name="email"
-            label="Email address"
+            label="Email"
             type="email"
             value={email}
             onChange={(value) => setEmail(String(value ?? ''))}
@@ -512,7 +517,7 @@ export function ResetPasswordPage({
       >
         <TextInput
           name="email"
-          label="Email address"
+          label="Email"
           type="email"
           value={values.email}
           onChange={(value) => set({ email: String(value ?? '') })}
@@ -529,6 +534,7 @@ export function ResetPasswordPage({
           autoComplete="new-password"
           revealable
           required
+          requiredDescription="Required"
           autofocus
           error={errors?.password}
         />
@@ -543,6 +549,7 @@ export function ResetPasswordPage({
           autoComplete="new-password"
           revealable
           required
+          requiredDescription="Required"
           error={errors?.passwordConfirmation}
         />
       </AuthForm>
@@ -722,7 +729,7 @@ export function EditProfilePage({
             />
             <TextInput
               name="email"
-              label="Email address"
+              label="Email"
               type="email"
               value={values.email}
               onChange={(value) => set({ email: String(value ?? '') })}
@@ -996,6 +1003,7 @@ export function MfaSetupPage({
           onChange={setCode}
           length={codeLength}
           required
+          requiredDescription="Required"
           autofocus
           error={errors?.code}
         />

@@ -251,7 +251,21 @@ const posts: ResourceDef = {
   // equivalent; image alt text `View {title}` likewise.
   columns: (ctx) => [
     // Media collection `post-images`, `thumb` conversion (40x40).
-    { name: 'image', kind: 'image', label: 'Image', imageSize: 40 },
+    // Seeded images are deterministic picsum URLs; legacy local
+    // placeholder paths fall back to the same seeded URL, and the
+    // image cell renders a fallback tile on load error.
+    {
+      name: 'image',
+      kind: 'image',
+      label: 'Image',
+      imageSize: 40,
+      getState: (record) =>
+        typeof record.image === 'string' &&
+        record.image !== '' &&
+        !record.image.startsWith('/images/')
+          ? record.image
+          : `https://picsum.photos/seed/${record.id}/80/80`,
+    },
     { name: 'title', label: 'Title', sortable: true, searchable: true },
     {
       name: 'slug',
@@ -409,7 +423,7 @@ const posts: ResourceDef = {
     {
       name: 'edit',
       label: 'Edit',
-      icon: 'o-pencil-square',
+      icon: 'pencil-square',
       href: (record) => (record ? `/admin/blog/posts/${record.id}/edit` : '/admin/blog/posts'),
     },
   ],
@@ -420,7 +434,7 @@ const posts: ResourceDef = {
     {
       name: 'view',
       label: 'View',
-      icon: 'o-eye',
+      icon: 'eye',
       href: (record) => (record ? `/admin/blog/posts/${record.id}` : '/admin/blog/posts'),
     },
   ],

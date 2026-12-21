@@ -136,12 +136,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 0;
 }
 
 .fi-demo-auth-logo {
   /* Official filament wordmark, ~120x28. */
-  font-size: 1.5rem;
+  font-size: 1.625rem;
   line-height: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -292,7 +292,8 @@
   height: 2.25rem;
   border-radius: 0.5rem;
   color: var(--fi-demo-accent, inherit);
-  border: 1px solid var(--role-border, transparent);
+  background: color-mix(in oklch, var(--fi-demo-accent, var(--primary-500)) 14%, transparent);
+  border: 1px solid color-mix(in oklch, var(--fi-demo-accent, var(--primary-500)) 25%, transparent);
   flex-shrink: 0;
 }
 

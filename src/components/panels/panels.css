@@ -198,8 +198,8 @@
   min-height: 100dvh;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
-  background-color: var(--role-body-bg);
+  padding: 0;
+  background-color: oklch(0.985 0.005 85); /* warm beige-gray tint, official */
   color: var(--role-text);
 }
 
@@ -209,12 +209,17 @@
   align-items: stretch;
   gap: 1.5rem;
   inline-size: 100%;
-  max-inline-size: 28rem;
+  max-inline-size: 32.125rem; /* measured official card 514px (max-w-lg+ring) */
 }
 
+@media (min-width: 40rem) {
+  .fi-simple-card { padding-inline: 3rem; /* 48px, content 418px */ border-radius: 0.75rem; }
+}
+.dark .fi-simple-layout { background-color: var(--gray-950); }
 .fi-simple-logo {
   display: flex;
   justify-content: center;
+  margin-bottom: 1rem;
   font-size: 1.25rem;
   line-height: 1.75rem;
   font-weight: 700;
@@ -225,8 +230,9 @@
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding: 1.5rem;
-  border-radius: var(--radius-surface);
+  margin-block: 4rem;
+  padding: 3rem 1.5rem;
+  border-radius: 0;
   background-color: var(--role-surface-bg);
   box-shadow:
     0 0 0 1px var(--role-ring-surface),
@@ -241,9 +247,10 @@
 }
 
 .fi-simple-heading {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
+  font-size: 1.5rem;
+  line-height: 2rem;
   font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--role-text);
 }
 
@@ -493,3 +500,18 @@
   outline: 2px solid var(--role-focus-ring);
   outline-offset: 2px;
 }
+
+/* Round-2 measured login (1600x1009): card 514x448 p48 content418,
+   logo 122x28 inside, heading 24, gaps 28/25, eye segment 46. */
+.fi-simple-layout { overflow: hidden; }
+.fi-simple-card { box-shadow: 0 1px 3px color-mix(in oklch, var(--gray-950) 10%, transparent), 0 0 0 1px var(--role-ring-surface); }
+.dark .fi-simple-card { background-color: var(--gray-900); }
+.fi-auth-form { gap: 1.75rem; }
+.fi-auth-form .fi-fo-field-label { font-weight: 500; color: var(--gray-800); }
+.dark .fi-auth-form .fi-fo-field-label { color: var(--gray-200); }
+.fi-auth-form .fi-input-wrp { box-shadow: 0 1px 2px color-mix(in oklch, var(--gray-950) 6%, transparent), inset 0 0 0 1px var(--role-ring-control); }
+.dark .fi-auth-form .fi-input-wrp { background-color: var(--gray-800); }
+.fi-simple-logo { margin-bottom: 0; }
+.fi-simple-header { margin-top: -0.5rem; }
+.fi-auth-form .fi-icon-btn { inline-size: 2.875rem; block-size: 2.25rem; }
+.fi-auth-form .fi-icon-btn .fi-icon { inline-size: 1.25rem; block-size: 1.25rem; }

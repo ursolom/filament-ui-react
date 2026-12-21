@@ -77,7 +77,7 @@ export default function App() {
       .replace(/\b\w/g, (c) => c.toUpperCase());
     document.title =
       pathname.startsWith('/admin') || pathname.startsWith('/app')
-        ? `${label} · Filament Demo`
+        ? `${label} - Filament Demo`
         : `${label} · filament-ui-react`;
   }, [pathname]);
 

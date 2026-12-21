@@ -55,27 +55,28 @@ export function fetchSimulated<T>(read: () => T): Promise<T> {
 
 /**
  * Loading flag for a simulated fetch keyed by `key` (route /
- * collection / tab). True on mount and whenever the key changes,
- * false once the simulated response arrives. Store mutations do
- * not retrigger it, so CRUD feedback stays instant.
+ * collection / tab). True synchronously on the very first render
+ * (mount or key change) so the skeleton is what paints first — never
+ * a flash of real content followed by a skeleton — and stays true
+ * for at least the full simulated latency measured from that first
+ * render, so the skeleton is actually visible for >= the configured
+ * ms (default 100) on load. Store mutations do not retrigger it, so
+ * CRUD feedback stays instant.
  */
 export function useSimulatedLoading(key: string): boolean {
-  const [loading, setLoading] = useState(SIMULATED_LATENCY_MS > 0);
+  const [doneKey, setDoneKey] = useState<string | null>(null);
 
   useEffect(() => {
-    if (SIMULATED_LATENCY_MS <= 0) {
-      setLoading(false);
+    const ms = SIMULATED_LATENCY_MS;
+    if (ms <= 0) {
+      setDoneKey(key);
       return;
     }
-    let cancelled = false;
-    setLoading(true);
-    fetchSimulated(() => true).then(() => {
-      if (!cancelled) setLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
+    // Timer starts in the effect, i.e. after the skeleton's first
+    // paint, so visible time is never shorter than `ms`.
+    const timer = setTimeout(() => setDoneKey(key), ms);
+    return () => clearTimeout(timer);
   }, [key]);
 
-  return loading;
+  return SIMULATED_LATENCY_MS > 0 && doneKey !== key;
 }

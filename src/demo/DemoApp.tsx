@@ -182,7 +182,7 @@ function chromeData(
       }))
     : [];
   return {
-    user: { name: user?.name ?? 'Demo User', email: user?.email },
+    user: { name: !user?.name || user.name === 'Admin' ? 'Demo User' : user.name, email: user?.email }, // legacy localStorage 'Admin' seed migration
     // Official-ish menu: Profile, theme switcher (shell), sign out.
     // Gallery/factory-reset removed; one reset kept for demo data.
     userMenuItems: [

@@ -1,8 +1,8 @@
 /**
  * Phase 7 QA — simulated latency config/wrapper/hook.
  */
-import { render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   fetchSimulated,
   getSimulatedLatencyMs,
@@ -42,5 +42,32 @@ describe('simulated latency', () => {
     render(<Probe />);
     expect(screen.getByText('loading')).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('ready')).toBeInTheDocument());
+  });
+
+  it('skeleton is immediate and visible for at least the full latency', () => {
+    vi.useFakeTimers();
+    try {
+      setSimulatedLatencyMs(100);
+      function Probe({ k }: { k: string }) {
+        const loading = useSimulatedLoading(k);
+        return <p>{loading ? 'loading' : 'ready'}</p>;
+      }
+      const { rerender } = render(<Probe k="a" />);
+      // First paint is already the skeleton — no content flash.
+      expect(screen.getByText('loading')).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(99));
+      expect(screen.getByText('loading')).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByText('ready')).toBeInTheDocument();
+      // Key change re-enters loading synchronously, same minimum.
+      rerender(<Probe k="b" />);
+      expect(screen.getByText('loading')).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(99));
+      expect(screen.getByText('loading')).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByText('ready')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

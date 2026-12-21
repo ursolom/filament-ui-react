@@ -243,17 +243,30 @@ function formatItem<Row>(column: ColumnDef<Row>, item: unknown): string {
   } else if (column.numeric && typeof item === 'number') {
     text = new Intl.NumberFormat('en-US').format(item);
   } else if ((column.date || column.dateTime || column.since) && item instanceof Date) {
+    // MM/DD/YYYY date display (datetime appends the time).
+    const day = new Intl.DateTimeFormat('en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      year: 'numeric',
+    }).format(item);
     text = column.since
       ? formatSince(item)
       : column.dateTime
-        ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(item)
-        : new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(item);
+        ? `${day}, ${new Intl.DateTimeFormat('en-US', { timeStyle: 'short' }).format(item)}`
+        : day;
   } else if (
     (column.date || column.dateTime || column.since) &&
     (typeof item === 'string' || typeof item === 'number')
   ) {
-    const parsed = new Date(item);
-    text = Number.isNaN(parsed.getTime()) ? String(item) : formatItem(column, parsed);
+    // Date-only strings keep their calendar day (no timezone shift).
+    const dateOnly =
+      typeof item === 'string' && item.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (dateOnly && column.date && !column.dateTime && !column.since) {
+      text = `${dateOnly[2]}/${dateOnly[3]}/${dateOnly[1]}`;
+    } else {
+      const parsed = new Date(item);
+      text = Number.isNaN(parsed.getTime()) ? String(item) : formatItem(column, parsed);
+    }
   } else {
     text = String(item);
   }
@@ -317,7 +330,9 @@ function TextCell<Row>({
 
   const renderItem = (item: unknown, index: number): ReactNode => {
     const color = resolveColor(column.color, item, ctx.record);
-    const icon = resolveIcon(column.icon, item, ctx.record);
+    const icon =
+      resolveIcon(column.icon, item, ctx.record) ??
+      (column.date || column.dateTime ? 'o-calendar' : undefined);
     const iconColor = resolveColor(column.iconColor, item, ctx.record) ?? color;
     const formatted = column.formatState
       ? column.formatState(item, ctx.record)
@@ -680,7 +695,7 @@ function ImageCell<Row>({ column, ctx }: { column: ColumnDef<Row>; ctx: ColumnCo
     >
       {visible.map((src, index) => (
         <TableImage
-          key={index}
+          key={`${src}-${index}`}
           src={src}
           className={`${column.imageSize ? '' : 'size-10'} max-w-none object-cover object-center ${shape} ${ringClass}`.trim()}
           style={{ ...sizeStyle, ...overlapStyle(index) }}

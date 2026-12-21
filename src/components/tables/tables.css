@@ -153,7 +153,7 @@
   min-width: 12rem;
 }
 
-/* Active-filter count badge on the filters trigger */
+/* Active-filter count badge on the filters trigger (gray) */
 .fi-ta-filter-count {
   display: inline-flex;
   align-items: center;
@@ -162,15 +162,25 @@
   height: 1.25rem;
   padding-inline: 0.25rem;
   border-radius: var(--radius-small);
-  background-color: var(--primary-600);
-  color: white;
+  background-color: var(--gray-100);
+  color: var(--gray-700);
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 600;
 }
 
 .dark .fi-ta-filter-count {
-  background-color: var(--primary-500);
+  background-color: var(--gray-800);
+  color: var(--gray-200);
+}
+
+/* Column-manager (view-columns) trigger sits separated from the
+   search/filter group by a divider. */
+.fi-ta-column-manager-trigger {
+  margin-inline-start: 0.25rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--role-border);
+  border-radius: 0;
 }
 
 /* ------------------------------------------------------------------ */

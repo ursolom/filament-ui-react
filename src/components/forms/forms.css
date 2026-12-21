@@ -1373,6 +1373,33 @@
         @apply size-5;
       }
 
+      /* Text/line glyphs (H2, x2, align) at Heroicon optical size */
+      & .fi-fo-rich-editor-glyph {
+        font-size: 0.9375rem;
+        line-height: 1;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+
+        & sub,
+        & sup {
+          font-size: 0.625rem;
+        }
+      }
+
+      & .fi-fo-rich-editor-glyph-small {
+        font-size: 0.75rem;
+      }
+
+      & .fi-fo-rich-editor-glyph-lead {
+        font-size: 1.125rem;
+      }
+
+      & .fi-fo-rich-editor-glyph-svg {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex-shrink: 0;
+      }
+
       &.fi-active {
         @apply bg-gray-50 text-primary-600 dark:bg-white/5 dark:text-primary-400;
       }

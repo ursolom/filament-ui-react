@@ -1686,8 +1686,9 @@ export function DataTable<Row = Record<string, unknown>>(
   // deferred-filter draft); standalone triggers get an explicit handler.
   const filtersTriggerButton = (onClick?: () => void) => (
     <IconButton
-      icon="funnel"
+      icon="o-funnel"
       label="Filters"
+      color="gray"
       badge={
         <span className="fi-ta-filter-count">{filterCount}</span>
       }
@@ -1696,7 +1697,13 @@ export function DataTable<Row = Record<string, unknown>>(
   );
 
   const columnManagerTriggerButton = (onClick?: () => void) => (
-    <IconButton icon="view-columns" label="Columns" onClick={onClick} />
+    <IconButton
+      icon="view-columns"
+      label="Columns"
+      color="gray"
+      className="fi-ta-column-manager-trigger"
+      onClick={onClick}
+    />
   );
 
   const toolbar = hasToolbar ? (

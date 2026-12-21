@@ -104,15 +104,18 @@ function moneyIn(value: unknown, currency: unknown): string {
 
 /**
  * Absolute date-time for the edit-page meta sidebars (official shows
- * e.g. "Dec 21, 2026, 7:26 PM", not a relative "x ago").
+ * e.g. "12/21/2026, 7:26 PM", not a relative "x ago").
  */
 function absoluteDateTime(value: unknown): string {
   const time = Date.parse(str(value));
   if (Number.isNaN(time)) return '';
-  return new Date(time).toLocaleString('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
+  const date = new Date(time);
+  const day = date.toLocaleDateString('en-US', {
+    month: '2-digit',
+    day: '2-digit',
+    year: 'numeric',
   });
+  return `${day}, ${date.toLocaleTimeString('en-US', { timeStyle: 'short' })}`;
 }
 
 /**
@@ -167,7 +170,7 @@ function editAction(
   return {
     name: 'edit',
     label: 'Edit',
-    icon: 'o-pencil-square',
+    icon: 'pencil-square',
     color: 'primary',
     variant,
     href: (record) => `/admin/${slug}/${record?.id}/edit`,
@@ -184,7 +187,7 @@ function blockedDeleteAction(): DemoActionDef {
   return {
     name: 'delete',
     label: 'Delete',
-    icon: 'o-trash',
+    icon: 'trash',
     color: 'danger',
     requiresConfirmation: true,
     run: (ctx) => {
@@ -198,7 +201,7 @@ function realDeleteAction(collection: CollectionName): DemoActionDef {
   return {
     name: 'delete',
     label: 'Delete',
-    icon: 'o-trash',
+    icon: 'trash',
     color: 'danger',
     requiresConfirmation: true,
     run: (ctx, record) => {
@@ -211,7 +214,7 @@ function realBulkDeleteAction(collection: CollectionName): DemoActionDef {
   return {
     name: 'delete',
     label: 'Delete',
-    icon: 'o-trash',
+    icon: 'trash',
     color: 'danger',
     requiresConfirmation: true,
     run: (ctx, _record, _data, selected) => {
@@ -248,7 +251,7 @@ function restoreForceDeleteActions(
     {
       name: 'force-delete',
       label: 'Force delete',
-      icon: 'o-trash',
+      icon: 'trash',
       color: 'danger',
       hidden: onlyTrashed,
       requiresConfirmation: true,
@@ -754,8 +757,20 @@ function productColumns(ctx: DemoCtx): ColumnDef<DemoRecord>[] {
       kind: 'image',
       label: 'Image',
       // Collection `product-images`, thumb conversion; alt "Edit {name}".
-      getState: (record) =>
-        Array.isArray(record.images) ? record.images[0] : undefined,
+      // Seeded images are deterministic picsum URLs; legacy local
+      // placeholder paths (pre-migration storage) and missing images
+      // fall back to the same seeded URL. The image cell itself
+      // renders a fallback tile if the URL fails to load.
+      getState: (record) => {
+        const first = Array.isArray(record.images)
+          ? record.images[0]
+          : undefined;
+        return typeof first === 'string' &&
+          first !== '' &&
+          !first.startsWith('/images/')
+          ? first
+          : `https://picsum.photos/seed/${record.id}/80/80`;
+      },
     },
     {
       name: 'name',
@@ -943,9 +958,11 @@ const productsResource: ResourceDef = {
     {
       name: 'adjust_price',
       label: 'Adjust price',
-      icon: 'o-currency-dollar',
+      // No 'currency-coin' in Heroicons; solid currency-dollar is
+      // the coin glyph. Orange = the warning (amber) ramp.
+      icon: 'currency-dollar',
       color: 'warning',
-      modalIcon: 'o-currency-dollar',
+      modalIcon: 'currency-dollar',
       modalDescription:
         'Adjust the price and compare at price for this product.',
       modalWidth: 'md',
@@ -987,9 +1004,9 @@ const productsResource: ResourceDef = {
     {
       name: 'adjust_stock',
       label: 'Adjust stock',
-      icon: 'o-cube-transparent',
+      icon: 'adjustments-horizontal',
       color: 'info',
-      modalIcon: 'o-cube-transparent',
+      modalIcon: 'adjustments-horizontal',
       modalDescription: 'Adjust the available stock quantity for this product.',
       modalWidth: 'md',
       submitLabel: 'Save',
@@ -1772,7 +1789,7 @@ function sendEmailAction(): DemoActionDef {
   return {
     name: 'send_email',
     label: 'Send email',
-    icon: 'o-envelope',
+    icon: 'envelope',
     color: 'info',
     modalWidth: 'lg',
     submitLabel: 'Send',
@@ -1999,7 +2016,7 @@ function visitWebsiteAction(): DemoActionDef {
   return {
     name: 'visit_website',
     label: 'Visit website',
-    icon: 'o-arrow-top-right-on-square',
+    icon: 'globe-alt',
     color: 'gray',
     tooltip: 'Open brand website',
     hidden: (record) => str(record?.website) === '',
@@ -2105,25 +2122,12 @@ const brandsResource: ResourceDef = {
   // id (label "ID"), name, slug, website, created_at,
   // updated_at (label "Last modified at").
   exportColumns: ['id', 'name', 'slug', 'website', 'createdAt', 'updatedAt'],
-  // Inline icon row actions: visit website, hide/show toggle, edit.
-  // No row Delete.
+  // Row actions: globe-alt visit-website icon, trash (blocked
+  // delete) icon, then Edit as a text link.
   recordActions: [
     { ...visitWebsiteAction(), variant: 'icon-button' as const },
-    {
-      name: 'toggle_visibility',
-      // Icon-only in source; label mirrors the tooltip for a11y.
-      label: (record) => (record?.isVisible ? 'Hide brand' : 'Show brand'),
-      icon: (record) => (record?.isVisible ? 'o-eye-slash' : 'o-eye'),
-      color: 'gray',
-      variant: 'icon-button',
-      run: (ctx, record) => {
-        if (!record) return;
-        updateRecord(ctx, 'brands', record.id, {
-          isVisible: !record.isVisible,
-        });
-      },
-    },
-    editAction('shop/brands', 'icon-button'),
+    { ...blockedDeleteAction(), variant: 'icon-button' as const },
+    editAction('shop/brands', 'link'),
   ],
   // Bulk delete is blocked with the warning toast.
   bulkActions: [blockedDeleteAction()],

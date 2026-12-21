@@ -35,3 +35,21 @@ logo blue F vs wordmark ~120x28; avatar Admin/A vs Demo User/DU;
 groups collapsed + 92px spacing + double active; badges missing
 (Products2 Orders157 Leave89 Expenses76 Projects5 Tasks35 Notif8).
 Status: FIXING.
+
+## Round-2 recapture fixes (1600x1009)
+Status: FIXED-PENDING-RECAPTURE unless noted. Font root cause: `--font-sans` only in Tailwind `@theme inline` (not emitted) so body fell back to system/Inter; now emitted in `:root` + body uses `--font-family` (Albert Sans on demo). Sidebar/home: 102x26 dotted-i wordmark, no header collapse chevron (footer affordance), plain platform META+K, nav icons 24px/1.5, group label 14/500 gray chevron-up expanded, badges min 26x24 pale blue, Product Categories, Demo User/DU 36px black avatar (legacy Admin migrated), warm border token. Data: list page keyed by slug (stale rows across resources was root cause of product names/em-dashes), grouped dropdown href anchors, header dedupe, picsum thumbnails + v2 migration. Widgets: real sparkline path, Last/Prior period, green Customer Growth, y labels, single-blue Top Products, VIP green. Filters: Products above-content-collapsible query-builder (live official wins over earlier dropdown spec), Customers column-search restored, flagged-orders chip removed. Welcome: exact 61 features from demo source, no outer inset, 68px pitch. Latency: skeleton first paint, min 100ms, fake-timer test. Login measured: card 514x448 p48 content418 logo122x28 inside heading24 gaps28/25 eye46/20, title 'Login - Filament Demo', dark #09090b/#18181b. Remaining FAIL: Chart.js renderer UNVERIFIED (SVG), brand logo asset text/SVG approximation, exact Adjust-modal copy, a11y queue in 13.
+
+### Sidebar size px table (source sidebar.css/icon.css vs ours after fix)
+| Element | Official source | Ours |
+|---|---|---|
+| Sidebar width | --sidebar-width 320 | 320 |
+| Header | h-16 (64) px-4, logo ms-3 | 64, px16, ms12 |
+| Search | mx-3 mt-3 (x12 w296) | x12 w296 |
+| Nav | px-6 py-8 gap-y-7, scrollbar-gutter stable | 24/32/28 stable |
+| Groups | -mx-2 (item inset 16) | -8 (inset 16) |
+| Group btn | p-2 gap-x-3, label 14/24 500 gray-500, h40 | same |
+| Item btn | p-2 gap-x-3 rounded-lg, label 14/20 500 gray-700, h36 | same |
+| Icon | size-5 (20) gray-400 | 20 |
+| Badge | min 26x24 12px pale (measured) | same |
+| Footer | mx-4 mb-3 pt-3 gap-y-3 border-t gray-950/5 | same |
+Root scale bug was font fallback + item padding 6/12 + icon 24 + nav top 21; all corrected to source.

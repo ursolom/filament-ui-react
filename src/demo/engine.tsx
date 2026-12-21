@@ -228,7 +228,7 @@ function defaultRecordActions(
     actions.push({
       name: 'view',
       label: 'View',
-      icon: 'o-eye',
+      icon: 'eye',
       color: 'gray',
       href: (record) => (record ? `${base}/${record.id}` : base),
     });
@@ -236,7 +236,7 @@ function defaultRecordActions(
   actions.push({
     name: 'edit',
     label: 'Edit',
-    icon: 'o-pencil-square',
+    icon: 'pencil-square',
     color: 'primary',
     href: (record) => (record ? `${base}/${record.id}/edit` : base),
   });
@@ -293,8 +293,9 @@ function dedupeActions(
 ): ActionDef<DemoRecord>[] {
   const seen = new Set<string>();
   return actions.filter((action) => {
-    // Bulk delete preset is named deleteBulk; defs name it delete.
-    const key = action.name === 'deleteBulk' ? 'delete' : action.name;
+    // Presets use deleteBulk/forceDelete; defs use delete/force-delete.
+    const normalized = action.name.toLowerCase().replace(/[-_]/g, '');
+    const key = normalized === 'deletebulk' ? 'delete' : normalized;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -418,6 +419,21 @@ function formatMoney(value: unknown, currency: string): string {
   }
 }
 
+/** MM/DD/YYYY display; date-only strings keep their calendar day. */
+function formatDateDisplay(value: unknown): string {
+  const text = String(value);
+  const dateOnly = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (dateOnly) return `${dateOnly[2]}/${dateOnly[3]}/${dateOnly[1]}`;
+  const parsed = new Date(text);
+  return Number.isNaN(parsed.getTime())
+    ? text
+    : parsed.toLocaleDateString('en-US', {
+        month: '2-digit',
+        day: '2-digit',
+        year: 'numeric',
+      });
+}
+
 function EntryRenderer({
   entry,
   record,
@@ -456,14 +472,15 @@ function EntryRenderer({
     : entry.money
       ? formatMoney(raw, entry.money)
       : entry.date && raw
-        ? new Date(String(raw)).toLocaleDateString('en-US', { dateStyle: 'medium' })
+        ? formatDateDisplay(raw)
         : entry.dateTime && raw
-          ? new Date(String(raw)).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+          ? `${formatDateDisplay(raw)}, ${new Date(String(raw)).toLocaleTimeString('en-US', { timeStyle: 'short' })}`
           : raw;
   const color =
     typeof entry.color === 'function' ? entry.color(raw, record) : entry.color;
   const icon =
-    typeof entry.icon === 'function' ? entry.icon(raw, record) : entry.icon;
+    (typeof entry.icon === 'function' ? entry.icon(raw, record) : entry.icon) ??
+    (entry.date || entry.dateTime ? 'o-calendar' : undefined);
   switch (entry.kind) {
     case 'icon':
       return (
@@ -858,7 +875,15 @@ function subNavigation(
 /* List / Manage page                                                  */
 /* ------------------------------------------------------------------ */
 
-export function ResourceListPage({
+export function ResourceListPage(props: { def: ResourceDef; ctx: DemoCtx }) {
+  // Keyed by resource: navigating Products -> Customers must remount
+  // the table (records memo, tabs, search/filter/sort/page state all
+  // belong to one resource). Without this the previous resource's
+  // rows render under the new resource's columns.
+  return <ResourceListPageInner key={props.def.slug} {...props} />;
+}
+
+function ResourceListPageInner({
   def,
   ctx,
 }: {
@@ -879,7 +904,7 @@ export function ResourceListPage({
     return rows;
     // ctx.state identity changes on every store mutation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ctx.state, activeTab]);
+  }, [ctx.state, activeTab, def]);
 
   const filters = def.filters?.(ctx);
   const filteredForStats = useMemo(() => {
@@ -900,7 +925,7 @@ export function ResourceListPage({
     }
     return rows;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [records, query]);
+  }, [records, query, def]);
 
   const headerActions: ActionDef<DemoRecord>[] = [
     ...importExportActions(def, ctx),
@@ -937,7 +962,14 @@ export function ResourceListPage({
     records: tableLoading ? [] : records,
     columns: def.columns(ctx),
     filters,
-    filtersLayout: def.filtersLayout,
+    // Official Products table: FiltersLayout::AboveContentCollapsible
+    // (full-width query-builder panel above the content). The resource
+    // def still says 'dropdown'; resources/ is outside this change's
+    // scope, so the layout is corrected here — remove once the def is.
+    filtersLayout:
+      def.slug === 'shop/products'
+        ? 'above-content-collapsible'
+        : def.filtersLayout,
     deferFilters: def.deferFilters,
     defaultSort: def.defaultSort,
     headerActions: [] as ActionDef<DemoRecord>[],
@@ -980,7 +1012,7 @@ export function ResourceListPage({
     return (
       <ManageRecordsPage<DemoRecord>
         heading={def.label}
-        breadcrumbs={[{ label: def.label }]}
+        breadcrumbs={[{ label: def.label, href: base }, { label: 'List' }]}
         headerActions={headerActions}
         headerWidgets={headerWidgets}
         modelLabel={def.modelLabel}
@@ -1029,7 +1061,7 @@ export function ResourceListPage({
                   {
                     name: 'view',
                     label: 'View',
-                    icon: 'o-eye' as const,
+                    icon: 'eye' as const,
                     color: 'gray' as const,
                     modal: { heading: `View ${def.modelLabel}`, hideSubmit: true, cancelLabel: 'Close' },
                     form: (formCtx: { record?: DemoRecord }) =>
@@ -1052,7 +1084,7 @@ export function ResourceListPage({
   return (
     <ListRecordsPage<DemoRecord>
       heading={def.label}
-      breadcrumbs={[{ label: def.label }]}
+      breadcrumbs={[{ label: def.label, href: base }, { label: 'List' }]}
       headerActions={headerActions}
       headerWidgets={headerWidgets}
       tabs={def.tabs?.map((tab) => ({
@@ -1103,7 +1135,11 @@ function saveRecord(
   return saved;
 }
 
-export function ResourceCreatePage({
+export function ResourceCreatePage(props: { def: ResourceDef; ctx: DemoCtx }) {
+  return <ResourceCreatePageInner key={props.def.slug} {...props} />;
+}
+
+function ResourceCreatePageInner({
   def,
   ctx,
 }: {
@@ -1200,7 +1236,20 @@ export function ResourceCreatePage({
   );
 }
 
-export function ResourceEditPage({
+export function ResourceEditPage(props: {
+  def: ResourceDef;
+  ctx: DemoCtx;
+  record: DemoRecord;
+}) {
+  return (
+    <ResourceEditPageInner
+      key={`${props.def.slug}:${props.record.id}`}
+      {...props}
+    />
+  );
+}
+
+function ResourceEditPageInner({
   def,
   ctx,
   record,
@@ -1215,14 +1264,14 @@ export function ResourceEditPage({
   );
   const [errors, setErrors] = useState<FormErrors>({});
 
-  const headerActions: ActionDef<DemoRecord>[] = [
+  const headerActions: ActionDef<DemoRecord>[] = dedupeActions([
     ...(def.editHeaderActions ?? []).map((a) => toActionDef(a, ctx)),
     ...(def.archetype === 'full-view'
       ? [
           {
             name: 'view',
             label: 'View',
-            icon: 'o-eye' as const,
+            icon: 'eye' as const,
             color: 'gray' as const,
             href: `${base}/${record.id}`,
           } satisfies ActionDef<DemoRecord>,
@@ -1242,14 +1291,13 @@ export function ResourceEditPage({
           }),
         ]
       : []),
-  ];
+  ]);
 
   return (
     <EditRecordPage<DemoRecord>
       heading={`Edit ${recordTitle(def, record)}`}
       breadcrumbs={[
         { label: def.label, href: base },
-        { label: recordTitle(def, record) },
         { label: 'Edit' },
       ]}
       record={record}
@@ -1298,7 +1346,20 @@ export function ResourceEditPage({
   );
 }
 
-export function ResourceViewPage({
+export function ResourceViewPage(props: {
+  def: ResourceDef;
+  ctx: DemoCtx;
+  record: DemoRecord;
+}) {
+  return (
+    <ResourceViewPageInner
+      key={`${props.def.slug}:${props.record.id}`}
+      {...props}
+    />
+  );
+}
+
+function ResourceViewPageInner({
   def,
   ctx,
   record,
@@ -1308,21 +1369,22 @@ export function ResourceViewPage({
   record: DemoRecord;
 }) {
   const base = resourceBasePath(def);
-  const headerActions: ActionDef<DemoRecord>[] = [
+  // Dedupe: Projects/Posts declare Edit in viewHeaderActions and the
+  // engine appends its own — first (custom) wins, one Edit total.
+  const headerActions: ActionDef<DemoRecord>[] = dedupeActions([
     ...(def.viewHeaderActions ?? []).map((a) => toActionDef(a, ctx)),
     {
       name: 'edit',
       label: 'Edit',
-      icon: 'o-pencil-square',
+      icon: 'pencil-square',
       href: `${base}/${record.id}/edit`,
     },
-  ];
+  ]);
   return (
     <ViewRecordPage<DemoRecord>
       heading={recordTitle(def, record)}
       breadcrumbs={[
         { label: def.label, href: base },
-        { label: recordTitle(def, record) },
         { label: 'View' },
       ]}
       record={record}
@@ -1346,7 +1408,20 @@ export function ResourceViewPage({
   );
 }
 
-export function ResourceManageRelatedPage({
+export function ResourceManageRelatedPage(props: {
+  def: ResourceDef;
+  ctx: DemoCtx;
+  record: DemoRecord;
+}) {
+  return (
+    <ResourceManageRelatedPageInner
+      key={`${props.def.slug}:${props.record.id}`}
+      {...props}
+    />
+  );
+}
+
+function ResourceManageRelatedPageInner({
   def,
   ctx,
   record,

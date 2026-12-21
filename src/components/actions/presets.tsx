@@ -82,9 +82,9 @@ export function editAction<Row = unknown>(
   return base(options, {
     name: 'edit',
     label: 'Edit',
-    icon: 'o-pencil-square',
-    tableIcon: 'o-pencil-square',
-    groupedIcon: 'o-pencil-square',
+    icon: 'pencil-square',
+    tableIcon: 'pencil-square',
+    groupedIcon: 'pencil-square',
     color: 'primary',
     modal: {
       heading: `Edit ${title(options)}`,

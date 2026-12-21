@@ -39,7 +39,7 @@ const DEFAULT_LINKS: FilamentInfoLink[] = [
 
 export function FilamentInfoWidget({
   version,
-  heading = 'Filament',
+  heading = 'filament',
   links = DEFAULT_LINKS,
   columnSpan = 1,
   sort = FILAMENT_INFO_WIDGET_SORT,

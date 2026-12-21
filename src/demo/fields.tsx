@@ -89,6 +89,14 @@ function defaultFor(field: FieldDef): unknown {
   }
 }
 
+/** Display name for an existing file URL (picsum seed URLs end in
+ *  /80/80, so use the seed segment instead of the size). */
+function fileDisplayName(url: string, fallback: string): string {
+  const seed = url.match(/picsum\.photos\/seed\/([^/]+)\//);
+  if (seed) return `${seed[1]}.jpg`;
+  return url.split('/').pop() || fallback;
+}
+
 export function initialData(
   schema: FormSchemaDef,
   record?: Record<string, unknown> | null,
@@ -108,7 +116,7 @@ export function initialData(
       if (field.kind === 'file' && Array.isArray(fromRecord)) {
         data[field.name] = (fromRecord as string[]).map((url, i) => ({
           id: `existing-${i}`,
-          name: url.split('/').pop() ?? `image-${i + 1}`,
+          name: fileDisplayName(url, `image-${i + 1}`),
           size: 0,
           type: 'image/jpeg',
           url,
@@ -117,7 +125,7 @@ export function initialData(
       if (field.kind === 'file' && typeof fromRecord === 'string' && fromRecord) {
         data[field.name] = {
           id: 'existing-0',
-          name: fromRecord.split('/').pop() ?? 'file',
+          name: fileDisplayName(fromRecord, 'file'),
           size: 0,
           type: 'image/jpeg',
           url: fromRecord,
@@ -417,6 +425,8 @@ function FieldRenderer({ field, data, errors, ctx, operation, onChange }: FieldR
           {...base}
           value={(value as string | null) ?? null}
           onChange={(v) => set(v)}
+          displayFormat="m/d/Y"
+          prefixIcon={field.prefixIcon ?? 'o-calendar'}
         />
       );
     case 'datetime':
@@ -425,6 +435,8 @@ function FieldRenderer({ field, data, errors, ctx, operation, onChange }: FieldR
           {...base}
           value={(value as string | null) ?? null}
           onChange={(v) => set(v)}
+          displayFormat="m/d/Y H:i"
+          prefixIcon={field.prefixIcon ?? 'o-calendar'}
         />
       );
     case 'time':

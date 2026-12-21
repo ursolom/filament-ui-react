@@ -35,13 +35,15 @@ import { useSimulatedLoading } from './latency';
 /** Widget loading placeholders while simulated data latency runs. */
 function DashboardLoading() {
   return (
-    <WidgetGrid columns={{ default: 1, lg: 2 }}>
-      <LoadingSection />
-      <LoadingSection />
-      <div className="fi-demo-widget-full">
-        <LoadingSection />
-      </div>
-    </WidgetGrid>
+    <div aria-busy="true" data-testid="dashboard-loading">
+      <WidgetGrid columns={{ default: 1, lg: 2 }}>
+        <LoadingSection height="10rem" label="Loading…" />
+        <LoadingSection height="10rem" label="Loading…" />
+        <div className="fi-demo-widget-full">
+          <LoadingSection height="16rem" label="Loading…" />
+        </div>
+      </WidgetGrid>
+    </div>
   );
 }
 
@@ -56,7 +58,7 @@ function monthLabels(count = 12): string[] {
   const now = new Date();
   for (let i = count - 1; i >= 0; i -= 1) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    labels.push(d.toLocaleString('en-US', { month: 'short' }));
+    labels.push(d.toLocaleString('en-US', { month: 'short', year: 'numeric' }));
   }
   return labels;
 }
@@ -84,17 +86,22 @@ function byMonth(
 }
 
 /** Monthly sums of a numeric field, aligned with monthLabels(). */
-function sumByMonth(records: DemoRecord[], dateField: string, valueField: string): number[] {
+function sumByMonth(
+  records: DemoRecord[],
+  dateField: string,
+  valueField: string,
+  count = 12,
+): number[] {
   const now = new Date();
-  const buckets = new Array<number>(12).fill(0);
+  const buckets = new Array<number>(count).fill(0);
   for (const record of records) {
     const raw = record[dateField];
     if (!raw) continue;
     const date = new Date(String(raw));
     const monthsAgo =
       (now.getFullYear() - date.getFullYear()) * 12 + (now.getMonth() - date.getMonth());
-    if (monthsAgo >= 0 && monthsAgo < 12) {
-      buckets[11 - monthsAgo] += num(record[valueField]);
+    if (monthsAgo >= 0 && monthsAgo < count) {
+      buckets[count - 1 - monthsAgo] += num(record[valueField]);
     }
   }
   return buckets.map((v) => Math.round(v));
@@ -121,121 +128,121 @@ const firstId = (ctx: DemoCtx, collection: Parameters<DemoCtx['all']>[0]) =>
   ctx.all(collection)[0]?.id ?? null;
 
 /**
- * FeaturesOverview (DEMO-WIDGET-014): 7 categories, 61 rows matching the
- * official demo count. Exact row-for-row copy/order is TODO-VERIFY (the
- * widget class list is not transcribed in the spec); rows cover the
- * documented patterns (DEMO_DESIGN_PATTERNS) and deep-link to working
- * screens, omitting record-dependent rows when no record exists.
+ * FeaturesOverview (DEMO-WIDGET-014): transcribed row-for-row from the
+ * official filamentphp/demo FeaturesOverview widget — 7 categories,
+ * 13/11/5/13/3/6/10 = 61 features, exact names/descriptions/resources.
+ * Record-dependent rows deep-link to the first local record and are
+ * omitted when none exists (same array_filter behaviour as upstream).
  */
 const FEATURE_CATEGORIES: FeatureCategory[] = [
   {
-    name: 'Tables & Columns',
+    name: "Tables & Columns",
     icon: 'o-table-cells',
     color: 'blue',
     features: [
-      { name: 'Query builder filter', resource: 'Products', description: 'Text, number, boolean and date constraints', href: () => '/admin/shop/products' },
-      { name: 'Grouping & summarizers', resource: 'Orders', description: 'Collapsible date groups with totals', href: () => '/admin/shop/orders' },
-      { name: 'Inline status editing', resource: 'Leave Requests', description: 'Change status in-cell with a select column', href: () => '/admin/hr/leave-requests' },
-      { name: 'Split / stack columns', resource: 'Authors', description: 'Multi-row stacked cells', href: () => '/admin/blog/authors' },
-      { name: 'Drag reorder', resource: 'Brands', description: 'Reorder rows to persist sort', href: () => '/admin/shop/brands' },
-      { name: 'Tabs with badges', resource: 'Orders', description: 'Status tabs with live counts', href: () => '/admin/shop/orders' },
-      { name: 'Summary rows', resource: 'Orders', description: 'Page and selection totals in the footer', href: () => '/admin/shop/orders' },
-      { name: 'Column manager', resource: 'Products', description: 'Toggle and reorder visible columns', href: () => '/admin/shop/products' },
-      { name: 'Image & icon columns', resource: 'Products', description: 'Thumbnails and boolean icon states', href: () => '/admin/shop/products' },
-      { name: 'Badge columns', resource: 'Orders', description: 'Status badges with semantic colors', href: () => '/admin/shop/orders' },
-      { name: 'Searchable & sortable', resource: 'Customers', description: 'Global search across searchable columns', href: () => '/admin/shop/customers' },
-      { name: 'Pagination options', resource: 'Employees', description: 'Per-page selector with record counts', href: () => '/admin/hr/employees' },
+      { name: "Searchable & sortable", resource: "Products", description: "Full-text search with sortable column headers", href: () => '/admin/shop/products' },
+      { name: "Responsive mobile tables", resource: "Customers", description: "Text-heavy tables without special column alignment stack into readable record cards on small screens", href: () => '/admin/shop/customers' },
+      { name: "Image columns", resource: "Products", description: "Thumbnails from Spatie Media Library", href: () => '/admin/shop/products' },
+      { name: "USD money formatting", resource: "Orders", description: "Order amounts use consistent USD formatting without a redundant currency field", href: () => '/admin/shop/orders' },
+      { name: "Column summarizers", resource: "Orders", description: "Scroll to the table footer to see summed order totals and shipping costs", href: () => '/admin/shop/orders' },
+      { name: "Inline editing", resource: "Leave Requests", description: "Click a status cell to change it inline", href: () => '/admin/hr/leave-requests' },
+      { name: "Table grouping", resource: "Orders", description: "Toggle grouping using the group icon in table header", href: () => '/admin/shop/orders' },
+      { name: "Toggleable columns", resource: "Employees", description: "Click the column toggle icon in the table header", href: () => '/admin/hr/employees' },
+      { name: "Color columns", resource: "Employees", description: "Hidden by default \u2014 enable \"Team color\" via the column toggle icon to see swatches", href: () => '/admin/hr/employees' },
+      { name: "Column layouts", resource: "Authors", description: "Custom multi-row layouts with split and stack", href: () => '/admin/blog/authors' },
+      { name: "Drag-and-drop reordering", resource: "Brands", description: "Click the reorder toggle in the table header, then drag rows", href: () => '/admin/shop/brands' },
+      { name: "Truncated text tooltips", resource: "Tasks", description: "Hover over a shortened task title to reveal the complete value", href: () => '/admin/tasks' },
+      { name: "Copyable columns", resource: "Orders", description: "Click identifiers such as order numbers, SKUs, references, and emails to copy them", href: () => '/admin/shop/orders' },
     ],
   },
   {
-    name: 'Forms',
+    name: "Forms",
     icon: 'o-pencil-square',
     color: 'emerald',
     features: [
-      { name: 'Wizard create', resource: 'Orders', description: 'Order Details → Order Items steps', href: () => '/admin/shop/orders/create' },
-      { name: 'Table repeater', resource: 'Expenses', description: 'Line items with reactive totals', href: () => '/admin/hr/expenses/create' },
-      { name: 'Builder blocks', resource: 'Projects', description: 'Milestone, task group and checkpoint blocks', href: (ctx) => { const id = firstId(ctx, 'projects'); return id ? `/admin/projects/${id}/edit` : null; } },
-      { name: 'Tabbed form', resource: 'Employees', description: 'Personal / Employment / Documents tabs', href: (ctx) => { const id = firstId(ctx, 'employees'); return id ? `/admin/hr/employees/${id}/edit` : null; } },
-      { name: 'Rich editor', resource: 'Posts', description: 'WYSIWYG content editing', href: () => '/admin/blog/posts/create' },
-      { name: 'Color picker', resource: 'Departments', description: 'Team and department colors', href: () => '/admin/hr/departments' },
-      { name: 'Relationship select', resource: 'Orders', description: 'Searchable customer and product selects', href: () => '/admin/shop/orders/create' },
-      { name: 'Date & time pickers', resource: 'Leave Requests', description: 'Calendar date range selection', href: () => '/admin/hr/leave-requests' },
-      { name: 'File upload', resource: 'Posts', description: 'Image upload with preview', href: () => '/admin/blog/posts/create' },
-      { name: 'Tags input', resource: 'Posts', description: 'Tag entry with suggestions', href: () => '/admin/blog/posts/create' },
-      { name: 'Key-value editor', resource: 'Products', description: 'Arbitrary attribute pairs', href: () => '/admin/shop/products' },
-      { name: 'Toggle & checkbox', resource: 'Employees', description: 'Boolean switches with inline labels', href: () => '/admin/hr/employees' },
+      { name: "Wizard", resource: "Orders", description: "The create form uses a step wizard at the top", href: () => '/admin/shop/orders/create' },
+      { name: "Repeater", resource: "Orders", description: "See the order items table with existing line items", href: (ctx) => { const id = firstId(ctx, 'orders'); return id ? `/admin/shop/orders/${id}/edit` : null; } },
+      { name: "Builder blocks", resource: "Projects", description: "See the \"Plan\" tab for existing milestone and task group blocks", href: (ctx) => { const id = firstId(ctx, 'projects'); return id ? `/admin/projects/${id}/edit` : null; } },
+      { name: "Rich editor", resource: "Posts", description: "WYSIWYG content editing with existing content", href: (ctx) => { const id = firstId(ctx, 'posts'); return id ? `/admin/blog/posts/${id}/edit` : null; } },
+      { name: "Media uploads", resource: "Products", description: "Multiple images with reordering", href: (ctx) => { const id = firstId(ctx, 'products'); return id ? `/admin/shop/products/${id}/edit` : null; } },
+      { name: "Color picker", resource: "Departments", description: "Open the create/edit modal to see the color field", href: () => '/admin/hr/departments' },
+      { name: "Inline create", resource: "Orders", description: "Click the \"+\" icon in the Customer select to create a new customer inline", href: () => '/admin/shop/orders/create' },
+      { name: "Conditional fields", resource: "Employees", description: "Change \"Employment type\" to see salary vs hourly rate toggle", href: (ctx) => { const id = firstId(ctx, 'employees'); return id ? `/admin/hr/employees/${id}/edit` : null; } },
+      { name: "Tags input", resource: "Posts", description: "See existing tags on the post form", href: (ctx) => { const id = firstId(ctx, 'posts'); return id ? `/admin/blog/posts/${id}/edit` : null; } },
+      { name: "Reactive fields", resource: "Expenses", description: "Edit line items and watch the total auto-calculate as you type", href: (ctx) => { const id = firstId(ctx, 'expenses'); return id ? `/admin/hr/expenses/${id}/edit` : null; } },
+      { name: "Form tabs", resource: "Employees", description: "See Personal, Employment & Documents tabs with existing data", href: (ctx) => { const id = firstId(ctx, 'employees'); return id ? `/admin/hr/employees/${id}/edit` : null; } },
     ],
   },
   {
-    name: 'Filters',
+    name: "Filters",
     icon: 'o-funnel',
     color: 'violet',
     features: [
-      { name: 'Select & ternary filters', resource: 'Employees', description: 'Department, type and active filters', href: () => '/admin/hr/employees' },
-      { name: 'Trashed filter', resource: 'Customers', description: 'With / only trashed records', href: () => '/admin/shop/customers' },
-      { name: 'Date range filter', resource: 'Posts', description: 'Published from / until', href: () => '/admin/blog/posts' },
-      { name: 'Dashboard filters', resource: 'Shop Dashboard', description: 'Widgets react to page filters', href: () => '/admin/shop' },
-      { name: 'Custom filter form', resource: 'Orders', description: 'Filter form with custom fields', href: () => '/admin/shop/orders' },
-      { name: 'Filter indicators', resource: 'Products', description: 'Active filter chips with reset', href: () => '/admin/shop/products' },
-      { name: 'Relationship filter', resource: 'Employees', description: 'Filter by department relationship', href: () => '/admin/hr/employees' },
+      { name: "Query builder", resource: "Products", description: "Click the filter icon above the table", href: () => '/admin/shop/products' },
+      { name: "Select filters", resource: "Employees", description: "Open the filter panel to see select-based filters for type, department & more", href: () => '/admin/hr/employees' },
+      { name: "Ternary filter", resource: "Employees", description: "Open the filter panel to find the three-state \"Is active\" toggle", href: () => '/admin/hr/employees' },
+      { name: "Trashed filter", resource: "Orders", description: "Open the filter panel to toggle soft-deleted record visibility", href: () => '/admin/shop/orders' },
+      { name: "Filters above content", resource: "Products", description: "Click the collapsed filter bar above the table to expand it", href: () => '/admin/shop/products' },
     ],
   },
   {
-    name: 'Table Actions',
+    name: "Table Actions",
     icon: 'o-bolt',
     color: 'amber',
     features: [
-      { name: 'Adjust price modal', resource: 'Products', description: 'Modal form action from the row menu', href: () => '/admin/shop/products' },
-      { name: 'Ship slide-over', resource: 'Orders', description: 'Slide-over with extra footer action', href: () => '/admin/shop/orders' },
-      { name: 'Send email modal', resource: 'Customers', description: 'Rich editor body in a modal', href: (ctx) => { const id = firstId(ctx, 'customers'); return id ? `/admin/shop/customers/${id}/edit` : null; } },
-      { name: 'Bulk toggle visibility', resource: 'Products', description: 'Apply to all selected records', href: () => '/admin/shop/products' },
-      { name: 'Import & export', resource: 'Categories', description: 'CSV import with column mapping', href: () => '/admin/shop/categories' },
-      { name: 'Replicate record', resource: 'Products', description: 'Duplicate a record from the row menu', href: () => '/admin/shop/products' },
-      { name: 'Delete & restore', resource: 'Customers', description: 'Soft delete with restore action', href: () => '/admin/shop/customers' },
-      { name: 'Export selected', resource: 'Products', description: 'Export only the selected records', href: () => '/admin/shop/products' },
-      { name: 'Confirmation modal', resource: 'Orders', description: 'Destructive actions ask first', href: () => '/admin/shop/orders' },
+      { name: "Action groups", resource: "Products", description: "Dropdown menu grouping multiple actions \u2014 click the \"...\" button on any row", href: () => '/admin/shop/products' },
+      { name: "Slide-over modals", resource: "Orders", description: "Click \"Ship\" on a processing order to see a full-height slide-over panel", href: () => '/admin/shop/orders' },
+      { name: "Modal forms", resource: "Customers", description: "Click \"Send email\" on any row to open a form modal", href: () => '/admin/shop/customers' },
+      { name: "Modal icon & color", resource: "Products", description: "Click \"...\" then \"Adjust price\" on any row to see the custom modal icon and color", href: () => '/admin/shop/products' },
+      { name: "Custom confirmation", resource: "Projects", description: "Click \"Put on hold\" on an active project row", href: () => '/admin/projects' },
+      { name: "URL actions", resource: "Brands", description: "Click the globe icon to visit the brand's website", href: () => '/admin/shop/brands' },
+      { name: "Tooltips", resource: "Brands", description: "Hover over the row action icons to see tooltips", href: () => '/admin/shop/brands' },
+      { name: "Dynamic state", resource: "Employees", description: "Click \"...\" on any row \u2014 the toggle action shows different icon, label & color per record", href: () => '/admin/hr/employees' },
+      { name: "Lifecycle hooks", resource: "Expenses", description: "Click \"Submit\" on a draft expense row \u2014 validates total > 0 before running", href: () => '/admin/hr/expenses' },
+      { name: "Infolist modals", resource: "Employees", description: "Click \"View profile\" in the row dropdown for a read-only slide-over", href: () => '/admin/hr/employees' },
+      { name: "Bulk actions", resource: "Products", description: "Select rows with checkboxes, then use the bulk action dropdown", href: () => '/admin/shop/products' },
+      { name: "Conditional logic", resource: "Orders", description: "Click \"...\" on different order rows \u2014 each status shows different actions", href: () => '/admin/shop/orders' },
+      { name: "Extra modal footer actions", resource: "Orders", description: "Additional buttons in modal footer \u2014 click \"Ship\" then see \"Ship & notify\"", href: () => '/admin/shop/orders' },
     ],
   },
   {
-    name: 'Infolists',
+    name: "Infolists",
     icon: 'o-eye',
     color: 'cyan',
     features: [
-      { name: 'Post view page', resource: 'Posts', description: 'Sections, prose content and tags', href: (ctx) => { const id = firstId(ctx, 'posts'); return id ? `/admin/blog/posts/${id}` : null; } },
-      { name: 'Expense line items', resource: 'Expenses', description: 'Repeatable entry table', href: (ctx) => { const id = firstId(ctx, 'expenses'); return id ? `/admin/hr/expenses/${id}` : null; } },
-      { name: 'Project overview tabs', resource: 'Projects', description: 'Overview / Budget infolist tabs', href: (ctx) => { const id = firstId(ctx, 'projects'); return id ? `/admin/projects/${id}` : null; } },
-      { name: 'Key-value entries', resource: 'Orders', description: 'Structured attribute display', href: () => '/admin/shop/orders' },
-      { name: 'Icon & badge entries', resource: 'Employees', description: 'Status icons with semantic colors', href: () => '/admin/hr/employees' },
-      { name: 'Image entries', resource: 'Products', description: 'Product imagery in the view page', href: () => '/admin/shop/products' },
+      { name: "Rich text entries", resource: "Posts", description: "Formatted text, icons, badges & prose", href: (ctx) => { const id = firstId(ctx, 'posts'); return id ? `/admin/blog/posts/${id}` : null; } },
+      { name: "Media entries", resource: "Posts", description: "Display Spatie Media Library images", href: (ctx) => { const id = firstId(ctx, 'posts'); return id ? `/admin/blog/posts/${id}` : null; } },
+      { name: "Repeatable entries", resource: "Expenses", description: "Table-style related record display", href: (ctx) => { const id = firstId(ctx, 'expenses'); return id ? `/admin/hr/expenses/${id}` : null; } },
     ],
   },
   {
-    name: 'Page & Header Actions',
-    icon: 'o-cursor-arrow-rays',
+    name: "Page & Header Actions",
+    icon: 'o-rectangle-stack',
     color: 'rose',
     features: [
-      { name: 'Quick publish (Cmd+Shift+P)', resource: 'Posts', description: 'Keyboard shortcut header action', href: (ctx) => { const id = firstId(ctx, 'posts'); return id ? `/admin/blog/posts/${id}` : null; } },
-      { name: 'Approve / reject workflow', resource: 'Leave Requests', description: 'Status-conditional header actions', href: (ctx) => { const id = firstId(ctx, 'leaveRequests'); return id ? `/admin/hr/leave-requests/${id}` : null; } },
-      { name: 'Expense workflow', resource: 'Expenses', description: 'Submit, approve, reimburse, flag', href: (ctx) => { const id = firstId(ctx, 'expenses'); return id ? `/admin/hr/expenses/${id}` : null; } },
-      { name: 'Create another', resource: 'Products', description: 'Save and immediately create the next', href: () => '/admin/shop/products' },
-      { name: 'Header stats', resource: 'Orders', description: 'Stats overview above the table', href: () => '/admin/shop/orders' },
-      { name: 'Unsaved changes alert', resource: 'Employees', description: 'Warn before leaving a dirty form', href: () => '/admin/hr/employees' },
+      { name: "Replicate action", resource: "Orders", description: "Click \"Replicate\" in the edit page header", href: (ctx) => { const id = firstId(ctx, 'orders'); return id ? `/admin/shop/orders/${id}/edit` : null; } },
+      { name: "Keyboard shortcuts", resource: "Posts", description: "Press Cmd+Shift+P on the view page to quick-publish (only on unpublished posts)", href: (ctx) => { const id = firstId(ctx, 'posts'); return id ? `/admin/blog/posts/${id}` : null; } },
+      { name: "Export action", resource: "Authors", description: "Click \"Export\" in the page header", href: () => '/admin/blog/authors' },
+      { name: "Import action", resource: "Blog Categories", description: "Click \"Import\" in the page header", href: () => '/admin/blog/categories' },
+      { name: "Badge on action", resource: "Employees", description: "Dynamic count badge on action buttons \u2014 see \"Leave requests\" in the page header", href: () => '/admin/hr/employees' },
+      { name: "Status workflow", resource: "Expenses", description: "Actions shown depend on expense status \u2014 try a submitted expense's view page", href: (ctx) => { const id = firstId(ctx, 'expenses'); return id ? `/admin/hr/expenses/${id}` : null; } },
     ],
   },
   {
-    name: 'Navigation & Pages',
-    icon: 'o-bars-3',
+    name: "Navigation & Pages",
+    icon: 'o-squares-2-x-2',
     color: 'gray',
     features: [
-      { name: 'Global search', resource: 'Try it!', description: 'Press Cmd+K / Ctrl+K anywhere', href: () => '/admin' },
-      { name: 'Database notifications', resource: 'Bell', description: 'Unread badge and notification list', href: () => '/admin' },
-      { name: 'Record sub-navigation', resource: 'Posts', description: 'View / Edit / Comments tabs', href: (ctx) => { const id = firstId(ctx, 'posts'); return id ? `/admin/blog/posts/${id}/comments` : null; } },
-      { name: 'Manage records modals', resource: 'Authors', description: 'Create and edit without leaving the list', href: () => '/admin/blog/authors' },
-      { name: 'Relation managers', resource: 'Products', description: 'Comments under the edit form', href: (ctx) => { const id = firstId(ctx, 'products'); return id ? `/admin/shop/products/${id}/edit` : null; } },
-      { name: 'Multi-tenancy', resource: 'App panel', description: 'Team-scoped app panel with tenant menu', href: () => '/app' },
-      { name: 'Collapsible sidebar', resource: 'Try it!', description: 'Collapse navigation to icons', href: () => '/admin' },
-      { name: 'Dark mode', resource: 'Try it!', description: 'Light, dark and system themes', href: () => '/admin' },
-      { name: 'Keyboard shortcuts', resource: 'Try it!', description: 'Shortcuts across panels and actions', href: () => '/admin' },
+      { name: "Navigation badges", resource: "Orders", description: "Live record counts on sidebar items", href: () => '/admin/shop/orders' },
+      { name: "Sub-navigation", resource: "Posts", description: "See the tabs at the top switching between View, Edit, and Comments", href: (ctx) => { const id = firstId(ctx, 'posts'); return id ? `/admin/blog/posts/${id}` : null; } },
+      { name: "Page tabs", resource: "Employees", description: "Filter table content with tab toggles", href: () => '/admin/hr/employees' },
+      { name: "Deferred tab badges", resource: "Orders", description: "Status counts load after the page so tabs stay informative without delaying the table", href: () => '/admin/shop/orders' },
+      { name: "Dashboard widgets", resource: "Shop", description: "See the stats, line charts, and order table on this page", href: () => '/admin/shop' },
+      { name: "Manage records", resource: "Authors", description: "Create, edit, and delete authors without leaving the list page", href: () => '/admin/blog/authors' },
+      { name: "Relation managers", resource: "Products", description: "Scroll below the form to see the Comments relation manager", href: (ctx) => { const id = firstId(ctx, 'products'); return id ? `/admin/shop/products/${id}/edit` : null; } },
+      { name: "Soft deletes", resource: "Orders", description: "See Restore & Force Delete in the edit page header, and TrashedFilter in filters", href: () => '/admin/shop/orders' },
+      { name: "Global search", resource: "Try it!", description: "Focus the sidebar search with Cmd+K or Ctrl+K", href: () => '/admin' },
+      { name: "Manage related records", resource: "Posts", description: "Dedicated page for child records \u2014 see the Comments tab in sub-navigation", href: (ctx) => { const id = firstId(ctx, 'posts'); return id ? `/admin/blog/posts/${id}/comments` : null; } },
     ],
   },
 ];
@@ -248,55 +255,145 @@ function FeaturesOverview({ ctx }: { ctx: DemoCtx }) {
       .filter((row) => row.target !== null),
   })).filter((category) => category.rows.length > 0);
   const total = categories.reduce((sum, c) => sum + c.rows.length, 0);
+  // Official blade: mt-6 space-y-6, category cards sit directly in the
+  // masonry (no outer section/inset card). Exact row metrics are inline
+  // because demo.css is outside this change's file scope: 68px row pitch,
+  // 14.5px/500 feature title, 13.5px description, pale 5px dot.
   return (
-    <Section>
-      <div className="fi-demo-features-header">
-        <span className="fi-demo-features-tile" aria-hidden="true">
+    <div style={{ marginTop: 24, display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <div className="fi-demo-features-header" style={{ marginBottom: 0 }}>
+        <span
+          className="fi-demo-features-tile"
+          aria-hidden="true"
+          style={{ width: 48, height: 48 }}
+        >
           <Icon name="o-sparkles" size="lg" />
         </span>
         <div className="fi-demo-features-heading">
-          <h2>Features Overview</h2>
+          <h2 style={{ fontWeight: 500 }}>Features Overview</h2>
           <p>Click any feature to see it in action across the demo</p>
         </div>
         <Badge color="primary">
-          <span className="fi-demo-features-dot" aria-hidden="true" />
+          <span
+            className="fi-demo-features-dot"
+            aria-hidden="true"
+            style={{ width: 6, height: 6 }}
+          />
           {total} features
         </Badge>
       </div>
       <div className="fi-demo-features-masonry">
         {categories.map((category) => (
-          <div key={category.name} className="fi-demo-features-card">
+          <div
+            key={category.name}
+            className="fi-demo-features-card"
+            style={{ background: 'var(--role-surface-bg, transparent)' }}
+          >
             <div
               className="fi-demo-features-accent"
               data-color={category.color}
               aria-hidden="true"
+              style={{ height: 4 }}
             />
-            <div className="fi-demo-features-card-header">
-              <span className="fi-demo-features-card-tile" data-color={category.color}>
+            <div
+              className="fi-demo-features-card-header"
+              style={{ padding: '16px 20px 12px' }}
+            >
+              <span
+                className="fi-demo-features-card-tile"
+                data-color={category.color}
+                style={{ width: 40, height: 40, borderRadius: 8 }}
+              >
                 <Icon name={category.icon} size="md" />
               </span>
               <div>
-                <div className="fi-demo-features-card-title">{category.name}</div>
-                <div className="fi-demo-features-card-count">
+                <div
+                  className="fi-demo-features-card-title"
+                  style={{ fontSize: 14, lineHeight: '20px' }}
+                >
+                  {category.name}
+                </div>
+                <div
+                  className="fi-demo-features-card-count"
+                  style={{ fontSize: 12, lineHeight: '16px' }}
+                >
                   {category.rows.length} feature{category.rows.length === 1 ? '' : 's'}
                 </div>
               </div>
             </div>
-            <ul className="fi-demo-features-list">
+            <div
+              aria-hidden="true"
+              style={{
+                marginInline: 20,
+                borderTop: '1px solid var(--role-border, transparent)',
+              }}
+            />
+            <ul className="fi-demo-features-list" style={{ padding: 8 }}>
               {category.rows.map((row) => (
                 <li key={row.name}>
                   <button
                     type="button"
                     className="fi-demo-features-row"
+                    style={{
+                      minHeight: 68,
+                      alignItems: 'center',
+                      gap: 12,
+                      padding: '10px 12px',
+                      boxSizing: 'border-box',
+                    }}
                     onClick={() => row.target && ctx.navigate(row.target)}
                   >
-                    <span className="fi-demo-features-row-dot" data-color={category.color} />
-                    <span className="fi-demo-features-row-main">
-                      <span className="fi-demo-features-row-name">
-                        {row.name}
-                        <Badge color="gray" size="sm">{row.resource}</Badge>
+                    <span
+                      className="fi-demo-features-row-dot"
+                      data-color={category.color}
+                      aria-hidden="true"
+                      style={{
+                        width: 5,
+                        height: 5,
+                        marginTop: 0,
+                        opacity: 0.4,
+                      }}
+                    />
+                    <span className="fi-demo-features-row-main" style={{ gap: 2 }}>
+                      <span
+                        className="fi-demo-features-row-name"
+                        style={{
+                          fontSize: 14.5,
+                          lineHeight: '20px',
+                          fontWeight: 500,
+                          flexWrap: 'nowrap',
+                        }}
+                      >
+                        <span
+                          style={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {row.name}
+                        </span>
+                        <span
+                          style={{
+                            flexShrink: 0,
+                            borderRadius: 6,
+                            padding: '2px 6px',
+                            fontSize: 10,
+                            fontWeight: 500,
+                            lineHeight: 1.25,
+                            background: 'var(--gray-100, transparent)',
+                            color: 'var(--gray-500, inherit)',
+                          }}
+                        >
+                          {row.resource}
+                        </span>
                       </span>
-                      <span className="fi-demo-features-row-desc">{row.description}</span>
+                      <span
+                        className="fi-demo-features-row-desc"
+                        style={{ fontSize: 13.5, lineHeight: '18px' }}
+                      >
+                        {row.description}
+                      </span>
                     </span>
                     <Icon name="o-chevron-right" size="sm" />
                   </button>
@@ -306,7 +403,7 @@ function FeaturesOverview({ ctx }: { ctx: DemoCtx }) {
           </div>
         ))}
       </div>
-    </Section>
+    </div>
   );
 }
 
@@ -333,7 +430,8 @@ export function WelcomeDashboard({ ctx }: { ctx: DemoCtx }) {
                 }
               : null
           }
-          subline={user?.email}
+          heading="Welcome"
+          subline={user?.name === 'Admin' ? 'Demo User' : user?.name}
           onLogout={() => {
             ctx.store.logout();
             ctx.navigate('/admin/login');
@@ -361,17 +459,11 @@ interface ShopFilters {
 
 export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
   const loading = useSimulatedLoading('dashboard:shop');
-  const [filters, setFilters] = useState<ShopFilters>(() => {
-    const end = new Date();
-    const start = new Date(end.getFullYear() - 1, end.getMonth(), end.getDate());
-    const iso = (d: Date) =>
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    return {
-      startDate: iso(start),
-      endDate: iso(end),
-      orderStatuses: [],
-      productCategory: null,
-    };
+  const [filters, setFilters] = useState<ShopFilters>({
+    startDate: null,
+    endDate: null,
+    orderStatuses: [],
+    productCategory: null,
   });
 
   const data = useMemo(() => {
@@ -432,25 +524,27 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
   }
   const topProducts = [...revenueByProduct.entries()]
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 8);
+    .slice(0, 10);
 
   const segments = [0, 0, 0, 0];
   for (const customer of customers) {
     const count = ordersByCustomer.get(customer.id) ?? 0;
-    if (count === 0) segments[0] += 1;
-    else if (count === 1) segments[1] += 1;
-    else if (count <= 3) segments[2] += 1;
+    if (count === 0) continue;
+    else if (count === 1) segments[0] += 1;
+    else if (count <= 3) segments[1] += 1;
+    else if (count <= 9) segments[2] += 1;
     else segments[3] += 1;
   }
 
-  const buckets = [0, 0, 0, 0, 0];
+  const buckets = [0, 0, 0, 0, 0, 0];
   for (const order of orders) {
     const total = num(order.totalPrice);
     if (total < 50) buckets[0] += 1;
     else if (total < 100) buckets[1] += 1;
     else if (total < 250) buckets[2] += 1;
     else if (total < 500) buckets[3] += 1;
-    else buckets[4] += 1;
+    else if (total < 1000) buckets[4] += 1;
+    else buckets[5] += 1;
   }
 
   if (loading) {
@@ -468,16 +562,18 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
           style={{ ['--fi-demo-cols' as string]: 4 }}
         >
           <DatePicker
-            native
             name="startDate"
             label="Start date"
+            placeholder="mm/dd/yyyy"
+            suffixIcon="o-calendar-days"
             value={filters.startDate}
             onChange={(v) => setFilters((f) => ({ ...f, startDate: v }))}
           />
           <DatePicker
-            native
             name="endDate"
             label="End date"
+            placeholder="mm/dd/yyyy"
+            suffixIcon="o-calendar-days"
             value={filters.endDate}
             onChange={(v) => setFilters((f) => ({ ...f, endDate: v }))}
           />
@@ -517,43 +613,43 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
                     ? (repeatCustomers / ordersByCustomer.size) * 100
                     : 0,
                 ),
-                icon: 'o-users',
-                description: `${repeatCustomers} of ${ordersByCustomer.size} buyers ordered again`,
-                descriptionIcon: 'o-arrow-trending-up',
+                description: `${repeatCustomers} of ${customers.length} customers`,
+                descriptionIcon: 'o-arrow-path',
                 color: 'success',
-                chart: byMonth(orders, 'createdAt'),
+                chart: byMonth(customers, 'createdAt', 7),
               },
               {
                 label: 'Avg Items / Order',
                 value: orders.length
-                  ? (items.reduce((s, i) => s + num(i.qty), 0) / orders.length).toFixed(2)
+                  ? (items.reduce((s, i) => s + num(i.qty), 0) / orders.length).toFixed(1)
                   : '0',
-                icon: 'o-shopping-cart',
-                description: `${orders.length} orders in the selected period`,
-                descriptionIcon: 'o-shopping-bag',
+                description: `${items.reduce((sum, i) => sum + num(i.qty), 0)} items, ${orders.length} orders`,
+                descriptionIcon: 'o-shopping-cart',
                 color: 'info',
-                chart: byMonth(orders, 'createdAt'),
+                chart: byMonth(orders, 'createdAt', 7),
               },
               {
                 label: 'Cancellation Rate',
                 value: pct(orders.length ? (cancelled / orders.length) * 100 : 0),
-                icon: 'o-x-circle',
                 description: `${cancelled} cancelled orders`,
-                descriptionIcon: 'o-arrow-trending-down',
-                color: 'danger',
+                descriptionIcon: 'o-x-circle',
+                color:
+                  orders.length && (cancelled / orders.length) * 100 > 10
+                    ? 'danger'
+                    : 'warning',
                 chart: byMonth(
                   orders.filter((o) => o.status === 'cancelled'),
                   'createdAt',
+                  7,
                 ),
               },
               {
                 label: 'Revenue / Customer',
                 value: money(customers.length ? revenue / customers.length : 0),
-                icon: 'o-banknotes',
-                description: `${money(revenue)} total revenue`,
-                descriptionIcon: 'o-arrow-trending-up',
+                description: `${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(revenue)} total revenue`,
+                descriptionIcon: 'o-currency-dollar',
                 color: 'success',
-                chart: sumByMonth(orders, 'createdAt', 'totalPrice'),
+                chart: sumByMonth(orders, 'createdAt', 'totalPrice', 7),
               },
             ]}
           />
@@ -563,12 +659,12 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
           data={{
             labels: monthLabels(),
             datasets: [
-              { label: 'This year', data: byMonth(orders, 'createdAt'), fill: true },
+              { label: 'Last 12 Months', data: byMonth(orders, 'createdAt'), color: 'primary', fill: true },
               {
-                label: 'Last year',
+                label: 'Prior 12 Months',
                 data: byMonth(data.ordersAll, 'createdAt', 12, 1),
                 color: 'gray',
-                borderDash: [6, 4],
+                borderDash: [5, 5],
               },
             ],
           }}
@@ -579,8 +675,9 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
             labels: monthLabels(),
             datasets: [
               {
-                label: 'New customers',
+                label: 'New Customers',
                 data: byMonth(customers, 'createdAt'),
+                color: 'success',
                 fill: true,
               },
             ],
@@ -590,6 +687,8 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
           <TableWidget<DemoRecord>
             heading="Flagged Orders"
             records={flagged}
+            filters={[]}
+            columnManager={false}
             searchable
             paginated
             defaultPerPage={5}
@@ -659,21 +758,15 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
           heading="Top Products by Revenue"
           options={{ indexAxis: 'y' }}
           data={{
-            labels: topProducts.map(([id]) => ctx.rel('products', id)),
+            labels: topProducts.map(([id]) => {
+              const name = ctx.rel('products', id);
+              return name.length > 25 ? `${name.slice(0, 25)}...` : name;
+            }),
             datasets: [
               {
                 label: 'Revenue',
                 data: topProducts.map(([, v]) => Math.round(v)),
-                color: [
-                  'primary',
-                  'success',
-                  'info',
-                  'warning',
-                  'danger',
-                  'gray',
-                  'primary',
-                  'success',
-                ],
+                color: 'primary',
               },
             ],
           }}
@@ -681,12 +774,12 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
         <DoughnutChartWidget
           heading="Customer Segments"
           data={{
-            labels: ['No orders', '1 order', '2–3 orders', '4+ orders'],
+            labels: ['One-time (1)', 'Occasional (2-3)', 'Regular (4-9)', 'VIP (10+)'],
             datasets: [
               {
                 label: 'Customers',
                 data: segments,
-                color: ['gray', 'info', 'primary', 'success'],
+                color: ['gray', 'primary', 'warning', 'success'],
               },
             ],
           }}
@@ -694,12 +787,12 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
         <BarChartWidget
           heading="Order Value Distribution"
           data={{
-            labels: ['< $50', '$50–100', '$100–250', '$250–500', '$500+'],
+            labels: ['$0-50', '$50-100', '$100-250', '$250-500', '$500-1k', '$1k+'],
             datasets: [
               {
                 label: 'Orders',
                 data: buckets,
-                color: ['info', 'primary', 'success', 'warning', 'danger'],
+                color: ['success', 'primary', 'info', 'warning', 'danger', 'danger'],
               },
             ],
           }}
@@ -710,6 +803,7 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
             datasets: [
               {
                 label: 'Products',
+                color: 'primary',
                 data: products.map((p) => ({
                   x: num(p.price),
                   y: num(p.price) - num(p.cost),
@@ -786,19 +880,20 @@ export function HrDashboard({ ctx }: { ctx: DemoCtx }) {
               {
                 label: 'Avg Tenure',
                 value: `${tenureYears.toFixed(1)} yrs`,
-                icon: 'o-clock',
                 description: `${active.length} active employees`,
-                descriptionIcon: 'o-users',
-                color: 'info',
+                descriptionIcon: 'o-clock',
+                color: 'primary',
                 chart: byMonth(active, 'hireDate'),
               },
               {
                 label: 'Turnover Rate',
                 value: pct(employees.length ? (inactive / employees.length) * 100 : 0),
-                icon: 'o-arrow-trending-down',
-                description: `${inactive} inactive of ${employees.length} employees`,
-                descriptionIcon: 'o-user-minus',
-                color: 'warning',
+                description: `${inactive} departed of ${employees.length}`,
+                descriptionIcon: 'o-arrow-right-on-rectangle',
+                color:
+                  employees.length && (inactive / employees.length) * 100 > 20
+                    ? 'danger'
+                    : 'warning',
                 chart: byMonth(
                   employees.filter((e) => !e.isActive),
                   'createdAt',
@@ -807,19 +902,17 @@ export function HrDashboard({ ctx }: { ctx: DemoCtx }) {
               {
                 label: 'Open Capacity',
                 value: String(Math.max(0, capacity - active.length)),
-                icon: 'o-briefcase',
-                description: `${active.length} of ${capacity} seats filled`,
+                description: `Limit: ${capacity}, filled: ${active.length}`,
                 descriptionIcon: 'o-user-plus',
-                color: 'success',
+                color: capacity - active.length > 0 ? 'success' : 'gray',
                 chart: byMonth(active, 'hireDate'),
               },
               {
                 label: 'Contractor Ratio',
                 value: pct(employees.length ? (contractors / employees.length) * 100 : 0),
-                icon: 'o-user-group',
-                description: `${contractors} contractors on the team`,
-                descriptionIcon: 'o-identification',
-                color: 'primary',
+                description: `${contractors} contractors`,
+                descriptionIcon: 'o-briefcase',
+                color: 'info',
                 chart: byMonth(
                   employees.filter((e) => e.employmentType === 'contractor'),
                   'hireDate',
@@ -832,7 +925,7 @@ export function HrDashboard({ ctx }: { ctx: DemoCtx }) {
           heading="Department Leave Load"
           data={{
             labels: departments.map((d) => String(d.name)),
-            datasets: [{ label: 'Leave requests', data: leaveByDepartment }],
+            datasets: [{ label: 'Leave Days', data: leaveByDepartment, color: 'info' }],
           }}
         />
         <BarChartWidget
@@ -858,8 +951,9 @@ export function HrDashboard({ ctx }: { ctx: DemoCtx }) {
             labels: monthLabels(),
             datasets: [
               {
-                label: 'Hours logged',
+                label: 'Utilization %',
                 data: hoursByMonth.map((h) => Math.round(h)),
+                color: 'info',
                 fill: true,
               },
             ],
@@ -876,10 +970,11 @@ export function HrDashboard({ ctx }: { ctx: DemoCtx }) {
                   Math.round((budget / 12) * (i + 1)),
                 ),
                 color: 'gray',
-                borderDash: [6, 4],
+                borderDash: [5, 5],
               },
               {
-                label: 'Spent',
+                label: 'Cumulative Expenses',
+                color: 'danger',
                 data: monthLabels().map((_, i) =>
                   Math.round((spent / 12) * (i + 1)),
                 ),

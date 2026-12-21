@@ -128,7 +128,7 @@ function blockedDeleteAction(): DemoActionDef {
   return {
     name: 'delete',
     label: 'Delete',
-    icon: 'o-trash',
+    icon: 'trash',
     color: 'danger',
     run: (ctx) => {
       ctx.toast({ title: BLOCKED_DELETE_MESSAGE, status: 'warning' });
@@ -140,7 +140,7 @@ function editLinkAction(slug: string): DemoActionDef {
   return {
     name: 'edit',
     label: 'Edit',
-    icon: 'o-pencil-square',
+    icon: 'pencil-square',
     href: (record) => `/admin/${slug}/${record?.id}/edit`,
   };
 }
@@ -149,7 +149,7 @@ function viewLinkAction(slug: string): DemoActionDef {
   return {
     name: 'view',
     label: 'View',
-    icon: 'o-eye',
+    icon: 'eye',
     href: (record) => `/admin/${slug}/${record?.id}`,
   };
 }
@@ -659,7 +659,9 @@ const employeesResource: ResourceDef = {
 /* ================================================================== */
 
 const departmentForm: FormSchemaDef = {
-  columns: 2,
+  // One section only: no outer grid columns (columns: 2 here made
+  // the section occupy half the manage modal, leaving an empty
+  // half). The section itself lays its fields out in 2 columns.
   sections: [
     {
       columns: 2,
@@ -768,7 +770,7 @@ const departmentsResource: ResourceDef = {
       // Edit is a modal on the manage page (§2), same form as create.
       name: 'edit',
       label: 'Edit',
-      icon: 'o-pencil-square',
+      icon: 'pencil-square',
       form: departmentForm.sections.flatMap((section) => section.fields),
       fillForm: (record) => ({ ...(record ?? {}) }),
       run: (ctx, record, data) => {

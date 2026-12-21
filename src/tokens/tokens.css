@@ -24,6 +24,11 @@
 
   /* Typography — TYPOGRAPHY.md §1 — VERIFIED — SOURCE CONFIRMED (HasFont.php#L65, L138, L201) */
   --font-family: 'Inter Variable', 'Inter';
+  /* Emitted (not only @theme inline, which Tailwind does not output
+     as a :root var — body{font-family:var(--font-sans)} silently
+     fell back to system/Inter). Round-2 parity root cause. */
+  --font-sans: var(--font-family), ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   --font-family-mono: ui-monospace;
   --font-family-serif: ui-serif;
 
@@ -216,6 +221,10 @@
       Layout override (topbar: false) is applied in Phase 4 panel shell.
    ========================================================================== */
 [data-theme='demo'] {
+  /* Round-2: official demo borders render warm gray (#e5e7eb-ish),
+     cooler Zinc gray-200 read blue-gray beside it. */
+  --role-border: oklch(0.928 0.006 264.531);
+  --role-ring-surface: oklch(0.928 0.006 264.531);
   /* TOKEN-FONT-FAMILY — VERIFIED (AdminPanelProvider.php#L63) */
   --font-family: 'Albert Sans';
 
@@ -405,7 +414,7 @@
    ========================================================================== */
 @layer base {
   body {
-    font-family: var(--font-sans);
+    font-family: var(--font-family), ui-sans-serif, system-ui, sans-serif;
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

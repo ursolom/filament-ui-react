@@ -260,7 +260,7 @@ export function TextInput({
     <>
       {revealable && type === 'password' && (
         <IconButton
-          icon={revealed ? 'o-eye-slash' : 'o-eye'}
+          icon={revealed ? 'o-eye' : 'o-eye-slash'}
           label={revealed ? 'Hide password' : 'Show password'}
           size="sm"
           color="gray"

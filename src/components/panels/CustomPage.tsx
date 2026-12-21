@@ -77,8 +77,8 @@ export function SimpleLayout({
   return (
     <div className={`fi-simple-layout ${className}`.trim()}>
       <div className="fi-simple-layout-inner">
-        {brand && <div className="fi-simple-logo">{brand}</div>}
         <div className="fi-simple-card">
+          {brand && <div className="fi-simple-logo">{brand}</div>}
           {(heading || subheading) && (
             <div className="fi-simple-header">
               {heading && <h1 className="fi-simple-heading">{heading}</h1>}

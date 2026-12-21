@@ -260,7 +260,26 @@ export function ActionRenderer<Row = unknown>({
   const trigger = (() => {
     switch (variant) {
       case 'grouped':
-        return (
+        // href actions (Edit/View in a row dropdown) must render as
+        // anchors: DropdownListItem supports href, and the shell
+        // intercepts internal anchors for SPA navigation. Rendering
+        // a plain button here made grouped Edit/View dead clicks
+        // (activate() has no onRun to run for href-only actions).
+        return href ? (
+          <DropdownListItem
+            icon={icon}
+            color={def.color ?? 'gray'}
+            disabled={disabled}
+            badge={def.badge}
+            badgeColor={def.badgeColor}
+            loading={processing}
+            href={href}
+            target={def.openInNewTab ? '_blank' : undefined}
+            rel={def.openInNewTab ? 'noreferrer' : undefined}
+          >
+            {label}
+          </DropdownListItem>
+        ) : (
           <DropdownListItem
             icon={icon}
             color={def.color ?? 'gray'}
