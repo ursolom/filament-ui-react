@@ -223,3 +223,32 @@ Rules of thumb:
   yet — parameterise it or keep it in `src/demo/`.
 - New **seed data** → `src/demo/lib/seed.ts` only; never back into
   `src/state/`.
+
+## Motion modes: Classic vs Smooth (وضع سلس)
+
+Two dashboard modes, toggled in the user-menu dropdown (next to
+the theme switcher) and in the gallery docs top nav, persisted
+in `localStorage['filament:motion:mode']` and applied as
+`data-motion="classic|smooth"` on `<html>`
+(`src/layout/motion.ts`, `MotionControls.tsx`, `motion.css`).
+
+- **Classic (default)** — the pixel-parity Filament behaviour,
+  unchanged. Every smooth rule is scoped under
+  `html[data-motion='smooth']`, and `motion.css` is imported
+  last, so Classic rendering is byte-identical.
+- **Smooth** — everything animated: page transitions via the
+  View Transitions API (`document.startViewTransition`, instant
+  fallback), sliding tab/sidebar active indicator (FLIP + WAAPI
+  in `initSlidingIndicators`), modal/dropdown/toast enter-exit,
+  table-row stagger + hover, skeleton shimmer, input focus
+  lift/caret/label, button press, sidebar group expand, chart
+  draw-in. Transform/opacity only — no layout shift, RTL-safe
+  (physical rects + `[dir='rtl']` keyframe variants).
+- **Reduced motion** — `prefers-reduced-motion: reduce` always
+  wins: smooth animations/transitions and view transitions are
+  disabled even when Smooth is selected.
+
+Implementation choice: pure CSS + WAAPI + View Transitions.
+framer-motion (~35–50 kB gzip) and GSAP (~25 kB gzip) were
+evaluated and rejected — the same effects cost ~0 kB JS here,
+keeping the code-split initial bundle unchanged.

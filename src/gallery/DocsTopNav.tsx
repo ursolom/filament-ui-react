@@ -5,6 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { MotionControls } from '../layout/MotionControls';
 
 export const GALLERY_LINKS = [
   { path: '/gallery/tokens', label: 'Tokens' },
@@ -96,6 +97,7 @@ export function DocsTopNav({
           ))}
         </nav>
 
+        <div className="ms-auto hidden shrink-0 md:block"><MotionControls /></div>
         <div ref={menuRef} className="relative ms-auto lg:hidden">
           <button
             type="button"

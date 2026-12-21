@@ -19,6 +19,7 @@
 
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/primitives';
+import { MotionControls } from './MotionControls';
 import {
   applyTextDirection,
   applyThemeMode,
@@ -115,6 +116,7 @@ export function ThemeControls({
           </button>
         ))}
       </div>
+      <MotionControls collapsed={collapsed} />
       {showDirectionToggle && (
       <button
         type="button"

@@ -49,6 +49,18 @@ export {
   type Navigate,
 } from './router';
 export { ThemeControls, type ThemeControlsProps } from './ThemeControls';
+export { MotionControls } from './MotionControls';
+export {
+  applyMotionMode,
+  initSlidingIndicators,
+  isSmoothActive,
+  prefersReducedMotion,
+  readStoredMotionMode,
+  useMotionMode,
+  withPageTransition,
+  MOTION_STORAGE_KEY,
+  type MotionMode,
+} from './motion';
 export type {
   ContentWidth,
   LayoutPanelId,

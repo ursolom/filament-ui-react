@@ -13,6 +13,8 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { withPageTransition } from './motion';
 import type { LayoutPanelId } from './types';
 
 export type Navigate = (path: string) => void;
@@ -24,13 +26,17 @@ export function usePathname(): [string, Navigate] {
   );
 
   const navigate = useCallback<Navigate>((path) => {
-    if (typeof window !== 'undefined' && window.location.pathname !== path) {
-      window.history.pushState(null, '', path);
-    }
-    setPathname(path);
-    if (typeof window !== 'undefined') {
-      window.scrollTo(0, 0);
-    }
+    // Smooth mode: View Transitions API cross-fade/slide between
+    // pages. Classic/reduced-motion/unsupported: instant, as before.
+    withPageTransition(() => {
+      if (typeof window !== 'undefined' && window.location.pathname !== path) {
+        window.history.pushState(null, '', path);
+      }
+      flushSync(() => setPathname(path));
+      if (typeof window !== 'undefined') {
+        window.scrollTo(0, 0);
+      }
+    });
   }, []);
 
   useEffect(() => {

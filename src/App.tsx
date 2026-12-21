@@ -20,6 +20,7 @@
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { DocsTopNav, GALLERY_LINKS, type GalleryPath } from './gallery/DocsTopNav';
 import { panelIdForPath, usePathname, type Navigate } from './layout/router';
+import { applyMotionMode, initSlidingIndicators, readStoredMotionMode } from './layout/motion';
 
 /**
  * Phase 7 QA — route-level code splitting. Gallery pages and the
@@ -116,6 +117,12 @@ function normalizeGalleryPath(pathname: string): GalleryPath {
 
 export default function App() {
   const [pathname, navigate] = usePathname();
+
+  // Motion mode: apply persisted Classic/Smooth + sliding indicators.
+  useEffect(() => {
+    applyMotionMode(readStoredMotionMode(), false);
+    return initSlidingIndicators();
+  }, []);
 
   // Phase 7 QA (ACCESSIBILITY §7): page title names the screen.
   useEffect(() => {

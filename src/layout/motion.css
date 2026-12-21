@@ -1,0 +1,312 @@
+/*
+ * Smooth motion mode (وضع سلس) — every rule is scoped under
+ * html[data-motion='smooth'], so Classic mode is byte-identical
+ * to the pixel-parity Filament build. Transform/opacity only:
+ * no layout shift. Spring-like easing throughout.
+ * prefers-reduced-motion disables the whole layer.
+ */
+
+html[data-motion='smooth'] {
+  --fi-motion-spring: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --fi-motion-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --fi-motion-fast: 160ms;
+  --fi-motion-med: 280ms;
+  --fi-motion-slow: 420ms;
+}
+
+/* ---------- Page transitions (View Transitions API) ---------- */
+html[data-motion='smooth']::view-transition-old(root) {
+  animation: fi-motion-page-out var(--fi-motion-med) var(--fi-motion-out) both;
+}
+html[data-motion='smooth']::view-transition-new(root) {
+  animation: fi-motion-page-in var(--fi-motion-slow) var(--fi-motion-spring) both;
+}
+@keyframes fi-motion-page-out {
+  to { opacity: 0; transform: translateY(-6px) scale(0.998); }
+}
+@keyframes fi-motion-page-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.998); }
+}
+
+/* Content entrance when a page mounts (also the no-VT fallback) */
+html[data-motion='smooth'] .fi-page > *,
+html[data-motion='smooth'] .fi-layout-main > * {
+  animation: fi-motion-rise var(--fi-motion-slow) var(--fi-motion-spring) both;
+}
+html[data-motion='smooth'] .fi-page > *:nth-child(2) { animation-delay: 40ms; }
+html[data-motion='smooth'] .fi-page > *:nth-child(3) { animation-delay: 80ms; }
+html[data-motion='smooth'] .fi-page > *:nth-child(n + 4) { animation-delay: 120ms; }
+@keyframes fi-motion-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* ---------- Tabs + sidebar: sliding active pill ---------- */
+html[data-motion='smooth'] .fi-tabs-item,
+html[data-motion='smooth'] .fi-sidebar-item-main,
+html[data-motion='smooth'] .fi-sub-navigation-item {
+  position: relative;
+  transition:
+    color var(--fi-motion-fast) var(--fi-motion-out),
+    background-color var(--fi-motion-med) var(--fi-motion-out),
+    transform var(--fi-motion-fast) var(--fi-motion-spring);
+}
+html[data-motion='smooth'] .fi-tabs-item:active,
+html[data-motion='smooth'] .fi-sidebar-item-main:active {
+  transform: scale(0.97);
+}
+html[data-motion='smooth'] .fi-tabs-item .fi-icon,
+html[data-motion='smooth'] .fi-sidebar-item-icon {
+  transition: transform var(--fi-motion-med) var(--fi-motion-spring);
+}
+html[data-motion='smooth'] .fi-tabs-item:hover .fi-icon,
+html[data-motion='smooth'] .fi-sidebar-item-main:hover .fi-sidebar-item-icon {
+  transform: translateY(-1px) scale(1.08);
+}
+
+/* Sidebar group expand/collapse + chevron */
+html[data-motion='smooth'] .fi-sidebar-group-items,
+html[data-motion='smooth'] .fi-sidebar-item-children {
+  transition:
+    opacity var(--fi-motion-med) var(--fi-motion-out),
+    transform var(--fi-motion-med) var(--fi-motion-spring);
+}
+html[data-motion='smooth'] .fi-sidebar-group-chevron,
+html[data-motion='smooth'] .fi-sidebar-item-chevron {
+  transition: transform var(--fi-motion-med) var(--fi-motion-spring);
+}
+html[data-motion='smooth'] .fi-sidebar {
+  transition: width var(--fi-motion-slow) var(--fi-motion-spring),
+    transform var(--fi-motion-slow) var(--fi-motion-spring);
+}
+
+/* ---------- Modal / dropdown / toast enter-exit ---------- */
+html[data-motion='smooth'] .fi-modal-window {
+  animation: fi-motion-pop var(--fi-motion-med) var(--fi-motion-spring) both;
+}
+html[data-motion='smooth'] .fi-modal.fi-slide-over .fi-modal-window {
+  animation: fi-motion-slide-in var(--fi-motion-slow) var(--fi-motion-spring) both;
+}
+[dir='rtl'] html[data-motion='smooth'] .fi-modal.fi-slide-over .fi-modal-window,
+html[data-motion='smooth'][dir='rtl'] .fi-modal.fi-slide-over .fi-modal-window {
+  animation-name: fi-motion-slide-in-rtl;
+}
+@keyframes fi-motion-pop {
+  from { opacity: 0; transform: translateY(12px) scale(0.96); }
+}
+@keyframes fi-motion-slide-in {
+  from { opacity: 0.4; transform: translateX(48px); }
+}
+@keyframes fi-motion-slide-in-rtl {
+  from { opacity: 0.4; transform: translateX(-48px); }
+}
+
+html[data-motion='smooth'] .fi-dropdown-panel {
+  transform-origin: top center;
+  animation: fi-motion-dropdown var(--fi-motion-fast) var(--fi-motion-spring) both;
+}
+@keyframes fi-motion-dropdown {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+}
+html[data-motion='smooth'] .fi-dropdown-list-item {
+  transition: background-color var(--fi-motion-fast) var(--fi-motion-out),
+    transform var(--fi-motion-fast) var(--fi-motion-spring);
+}
+html[data-motion='smooth'] .fi-dropdown-list-item:active {
+  transform: scale(0.98);
+}
+
+html[data-motion='smooth'] .fi-no-notification {
+  animation: fi-motion-toast-in var(--fi-motion-slow) var(--fi-motion-spring) both;
+  transition: transform var(--fi-motion-med) var(--fi-motion-out),
+    opacity var(--fi-motion-med) var(--fi-motion-out);
+}
+html[data-motion='smooth'] .fi-no-notification.fi-no-notification-leave {
+  animation: fi-motion-toast-out var(--fi-motion-med) var(--fi-motion-out) both;
+}
+@keyframes fi-motion-toast-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.95); }
+}
+@keyframes fi-motion-toast-out {
+  to { opacity: 0; transform: translateX(24px) scale(0.97); }
+}
+html[data-motion='smooth'][dir='rtl'] .fi-no-notification.fi-no-notification-leave {
+  animation-name: fi-motion-toast-out-rtl;
+}
+@keyframes fi-motion-toast-out-rtl {
+  to { opacity: 0; transform: translateX(-24px) scale(0.97); }
+}
+
+/* ---------- Buttons / links / toggles ---------- */
+html[data-motion='smooth'] .fi-btn,
+html[data-motion='smooth'] .fi-icon-btn,
+html[data-motion='smooth'] .fi-link,
+html[data-motion='smooth'] .fi-toggle {
+  transition:
+    background-color var(--fi-motion-fast) var(--fi-motion-out),
+    color var(--fi-motion-fast) var(--fi-motion-out),
+    box-shadow var(--fi-motion-med) var(--fi-motion-out),
+    transform var(--fi-motion-fast) var(--fi-motion-spring);
+}
+html[data-motion='smooth'] .fi-btn:hover:not(:disabled),
+html[data-motion='smooth'] .fi-icon-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+html[data-motion='smooth'] .fi-btn:active:not(:disabled),
+html[data-motion='smooth'] .fi-icon-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.96);
+}
+html[data-motion='smooth'] .fi-toggle .fi-toggle-track,
+html[data-motion='smooth'] .fi-toggle-thumb {
+  transition: transform var(--fi-motion-med) var(--fi-motion-spring),
+    background-color var(--fi-motion-med) var(--fi-motion-out);
+}
+
+/* ---------- Inputs: focus ring, caret, typing feedback ---------- */
+html[data-motion='smooth'] .fi-input-wrp {
+  transition:
+    box-shadow var(--fi-motion-med) var(--fi-motion-out),
+    background-color var(--fi-motion-med) var(--fi-motion-out),
+    transform var(--fi-motion-med) var(--fi-motion-spring);
+}
+html[data-motion='smooth'] .fi-input-wrp:focus-within {
+  transform: translateY(-1px);
+}
+html[data-motion='smooth'] .fi-input,
+html[data-motion='smooth'] .fi-select-input,
+html[data-motion='smooth'] textarea.fi-input {
+  caret-color: var(--primary-600);
+  transition: color var(--fi-motion-fast) var(--fi-motion-out);
+}
+html[data-motion='smooth'] .fi-fo-field-label {
+  transition: color var(--fi-motion-fast) var(--fi-motion-out),
+    transform var(--fi-motion-med) var(--fi-motion-spring);
+}
+html[data-motion='smooth'] .fi-fo-field:focus-within .fi-fo-field-label {
+  transform: translateY(-1px);
+}
+html[data-motion='smooth'] .fi-checkbox-input,
+html[data-motion='smooth'] .fi-radio-input {
+  transition: transform var(--fi-motion-fast) var(--fi-motion-spring),
+    background-color var(--fi-motion-fast) var(--fi-motion-out);
+}
+html[data-motion='smooth'] .fi-checkbox-input:checked,
+html[data-motion='smooth'] .fi-radio-input:checked {
+  animation: fi-motion-check var(--fi-motion-med) var(--fi-motion-spring);
+}
+@keyframes fi-motion-check {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Tables: row hover / insert / cards ---------- */
+html[data-motion='smooth'] .fi-ta-row {
+  transition: background-color var(--fi-motion-fast) var(--fi-motion-out);
+  animation: fi-motion-row-in var(--fi-motion-med) var(--fi-motion-out) both;
+}
+html[data-motion='smooth'] .fi-ta-row:nth-child(2) { animation-delay: 20ms; }
+html[data-motion='smooth'] .fi-ta-row:nth-child(3) { animation-delay: 40ms; }
+html[data-motion='smooth'] .fi-ta-row:nth-child(4) { animation-delay: 60ms; }
+html[data-motion='smooth'] .fi-ta-row:nth-child(n + 5) { animation-delay: 80ms; }
+@keyframes fi-motion-row-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+html[data-motion='smooth'] .fi-ta-record-card {
+  transition: transform var(--fi-motion-med) var(--fi-motion-spring),
+    box-shadow var(--fi-motion-med) var(--fi-motion-out);
+}
+html[data-motion='smooth'] .fi-ta-record-card:hover {
+  transform: translateY(-2px);
+}
+
+/* ---------- Sections / widgets / cards ---------- */
+html[data-motion='smooth'] .fi-section,
+html[data-motion='smooth'] .fi-wi-stats-overview-stat,
+html[data-motion='smooth'] .fi-card {
+  transition: transform var(--fi-motion-med) var(--fi-motion-spring),
+    box-shadow var(--fi-motion-med) var(--fi-motion-out);
+}
+html[data-motion='smooth'] .fi-wi-stats-overview-stat:hover {
+  transform: translateY(-2px);
+}
+
+/* Chart draw-in: stroke dash + fade for SVG series */
+html[data-motion='smooth'] .fi-wi-chart svg path,
+html[data-motion='smooth'] .fi-wi-chart svg polyline {
+  animation: fi-motion-chart-draw 900ms var(--fi-motion-out) both;
+}
+@keyframes fi-motion-chart-draw {
+  from { opacity: 0; stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+  to { opacity: 1; stroke-dasharray: 1200; stroke-dashoffset: 0; }
+}
+html[data-motion='smooth'] .fi-wi-chart svg rect {
+  transform-origin: bottom;
+  animation: fi-motion-bar-grow var(--fi-motion-slow) var(--fi-motion-spring) both;
+}
+@keyframes fi-motion-bar-grow {
+  from { transform: scaleY(0); }
+}
+
+/* ---------- Skeleton shimmer ---------- */
+html[data-motion='smooth'] .fi-demo-skeleton-bar,
+html[data-motion='smooth'] [data-testid='page-skeleton-bar'] {
+  position: relative;
+  overflow: hidden;
+}
+html[data-motion='smooth'] .fi-demo-skeleton-bar::after,
+html[data-motion='smooth'] [data-testid='page-skeleton-bar']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in oklch, var(--gray-500) 35%, transparent) 50%,
+    transparent 80%
+  );
+  animation: fi-motion-shimmer 1.4s linear infinite;
+}
+@keyframes fi-motion-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+html[data-motion='smooth'][dir='rtl'] .fi-demo-skeleton-bar::after {
+  animation-name: fi-motion-shimmer-rtl;
+}
+@keyframes fi-motion-shimmer-rtl {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-100%); }
+}
+
+/* ---------- Accordion / collapsible sections ---------- */
+html[data-motion='smooth'] .fi-section-header {
+  transition: background-color var(--fi-motion-fast) var(--fi-motion-out);
+}
+html[data-motion='smooth'] .fi-section-content-ctn {
+  animation: fi-motion-rise var(--fi-motion-med) var(--fi-motion-spring) both;
+}
+
+/* Pagination + breadcrumbs micro-motion */
+html[data-motion='smooth'] .fi-pagination-item,
+html[data-motion='smooth'] .fi-breadcrumbs-item {
+  transition: color var(--fi-motion-fast) var(--fi-motion-out),
+    transform var(--fi-motion-fast) var(--fi-motion-spring);
+}
+html[data-motion='smooth'] .fi-pagination-item:active {
+  transform: scale(0.94);
+}
+
+/* ---------- Reduced motion: Smooth fully disabled ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion='smooth'] *,
+  html[data-motion='smooth'] *::before,
+  html[data-motion='smooth'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html[data-motion='smooth']::view-transition-old(root),
+  html[data-motion='smooth']::view-transition-new(root) {
+    animation: none !important;
+  }
+}

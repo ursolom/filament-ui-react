@@ -21,6 +21,14 @@ State is centralized in `src/state/` with LocalStorage persistence
 (versioned envelope, backup/quarantine recovery, seed/reset/factory
 reset in the user menu). No backend; uploads are client-side only.
 
+## Motion modes
+
+Classic (default, pixel-parity Filament) vs Smooth (وضع سلس —
+animated page/tab/modal/toast/table/input transitions via CSS +
+View Transitions). Toggle in the user menu or gallery top nav;
+persisted in localStorage; `prefers-reduced-motion` disables
+Smooth. See `docs/ARCHITECTURE.md` § Motion modes.
+
 ## Simulated data latency
 
 Demo data reads simulate a ~100 ms backend response so table skeletons

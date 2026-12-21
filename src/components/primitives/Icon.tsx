@@ -84,16 +84,24 @@ function parseIconInput(
     return null;
   }
   let style: HeroiconStyle = explicitStyle ?? 'solid';
+  let bare = name;
   if (name.startsWith('heroicon-o-') || name.startsWith('o-')) {
     style = 'outlined';
+    bare = name.replace(/^heroicon-o-|^o-/, '');
   } else if (
     name.startsWith('heroicon-m-') ||
     name.startsWith('heroicon-s-') ||
-    name.startsWith('heroicon-c-')
+    name.startsWith('heroicon-c-') ||
+    name.startsWith('s-') ||
+    name.startsWith('m-') ||
+    name.startsWith('c-')
   ) {
+    // Filament solid/mini/micro prefixes (s-eye, heroicon-s-eye):
+    // strip the prefix or SEyeIcon resolves to nothing.
     style = explicitStyle ?? 'solid';
+    bare = name.replace(/^heroicon-[msc]-|^[msc]-/, '');
   }
-  return { componentName: toPascalIconComponentName(name), style };
+  return { componentName: toPascalIconComponentName(bare), style };
 }
 
 function getHeroiconComponent(
