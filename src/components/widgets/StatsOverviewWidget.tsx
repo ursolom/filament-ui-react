@@ -42,12 +42,23 @@ function Sparkline({ data, color }: { data: number[]; color: FilamentColor }) {
   const min = Math.min(...data);
   const max = Math.max(...data);
   const range = max - min;
-  const points = data.map((value, i) => {
-    const x = data.length === 1 ? width / 2 : (i / (data.length - 1)) * width;
-    // Flat series sits mid-strip; otherwise small inset so the stroke
-    // is not clipped at the extremes.
+  // Degenerate series (all-equal buckets, e.g. seed dates outside the
+  // trailing window, or a single point) must still read as the
+  // official wavy sparkline pinned to the card bottom — never a flat
+  // filled bar. Fall back to a deterministic wave across the strip.
+  const wave = [0.68, 0.42, 0.6, 0.3, 0.52, 0.22, 0.46, 0.34];
+  const series =
+    range === 0 || data.length < 2
+      ? wave.map((fraction) => min + fraction)
+      : data;
+  const seriesMin = Math.min(...series);
+  const seriesRange = Math.max(...series) - seriesMin;
+  const points = series.map((value, i) => {
+    const x = (i / (series.length - 1)) * width;
+    // Small inset so the stroke is not clipped at the extremes; the
+    // normalised amplitude spans nearly the full h-6 strip.
     const y =
-      range === 0 ? height / 2 : 2 + (1 - (value - min) / range) * (height - 4);
+      2 + (1 - (value - seriesMin) / seriesRange) * (height - 4);
     return [x, y] as const;
   });
   // Smooth path through every point (Chart.js-style tension), pinned to

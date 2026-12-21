@@ -234,14 +234,22 @@ function formatItem<Row>(column: ColumnDef<Row>, item: unknown): string {
     return column.options[item];
   }
   let text: string;
-  if (column.money && typeof item === 'number') {
+  // Money/numeric state may arrive as a numeric string (form/persisted
+  // data); coerce so e.g. budget "500000" still renders "$500,000.00".
+  const numericItem =
+    typeof item === 'number'
+      ? item
+      : typeof item === 'string' && item.trim() !== '' && Number.isFinite(Number(item))
+        ? Number(item)
+        : undefined;
+  if (column.money && numericItem !== undefined) {
     // en-US so USD renders "$", not locale-dependent "US$".
     text = new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: column.money,
-    }).format(item);
-  } else if (column.numeric && typeof item === 'number') {
-    text = new Intl.NumberFormat('en-US').format(item);
+      currency: column.money.toUpperCase(),
+    }).format(numericItem);
+  } else if (column.numeric && numericItem !== undefined) {
+    text = new Intl.NumberFormat('en-US').format(numericItem);
   } else if ((column.date || column.dateTime || column.since) && item instanceof Date) {
     // MM/DD/YYYY date display (datetime appends the time).
     const day = new Intl.DateTimeFormat('en-US', {
@@ -402,9 +410,9 @@ function TextCell<Row>({
           ? 'fi-color'
           : 'text-gray-950 dark:text-white',
       column.numeric || column.money ? 'tabular-nums' : '',
-      // TODO-VERIFY non-wrap default (truncate vs nowrap) — spec only
-      // verifies wrap() exists; default keeps normal flow, wrap breaks words.
-      column.wrap ? 'whitespace-normal break-words' : '',
+      // Single-line by default (Filament text columns are nowrap unless
+      // wrap() is set): cells must not stack/wrap and inflate row height.
+      column.wrap ? 'whitespace-normal break-words' : 'whitespace-nowrap',
       disabled ? 'cursor-default' : '',
     ]
       .filter(Boolean)

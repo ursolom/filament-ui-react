@@ -49,15 +49,63 @@ const TokensPreviewPage = lazyPage<Record<string, never>>(() => import('./galler
 const WidgetsGalleryPage = lazyPage<Record<string, never>>(() => import('./gallery/WidgetsGalleryPage'), 'WidgetsGalleryPage');
 const DemoApp = lazyPage<{ pathname: string; navigate: Navigate }>(() => import('./demo/DemoRoot'), 'DemoRoot');
 
-function PageFallback() {
+/**
+ * Lazy-chunk fallback: visible skeleton bars from the first paint
+ * (never a blank/black page while the Demo/edit chunk loads).
+ * Inline styles only — no root/container or shell CSS changes; the
+ * gray-500 mix stays visible on both light and dark surfaces.
+ */
+export function PageFallback() {
+  const bar = (width: string, height = '1rem') => (
+    <span
+      data-testid="page-skeleton-bar"
+      aria-hidden="true"
+      style={{
+        display: 'block',
+        width,
+        height,
+        borderRadius: '0.375rem',
+        background:
+          'color-mix(in oklch, var(--gray-500, #71717a) 38%, transparent)',
+      }}
+    />
+  );
   return (
     <div
-      className="fi-loading-placeholder"
       role="status"
       aria-label="Loading page"
       aria-busy="true"
-      style={{ minHeight: '12rem' }}
-    />
+      data-testid="page-skeleton"
+      style={{
+        minHeight: '12rem',
+        padding: '1.5rem',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1rem',
+        boxSizing: 'border-box',
+      }}
+    >
+      {bar('38%', '2rem')}
+      {bar('24%')}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '0.75rem',
+          padding: '1.5rem',
+          borderRadius: '0.75rem',
+          boxShadow:
+            'inset 0 0 0 1px color-mix(in oklch, var(--gray-500, #71717a) 28%, transparent)',
+        }}
+      >
+        {bar('55%')}
+        {bar('100%', '2.25rem')}
+        {bar('45%')}
+        {bar('100%', '2.25rem')}
+        {bar('70%')}
+        {bar('100%', '2.25rem')}
+      </div>
+    </div>
   );
 }
 

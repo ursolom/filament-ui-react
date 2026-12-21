@@ -23,15 +23,16 @@ import type {
 } from './types';
 import { isSoftDeletable } from './types';
 import {
+  buildEmptyState,
   clearStorage,
   createLocalStorageAdapter,
   loadEnvelope,
   saveEnvelope,
+  type BuildSeed,
   type LoadResult,
   type RecoveryKind,
   type StorageAdapter,
 } from './persistence';
-import { buildSeedState } from './seed';
 import { RELATIONSHIPS } from './relationships';
 import { queryCollection, type QueryOptions, type QueryResult } from './query';
 import { resolveRelated } from './relationships';
@@ -41,6 +42,12 @@ export interface StoreOptions {
   adapter?: StorageAdapter | null;
   seedProfile?: SeedProfile;
   appVersion?: string;
+  /**
+   * Injected seed builder for fresh/corrupt loads and resets.
+   * Defaults to an empty envelope; the demo passes its
+   * `buildSeedState` (src/demo/lib/seed.ts).
+   */
+  buildSeed?: BuildSeed;
   /** Clock injection for tests; defaults to real time for mutations. */
   now?: () => string;
   /** Persist debounce (LOCALSTORAGE_CONTRACT.md §9: at most every 250 ms). */
@@ -173,7 +180,8 @@ export function createStore(options: StoreOptions = {}): Store {
   const now = options.now ?? (() => new Date().toISOString());
   const debounceMs = options.persistDebounceMs ?? 250;
 
-  const loaded: LoadResult = loadEnvelope(adapter, { seedProfile, appVersion });
+  const buildSeed = options.buildSeed ?? buildEmptyState;
+  const loaded: LoadResult = loadEnvelope(adapter, { seedProfile, appVersion, buildSeed });
   let state: AppState = loaded.envelope;
   let recovery: RecoveryKind = loaded.recovery;
   let notice: string | null = loaded.notice;
@@ -446,7 +454,7 @@ export function createStore(options: StoreOptions = {}): Store {
     flush: persistNow,
     reloadFromStorage() {
       if (!adapter || persistenceBlocked) return;
-      const reloaded = loadEnvelope(adapter, { seedProfile, appVersion });
+      const reloaded = loadEnvelope(adapter, { seedProfile, appVersion, buildSeed });
       state = reloaded.envelope;
       recovery = reloaded.recovery;
       notice = reloaded.notice;
@@ -647,7 +655,7 @@ export function createStore(options: StoreOptions = {}): Store {
 
     resetDemoData(profile = state.seedProfile) {
       // Reseed entities + notifications; keep theme + session user (§10).
-      const seeded = buildSeedState(profile, appVersion);
+      const seeded = buildSeed(profile, appVersion);
       const keepUser =
         state.session.userId && seeded.entities.users[state.session.userId]
           ? state.session.userId
@@ -670,7 +678,7 @@ export function createStore(options: StoreOptions = {}): Store {
       recovery = 'none';
       notice = null;
       problems = [];
-      commit(buildSeedState(profile, appVersion));
+      commit(buildSeed(profile, appVersion));
       persistNow();
     },
   };

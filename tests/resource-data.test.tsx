@@ -10,13 +10,13 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { ALL_RESOURCES } from '../src/demo/DemoApp';
+import { ALL_RESOURCES } from '../src/demo/panels/admin/resources';
 import { DemoRoot } from '../src/demo/DemoRoot';
-import { setSimulatedLatencyMs } from '../src/demo/latency';
+import { setSimulatedLatencyMs } from '../src/demo/lib/latency';
 import type { DemoCtx, DemoRecord } from '../src/demo/types';
 import type { ColumnDef } from '../src/components/tables/types';
 import { applyMigrations } from '../src/state/migrations';
-import { buildSeedState } from '../src/state/seed';
+import { buildSeedState } from '../src/demo/lib/seed';
 
 setSimulatedLatencyMs(0);
 
@@ -169,8 +169,9 @@ describe('resource navigation data isolation', () => {
       <DemoRoot pathname="/admin/hr/employees" navigate={navigate} />,
     );
     await waitFor(() =>
-      expect(document.body.textContent).toContain('Department name'),
+      expect(document.body.textContent).toContain('Department'),
     );
+    expect(document.body.textContent).not.toContain('Department name');
     expect(document.body.textContent).not.toContain('Air Purifier');
     // Hire date in MM/DD/YYYY.
     expect(document.body.textContent).toMatch(/\d{2}\/\d{2}\/\d{4}/);

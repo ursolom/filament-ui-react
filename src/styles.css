@@ -1,0 +1,31 @@
+/*
+ * Aggregate library stylesheet — tokens + every component category
+ * + layout, in the same order as the app entry (src/index.css),
+ * minus the demo styles.
+ *
+ * Import AFTER Tailwind in the consuming app's CSS entry (the
+ * component sheets use Tailwind v4 @apply, so they must be
+ * processed by @tailwindcss/vite together with tailwindcss):
+ *
+ *   @import "tailwindcss";
+ *   @import "filament-ui-react/styles.css";
+ *
+ * For a smaller footprint import only the sheets you use, e.g.
+ * filament-ui-react/tokens.css plus
+ * filament-ui-react/components/primitives/primitives.css.
+ * Upstream FilePond/noUiSlider CSS loads lazily with their fields
+ * and is intentionally not included here.
+ */
+
+@import "./tokens/tokens.css";
+@import "./components/primitives/primitives.css";
+@import "./components/schemas/schemas.css";
+@import "./components/forms/forms.css";
+@import "./components/infolists/infolists.css";
+@import "./components/notifications/notifications.css";
+@import "./components/actions/actions.css";
+@import "./components/tables/tables.css";
+@import "./components/widgets/widgets.css";
+@import "./components/navigation/navigation.css";
+@import "./components/panels/panels.css";
+@import "./layout/layout.css";

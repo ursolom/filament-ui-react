@@ -15,12 +15,12 @@ import {
   loadEnvelope,
   STORAGE_KEYS,
 } from '../src/state/persistence';
-import { buildSeedState, DEMO_COUNTS } from '../src/state/seed';
+import { buildSeedState, DEMO_COUNTS } from '../src/demo/lib/seed';
 import { COLLECTION_NAMES, SOFT_DELETABLE } from '../src/state/types';
 import { ENUMS } from '../src/state/enums';
 import { navBadges, unreadNotificationCount, flaggedOrders } from '../src/state/selectors';
 import { customerPayments, commentable } from '../src/state/relationships';
-import { SEED_ANCHOR } from '../src/state/seed';
+import { SEED_ANCHOR } from '../src/demo/lib/seed';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {
@@ -81,7 +81,7 @@ check('envelope size < 2MB', JSON.stringify(seedA).length < 2_000_000,
 
 /* --- Store CRUD ------------------------------------------------------ */
 const adapter = createMemoryAdapter();
-const store = createStore({ adapter, persistDebounceMs: 0 });
+const store = createStore({ adapter, persistDebounceMs: 0, buildSeed: buildSeedState });
 check('fresh store seeds + persists', store.persistenceStatus().recovery === 'fresh'
   && adapter.getItem(STORAGE_KEYS.db) !== null);
 
@@ -178,7 +178,7 @@ check('where filter', filtered.rows.every((o) => o.status === 'new') && filtered
 /* --- Serialize / reload ---------------------------------------------- */
 store.setTheme('dark');
 store.flush();
-const reloaded = createStore({ adapter, persistDebounceMs: 0 });
+const reloaded = createStore({ adapter, persistDebounceMs: 0, buildSeed: buildSeedState });
 check('reload from storage (recovery=none)', reloaded.persistenceStatus().recovery === 'none');
 check('mutations survive reload', reloaded.get('products', created.id)?.price === 123.45
   && reloaded.getState().preferences.theme === 'dark');
@@ -186,7 +186,7 @@ check('mutations survive reload', reloaded.get('products', created.id)?.price ==
 /* --- Corruption recovery --------------------------------------------- */
 // Corrupt primary only -> backup recovery.
 adapter.setItem(STORAGE_KEYS.db, '{"schemaVersion":1,"entities":');
-const fromBackup = loadEnvelope(adapter);
+const fromBackup = loadEnvelope(adapter, { buildSeed: buildSeedState });
 check('corrupt primary recovers from backup', fromBackup.recovery === 'backup',
   fromBackup.notice ?? '');
 check('corrupt payload quarantined', adapter.getItem(STORAGE_KEYS.quarantine) !== null);
@@ -194,7 +194,7 @@ check('corrupt payload quarantined', adapter.getItem(STORAGE_KEYS.quarantine) !=
 // Corrupt both -> reseed.
 adapter.setItem(STORAGE_KEYS.db, 'not json at all');
 adapter.setItem(STORAGE_KEYS.backup, '{"broken":true}');
-const reseeded = loadEnvelope(adapter);
+const reseeded = loadEnvelope(adapter, { buildSeed: buildSeedState });
 check('corrupt primary+backup reseeds', reseeded.recovery === 'reseed'
   && Object.keys(reseeded.envelope.entities.products).length === DEMO_COUNTS.products,
   reseeded.notice ?? '');
@@ -202,13 +202,13 @@ check('corrupt primary+backup reseeds', reseeded.recovery === 'reseed'
 // Newer version -> not wiped.
 const newer = JSON.stringify({ ...buildSeedState('demo'), schemaVersion: 999 });
 adapter.setItem(STORAGE_KEYS.db, newer);
-const newerResult = loadEnvelope(adapter);
+const newerResult = loadEnvelope(adapter, { buildSeed: buildSeedState });
 check('newer-version not wiped', newerResult.recovery === 'newer-version'
   && adapter.getItem(STORAGE_KEYS.db) === newer);
 
 /* --- Reset ------------------------------------------------------------ */
 const resetAdapter = createMemoryAdapter();
-const resetStore = createStore({ adapter: resetAdapter, persistDebounceMs: 0 });
+const resetStore = createStore({ adapter: resetAdapter, persistDebounceMs: 0, buildSeed: buildSeedState });
 resetStore.setTheme('dark');
 const victim = resetStore.list('products')[0];
 resetStore.remove('products', victim.id);

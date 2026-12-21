@@ -237,17 +237,15 @@
   color: var(--role-muted);
 }
 
+/* Chevron is chevron-down: collapsed points DOWN (no rotation),
+   expanded rotates to point up. The previous -90deg collapsed state
+   pointed right. */
 .fi-sidebar-group-chevron,
 .fi-sidebar-item-chevron {
   flex-shrink: 0;
   color: var(--role-muted);
-  transform: rotate(-90deg);
+  transform: rotate(0deg);
   transition: transform var(--motion-fast);
-}
-
-[dir='rtl'] .fi-sidebar-group-chevron,
-[dir='rtl'] .fi-sidebar-item-chevron {
-  transform: rotate(90deg);
 }
 
 .fi-sidebar-group-chevron.fi-expanded,
@@ -277,13 +275,20 @@
   align-items: center;
   width: 100%;
   border-radius: var(--radius-control);
-  color: var(--gray-700);
-  font-size: 0.875rem;
+  /* Measured official nav label: ~15px/600, appropriately dark in
+     light mode, near-white (#f9fafb ≈ gray-50) in dark mode — not
+     14px/500 gray. */
+  color: var(--gray-800);
+  font-size: 0.9375rem;
   line-height: 1.25rem;
-  font-weight: 500;
+  font-weight: 600;
   transition:
     background-color var(--motion-fast),
     color var(--motion-fast);
+}
+
+.dark .fi-sidebar-item {
+  color: var(--gray-50);
 }
 
 .fi-sidebar-item-main {
@@ -348,6 +353,8 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: opacity var(--motion-fast) var(--motion-sidebar-label-delay);
@@ -804,9 +811,10 @@
   width: 100%;
   padding: 0.5rem;
   border-radius: var(--radius-control);
-  font-size: 0.875rem;
+  /* Footer identity reads like a nav item: 15px/600. */
+  font-size: 0.9375rem;
   line-height: 1.25rem;
-  font-weight: 500;
+  font-weight: 600;
   text-align: start;
 }
 
@@ -877,7 +885,10 @@
   align-items: center;
   gap: 0.5rem;
   width: 100%;
-  padding: var(--control-padding-block) var(--control-padding-inline);
+  /* Measured official search field height: 36px (was ~33px from
+     py-1.5 + 20px line-height). */
+  min-height: 2.25rem;
+  padding: 0.5rem var(--control-padding-inline);
   border: 0;
   border-radius: var(--radius-control);
   background-color: var(--role-input-bg);
@@ -1155,8 +1166,11 @@
 }
 .dark .fi-badge.fi-sidebar-item-badge { background-color: color-mix(in oklch, var(--primary-400) 15%, transparent); color: var(--primary-300); }
 .fi-global-search-kbd { padding: 0; background: transparent; box-shadow: none; font-family: inherit; letter-spacing: 0.02em; }
-.fi-user-menu-trigger .fi-nav-avatar-fallback { width: 2.25rem; height: 2.25rem; background-color: var(--gray-950); color: white; font-size: 0.8125rem; }
-.dark .fi-user-menu-trigger .fi-nav-avatar-fallback { background-color: white; color: var(--gray-950); }
+/* Footer initials (DU): plain dark circle in both modes — no
+   primary fill, no white disc in dark mode; a faint ring only so
+   the dark circle stays visible on the dark sidebar. */
+.fi-user-menu-trigger .fi-nav-avatar-fallback { width: 2.25rem; height: 2.25rem; background-color: var(--gray-950); color: white; font-size: 0.8125rem; box-shadow: none; }
+.dark .fi-user-menu-trigger .fi-nav-avatar-fallback { background-color: var(--gray-950); color: white; box-shadow: inset 0 0 0 1px color-mix(in oklch, white 15%, transparent); }
 
 /* Source-exact sidebar scale (sidebar.css): nav px-6 py-8 gap-y-7,
    groups -mx-2, item/group btn p-2 gap-x-3, group label leading-6,

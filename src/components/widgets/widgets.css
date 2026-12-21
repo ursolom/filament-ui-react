@@ -207,12 +207,12 @@ a.fi-wi-stats-overview-stat {
 
 /* Filled area under line/sparkline (official demo: filled, not outline) */
 .fi-wi-chart-fill {
-  fill: color-mix(in oklch, var(--wi-c-500, var(--gray-400)) 16%, transparent);
+  fill: color-mix(in oklch, var(--wi-c-500, var(--gray-400)) 22%, transparent);
   stroke: none;
 }
 
 .dark .fi-wi-chart-fill {
-  fill: color-mix(in oklch, var(--wi-c-400, var(--gray-400)) 22%, transparent);
+  fill: color-mix(in oklch, var(--wi-c-400, var(--gray-400)) 30%, transparent);
 }
 
 .fi-wi-chart-line {

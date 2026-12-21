@@ -8,6 +8,7 @@ import { NotificationProvider } from '../components/notifications';
 import { StoreProvider } from '../state/react';
 import type { Navigate } from '../layout/router';
 import { DemoApp } from './DemoApp';
+import { buildSeedState } from './lib/seed';
 
 export function DemoRoot({
   pathname,
@@ -17,7 +18,7 @@ export function DemoRoot({
   navigate: Navigate;
 }) {
   return (
-    <StoreProvider>
+    <StoreProvider buildSeed={buildSeedState}>
       <NotificationProvider>
         <DemoApp pathname={pathname} navigate={navigate} />
       </NotificationProvider>

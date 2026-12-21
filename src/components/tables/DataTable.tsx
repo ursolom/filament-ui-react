@@ -772,32 +772,41 @@ export function DataTable<Row = Record<string, unknown>>(
     clearSearch();
   };
 
-  const filtersForm = (
+  // Compact above-content panel carries Reset as top-right text in
+  // its header (official demo), so the form body drops the bottom
+  // outlined Reset and the query-builder chrome (FilterForm compact).
+  const renderFiltersForm = (compact = false) => (
     <>
       <FilterForm
         filters={filters ?? []}
         state={deferFilters ? draftFilterState : filterState}
+        compact={compact}
         onChange={
           deferFilters ? setDraftFilterState : applyFilterState
         }
       />
-      <div className="fi-ta-filters-actions">
-        {deferFilters && (
-          <Button size="sm" onClick={applyDeferredFilters}>
-            Apply filters
-          </Button>
-        )}
-        <Button
-          size="sm"
-          color="gray"
-          outlined
-          onClick={resetFilters}
-        >
-          Reset
-        </Button>
-      </div>
+      {(!compact || deferFilters) && (
+        <div className="fi-ta-filters-actions">
+          {deferFilters && (
+            <Button size="sm" onClick={applyDeferredFilters}>
+              Apply filters
+            </Button>
+          )}
+          {!compact && (
+            <Button
+              size="sm"
+              color="gray"
+              outlined
+              onClick={resetFilters}
+            >
+              Reset
+            </Button>
+          )}
+        </div>
+      )}
     </>
   );
+  const filtersForm = renderFiltersForm();
 
   /* --------------------------- column manager ------------------------ */
 
@@ -1426,6 +1435,7 @@ export function DataTable<Row = Record<string, unknown>>(
         <td key={`${column.name}-${columnIndex}`} className="fi-ta-cell">
           <span
             className="fi-ta-skeleton-bar"
+            data-testid="table-skeleton-bar"
             style={{ width: `${55 + ((rowIndex + columnIndex) % 4) * 12}%` }}
           />
         </td>
@@ -1590,9 +1600,9 @@ export function DataTable<Row = Record<string, unknown>>(
         >
           {Array.from({ length: 6 }, (_, index) => (
             <div key={index} className="fi-ta-record-card" aria-hidden="true">
-              <span className="fi-ta-skeleton-bar" style={{ width: '70%' }} />
-              <span className="fi-ta-skeleton-bar" style={{ width: '45%' }} />
-              <span className="fi-ta-skeleton-bar" style={{ width: '85%' }} />
+              <span className="fi-ta-skeleton-bar" data-testid="table-skeleton-bar" style={{ width: '70%' }} />
+              <span className="fi-ta-skeleton-bar" data-testid="table-skeleton-bar" style={{ width: '45%' }} />
+              <span className="fi-ta-skeleton-bar" data-testid="table-skeleton-bar" style={{ width: '85%' }} />
             </div>
           ))}
         </div>
@@ -1664,11 +1674,12 @@ export function DataTable<Row = Record<string, unknown>>(
   );
 
   const showGroupSelector = Boolean(groups && groups.length > 1);
+  // Above-content(-collapsible) renders its own panel/bar above the
+  // toolbar (official demo), so no funnel trigger inside the toolbar.
   const showFiltersTrigger =
     hasFilters &&
     (filtersLayout === 'dropdown' ||
       filtersLayout === 'modal' ||
-      filtersLayout === 'above-content-collapsible' ||
       filtersLayout === 'before-content' ||
       filtersLayout === 'after-content');
   const hasToolbar = Boolean(
@@ -1759,9 +1770,9 @@ export function DataTable<Row = Record<string, unknown>>(
           </span>
         )}
         {showSearch && (
-          <div className="fi-ta-search-field">
+          <div className="fi-ta-search-field" data-testid="table-search">
             <InputWrapper
-              prefixIcon="magnifying-glass"
+              prefixIcon="o-magnifying-glass"
               inlinePrefix
               suffixActions={
                 searchInput ? (
@@ -1778,7 +1789,7 @@ export function DataTable<Row = Record<string, unknown>>(
                 type="search"
                 inlinePrefix
                 aria-label="Search"
-                placeholder={searchPlaceholder ?? 'Search'}
+                placeholder={searchPlaceholder?.trim() ? searchPlaceholder : 'Search'}
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
               />
@@ -1956,16 +1967,60 @@ export function DataTable<Row = Record<string, unknown>>(
 
   /* --------------------------- filters region ------------------------ */
 
-  const inlineFilters = (position: 'above' | 'below') => (
-    <div
-      className={`fi-ta-filters${
-        position === 'below' ? ' fi-ta-filters-below-content' : ''
-      }`}
-    >
-      <h3 className="fi-ta-filters-heading">Filters</h3>
-      {filtersForm}
-    </div>
-  );
+  const inlineFilters = (position: 'above' | 'below') => {
+    const collapsible =
+      position === 'above' && filtersLayout === 'above-content-collapsible';
+    const open = !collapsible || filtersOpen;
+    return (
+      <div
+        className={`fi-ta-filters${
+          position === 'below' ? ' fi-ta-filters-below-content' : ''
+        }`}
+        data-testid={position === 'above' ? 'filters-panel-above' : undefined}
+      >
+        <div className="fi-ta-filters-header">
+          {collapsible ? (
+            <button
+              type="button"
+              className="fi-ta-filters-toggle"
+              aria-expanded={filtersOpen}
+              onClick={() => {
+                setDraftFilterState(filterState);
+                setFiltersOpen((previous) => !previous);
+              }}
+            >
+              <Icon name="o-funnel" size="sm" />
+              <span>Filters</span>
+              {filterCount > 0 && (
+                <span className="fi-ta-filter-count">{filterCount}</span>
+              )}
+              <Icon
+                name="o-chevron-down"
+                size="sm"
+                className="fi-ta-filters-chevron"
+              />
+            </button>
+          ) : (
+            <h3 className="fi-ta-filters-heading">Filters</h3>
+          )}
+          {open && (
+            <button
+              type="button"
+              className="fi-ta-filters-reset"
+              onClick={resetFilters}
+            >
+              Reset
+            </button>
+          )}
+        </div>
+        {open && (
+          <div className="fi-ta-filters-body">
+            {renderFiltersForm(position === 'above')}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const sideFilters = (position: 'before' | 'after') => (
     <aside
@@ -2078,14 +2133,14 @@ export function DataTable<Row = Record<string, unknown>>(
           )}
         </div>
       )}
+      {hasFilters &&
+        (filtersLayout === 'above-content' ||
+          filtersLayout === 'above-content-collapsible') &&
+        inlineFilters('above')}
       {toolbar}
       {filterIndicatorsBar}
       {selectionBar}
       {reorderBar}
-      {hasFilters &&
-        (filtersLayout === 'above-content' ||
-          (filtersLayout === 'above-content-collapsible' && filtersOpen)) &&
-        inlineFilters('above')}
       {content}
       {hasFilters &&
         filtersLayout === 'below-content' &&

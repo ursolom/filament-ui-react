@@ -587,13 +587,19 @@ export interface FilterFormProps<Row = Record<string, unknown>> {
   filters: FilterDef<Row>[];
   state: FilterState;
   onChange: (state: FilterState) => void;
+  /**
+   * Compact above-content panel (official demo query-builder):
+   * hide the filter label and And/Or + Add-group chrome, leaving
+   * just the rule rows and the Add-rule picker.
+   */
+  compact?: boolean;
 }
 
 /**
  * Filters form body (dropdown/modal/above-content chrome is the host's).
  * Container is `grid gap-y-4` per TABLE-FILTER-001 §5.
  */
-export function FilterForm<Row>({ filters, state, onChange }: FilterFormProps<Row>) {
+export function FilterForm<Row>({ filters, state, onChange, compact = false }: FilterFormProps<Row>) {
   const setValue = (name: string, value: FilterValue) =>
     onChange({ ...state, [name]: value });
 
@@ -604,6 +610,7 @@ export function FilterForm<Row>({ filters, state, onChange }: FilterFormProps<Ro
           key={def.name}
           def={def}
           value={state[def.name]}
+          compact={compact}
           onChange={(value) => setValue(def.name, value)}
         />
       ))}
@@ -615,10 +622,12 @@ function FilterField<Row>({
   def,
   value,
   onChange,
+  compact = false,
 }: {
   def: FilterDef<Row>;
   value: FilterValue;
   onChange: (value: FilterValue) => void;
+  compact?: boolean;
 }) {
   const kind = def.kind ?? 'filter';
   const label = filterLabel(def);
@@ -707,13 +716,16 @@ function FilterField<Row>({
     case 'query-builder':
       return (
         <div className="grid gap-y-2">
-          <span className="text-sm font-medium leading-6 text-gray-950 dark:text-white">
-            {label}
-          </span>
+          {!compact && (
+            <span className="text-sm font-medium leading-6 text-gray-950 dark:text-white">
+              {label}
+            </span>
+          )}
           <QueryGroupEditor
             def={def}
             group={normalizeRuleTree(value)}
             depth={0}
+            compact={compact}
             onChange={(group) => onChange(group)}
           />
         </div>
@@ -740,12 +752,14 @@ function QueryGroupEditor<Row>({
   depth,
   onChange,
   onRemove,
+  compact = false,
 }: {
   def: FilterDef<Row>;
   group: GroupRule;
   depth: number;
   onChange: (group: GroupRule) => void;
   onRemove?: () => void;
+  compact?: boolean;
 }) {
   const constraints = def.constraints ?? [];
 
@@ -772,8 +786,10 @@ function QueryGroupEditor<Row>({
     // TODO-VERIFY exact QueryBuilder spacing (spec §5 row 2 UNVERIFIED);
     // forms-metric spacing reused until the package CSS is inspected.
     <div className="grid gap-3 rounded-lg bg-white p-3 ring-1 ring-gray-950/10 dark:bg-white/5 dark:ring-white/20">
+      {(!compact || onRemove) && (
       <div className="flex flex-wrap items-center gap-2">
         {/* TODO-VERIFY and/or wording (lang not quoted in spec). */}
+        {!compact && (
         <ToggleButtons
           name={`${def.name}-boolean-${depth}`}
           label="Rule group logic"
@@ -789,6 +805,7 @@ function QueryGroupEditor<Row>({
             onChange({ ...group, boolean: next === 'or' ? 'or' : 'and' })
           }
         />
+        )}
         {onRemove ? (
           <IconButton
             icon="x-mark"
@@ -799,6 +816,7 @@ function QueryGroupEditor<Row>({
           />
         ) : null}
       </div>
+      )}
 
       {group.rules.map((rule, index) =>
         rule.type === 'group' ? (
@@ -807,6 +825,7 @@ function QueryGroupEditor<Row>({
             def={def}
             group={rule}
             depth={depth + 1}
+            compact={compact}
             onChange={(next) => replaceRule(index, next)}
             onRemove={() => removeRule(index)}
           />
@@ -839,7 +858,7 @@ function QueryGroupEditor<Row>({
             }}
           />
         </div>
-        {depth < MAX_GROUP_DEPTH ? (
+        {!compact && depth < MAX_GROUP_DEPTH ? (
           <Button color="gray" size="sm" icon="plus" className="cursor-pointer" onClick={addGroup}>
             Add group
           </Button>

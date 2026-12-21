@@ -15,8 +15,17 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- Fonts: Demo override Albert Sans (Bunny provider default per HasFont.php#L86) and Production Inter -->
+    <!-- Fonts: Demo override Albert Sans (Bunny provider default per HasFont.php#L86) and Production Inter.
+         Albert Sans 400/500/600/700 verified on Bunny (latin + latin-ext,
+         font-display: swap via display=swap); preload the font CSS so the
+         Albert weights (600 nav, 700 heading/logo) swap in before first
+         paint settles instead of rendering narrow fallback metrics. -->
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.bunny.net/css?family=albert-sans:400,500,600,700|inter:400,500,600,700&display=swap"
+    />
     <link
       rel="stylesheet"
       href="https://fonts.bunny.net/css?family=albert-sans:400,500,600,700|inter:400,500,600,700&display=swap"

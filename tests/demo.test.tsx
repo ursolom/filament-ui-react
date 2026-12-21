@@ -1,13 +1,13 @@
 /**
  * Phase 7 QA — Demo smoke: login render, resource list render,
  * create-form validation smoke. Simulated latency is disabled in
- * tests via config (see src/demo/latency.ts) to avoid flakes.
+ * tests via config (see src/demo/lib/latency.ts) to avoid flakes.
  */
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DemoRoot } from '../src/demo/DemoRoot';
-import { setSimulatedLatencyMs } from '../src/demo/latency';
+import { setSimulatedLatencyMs } from '../src/demo/lib/latency';
 
 setSimulatedLatencyMs(0);
 

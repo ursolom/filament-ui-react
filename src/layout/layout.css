@@ -237,27 +237,52 @@
   cursor: pointer;
 }
 
-/* Official brand is the lowercase filament wordmark (~120x28),
-   not an initial-in-a-box. Text rendering until logo assets land. */
+/* Official brand is the lowercase filament wordmark (~120x27),
+   not an initial-in-a-box. Explicit box + flex:none + max-inline-size
+   none: preflight svg max-width:100% inside the shrinkable logo slot
+   was shrinking the wordmark to ~75x19. Gradient stops: dark olive
+   in light mode, amber/orange gradient in dark mode. */
 .fi-layout-brand-wordmark {
-  display: inline-flex;
-  align-items: center;
-  block-size: 1.75rem;
-  overflow: hidden;
-  font-size: 1.5rem;
-  line-height: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: block;
+  flex: 0 0 auto;
+  inline-size: 7.5rem; /* 120px */
+  block-size: 1.6875rem; /* 27px */
+  max-inline-size: none;
+  overflow: visible;
+}
+
+.fi-brand-logo-stop-start {
+  stop-color: #3f6212; /* dark olive (light) */
+}
+
+.fi-brand-logo-stop-end {
+  stop-color: #365314; /* dark olive (light) */
+}
+
+.dark .fi-brand-logo-stop-start {
+  stop-color: #fbbf24; /* amber-400 */
+}
+
+.dark .fi-brand-logo-stop-end {
+  stop-color: #f97316; /* orange-500 */
+}
+
+.fi-brand-logo-dot {
+  fill: #f97316; /* dotted ı stays orange in both modes */
 }
 
 .fi-layout-brand-initial {
   display: none;
+  font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
   font-size: 1.5rem;
   line-height: 1.75rem;
   font-weight: 700;
   letter-spacing: -0.03em;
+  color: #3f6212;
+}
+
+.dark .fi-layout-brand-initial {
+  color: #f97316;
 }
 
 .fi-layout-shell[data-sidebar-collapsed] .fi-layout-brand-wordmark {
@@ -356,13 +381,24 @@
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
-  color: var(--role-label-nav);
+  /* Label reads like a nav item: 15px/600, dark in light mode,
+     near-white (#f9fafb ≈ gray-50) in dark mode. */
+  color: var(--gray-800);
   font: inherit;
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 0.9375rem;
+  font-weight: 600;
   text-align: start;
   cursor: pointer;
   transition: background-color var(--motion-fast);
+}
+
+.dark .fi-layout-db-notifications-btn {
+  color: var(--gray-50);
+}
+
+.fi-layout-db-notifications-badge {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
 }
 
 .fi-layout-db-notifications-btn:hover {
@@ -668,9 +704,14 @@
   }
 }
 
-/* Heading: text-2xl sm:text-3xl font-bold tracking-tight. */
+/* Heading: source fi-header-heading is text-2xl sm:text-3xl (24/30)
+   font-bold tracking-tight; measured official titles render wider/
+   larger in Albert Sans, so sm+ is set to 2rem/32 weight 700 with
+   Albert Sans named explicitly (fallback metrics read narrower). */
 .fi-layout-header-heading {
   margin: 0;
+  font-family: 'Albert Sans', var(--font-family), ui-sans-serif, system-ui,
+    sans-serif;
   font-size: 1.5rem;
   line-height: 2rem;
   font-weight: 700;
@@ -680,7 +721,7 @@
 
 @media (min-width: 40rem) {
   .fi-layout-header-heading {
-    font-size: 1.875rem;
+    font-size: 2rem; /* 32px */
     line-height: 2.25rem;
   }
 }

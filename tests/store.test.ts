@@ -5,10 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import { createStore } from '../src/state/store';
 import { createMemoryAdapter, STORAGE_KEYS } from '../src/state/persistence';
+import { buildSeedState } from '../src/demo/lib/seed';
 
 function freshStore() {
   const adapter = createMemoryAdapter();
-  const store = createStore({ adapter, persistDebounceMs: 0 });
+  const store = createStore({
+    adapter,
+    persistDebounceMs: 0,
+    buildSeed: buildSeedState,
+  });
   return { adapter, store };
 }
 
@@ -93,7 +98,7 @@ describe('persistence recovery', () => {
       sku: 'SKU-PERSIST',
       brandId: brand.id,
     });
-    const reloaded = createStore({ adapter, persistDebounceMs: 0 });
+    const reloaded = createStore({ adapter, persistDebounceMs: 0, buildSeed: buildSeedState });
     expect(reloaded.get('products', created.id)?.name).toBe('Persisted Product');
   });
 
@@ -101,7 +106,7 @@ describe('persistence recovery', () => {
     const { adapter, store } = freshStore();
     expect(store.list('products')).toHaveLength(36);
     adapter.setItem(STORAGE_KEYS.db, '{not json');
-    const recovered = createStore({ adapter, persistDebounceMs: 0 });
+    const recovered = createStore({ adapter, persistDebounceMs: 0, buildSeed: buildSeedState });
     expect(recovered.list('products').length).toBeGreaterThan(0);
     expect(recovered.persistenceStatus().recovery).not.toBe('fresh');
   });
@@ -110,7 +115,17 @@ describe('persistence recovery', () => {
     const { adapter } = freshStore();
     adapter.setItem(STORAGE_KEYS.db, 'garbage');
     if (STORAGE_KEYS.backup) adapter.setItem(STORAGE_KEYS.backup, 'garbage');
-    const recovered = createStore({ adapter, persistDebounceMs: 0 });
+    const recovered = createStore({ adapter, persistDebounceMs: 0, buildSeed: buildSeedState });
     expect(recovered.list('products')).toHaveLength(36);
+  });
+});
+
+describe('seed injection', () => {
+  it('defaults to an empty envelope without an injected buildSeed', () => {
+    const adapter = createMemoryAdapter();
+    const store = createStore({ adapter, persistDebounceMs: 0 });
+    expect(store.list('products')).toHaveLength(0);
+    expect(store.getState().session.userId).toBeNull();
+    expect(store.persistenceStatus().recovery).toBe('fresh');
   });
 });

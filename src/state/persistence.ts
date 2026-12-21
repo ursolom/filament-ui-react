@@ -17,16 +17,44 @@
  * intentionally not refactored here.
  */
 
-import type { SeedProfile, StorageEnvelope } from './types';
+import type { AppState, SeedProfile, StorageEnvelope } from './types';
 import { COLLECTION_NAMES } from './types';
-import { applyMigrations } from './migrations';
-import { buildSeedState } from './seed';
+import { applyMigrations, CURRENT_SCHEMA_VERSION } from './migrations';
 
 export const STORAGE_KEYS = {
   db: 'filament-react-spec:v1:db',
   backup: 'filament-react-spec:v1:backup',
   quarantine: 'filament-react-spec:v1:quarantine',
 } as const;
+
+/**
+ * Seed injection: the generic state layer carries no demo data.
+ * Hosts that want seeded content pass their own builder
+ * (the demo passes `buildSeedState` from src/demo/lib/seed.ts);
+ * without one, fresh/corrupt/unavailable loads start from
+ * `buildEmptyState` — a valid envelope with empty collections.
+ */
+export type BuildSeed = (profile: SeedProfile, appVersion: string) => AppState;
+
+/** Minimal empty envelope: every collection present but empty. */
+export function buildEmptyState(
+  profile: SeedProfile = 'minimal',
+  appVersion = '0.0.0',
+): AppState {
+  const entities = Object.fromEntries(
+    COLLECTION_NAMES.map((name) => [name, {}]),
+  ) as AppState['entities'];
+  return {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    seededAt: new Date().toISOString(),
+    seedProfile: profile,
+    appVersion,
+    session: { userId: null, panel: 'admin', tenantId: null },
+    preferences: { theme: 'system', sidebarCollapsed: false, tables: {} },
+    entities,
+    databaseNotifications: {},
+  };
+}
 
 /* ------------------------------------------------------------------ */
 /* Adapter                                                             */
@@ -241,6 +269,8 @@ function tryParse(raw: string): ParseOutcome {
 export interface LoadOptions {
   seedProfile?: SeedProfile;
   appVersion?: string;
+  /** Injected seed builder; defaults to the empty envelope. */
+  buildSeed?: BuildSeed;
 }
 
 /**
@@ -254,10 +284,11 @@ export function loadEnvelope(
 ): LoadResult {
   const seedProfile = options.seedProfile ?? 'demo';
   const appVersion = options.appVersion ?? '0.0.0';
+  const buildSeed = options.buildSeed ?? buildEmptyState;
 
   if (!adapter) {
     return {
-      envelope: buildSeedState(seedProfile, appVersion),
+      envelope: buildSeed(seedProfile, appVersion),
       recovery: 'unavailable',
       notice: 'Storage is unavailable; changes will not be saved.',
       problems: [],
@@ -273,7 +304,7 @@ export function loadEnvelope(
   }
 
   if (raw === null) {
-    const envelope = buildSeedState(seedProfile, appVersion);
+    const envelope = buildSeed(seedProfile, appVersion);
     saveEnvelope(adapter, envelope);
     return { envelope, recovery: 'fresh', notice: null, problems: [], rawPayload: null };
   }
@@ -293,7 +324,7 @@ export function loadEnvelope(
     // Do not downgrade or wipe (§4). Run on a seed in memory; the stored
     // payload is left untouched until the user exports or resets.
     return {
-      envelope: buildSeedState(seedProfile, appVersion),
+      envelope: buildSeed(seedProfile, appVersion),
       recovery: 'newer-version',
       notice: 'Local data was created by a newer version of the app.',
       problems: primary.problems,
@@ -329,7 +360,7 @@ export function loadEnvelope(
   }
 
   // Both invalid: reseed (§7.3).
-  const envelope = buildSeedState(seedProfile, appVersion);
+  const envelope = buildSeed(seedProfile, appVersion);
   saveEnvelope(adapter, envelope);
   return {
     envelope,

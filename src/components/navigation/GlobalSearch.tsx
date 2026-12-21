@@ -54,7 +54,7 @@ export interface GlobalSearchProps {
   emptyMessage?: string;
   /** globalSearchKeyBindings([...]) (NAV-006 §6); demo default below. */
   keyBindings?: readonly string[];
-  /** globalSearchFieldKeyBindingSuffix() — shows the ⌘K hint (NAV-006 §6). */
+  /** globalSearchFieldKeyBindingSuffix() — shows the META+K hint (NAV-006 §6). */
   showKeyBindingSuffix?: boolean;
   /** Cap per resource group; no default cap invented (TODO-VERIFY §8). */
   limitPerGroup?: number;
@@ -118,16 +118,12 @@ function detailEntries(
     : Object.entries(result.details);
 }
 
-function keyBindingSuffix(): string {
-  // ⌘K on macOS only; Ctrl K elsewhere (official suffix behaviour).
-  if (typeof navigator === 'undefined') return 'Ctrl K';
-  const platform =
-    (navigator as { userAgentData?: { platform?: string } }).userAgentData
-      ?.platform ??
-    navigator.platform ??
-    '';
-  return /Mac|iPhone|iPad/.test(platform) ? '⌘K' : 'Ctrl K';
-}
+/**
+ * Field suffix hint: literal plain text "META+K" (measured official
+ * rendering), not a platform-dependent ⌘K / Ctrl K kbd chip. The
+ * command+k / ctrl+k bindings themselves still both open search.
+ */
+const KEY_BINDING_SUFFIX = 'META+K';
 
 interface FlatResult {
   group: GlobalSearchGroupDef;
@@ -303,7 +299,7 @@ export function GlobalSearch({
         />
         <span className="fi-global-search-trigger-label">{placeholder}</span>
         {showKeyBindingSuffix && (
-          <kbd className="fi-global-search-kbd">{keyBindingSuffix()}</kbd>
+          <span className="fi-global-search-kbd">{KEY_BINDING_SUFFIX}</span>
         )}
       </button>
     ) : trigger === 'icon' ? (

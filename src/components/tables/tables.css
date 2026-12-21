@@ -153,6 +153,26 @@
   min-width: 12rem;
 }
 
+/* Magnifier + placeholder must actually paint (official toolbar) */
+.fi-ta-search-field .fi-input-wrp-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--gray-400);
+}
+
+.dark .fi-ta-search-field .fi-input-wrp-icon {
+  color: var(--gray-500);
+}
+
+.fi-ta-search-field input::placeholder {
+  color: var(--gray-400);
+  opacity: 1;
+}
+
+.dark .fi-ta-search-field input::placeholder {
+  color: var(--gray-500);
+}
+
 /* Active-filter count badge on the filters trigger (gray) */
 .fi-ta-filter-count {
   display: inline-flex;
@@ -304,7 +324,69 @@
 
 .fi-ta-filters {
   border-bottom: 1px solid var(--role-border);
-  padding: 1.5rem;
+  /* Compact above-content panel (official ~170px expanded, not 270) */
+  padding: 1rem 1.5rem;
+}
+
+.fi-ta-filters-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 1.5rem;
+}
+
+.fi-ta-filters-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  color: var(--role-text);
+  cursor: pointer;
+}
+
+.fi-ta-filters-chevron {
+  transition: transform 150ms ease;
+}
+
+.fi-ta-filters-toggle[aria-expanded='true'] .fi-ta-filters-chevron {
+  transform: rotate(180deg);
+}
+
+/* Reset: plain text, top-right of the panel header */
+.fi-ta-filters-reset {
+  margin-inline-start: auto;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--primary-700);
+  cursor: pointer;
+}
+
+.fi-ta-filters-reset:hover {
+  text-decoration: underline;
+}
+
+.dark .fi-ta-filters-reset {
+  color: var(--primary-400);
+}
+
+.fi-ta-filters-body {
+  margin-top: 0.75rem;
+}
+
+.fi-ta-filters-side .fi-ta-filters-heading {
+  margin-bottom: 1rem;
 }
 
 .fi-ta-filters.fi-ta-filters-below-content {
@@ -313,11 +395,11 @@
 }
 
 .fi-ta-filters-heading {
-  font-size: 1rem;
-  line-height: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 600;
   color: var(--role-text);
-  margin-bottom: 1rem;
+  margin: 0;
 }
 
 .fi-ta-filters-actions {
@@ -877,13 +959,14 @@ button.fi-ta-group-header:focus-visible {
 .fi-ta-skeleton-bar {
   display: block;
   height: 1rem;
+  min-width: 2rem;
   border-radius: var(--radius-small);
-  background-color: var(--gray-200);
+  background-color: var(--gray-300);
   animation: fi-ta-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .dark .fi-ta-skeleton-bar {
-  background-color: color-mix(in oklch, white 10%, transparent);
+  background-color: color-mix(in oklch, white 18%, transparent);
 }
 
 .fi-ta-content-pulse {

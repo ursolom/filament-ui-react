@@ -8,7 +8,7 @@ import {
   getSimulatedLatencyMs,
   setSimulatedLatencyMs,
   useSimulatedLoading,
-} from '../src/demo/latency';
+} from '../src/demo/lib/latency';
 
 afterEach(() => setSimulatedLatencyMs(0));
 

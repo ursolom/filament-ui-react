@@ -25,6 +25,7 @@
 
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type MouseEvent,
@@ -88,6 +89,47 @@ function useIsDesktop(): boolean {
     return () => media.removeEventListener('change', onChange);
   }, []);
   return isDesktop;
+}
+
+/**
+ * Official brand wordmark (~120x27): lowercase "filament" with a
+ * dotted ı. Gradient stops are themed in layout.css — amber/orange
+ * gradient in dark mode, dark olive in light mode. textLength pins
+ * the rendered width to the measured 120px box regardless of font
+ * fallback metrics (the previous 102x26 svg shrank to ~75x19).
+ */
+function BrandWordmark() {
+  const gradientId = `fi-brand-gradient-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  return (
+    <svg
+      className="fi-layout-brand-wordmark"
+      viewBox="0 0 120 27"
+      width="120"
+      height="27"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" className="fi-brand-logo-stop-start" />
+          <stop offset="100%" className="fi-brand-logo-stop-end" />
+        </linearGradient>
+      </defs>
+      <text
+        x="1"
+        y="21"
+        textLength="117"
+        lengthAdjust="spacingAndGlyphs"
+        fontSize="25"
+        fontWeight="700"
+        letterSpacing="-0.5"
+        fill={`url(#${gradientId})`}
+        fontFamily="'Albert Sans', ui-sans-serif, system-ui, sans-serif"
+      >
+        f&#305;lament
+      </text>
+      <circle cx="15" cy="5" r="2.6" className="fi-brand-logo-dot" />
+    </svg>
+  );
 }
 
 export interface AppShellProps {
@@ -269,12 +311,9 @@ export function AppShell({
       aria-label={`${panel.brandName} home`}
       onClick={() => onNavigate(panel.basePath)}
     >
-      {/* Official logo is the lowercase filament wordmark (~120x28);
+      {/* Official logo is the lowercase filament wordmark (~120x27);
           the collapsed rail keeps only its initial. */}
-      <svg className="fi-layout-brand-wordmark" viewBox="0 0 102 26" width="102" height="26" aria-hidden="true">
-        <text x="0" y="20" fontSize="21" fontWeight="700" letterSpacing="-0.5" fill="currentColor" fontFamily="inherit">f&#305;lament</text>
-        <circle cx="13.5" cy="4.5" r="2.4" fill="var(--warning-500)" />
-      </svg>
+      <BrandWordmark />
       <span className="fi-layout-brand-initial" aria-hidden="true">
         f
       </span>
@@ -323,8 +362,15 @@ export function AppShell({
                     Notifications
                   </span>
                 )}
+                {/* Badge count comes from the notifications data
+                    (unreadCount = items with readAt === null in
+                    DatabaseNotificationsBell), never hard-coded. */}
                 {unreadCount > 0 && (
-                  <Badge color="primary" size="sm">
+                  <Badge
+                    color="primary"
+                    size="sm"
+                    className="fi-layout-db-notifications-badge"
+                  >
                     {unreadCount}
                   </Badge>
                 )}
@@ -380,14 +426,11 @@ export function AppShell({
 
   // Sidebar footer (LAYOUT-SIDEBAR-009): database notifications +
   // user menu when they live in the sidebar.
+  // No Collapse row in the footer (official footer is notifications +
+  // user menu only); the desktop collapse toggle lives in the sidebar
+  // header next to the logo (Sidebar collapsibleOnDesktop below).
   const sidebarFooter = !panel.topbar ? (
     <div className="fi-layout-sidebar-footer">
-      {panel.sidebarCollapsibleOnDesktop && (
-        <button type="button" className="fi-layout-db-notifications-btn" aria-label={effectiveCollapsed ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(!effectiveCollapsed)}>
-          <Icon name={effectiveCollapsed ? 'o-chevron-double-right' : 'o-chevron-double-left'} size="md" />
-          {!effectiveCollapsed && <span className="fi-layout-db-notifications-label">Collapse</span>}
-        </button>
-      )}
       {databaseNotifications}
       {userMenu}
       {slots.sidebarEnd}
@@ -459,7 +502,9 @@ export function AppShell({
               onCollapsedChange={
                 panel.sidebarCollapsibleOnDesktop ? setCollapsed : undefined
               }
-              collapsibleOnDesktop={false}
+              collapsibleOnDesktop={
+                panel.sidebarCollapsibleOnDesktop && !panel.topbar
+              }
               mobileOpen={mobileOpen}
               onMobileClose={() => setMobileOpen(false)}
               logo={brand}

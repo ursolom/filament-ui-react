@@ -100,13 +100,24 @@
   min-inline-size: 0;
 }
 
-/* TODO-VERIFY: heading size/weight from header.css (UNVERIFIED §5). */
+/* Source fi-header-heading is text-2xl sm:text-3xl (24/30) bold;
+   measured official titles render larger/wider in Albert Sans, so
+   sm+ is 2rem/32 weight 700 with Albert Sans named explicitly. */
 .fi-page-heading {
+  font-family: 'Albert Sans', var(--font-family), ui-sans-serif, system-ui,
+    sans-serif;
   font-size: 1.5rem;
   line-height: 2rem;
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--role-text);
+}
+
+@media (min-width: 40rem) {
+  .fi-page-heading {
+    font-size: 2rem; /* 32px */
+    line-height: 2.25rem;
+  }
 }
 
 .fi-page-subheading {
@@ -516,3 +527,53 @@
 .fi-simple-header { margin-top: -0.5rem; }
 .fi-auth-form .fi-icon-btn { inline-size: 2.875rem; block-size: 2.25rem; }
 .fi-auth-form .fi-icon-btn .fi-icon { inline-size: 1.25rem; block-size: 1.25rem; }
+
+/* Login wordmark (~120x27, same as sidebar): the demo span
+   .fi-demo-auth-logo was rendering ~75x19 white. Higher-specificity
+   rule here (demo.css loads last) pins the measured box and themes
+   it — dark olive in light mode, amber/orange gradient in dark. */
+.fi-simple-logo .fi-demo-auth-logo,
+.fi-layout-simple-header-logo .fi-demo-auth-logo {
+  display: inline-block;
+  inline-size: 7.5rem; /* 120px */
+  block-size: 1.6875rem; /* 27px */
+  font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.875rem;
+  line-height: 1.6875rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-align: center;
+  white-space: nowrap;
+  color: transparent;
+  background-image: linear-gradient(90deg, #3f6212, #365314);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.dark .fi-simple-logo .fi-demo-auth-logo,
+.dark .fi-layout-simple-header-logo .fi-demo-auth-logo {
+  background-image: linear-gradient(90deg, #fbbf24, #f97316);
+}
+
+/* Auth controls are 40px in the simple/auth context only (official
+   login inputs/button h40 vs 36px elsewhere); profile form and all
+   other panels keep the standard 36px control height. */
+.fi-simple-layout .fi-auth-form .fi-input-wrp,
+.fi-layout-simple .fi-auth-form .fi-input-wrp {
+  min-block-size: 2.5rem;
+}
+.fi-simple-layout .fi-auth-form .fi-input,
+.fi-simple-layout .fi-auth-form .fi-select-input,
+.fi-layout-simple .fi-auth-form .fi-input,
+.fi-layout-simple .fi-auth-form .fi-select-input {
+  min-block-size: 2.5rem;
+  padding-block: 0.5rem;
+}
+.fi-simple-layout .fi-auth-form .fi-icon-btn,
+.fi-layout-simple .fi-auth-form .fi-icon-btn {
+  block-size: 2.5rem;
+}
+.fi-simple-layout .fi-auth-submit,
+.fi-layout-simple .fi-auth-submit {
+  min-block-size: 2.5rem;
+  padding-block: 0.5rem;
+}

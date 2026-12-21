@@ -57,7 +57,7 @@ Frontend-only React 19 + TypeScript + Tailwind CSS 4. Tokens only (zero hard-cod
   Initial JS **3,011 kB (gzip 758) -> 229 kB (gzip 72)**; initial CSS
   528 -> 495 kB (gzip 58 -> 52). Editor chunks: RichEditor 499 kB,
   MarkdownEditor 350 kB, FileUpload 157 kB, Slider 31 kB (on demand).
-- **Simulated latency (user request):** `src/demo/latency.ts`, central
+- **Simulated latency (user request):** `src/demo/lib/latency.ts`, central
   `SIMULATED_LATENCY_MS` default **100 ms** (env
   `VITE_SIMULATED_LATENCY_MS`, runtime `setSimulatedLatencyMs`). Demo
   resource tables (skeleton), relation managers, and dashboards (widget
