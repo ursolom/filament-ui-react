@@ -38,6 +38,7 @@ import { Input, type InputAlignment } from '../primitives/Input';
 import { InputWrapper } from '../primitives/InputWrapper';
 import { resolveDisabled, useSchema } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
+import { SmoothCaret } from './SmoothCaret';
 import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
 
 export type TextInputType = 'text' | 'email' | 'password' | 'tel' | 'url' | 'number';
@@ -345,6 +346,7 @@ export function TextInput({
         loading={loading}
         className="fi-fo-text-input"
       >
+        <SmoothCaret>
         <Input
           id={id}
           name={name}
@@ -389,6 +391,7 @@ export function TextInput({
             onChange(raw);
           }}
         />
+        </SmoothCaret>
         {datalistId && datalist && (
           <datalist id={datalistId}>
             {datalist.map((item) => (

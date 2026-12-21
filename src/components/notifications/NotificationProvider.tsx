@@ -171,6 +171,7 @@ function ToastItem({
       onMouseEnter={() => timers?.pause(item.id)}
       onMouseLeave={() => timers?.resume(item.id)}
       transitionClassName={transitionClassName}
+      progressMs={item.duration}
     />
   );
 }

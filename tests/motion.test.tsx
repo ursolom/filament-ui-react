@@ -70,10 +70,13 @@ describe('motion modes', () => {
   });
 
   it('page transition uses startViewTransition only in smooth', () => {
-    const start = vi.fn((update: () => void) => {
-      update();
-      return { finished: Promise.resolve() };
-    });
+    const start = vi.fn(
+      (update: (() => void) | { update: () => void; types?: string[] }) => {
+        if (typeof update === 'function') update();
+        else update.update();
+        return { finished: Promise.resolve() };
+      },
+    );
     (document as unknown as { startViewTransition?: unknown }).startViewTransition = start;
     const update = vi.fn();
     applyMotionMode('classic');

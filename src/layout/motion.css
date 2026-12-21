@@ -15,6 +15,27 @@ html[data-motion='smooth'] {
 }
 
 /* ---------- Page transitions (View Transitions API) ---------- */
+/* Mobile-app directional slides: forward = new page from the
+   inline-end, old page parallaxes toward the inline-start over a
+   dimming background layer; back reverses; sibling crossfade+rise.
+   Main content is a named element so the sidebar stays put. */
+html[data-motion='smooth'] #fi-main-content {
+  view-transition-name: fi-main;
+}
+html[data-motion='smooth'] .fi-layout-header-heading,
+html[data-motion='smooth'] .fi-page-heading {
+  view-transition-name: fi-shared-record;
+}
+html[data-motion='smooth']::view-transition-group(fi-main) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-motion='smooth']::view-transition-group(fi-shared-record),
+html[data-motion='smooth']::view-transition-group(fi-shared-media) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.22, 1.2, 0.36, 1);
+  z-index: 2;
+}
 html[data-motion='smooth']::view-transition-old(root) {
   animation: fi-motion-page-out var(--fi-motion-med) var(--fi-motion-out) both;
 }
@@ -26,6 +47,74 @@ html[data-motion='smooth']::view-transition-new(root) {
 }
 @keyframes fi-motion-page-in {
   from { opacity: 0; transform: translateY(10px) scale(0.998); }
+}
+/* Forward */
+html[data-motion='smooth'][data-nav-direction='forward']::view-transition-old(fi-main) {
+  animation: fi-motion-slide-out-start 420ms var(--fi-motion-out) both;
+}
+html[data-motion='smooth'][data-nav-direction='forward']::view-transition-new(fi-main) {
+  animation: fi-motion-slide-in-end 420ms var(--fi-motion-out) both;
+  box-shadow: -24px 0 48px rgb(0 0 0 / 0.18);
+}
+/* Back */
+html[data-motion='smooth'][data-nav-direction='back']::view-transition-old(fi-main) {
+  animation: fi-motion-slide-out-end 420ms var(--fi-motion-out) both;
+  box-shadow: -24px 0 48px rgb(0 0 0 / 0.18);
+  z-index: 1;
+}
+html[data-motion='smooth'][data-nav-direction='back']::view-transition-new(fi-main) {
+  animation: fi-motion-slide-in-start 420ms var(--fi-motion-out) both;
+}
+@keyframes fi-motion-slide-in-end {
+  from { transform: translateX(100%); }
+}
+@keyframes fi-motion-slide-out-start {
+  to { transform: translateX(-22%); opacity: 0.55; filter: brightness(0.92); }
+}
+@keyframes fi-motion-slide-out-end {
+  to { transform: translateX(100%); }
+}
+@keyframes fi-motion-slide-in-start {
+  from { transform: translateX(-22%); opacity: 0.55; filter: brightness(0.92); }
+}
+/* RTL mirrors the physical direction */
+html[data-motion='smooth'][dir='rtl'][data-nav-direction='forward']::view-transition-old(fi-main) {
+  animation-name: fi-motion-slide-out-start-rtl;
+}
+html[data-motion='smooth'][dir='rtl'][data-nav-direction='forward']::view-transition-new(fi-main) {
+  animation-name: fi-motion-slide-in-end-rtl;
+  box-shadow: 24px 0 48px rgb(0 0 0 / 0.18);
+}
+html[data-motion='smooth'][dir='rtl'][data-nav-direction='back']::view-transition-old(fi-main) {
+  animation-name: fi-motion-slide-out-end-rtl;
+  box-shadow: 24px 0 48px rgb(0 0 0 / 0.18);
+}
+html[data-motion='smooth'][dir='rtl'][data-nav-direction='back']::view-transition-new(fi-main) {
+  animation-name: fi-motion-slide-in-start-rtl;
+}
+@keyframes fi-motion-slide-in-end-rtl {
+  from { transform: translateX(-100%); }
+}
+@keyframes fi-motion-slide-out-start-rtl {
+  to { transform: translateX(22%); opacity: 0.55; filter: brightness(0.92); }
+}
+@keyframes fi-motion-slide-out-end-rtl {
+  to { transform: translateX(-100%); }
+}
+@keyframes fi-motion-slide-in-start-rtl {
+  from { transform: translateX(22%); opacity: 0.55; filter: brightness(0.92); }
+}
+
+/* Theme circular reveal from the toggle button */
+html[data-motion='smooth'][data-theme-transition='circle']::view-transition-old(root) {
+  animation: none;
+}
+html[data-motion='smooth'][data-theme-transition='circle']::view-transition-new(root) {
+  animation: fi-motion-theme-circle 560ms var(--fi-motion-out) both;
+}
+@keyframes fi-motion-theme-circle {
+  from { clip-path: circle(0 at var(--fi-theme-x, 50%) var(--fi-theme-y, 50%)); }
+  to { clip-path: circle(var(--fi-theme-r, 150vmax) at var(--fi-theme-x, 50%) var(--fi-theme-y, 50%)); }
 }
 
 /* Content entrance when a page mounts (also the no-VT fallback) */
@@ -296,6 +385,157 @@ html[data-motion='smooth'] .fi-pagination-item:active {
   transform: scale(0.94);
 }
 
+/* ---------- Word-style gliding caret ---------- */
+html[data-motion='smooth'] .fi-smooth-caret-on {
+  caret-color: transparent;
+}
+html[data-motion='smooth'] .fi-smooth-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.5px;
+  border-radius: 1px;
+  background: var(--primary-600);
+  pointer-events: none;
+  transition: transform 95ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  z-index: 2;
+}
+.dark html[data-motion='smooth'] .fi-smooth-caret,
+html[data-motion='smooth'].dark .fi-smooth-caret {
+  background: var(--primary-400, var(--primary-500));
+}
+html[data-motion='smooth'] .fi-smooth-caret-instant {
+  transition: none;
+}
+html[data-motion='smooth'] .fi-smooth-caret-blink {
+  animation: fi-motion-caret-blink 1.06s steps(1) infinite;
+}
+@keyframes fi-motion-caret-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0; }
+}
+
+/* ---------- Search results: crossfade + stagger ---------- */
+html[data-motion='smooth'] .fi-global-search-results {
+  overflow: hidden;
+}
+html[data-motion='smooth'] .fi-global-search-exiting .fi-global-search-group,
+html[data-motion='smooth'] .fi-global-search-exiting .fi-global-search-empty {
+  animation: fi-motion-search-out 130ms var(--fi-motion-out) both;
+}
+@keyframes fi-motion-search-out {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+html[data-motion='smooth'] .fi-global-search-result {
+  animation: fi-motion-search-in var(--fi-motion-med) var(--fi-motion-spring) both;
+}
+html[data-motion='smooth'] .fi-global-search-group-results li:nth-child(2) .fi-global-search-result { animation-delay: 25ms; }
+html[data-motion='smooth'] .fi-global-search-group-results li:nth-child(3) .fi-global-search-result { animation-delay: 50ms; }
+html[data-motion='smooth'] .fi-global-search-group-results li:nth-child(4) .fi-global-search-result { animation-delay: 75ms; }
+html[data-motion='smooth'] .fi-global-search-group-results li:nth-child(n + 5) .fi-global-search-result { animation-delay: 100ms; }
+@keyframes fi-motion-search-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+html[data-motion='smooth'] .fi-global-search-shimmer {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+html[data-motion='smooth'] .fi-global-search-shimmer .fi-demo-skeleton-bar {
+  display: block;
+  height: 36px;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--gray-500) 18%, transparent);
+}
+html[data-motion='smooth'] .fi-ta-content-ctn {
+  overflow: hidden;
+}
+
+/* ---------- Badge count pop ---------- */
+html[data-motion='smooth'] .fi-badge-label {
+  display: inline-block;
+  animation: fi-motion-badge-pop var(--fi-motion-med) var(--fi-motion-spring);
+}
+@keyframes fi-motion-badge-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Delete row collapse + undo toast progress ---------- */
+html[data-motion='smooth'] .fi-ta-row-exit {
+  animation: fi-motion-row-collapse 340ms var(--fi-motion-out) both;
+  pointer-events: none;
+}
+html[data-motion='smooth'] .fi-ta-row-exit td {
+  overflow: hidden;
+}
+@keyframes fi-motion-row-collapse {
+  0% { opacity: 1; }
+  40% { opacity: 0; transform: translateX(24px); }
+  100% { opacity: 0; transform: translateX(24px) scaleY(0); }
+}
+html[data-motion='smooth'][dir='rtl'] .fi-ta-row-exit {
+  animation-name: fi-motion-row-collapse-rtl;
+}
+@keyframes fi-motion-row-collapse-rtl {
+  0% { opacity: 1; }
+  40% { opacity: 0; transform: translateX(-24px); }
+  100% { opacity: 0; transform: translateX(-24px) scaleY(0); }
+}
+html[data-motion='smooth'] .fi-no-notification {
+  position: relative;
+  overflow: hidden;
+}
+html[data-motion='smooth'] .fi-no-notification-progress {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--primary-500);
+  transform-origin: left;
+  animation: fi-motion-toast-progress linear both;
+}
+html[data-motion='smooth'][dir='rtl'] .fi-no-notification-progress {
+  transform-origin: right;
+}
+@keyframes fi-motion-toast-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* ---------- Drag reorder: lift + shadow ---------- */
+html[data-motion='smooth'] .fi-ta-row.fi-dragging {
+  opacity: 0.85;
+  transform: scale(1.01);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.22);
+  position: relative;
+  z-index: 3;
+  transition: transform var(--fi-motion-fast) var(--fi-motion-spring),
+    box-shadow var(--fi-motion-fast) var(--fi-motion-out);
+}
+html[data-motion='smooth'] .fi-ta-row.fi-drag-over {
+  box-shadow: inset 0 2px 0 var(--primary-500);
+}
+
+/* ---------- Skeleton morphs into content (blur crossfade) ---------- */
+html[data-motion='smooth'] .fi-page > *,
+html[data-motion='smooth'] .fi-layout-main > * {
+  animation-name: fi-motion-rise-blur;
+}
+@keyframes fi-motion-rise-blur {
+  from { opacity: 0; transform: translateY(8px); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+html[data-motion='smooth'] .fi-demo-skeleton-bar {
+  animation: fi-motion-skeleton-in var(--fi-motion-med) var(--fi-motion-out) both;
+}
+@keyframes fi-motion-skeleton-in {
+  from { opacity: 0; filter: blur(4px); }
+}
+
 /* ---------- Reduced motion: Smooth fully disabled ---------- */
 @media (prefers-reduced-motion: reduce) {
   html[data-motion='smooth'] *,
@@ -306,7 +546,17 @@ html[data-motion='smooth'] .fi-pagination-item:active {
     transition-duration: 0.01ms !important;
   }
   html[data-motion='smooth']::view-transition-old(root),
-  html[data-motion='smooth']::view-transition-new(root) {
+  html[data-motion='smooth']::view-transition-new(root),
+  html[data-motion='smooth']::view-transition-old(fi-main),
+  html[data-motion='smooth']::view-transition-new(fi-main),
+  html[data-motion='smooth']::view-transition-group(fi-shared-record),
+  html[data-motion='smooth']::view-transition-group(fi-shared-media) {
     animation: none !important;
+  }
+  html[data-motion='smooth'] .fi-smooth-caret {
+    display: none !important;
+  }
+  html[data-motion='smooth'] .fi-smooth-caret-on {
+    caret-color: auto !important;
   }
 }

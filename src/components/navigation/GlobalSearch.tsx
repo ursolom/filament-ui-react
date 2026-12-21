@@ -153,6 +153,9 @@ export function GlobalSearch({
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const triggerRectRef = useRef<DOMRect | null>(null);
   const listboxId = useId();
   const requestSeq = useRef(0);
 
@@ -183,6 +186,43 @@ export function GlobalSearch({
       setQuery('');
       setActiveIndex(0);
       requestAnimationFrame(() => inputRef.current?.focus());
+      // Smooth: command palette morphs expanding from the sidebar
+      // search box (FLIP from trigger rect to modal rect).
+      const modal = modalRef.current;
+      const from =
+        triggerRectRef.current ??
+        document
+          .querySelector('.fi-global-search-trigger')
+          ?.getBoundingClientRect() ??
+        null;
+      if (
+        modal &&
+        from &&
+        document.documentElement.dataset.motion === 'smooth' &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        typeof modal.animate === 'function'
+      ) {
+        const to = modal.getBoundingClientRect();
+        if (to.width > 0 && to.height > 0) {
+          modal.animate(
+            [
+              {
+                opacity: 0.4,
+                transformOrigin: 'top left',
+                transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+                borderRadius: '8px',
+              },
+              {
+                opacity: 1,
+                transformOrigin: 'top left',
+                transform: 'translate(0, 0) scale(1, 1)',
+                borderRadius: '12px',
+              },
+            ],
+            { duration: 340, easing: 'cubic-bezier(0.22, 1.2, 0.36, 1)' },
+          );
+        }
+      }
     }
   }, [open]);
 
@@ -227,6 +267,58 @@ export function GlobalSearch({
       }))
       .filter((group) => group.results.length > 0);
   }, [onSearch, remoteGroups, staticGroups, query, limitPerGroup]);
+
+  // Smooth search: old results fade/slide out, then new results
+  // stagger in; container height FLIPs between the two states.
+  const groupsSignature = groups
+    .map((g) => `${g.label}:${g.results.map((r) => r.id).join(',')}`)
+    .join('|');
+  const [shownGroups, setShownGroups] = useState<GlobalSearchGroupDef[]>([]);
+  const [exiting, setExiting] = useState(false);
+  const shownSignatureRef = useRef('');
+  const prevHeightRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const smooth =
+      document.documentElement.dataset.motion === 'smooth' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!smooth || shownSignatureRef.current === '' || shownGroups.length === 0) {
+      shownSignatureRef.current = groupsSignature;
+      setShownGroups(groups);
+      setExiting(false);
+      return;
+    }
+    if (shownSignatureRef.current === groupsSignature) return;
+    setExiting(true);
+    const timer = window.setTimeout(() => {
+      shownSignatureRef.current = groupsSignature;
+      setShownGroups(groups);
+      setExiting(false);
+    }, 130);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [groupsSignature]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const prev = prevHeightRef.current;
+    const next = list.scrollHeight;
+    prevHeightRef.current = next;
+    if (
+      prev === null ||
+      prev === next ||
+      document.documentElement.dataset.motion !== 'smooth' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof list.animate !== 'function'
+    ) {
+      return;
+    }
+    list.animate(
+      [{ height: `${prev}px` }, { height: `${next}px` }],
+      { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    );
+  }, [shownGroups, exiting]);
 
   const flat = useMemo<FlatResult[]>(
     () =>
@@ -288,9 +380,14 @@ export function GlobalSearch({
   const triggerNode =
     trigger === 'field' ? (
       <button
+        ref={triggerRef}
         type="button"
         className="fi-global-search-trigger"
-        onClick={() => setOpen(true)}
+        onClick={(event) => {
+          triggerRectRef.current =
+            event.currentTarget.getBoundingClientRect();
+          setOpen(true);
+        }}
       >
         <Icon
           alias="panels::global-search.field"
@@ -304,11 +401,16 @@ export function GlobalSearch({
       </button>
     ) : trigger === 'icon' ? (
       <button
+        ref={triggerRef}
         type="button"
         className="fi-global-search-trigger fi-icon-only"
         aria-label={placeholder}
         title={placeholder}
-        onClick={() => setOpen(true)}
+        onClick={(event) => {
+          triggerRectRef.current =
+            event.currentTarget.getBoundingClientRect();
+          setOpen(true);
+        }}
       >
         <Icon alias="panels::global-search.field" size="md" />
       </button>
@@ -326,6 +428,7 @@ export function GlobalSearch({
       }}
     >
       <div
+        ref={modalRef}
         className="fi-global-search-modal"
         role="dialog"
         aria-modal="true"
@@ -364,12 +467,19 @@ export function GlobalSearch({
           id={listboxId}
           role="listbox"
           aria-label={placeholder}
-          className="fi-global-search-results"
+          className={`fi-global-search-results${exiting ? ' fi-global-search-exiting' : ''}`}
         >
+          {loading && shownGroups.length === 0 && (
+            <div className="fi-global-search-shimmer" aria-hidden="true">
+              <span className="fi-demo-skeleton-bar" />
+              <span className="fi-demo-skeleton-bar" />
+              <span className="fi-demo-skeleton-bar" />
+            </div>
+          )}
           {flat.length === 0 && !loading && (
             <p className="fi-global-search-empty">{emptyMessage}</p>
           )}
-          {groups.map((group) => (
+          {shownGroups.map((group) => (
             <div key={group.label} className="fi-global-search-group">
               <div className="fi-global-search-group-label">{group.label}</div>
               <ul className="fi-global-search-group-results">

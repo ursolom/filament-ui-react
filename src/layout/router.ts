@@ -12,9 +12,9 @@
  * redirects to `/gallery`.
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { withPageTransition } from './motion';
+import { navDirection, withPageTransition } from './motion';
 import type { LayoutPanelId } from './types';
 
 export type Navigate = (path: string) => void;
@@ -25,25 +25,68 @@ export function usePathname(): [string, Navigate] {
     typeof window !== 'undefined' ? window.location.pathname : '/',
   );
 
-  const navigate = useCallback<Navigate>((path) => {
-    // Smooth mode: View Transitions API cross-fade/slide between
-    // pages. Classic/reduced-motion/unsupported: instant, as before.
-    withPageTransition(() => {
-      if (typeof window !== 'undefined' && window.location.pathname !== path) {
-        window.history.pushState(null, '', path);
+  // History stack for mobile-app direction detection (Smooth):
+  // explicit navigation to the previous entry reads as 'back'.
+  const stackRef = useRef<string[]>([pathname]);
+  const indexRef = useRef(0);
+
+  const navigate = useCallback<Navigate>(
+    (path) => {
+      const from = stackRef.current[indexRef.current] ?? pathname;
+      const isBackTarget =
+        indexRef.current > 0 &&
+        stackRef.current[indexRef.current - 1] === path;
+      const direction = isBackTarget
+        ? 'back'
+        : navDirection(from, path);
+      // Smooth mode: directional View Transition between pages.
+      // Classic/reduced-motion/unsupported: instant, as before.
+      withPageTransition(() => {
+        if (typeof window !== 'undefined' && window.location.pathname !== path) {
+          window.history.pushState(null, '', path);
+        }
+        flushSync(() => setPathname(path));
+        if (typeof window !== 'undefined') {
+          window.scrollTo(0, 0);
+        }
+      }, direction);
+      if (path !== from) {
+        stackRef.current = [
+          ...stackRef.current.slice(0, indexRef.current + 1),
+          path,
+        ];
+        indexRef.current = stackRef.current.length - 1;
       }
-      flushSync(() => setPathname(path));
-      if (typeof window !== 'undefined') {
-        window.scrollTo(0, 0);
-      }
-    });
-  }, []);
+    },
+    [pathname],
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') {
       return;
     }
-    const onPopState = () => setPathname(window.location.pathname);
+    const onPopState = () => {
+      const next = window.location.pathname;
+      const from = stackRef.current[indexRef.current] ?? next;
+      const prevIndex = stackRef.current.lastIndexOf(
+        next,
+        indexRef.current - 1,
+      );
+      const isBack = prevIndex >= 0;
+      if (isBack) {
+        indexRef.current = prevIndex;
+      } else {
+        stackRef.current = [
+          ...stackRef.current.slice(0, indexRef.current + 1),
+          next,
+        ];
+        indexRef.current = stackRef.current.length - 1;
+      }
+      withPageTransition(
+        () => flushSync(() => setPathname(next)),
+        navDirection(from, next, { pop: isBack }),
+      );
+    };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);

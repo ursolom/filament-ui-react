@@ -615,6 +615,59 @@ export function DataTable<Row = Record<string, unknown>>(
     if (page > pageCount) setPage(pageCount);
   }, [page, pageCount]);
 
+  /* ---------------- Smooth mode: delete collapse + search FLIP ----- */
+  const smoothMotion = () =>
+    typeof document !== 'undefined' &&
+    document.documentElement.dataset.motion === 'smooth' &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [exitingRows, setExitingRows] = useState<
+    { record: Row; index: number }[]
+  >([]);
+  const prevPageRef = useRef<{ ids: string[]; records: Row[]; search: string; page: number } | null>(null);
+  const contentCtnRef = useRef<HTMLDivElement>(null);
+  const prevContentHeightRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const prev = prevPageRef.current;
+    const ids = pageRecords.map((record) => recordId(record));
+    prevPageRef.current = { ids, records: pageRecords, search, page: safePage };
+    if (!prev || !smoothMotion()) return;
+    // Only collapse on delete-like removals: same search + page,
+    // rows vanished without new rows replacing the whole set.
+    if (prev.search !== search || prev.page !== safePage) return;
+    const removed = prev.records
+      .map((record, index) => ({ record, index }))
+      .filter(({ record }) => !ids.includes(recordId(record)));
+    if (removed.length === 0 || removed.length > 5) return;
+    setExitingRows(removed);
+    const timer = window.setTimeout(() => setExitingRows([]), 340);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageRecords, search, safePage]);
+
+  // Search results: container height FLIPs, rows re-stagger
+  // (tbody keyed by search term in Smooth mode below).
+  useEffect(() => {
+    const ctn = contentCtnRef.current;
+    if (!ctn) return;
+    const prev = prevContentHeightRef.current;
+    const next = ctn.scrollHeight;
+    prevContentHeightRef.current = next;
+    if (
+      prev === null ||
+      prev === next ||
+      !smoothMotion() ||
+      typeof ctn.animate !== 'function'
+    ) {
+      return;
+    }
+    ctn.animate([{ height: `${prev}px` }, { height: `${next}px` }], {
+      duration: 280,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, pageRecords.length]);
+
   /* ------------------------------ grouping --------------------------- */
 
   interface GroupBucket {
@@ -1044,18 +1097,65 @@ export function DataTable<Row = Record<string, unknown>>(
       onDragOver: (event: DragEvent) => {
         event.preventDefault();
         event.dataTransfer.dropEffect = 'move';
-        if (dragId && dragId !== id) setDragOverId(id);
+        if (dragId && dragId !== id) {
+          setDragOverId(id);
+          // Smooth: live reorder while dragging; siblings FLIP-slide
+          // to their new slots, dragged row lifts (CSS shadow).
+          if (smoothMotion()) {
+            const rows = Array.from(
+              document.querySelectorAll<HTMLElement>('.fi-ta-row[data-record-id]'),
+            );
+            const before = new Map(
+              rows.map((row) => [
+                row.dataset.recordId as string,
+                row.getBoundingClientRect().top,
+              ]),
+            );
+            setOrderedRecords((current) => {
+              const from = current.findIndex((r) => recordId(r) === dragId);
+              const to = current.findIndex((r) => recordId(r) === id);
+              if (from === -1 || to === -1 || from === to) return current;
+              const next = [...current];
+              const [moved] = next.splice(from, 1);
+              next.splice(to, 0, moved);
+              return next;
+            });
+            requestAnimationFrame(() => {
+              document
+                .querySelectorAll<HTMLElement>('.fi-ta-row[data-record-id]')
+                .forEach((row) => {
+                  const prevTop = before.get(row.dataset.recordId as string);
+                  if (prevTop === undefined || typeof row.animate !== 'function') return;
+                  const dy = prevTop - row.getBoundingClientRect().top;
+                  if (dy !== 0) {
+                    row.animate(
+                      [
+                        { transform: `translateY(${dy}px)` },
+                        { transform: 'translateY(0)' },
+                      ],
+                      { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                    );
+                  }
+                });
+            });
+          }
+        }
       },
       onDrop: (event: DragEvent) => {
         event.preventDefault();
-        handleDrop(id);
+        if (smoothMotion() && dragId) {
+          lastEmittedOrderRef.current = orderedRecords.map(recordId);
+          onReorder?.(orderedRecords);
+        } else {
+          handleDrop(id);
+        }
         clearDrag();
       },
       onDragEnd: clearDrag,
     };
   };
 
-  const renderRecordRow = (record: Row, index: number) => {
+  const renderRecordRow = (record: Row, index: number, extraClass = '') => {
     const id = recordId(record);
     const classes = [
       'fi-ta-row',
@@ -1064,12 +1164,14 @@ export function DataTable<Row = Record<string, unknown>>(
       onRecordClick || recordUrl ? 'fi-clickable' : '',
       dragId === id ? 'fi-dragging' : '',
       dragOverId === id ? 'fi-drag-over' : '',
+      extraClass,
     ]
       .filter(Boolean)
       .join(' ');
     return (
       <tr
-        key={id}
+        key={extraClass ? `exit-${id}` : id}
+        data-record-id={id}
         className={classes}
         onClick={(event) => handleRecordClick(record, event)}
         {...rowDragProps(record)}
@@ -1448,8 +1550,20 @@ export function DataTable<Row = Record<string, unknown>>(
 
   /* ------------------------------ tbody ------------------------------ */
 
+  const displayRows: { record: Row; index: number; exiting?: boolean }[] =
+    exitingRows.length > 0
+      ? [
+          ...pageRecords.map((record, index) => ({ record, index })),
+          ...exitingRows.map(({ record, index }) => ({
+            record,
+            index,
+            exiting: true,
+          })),
+        ].sort((a, b) => a.index - b.index)
+      : pageRecords.map((record, index) => ({ record, index }));
+
   const tableBody = (
-    <tbody>
+    <tbody key={smoothMotion() ? `search-${search}` : 'tbody'}>
       {showSkeleton ? (
         <>
           <tr>
@@ -1498,7 +1612,9 @@ export function DataTable<Row = Record<string, unknown>>(
           </Fragment>
         ))
       ) : (
-        pageRecords.map((record, index) => renderRecordRow(record, index))
+        displayRows.map(({ record, index, exiting }) =>
+          renderRecordRow(record, index, exiting ? 'fi-ta-row-exit' : '')
+        )
       )}
     </tbody>
   );
@@ -2108,6 +2224,7 @@ export function DataTable<Row = Record<string, unknown>>(
     </div>
   ) : (
     <div
+      ref={contentCtnRef}
       className={`fi-ta-content-ctn${
         isLoading && pageRecords.length > 0 ? ' fi-ta-content-pulse' : ''
       }`}

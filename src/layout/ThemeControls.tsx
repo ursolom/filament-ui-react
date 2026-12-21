@@ -20,6 +20,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/primitives';
 import { MotionControls } from './MotionControls';
+import { withThemeTransition } from './motion';
 import {
   applyTextDirection,
   applyThemeMode,
@@ -109,7 +110,16 @@ export function ThemeControls({
             aria-pressed={mode === value}
             aria-label={`${label} theme`}
             title={`${label} theme`}
-            onClick={() => setMode(value)}
+            onClick={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              withThemeTransition(
+                () => {
+                  applyThemeMode(value, true);
+                  setMode(value);
+                },
+                { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+              );
+            }}
           >
             <Icon name={icon} size="md" />
             {!collapsed && <span>{label}</span>}

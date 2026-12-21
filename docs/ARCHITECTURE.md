@@ -244,6 +244,23 @@ in `localStorage['filament:motion:mode']` and applied as
   lift/caret/label, button press, sidebar group expand, chart
   draw-in. Transform/opacity only — no layout shift, RTL-safe
   (physical rects + `[dir='rtl']` keyframe variants).
+- **Smooth, deepened** — Word-style gliding caret in text
+  inputs/textareas (`components/forms/SmoothCaret.tsx`: canvas
+  measurement, mask dots for passwords, wrap/scroll/RTL, native
+  fallback); mobile-app directional page slides (forward from
+  inline-end with parallax background, back reversed, siblings
+  crossfade — `navDirection` + history stack in `router.ts`,
+  named `fi-main` element, WAAPI fallback); shared-element
+  morph from table row title/image into the page header
+  (`initSharedElementMorph`); KPI numbers count up/down
+  (`AnimatedStatValue`); theme toggle circular reveal from the
+  button (`withThemeTransition` clip-path circle); command
+  palette morphs expanding from the sidebar search box; search
+  results (global + table) fade out, stagger in, height FLIP,
+  shimmer while loading; tab panels slide by index direction;
+  badge counts pop on change; deleted rows collapse with an
+  undo-toast progress bar; skeletons blur-morph into content;
+  drag-reorder rows lift with shadow while siblings FLIP-slide.
 - **Reduced motion** — `prefers-reduced-motion: reduce` always
   wins: smooth animations/transitions and view transitions are
   disabled even when Smooth is selected.

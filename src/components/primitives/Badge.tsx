@@ -87,7 +87,7 @@ export function Badge({
       )}
       {hasLeadingIndicator && <Icon name={icon} size={iconSize} />}
       <span className="fi-badge-label-ctn">
-        <span className="fi-badge-label">{children}</span>
+        <span key={typeof children === 'string' || typeof children === 'number' ? String(children) : undefined} className="fi-badge-label">{children}</span>
       </span>
       {hasTrailingIndicator && <Icon name={icon} size={iconSize} />}
       {hasTrailingIndicator && (

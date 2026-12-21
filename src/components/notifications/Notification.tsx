@@ -63,6 +63,8 @@ export interface NotificationProps {
   onMouseLeave?: () => void;
   /** Transition state class for enter/leave animations */
   transitionClassName?: string;
+  /** Auto-dismiss duration; renders the Smooth-mode progress bar. */
+  progressMs?: number | null;
   className?: string;
 }
 
@@ -81,6 +83,7 @@ export function Notification({
   onMouseEnter,
   onMouseLeave,
   transitionClassName = '',
+  progressMs,
   className = '',
 }: NotificationProps) {
   const resolvedIcon = icon ?? resolveStatusIcon(status);
@@ -164,6 +167,14 @@ export function Notification({
 
         {footer}
       </div>
+
+      {progressMs != null && progressMs > 0 && !inline && (
+        <span
+          aria-hidden="true"
+          className="fi-no-notification-progress"
+          style={{ animationDuration: `${progressMs}ms` }}
+        />
+      )}
 
       {closeButton && onClose && (
         <button
