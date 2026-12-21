@@ -213,7 +213,7 @@
   text-align: start;
 }
 .dark .fi-sidebar-group-btn,
-.dark .fi-sidebar-group-header { color: var(--gray-400); }
+.dark .fi-sidebar-group-header { color: var(--gray-300); }
 
 .fi-sidebar-group-btn {
   cursor: pointer;
@@ -289,7 +289,7 @@
 }
 
 .dark .fi-sidebar-item {
-  color: var(--gray-300);
+  color: var(--gray-400);
 }
 
 .fi-sidebar-item-main {
@@ -354,8 +354,8 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: inherit;
+  font-weight: inherit;
   text-overflow: ellipsis;
   white-space: nowrap;
   transition: opacity var(--motion-fast) var(--motion-sidebar-label-delay);

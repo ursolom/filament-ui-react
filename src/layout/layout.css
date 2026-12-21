@@ -260,16 +260,17 @@
 }
 
 .dark .fi-brand-logo-stop-start {
-  stop-color: #fbbf24; /* amber-400 */
+  stop-color: #fde68a; /* pale muted gold */
 }
 
 .dark .fi-brand-logo-stop-end {
-  stop-color: #f97316; /* orange-500 */
+  stop-color: #fcd34d; /* pale muted gold */
 }
 
 .fi-brand-logo-dot {
-  fill: #f97316; /* dotted ı stays orange in both modes */
+  fill: #d97706;
 }
+.dark .fi-brand-logo-dot { fill: #fcd34d; }
 
 .fi-layout-brand-initial {
   display: none;

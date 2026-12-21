@@ -36,3 +36,13 @@ media query before base shorthand (cascade loss) and flex
 shrink-wrap of the layout inside .fi-demo-auth. Fixed as in
 00 overview round-4; regression test asserts CSS order + pinned
 514 width. Status FIXED-PENDING-RECAPTURE.
+
+## Round-5 fixes
+Measured ours card height 498 vs official 449: card padding-block
+48->40, card gap 24->16, auth form gap 28->24, label 13/20
+(-50 total, target ~448). Auth logo 106x22 -> 117x29 box, dark
+gradient saturated #fbbf24/#f97316 -> pale muted gold
+#fde68a/#fcd34d flat (sidebar stops + dot same). Required red
+asterisk restored on Email address/Password (requiredDescription
+removed on login), email autofocus, password eye icon in hidden
+state (eye-slash when revealed). Status FIXED-PENDING-RECAPTURE.

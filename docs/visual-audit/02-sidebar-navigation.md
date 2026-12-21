@@ -53,3 +53,11 @@ Status: FIXED-PENDING-RECAPTURE unless noted. Font root cause: `--font-sans` onl
 | Badge | min 26x24 12px pale (measured) | same |
 | Footer | mx-4 mb-3 pt-3 gap-y-3 border-t gray-950/5 | same |
 Root scale bug was font fallback + item padding 6/12 + icon 24 + nav top 21; all corrected to source.
+
+## Round-5 fixes
+Sidebar logo glyph 126 -> textLength 111 in 120 box (target ~119);
+dark logo stops pale gold #fde68a/#fcd34d. Dark inactive item
+near-white semibold -> gray-400/500 (label inherits 14/500, was
+15/600 override); dark group label gray-400 -> gray-300 (was
+dimmer than official). Page H1 32px/459 wide -> 30px (~430,
+official 429). Status FIXED-PENDING-RECAPTURE.

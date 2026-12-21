@@ -48,7 +48,7 @@ describe('round-4 parity', () => {
     expect(item).toContain('color: var(--gray-600)');
     expect(item).toContain('font-size: 0.875rem');
     expect(item).toContain('font-weight: 500');
-    expect(nav).toMatch(/\.dark \.fi-sidebar-item \{\s*color: var\(--gray-300\);/);
+    expect(nav).toMatch(/\.dark \.fi-sidebar-item \{\s*color: var\(--gray-400\);/);
     // Search x=10 -> w=300 in the 320px sidebar.
     expect(nav).toContain('margin-inline: 0.625rem');
   });

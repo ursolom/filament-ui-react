@@ -115,7 +115,7 @@
 
 @media (min-width: 40rem) {
   .fi-page-heading {
-    font-size: 2rem; /* 32px */
+    font-size: 1.875rem; /* 30px text-3xl source; width 459->~430 */
     line-height: 2.25rem;
   }
 }
@@ -527,7 +527,9 @@
 .fi-simple-layout { overflow: hidden; }
 .fi-simple-card { box-shadow: 0 1px 3px color-mix(in oklch, var(--gray-950) 10%, transparent), 0 0 0 1px var(--role-ring-surface); }
 .dark .fi-simple-card { background-color: var(--gray-900); }
-.fi-auth-form { gap: 1.75rem; }
+.fi-auth-form { gap: 1.5rem; } /* round-5: card 498->~449 */
+.fi-simple-card { gap: 1rem; padding-block: 2.5rem; }
+.fi-auth-form .fi-fo-field-label { font-size: 0.8125rem; line-height: 1.25rem; }
 .fi-auth-form .fi-fo-field-label { font-weight: 500; color: var(--gray-800); }
 .dark .fi-auth-form .fi-fo-field-label { color: var(--gray-200); }
 .fi-auth-form .fi-input-wrp { box-shadow: 0 1px 2px color-mix(in oklch, var(--gray-950) 6%, transparent), inset 0 0 0 1px var(--role-ring-control); }
@@ -544,11 +546,11 @@
 .fi-simple-logo .fi-demo-auth-logo,
 .fi-layout-simple-header-logo .fi-demo-auth-logo {
   display: inline-block;
-  inline-size: 7.5rem; /* 120px */
-  block-size: 1.6875rem; /* 27px */
+  inline-size: 7.3125rem; /* 117px measured official auth logo */
+  block-size: 1.8125rem; /* 29px */
   font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
-  font-size: 2rem; /* cap height ~24px in the 27px box */
-  line-height: 1.6875rem;
+  font-size: 2.125rem;
+  line-height: 1.8125rem;
   font-weight: 700;
   letter-spacing: -0.04em;
   text-align: center;
@@ -560,7 +562,7 @@
 }
 .dark .fi-simple-logo .fi-demo-auth-logo,
 .dark .fi-layout-simple-header-logo .fi-demo-auth-logo {
-  background-image: linear-gradient(90deg, #fbbf24, #f97316);
+  background-image: linear-gradient(90deg, #fde68a, #fcd34d); /* pale muted gold, flat */
 }
 
 /* Auth controls are 40px in the simple/auth context only (official

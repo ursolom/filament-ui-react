@@ -115,9 +115,9 @@ function BrandWordmark() {
         </linearGradient>
       </defs>
       <text
-        x="1"
+        x="0"
         y="23"
-        textLength="117"
+        textLength="111"
         lengthAdjust="spacingAndGlyphs"
         fontSize="27"
         fontWeight="700"

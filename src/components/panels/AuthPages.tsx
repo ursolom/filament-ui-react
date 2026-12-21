@@ -223,7 +223,6 @@ export function LoginPage({
           onChange={(value) => setEmail(String(value ?? ''))}
           autoComplete="email"
           required
-          requiredDescription="Required"
           autofocus
           error={errors?.email}
         />
@@ -236,7 +235,6 @@ export function LoginPage({
           autoComplete="current-password"
           revealable
           required
-          requiredDescription="Required"
           error={errors?.password}
           hint={
             passwordResetUrl ? (
