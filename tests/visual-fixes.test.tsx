@@ -91,15 +91,17 @@ describe('visual fixes', () => {
         />
       </NotificationProvider>,
     );
+    // Collapsed: funnel icon only, no Filters header bar/panel.
+    expect(screen.queryByTestId('filters-panel-above')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /filters/i }));
     const panel = screen.getByTestId('filters-panel-above');
     const toolbar = container.querySelector('.fi-ta-header-toolbar');
     expect(toolbar).not.toBeNull();
-    // Panel precedes the toolbar in document order.
+    // Expanded panel sits above the content, after the toolbar.
     expect(
-      panel.compareDocumentPosition(toolbar as Node) & Node.DOCUMENT_POSITION_FOLLOWING,
+      (toolbar as Node).compareDocumentPosition(panel) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-
-    await userEvent.click(screen.getByRole('button', { name: /filters/i }));
     expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument();
     expect(screen.queryByText('Query builder')).not.toBeInTheDocument();
     expect(screen.queryByText('And')).not.toBeInTheDocument();

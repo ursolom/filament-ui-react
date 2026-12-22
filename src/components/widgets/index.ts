@@ -22,6 +22,10 @@
  * src/index.css and route /gallery/widgets → WidgetsGalleryPage.
  */
 
+// Register this category's Heroicons (tree-shakeable named imports).
+import './icon-registry';
+
+
 export { AccountWidget, type AccountWidgetProps, type AccountWidgetUser } from './AccountWidget';
 export {
   BarChartWidget,

@@ -25,3 +25,4 @@ export * from './relationships';
 export * from './query';
 export * from './selectors';
 export * from './store';
+export * from './apiSync';

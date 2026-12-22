@@ -19,15 +19,16 @@ only and its values are never substituted.
 - `/app` — tenancy panel (`/app/login`, `/app/register`, `/app/new`,
   `/app/{tenant}/settings`)
 
-State is centralized in `src/state/`, hydrated from the Go API
-(`/api/state`) with LocalStorage as offline fallback. Docs live at
+State is centralized in `src/state/`, hydrated per resource from
+the Go API (`/api/collections/{name}`, see API below) with
+LocalStorage as offline fallback. Docs live at
 `/docs` (static/ISR; the retired `/gallery` redirects there),
 dashboard at `/admin`.
 
 ## Authentication
 
 Real credential auth, served by the Go API (`internal/auth/`,
-`app/api/auth/*/route.go`):
+behind the single catch-all `app/api/[[...path]]/route.go`):
 
 - `POST /api/auth/login` — verifies email + password, sets the
   session cookie. Failures are a generic `401`.
@@ -61,6 +62,64 @@ mirroring the official Filament demo):
 
 - Email: `admin@filamentphp.com`
 - Password: `demo.Filament@2021!`
+
+## API
+
+Per-resource REST, served by the Go handlers in `internal/`. There
+is no whole-state dump: `GET`/`PUT /api/state` return **410 Gone**
+pointing at the endpoints below (the old response was all 23
+collections, ~461 KB of seed; a 10-record page is ~8 KB).
+
+**One function ≠ one endpoint.** Vercel Hobby caps a deployment at
+12 Serverless Functions, and twelve individual `route.go` files
+plus the panel pages exceeded it. So the whole API is one catch-all
+file, `app/api/[[...path]]/route.go` — one function — and
+`internal/api.Dispatch` routes internally to every endpoint below.
+Adding an endpoint adds a `Dispatch` case, never another function.
+
+| Endpoint | Description |
+|---|---|
+| `GET /api/health` | `{ok, backend, collections}` |
+| `GET /api/collections/{name}` | Paginated listing (below) |
+| `POST /api/collections/{name}` | Create record → 201 |
+| `GET /api/collections/{name}/{id}` | One record |
+| `PATCH /api/collections/{name}/{id}` | Partial merge (`id` immutable) |
+| `PUT /api/collections/{name}/{id}` | Replace record |
+| `DELETE /api/collections/{name}/{id}` | Delete record |
+| `GET /api/collections/{name}/{id}/relations/{relation}` | Related records, paginated |
+| `GET /api/stats` | Record count per collection |
+| `GET /api/stats/{name}?groupBy=field[&sum=field]` | Group counts (and sums) |
+| `GET /api/search?q=&limit=` | Global search, ≤ `limit` (default 10, max 50) per collection |
+| `GET /api/notifications?unread=1&limit=` | Newest first; `POST /api/notifications/{id}/read` marks read |
+| `POST /api/state/reset` | Reseed → `{ok:true}` |
+| `POST /api/auth/login` · `register` · `logout`, `GET /api/auth/session` | Auth (unchanged) |
+
+Listing parameters: `page` (1-based), `perPage` (default 25, max
+100), `search` (case-insensitive substring; `q` also accepted),
+`sort=field`, `dir=asc|desc`, and exact-match
+`filter[field]=value` (repeatable). Response:
+`{data, total, page, perPage, totalPages}`. Invalid field names,
+directions or page numbers are 400; unknown collections/records
+are 404. Numeric sort fields sort numerically, missing values sort
+last in both directions.
+
+Relations use a foreign-key convention — `{relation}` is a
+collection name, and a record belongs to the parent when any of
+these hold: `child.{singular(parent)}Id == id` (e.g.
+`orders.customerId`), `child.{singular(parent)}Ids` is an array
+containing `id` (e.g. `users.teamIds`), or the parent's
+`{singular(relation)}Ids` array lists the child's id (e.g.
+`customers.addressIds`). Unknown parent, relation or parent record
+→ 404.
+
+With `DATABASE_URL` set, collection queries run in SQL against the
+Postgres `records` table (`WHERE collection=$1`,
+`filter` → `data->>'field'=$n`, `search` → `data::text ILIKE`,
+`ORDER BY`, `LIMIT`/`OFFSET`, `COUNT(*)`; values are always bound
+parameters, field names are regex-validated). Without it, the
+in-memory seed answers with identical semantics. Record writes
+persist only the changed record; the `records` table is
+authoritative for collections at boot.
 
 ## Motion modes
 
@@ -183,6 +242,11 @@ processed by your Tailwind pipeline (`@tailwindcss/vite` or
 ```css
 /* CSS entry */
 @import "tailwindcss";
+/* Required: Tailwind v4 automatic content detection skips
+   node_modules, so without this the utility classes used inside
+   filament-ui-react components are not generated. Adjust the
+   relative path to your CSS entry's location. */
+@source "../node_modules/filament-ui-react/dist";
 @import "filament-ui-react/styles.css"; /* everything */
 /* …or only what you use:
 @import "filament-ui-react/tokens.css";
@@ -222,6 +286,38 @@ stylesheets load with them, and are also exported directly as
 Full layer map, import-direction audit, collision aliases,
 dependency list and "where does new code go" guide:
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+### Or copy only what you need (CLI)
+
+shadcn-style: copies component source + only its transitive
+dependencies into your project; you own the code.
+
+```bash
+npx filament-ui-react init
+npx filament-ui-react add button
+npx filament-ui-react add text-input file-upload
+npx filament-ui-react add forms   # a whole category
+npx filament-ui-react add hooks
+```
+
+### Any backend: adapters + hooks
+
+Every data-driven component accepts an endpoint object or a
+handler function — `FileUpload upload={{ url, fieldName,
+deleteUrl }}`, `DataTable dataSource={createTableDataSource({
+url })}`, `Form endpoint={{ url, method, mapData }}`,
+`Select optionsEndpoint={{ url }}`, `ActionDef.request`.
+Headless equivalents live in `filament-ui-react/hooks`:
+`useResource`, `useTableQuery`, `useForm`, `useUpload`,
+`useAsyncOptions`. Shared helpers: `filament-ui-react/adapters`.
+Guides: `/docs/backend-adapters`, `/docs/hooks`, `/docs/cli`.
+
+### For AI agents
+
+`SKILL.md` (repo root, shipped in the package), `/llms.txt`,
+`/llms-full.txt`, and per-component markdown at `/ai/<slug>.md`
+— generated from component metadata by
+`scripts/generate-ai-docs.mjs`, never hand-maintained.
 
 ## Docs
 

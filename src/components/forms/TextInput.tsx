@@ -36,7 +36,7 @@ import type { IconName } from '../primitives/Icon';
 import { IconButton } from '../primitives/IconButton';
 import { Input, type InputAlignment } from '../primitives/Input';
 import { InputWrapper } from '../primitives/InputWrapper';
-import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
+import { resolveDisabled, useSchema, schemaFieldErrors, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
 import { SmoothCaret } from './SmoothCaret';
 import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
@@ -229,7 +229,8 @@ export function TextInput({
     };
   }, []);
 
-  const errors = resolveErrorList(error);
+  const propErrors = resolveErrorList(error);
+  const errors = propErrors.length ? propErrors : schemaFieldErrors(schema, name);
   const isInvalid = errors.length > 0;
   const showRequiredDescription =
     (Boolean(required) || Boolean(markAsRequired)) &&

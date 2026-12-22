@@ -306,6 +306,7 @@ export function Example() {
         },
       ],
       bullets: [
+        'optionsEndpoint="/api/brands" is the zero-code version: GET ?search=… and rows { id, name } map to { value, label } automatically (mapOption/mapResponse adapt other shapes). loadOptions={fn} is the handler equivalent.',
         'Return at most a page of options (e.g. 50) from the search endpoint; the dropdown is not a table.',
         'When editing, the current value may not be in the first options page — include the selected record in the response or preload its label.',
       ],
@@ -321,9 +322,59 @@ function fileUploadSection(doc: ComponentDoc): IntegrationSection {
     id: 'upload-handling',
     title: 'Upload handling & backend endpoint',
     intro: [
-      'FileUpload is client-side: value is an UploadedFileItem (or array when multiple) with id, name, size, type and a local preview url — there is no built-in upload endpoint prop. You own the transport: either upload immediately when onChange fires and store the returned path, or keep the files in state and send them with the form as FormData. Existing files from the API are just items whose url points at the stored file.',
+      'Connect FileUpload to your backend with the upload prop: an endpoint object ({ url, headers, fieldName, mapResponse, deleteUrl }) POSTs multipart FormData with real progress, or a handler function gives full control (signed URLs, S3, tus). The returned id/url/path land on the UploadedFileItem in value/onChange — persist path in your database. Without upload, files stay local (simulated progress, blob: preview) and you send them with the form instead. Existing files from the API are items whose url points at the stored file.',
     ],
     code: [
+      {
+        title: 'endpoint-upload.tsx',
+        code: `'use client';
+
+import { useState } from 'react';
+import {
+  FileUpload,
+  type UploadedFileItem,
+} from 'filament-ui-react/components/forms/file-upload';
+
+// Your endpoint receives multipart FormData (field "image") and
+// returns JSON like { "id": 123, "path": "avatars/123.png",
+// "url": "https://cdn.example.com/avatars/123.png" }.
+// mapResponse adapts any other shape; deleteUrl removes stored
+// files ({id}/{path} are filled from the item).
+export function AvatarField() {
+  const [file, setFile] = useState<UploadedFileItem | null>(null);
+
+  return (
+    <FileUpload
+      name="avatar"
+      label="Avatar"
+      image
+      avatar
+      accept={['image/*']}
+      maxSizeKb={2048}
+      value={file}
+      onChange={(next) => setFile(Array.isArray(next) ? next[0] : next)}
+      upload={{
+        url: '/api/uploads',
+        fieldName: 'image',
+        headers: () => ({ Authorization: 'Bearer ' + getToken() }),
+        data: { folder: 'avatars' },
+        deleteUrl: '/api/uploads/{id}',
+      }}
+      onUploadError={(error) => toast.error(error.message)}
+    />
+  );
+}
+
+// On save, persist file?.path with the record. For full control
+// (presigned S3 PUT, resumable uploads) pass a handler instead:
+//   upload={async ({ file, onProgress, signal }) => {
+//     const { uploadUrl, path } = await api.presign(file.name);
+//     await putWithProgress(uploadUrl, file, onProgress, signal);
+//     return { path, url: publicUrl(path) };
+//   }}
+// Or manage state with the hook: const avatar = useUpload({
+//   upload: { url: '/api/uploads' } }); <FileUpload {...avatar.uploadProps} />`,
+      },
       {
         title: 'immediate-upload.tsx',
         code: `'use client';
@@ -432,7 +483,7 @@ async function save() {
     ],
     bullets: [
       'Validate on both sides: accept / maxSizeKb / maxFiles in the component for instant feedback, and again on the server — client checks are not security.',
-      'Deleting: when an item disappears from onChange, call DELETE /api/uploads/:id if it was already stored, or send keep_attachment_ids as above and let the server prune.',
+      'Deleting: set upload.deleteUrl (or onDelete) and stored files are deleted server-side on removal; without it, send keep_attachment_ids on submit and let the server prune.',
       'Never send the blob: preview url to the API; send the File bytes (FormData) or the path returned by your upload endpoint.',
     ],
   };
@@ -565,6 +616,7 @@ export function EditRecord({ id }: { id: string }) {
         },
       ],
       bullets: [
+        'Zero-boilerplate version: <Form endpoint={{ url: "/api/records/" + id, method: "PATCH", mapData }}> submits schema state as JSON and maps 422 field errors onto fields automatically; submit={handler} is the function equivalent, and useForm() wraps the same pipeline headlessly.',
         'Strip read-only keys (id, created_at) before submit if your API rejects unknown fields.',
         'For create pages start from defaultState with empty values and POST instead of PATCH.',
       ],
@@ -651,7 +703,7 @@ export function Example() {
       id: 'state-management',
       title: 'State management',
       intro: [
-        'DataTable is controlled by data, not by fetching: you pass records + columns, and it runs the client pipeline (filters → search → grouping → sort → pagination) over them. Selection can be controlled with selectedIds + onSelectionChange; every query change is reported through onQueryChange so the page can persist it in the URL or refetch from the server.',
+        'Two modes. Client mode: pass records + columns and the table runs the pipeline (filters → search → grouping → sort → pagination) locally. Server mode: pass dataSource (a fetch function or createTableDataSource({ url })) and the table fetches one page per query change — search, filters, sort and pagination become your backend\'s job, with abort of stale requests, loading state and an error banner with retry built in. Selection is controlled with selectedIds + onSelectionChange; onQueryChange reports every query change for URL persistence.',
       ],
       code: [
         {
@@ -704,6 +756,62 @@ export function ProductsTable({ initial }: { initial: Product[] }) {
         'Fetch records from your API into state and pass them in; isLoading shows the skeleton while the request runs. For small/medium sets fetch once and let the table search/sort/paginate client-side. For large sets, listen to onQueryChange and refetch server-side with the query as parameters (next section). Inline cell edits and row actions call your API, then update local state — optimistically, with rollback on failure.',
       ],
       code: [
+        {
+          title: 'data-source.tsx',
+          code: `'use client';
+
+import {
+  DataTable,
+  createTableDataSource,
+} from 'filament-ui-react/components/tables';
+
+// Endpoint adapter: GET /api/products?search=&page=1&per_page=10
+//   &sort=price&direction=desc&filter[status]=active
+// Expected JSON: { data: [...rows], total: 123 } — Laravel
+// { data, meta: { total } }, DRF { results, count } and bare
+// arrays also map automatically; mapResponse adapts anything else.
+const productsSource = createTableDataSource<Product>({
+  url: '/api/products',
+  headers: () => ({ Authorization: 'Bearer ' + getToken() }),
+});
+
+export function ProductsTable() {
+  return (
+    <DataTable
+      dataSource={productsSource}
+      getRecordId={(record) => record.id}
+      searchable
+      filters={[
+        {
+          name: 'status',
+          kind: 'select',
+          label: 'Status',
+          options: [
+            { value: 'draft', label: 'Draft' },
+            { value: 'published', label: 'Published' },
+          ],
+        },
+      ]}
+      columns={[
+        { name: 'name', label: 'Name', sortable: true, searchable: true },
+        { name: 'price', label: 'Price', money: 'USD', sortable: true },
+      ]}
+      onDataSourceError={(error) => toast.error(error.message)}
+    />
+  );
+}
+
+// Any other transport: dataSource is just a function —
+//   dataSource={async (query) => {
+//     const page = await api.products.list({
+//       q: query.search, page: query.page, perPage: query.perPage,
+//       sort: query.sortColumn, filters: query.filters,
+//     }, { signal: query.signal });
+//     return { records: page.rows, total: page.total };
+//   }}
+// Headless alternative: const table = useTableQuery(productsSource);
+// <DataTable {...table.tableProps} columns={columns} />`,
+        },
         {
           title: 'api-table.tsx',
           code: `'use client';
@@ -974,6 +1082,7 @@ export function RowAction({ product }: { product: Product }) {
           : []),
       ],
       bullets: [
+        'Declarative version: request: { url: "/api/products/{id}/toggle-visibility", method: "POST", noBody: true } runs in the lifecycle (before → request → onRun → after); {id} fills from the record, modal data becomes the JSON body, bulk actions send { ids: selectedIds }. Keep onRun for local state updates after success.',
         'Optimistic: update records state in onRun before awaiting, roll back in a catch if the API fails.',
         'authorized / hidden / disabled can be functions of the record — but always re-check permissions on the server.',
         'Destructive actions: requiresConfirmation + color danger, and let the server soft-delete so restore stays possible.',

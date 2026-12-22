@@ -32,6 +32,23 @@ import { resolveRelated } from './relationships';
 
 const StoreContext = createContext<Store | null>(null);
 
+/**
+ * Resource API client (scoped, paginated loads + per-record
+ * mutation sync), re-exported here so client components can import
+ * it next to the hooks. See apiSync.ts.
+ */
+export {
+  getApiClient,
+  loadCollection,
+  loadFullCollection,
+  loadNotifications,
+  loadRecord,
+  loadStats,
+  type ApiClient,
+  type CollectionPage,
+  type CollectionQuery,
+} from './apiSync';
+
 export interface StoreProviderProps extends StoreOptions {
   /** Pre-built store (tests); otherwise one is created from the options. */
   store?: Store;

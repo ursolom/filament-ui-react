@@ -64,3 +64,5 @@ official 429). Status FIXED-PENDING-RECAPTURE.
 
 ## Round-6 fixes
 Home logo orange #fb923c->#f97316 stops/dot, glyph textLength 111->105 (~105 wide), brand inset ms 12->7 (glyph x33->x27), -2px block shift. Dark tones were inverted vs official: inactive item gray-400/500 -> gray-200/600 (near-white semibold), group label gray-300 -> gray-400 muted; light item gray-600 -> gray-700, group gray-500. Status FIXED-PENDING-RECAPTURE.
+
+> 2026-12-22 all-pages round: see 00-visual-audit-overview.md table (FIXED-PENDING-RECAPTURE unless noted).

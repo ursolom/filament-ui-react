@@ -107,6 +107,16 @@ const ID_PREFIX: Record<CollectionName, string> = {
 
 type Listener = () => void;
 
+/** True when both maps hold the identical object for every id. */
+function sameRecordMap<T extends { id: string }>(
+  a: Record<string, T>,
+  b: Record<string, T>,
+): boolean {
+  const aIds = Object.keys(a);
+  if (aIds.length !== Object.keys(b).length) return false;
+  return aIds.every((id) => a[id] === b[id]);
+}
+
 export interface Store {
   getState(): AppState;
   subscribe(listener: Listener): () => void;
@@ -117,6 +127,23 @@ export interface Store {
   reloadFromStorage(): void;
   /** Replace state with a server envelope (Go API hydration). */
   hydrate(envelope: AppState): void;
+  /**
+   * Merge server records into one collection (scoped API loads).
+   * Upserts by id by default; `replace: true` makes the given records
+   * the whole collection (full-collection loads). Records that are
+   * deep-equal to the local copy keep their local object identity, and
+   * a merge that changes nothing does not emit.
+   */
+  mergeCollection<K extends CollectionName>(
+    collection: K,
+    records: readonly EntityMap[K][],
+    options?: { replace?: boolean },
+  ): void;
+  /** Merge server database notifications; same semantics as above. */
+  mergeNotifications(
+    records: readonly DatabaseNotification[],
+    options?: { replace?: boolean },
+  ): void;
 
   /* Generic typed CRUD */
   get<K extends CollectionName>(collection: K, id: string): EntityMap[K] | null;
@@ -467,6 +494,39 @@ export function createStore(options: StoreOptions = {}): Store {
     hydrate(envelope) {
       state = envelope;
       emit();
+    },
+
+    mergeCollection(collection, records, options) {
+      const existing = state.entities[collection] as Record<
+        string,
+        EntityMap[typeof collection]
+      >;
+      const next: Record<string, EntityMap[typeof collection]> = options?.replace
+        ? {}
+        : { ...existing };
+      for (const record of records) {
+        const local = existing[record.id];
+        // Keep the local object when the server copy is identical so
+        // subscribers/selectors see no change for untouched rows.
+        next[record.id] =
+          local && JSON.stringify(local) === JSON.stringify(record) ? local : record;
+      }
+      if (sameRecordMap(existing, next)) return;
+      commit(withCollection(collection, next));
+    },
+
+    mergeNotifications(records, options) {
+      const existing = state.databaseNotifications;
+      const next: Record<string, DatabaseNotification> = options?.replace
+        ? {}
+        : { ...existing };
+      for (const record of records) {
+        const local = existing[record.id];
+        next[record.id] =
+          local && JSON.stringify(local) === JSON.stringify(record) ? local : record;
+      }
+      if (sameRecordMap(existing, next)) return;
+      commit({ ...state, databaseNotifications: next });
     },
 
     get: (collection, id) => state.entities[collection][id] ?? null,

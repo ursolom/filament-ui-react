@@ -917,6 +917,27 @@
       opacity: 0.45 !important;
     }
 
+    /* Guaranteed preview image (see FileUpload insertPreviewImage):
+       covers the item panel like Filament, under the file info and
+       the plugin's idle/success overlays. */
+    & .fi-fo-file-upload-preview-img {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 0.45em;
+      display: block;
+      pointer-events: none;
+    }
+
+    & .filepond--item:has(> .fi-fo-file-upload-preview-img) .filepond--file {
+      position: relative;
+      z-index: 4;
+    }
+
     /* Keep status clear of the remove button and let long names
        ellipsize instead of pushing status off the panel. Logical
        margins so RTL mirrors (upstream uses physical right). */

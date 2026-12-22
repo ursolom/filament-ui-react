@@ -3124,6 +3124,26 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "panelAspectRatio",
     "required": false,
     "type": "string"
+   },
+   {
+    "name": "upload",
+    "required": false,
+    "type": "FileUploadAdapter"
+   },
+   {
+    "name": "onUpload",
+    "required": false,
+    "type": "FileUploadHandler"
+   },
+   {
+    "name": "onDelete",
+    "required": false,
+    "type": "FileDeleteHandler<UploadedFileItem>"
+   },
+   {
+    "name": "onUploadError",
+    "required": false,
+    "type": "(error: Error, file: File | UploadedFileItem) => void"
    }
   ],
   "propsSource": "extracted"
@@ -5071,8 +5091,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "options",
-    "required": true,
+    "required": false,
     "type": "SelectOptionsSource"
+   },
+   {
+    "name": "loadOptions",
+    "required": false,
+    "type": "SelectOptionsLoader"
+   },
+   {
+    "name": "optionsEndpoint",
+    "required": false,
+    "type": "string | SelectOptionsEndpoint"
    },
    {
     "name": "searchable",
@@ -6732,8 +6762,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "options",
-    "required": true,
+    "required": false,
     "type": "SelectOptionsSource"
+   },
+   {
+    "name": "loadOptions",
+    "required": false,
+    "type": "SelectOptionsLoader"
+   },
+   {
+    "name": "optionsEndpoint",
+    "required": false,
+    "type": "string | SelectOptionsEndpoint"
    },
    {
     "name": "multiple",
@@ -8079,13 +8119,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string | number | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: string | number | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string | number | null"
    },
    {
     "name": "type",
@@ -8470,13 +8515,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: string) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string | null"
    },
    {
     "name": "rows",
@@ -11526,7 +11576,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "global-search": {
-  "description": "Field suffix hint: literal plain text \"META+K\" (measured official rendering), not a platform-dependent ⌘K / Ctrl K kbd chip. The command+k / ctrl+k bindings themselves still both open search.",
+  "description": "Field suffix hint: \"⌘K\" (spec + live official), plain text rather than a kbd chip. The command+k / ctrl+k bindings themselves still both open search.",
   "descriptionSource": "source",
   "source": "src/components/navigation/GlobalSearch.tsx",
   "props": [
@@ -15392,8 +15442,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "primitives-icon": {
-  "description": "Icon UI primitive from the Filament support components, themed entirely by design tokens.",
-  "descriptionSource": "category",
+  "description": "Icons resolve through the generated registry (only referenced glyphs are imported, so bundlers tree-shake the rest); consumers add their own with registerIcons.",
+  "descriptionSource": "source",
   "source": "src/components/primitives/Icon.tsx",
   "props": [
    {
@@ -17247,7 +17297,32 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "onSubmit",
     "required": false,
-    "type": "(event: FormEvent<HTMLFormElement>) => void"
+    "type": "(event: FormEvent<HTMLFormElement>) => void | Promise<void>"
+   },
+   {
+    "name": "submit",
+    "required": false,
+    "type": "FormSubmitAdapter"
+   },
+   {
+    "name": "endpoint",
+    "required": false,
+    "type": "string | FormSubmitEndpoint"
+   },
+   {
+    "name": "mapData",
+    "required": false,
+    "type": "(data: Record<string, unknown>) => Record<string, unknown>"
+   },
+   {
+    "name": "onSubmitSuccess",
+    "required": false,
+    "type": "(result: unknown, data: Record<string, unknown>) => void"
+   },
+   {
+    "name": "onSubmitError",
+    "required": false,
+    "type": "(error: Error, data: Record<string, unknown>) => void"
    },
    {
     "name": "header",
@@ -18241,7 +18316,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "schema": {
-  "description": "Helper wrapper for placing any child inside a Schema Grid (.fi-grid-col).",
+  "description": "Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).",
   "descriptionSource": "source",
   "source": "src/components/schemas/schema.tsx",
   "props": [
@@ -18347,7 +18422,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "schema-col": {
-  "description": "Helper wrapper for placing any child inside a Schema Grid (.fi-grid-col).",
+  "description": "Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).",
   "descriptionSource": "source",
   "source": "src/components/schemas/schema.tsx",
   "props": [
@@ -18411,7 +18486,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "schema-context": {
-  "description": "Helper wrapper for placing any child inside a Schema Grid (.fi-grid-col).",
+  "description": "Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).",
   "descriptionSource": "source",
   "source": "src/components/schemas/schema.tsx",
   "props": [],
@@ -18579,21 +18654,19 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "schemas-tabs": {
-  "description": "Tabs (+ Tab definition) — active panel p-6 (no top margin).",
+  "description": "Tabs with fallback schema state so panel fields bind by name.",
   "descriptionSource": "source",
   "source": "src/components/schemas/Tabs.tsx",
   "props": [
    {
     "name": "contained",
     "required": false,
-    "type": "boolean",
-    "default": "true"
+    "type": "boolean"
    },
    {
     "name": "vertical",
     "required": false,
-    "type": "boolean",
-    "default": "false"
+    "type": "boolean"
    },
    {
     "name": "label",
@@ -18603,8 +18676,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "className",
     "required": false,
-    "type": "string",
-    "default": "''"
+    "type": "string"
    },
    {
     "name": "children",
@@ -18989,7 +19061,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "wizard": {
-  "description": "Wizard (+ Step definition) — active border-2 border-primary-600/500; upcoming border gray-300/600.",
+  "description": "Wizard with fallback schema state so step fields bind by name.",
   "descriptionSource": "source",
   "source": "src/components/schemas/Wizard.tsx",
   "props": [
@@ -19001,8 +19073,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "className",
     "required": false,
-    "type": "string",
-    "default": "''"
+    "type": "string"
    },
    {
     "name": "hidden",
@@ -19087,8 +19158,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "defaultActiveStep",
     "required": false,
-    "type": "number",
-    "default": "0"
+    "type": "number"
    },
    {
     "name": "onStepChange",
@@ -19098,56 +19168,47 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "skippable",
     "required": false,
-    "type": "boolean",
-    "default": "false"
+    "type": "boolean"
    },
    {
     "name": "contained",
     "required": false,
-    "type": "boolean",
-    "default": "false"
+    "type": "boolean"
    },
    {
     "name": "hiddenHeader",
     "required": false,
-    "type": "boolean",
-    "default": "false"
+    "type": "boolean"
    },
    {
     "name": "persistInQueryString",
     "required": false,
-    "type": "boolean",
-    "default": "false"
+    "type": "boolean"
    },
    {
     "name": "queryStringKey",
     "required": false,
-    "type": "string",
-    "default": "'step'"
+    "type": "string"
    },
    {
     "name": "previousLabel",
     "required": false,
-    "type": "ReactNode",
-    "default": "'Back'"
+    "type": "ReactNode"
    },
    {
     "name": "nextLabel",
     "required": false,
-    "type": "ReactNode",
-    "default": "'Next'"
+    "type": "ReactNode"
    },
    {
     "name": "submitLabel",
     "required": false,
-    "type": "ReactNode",
-    "default": "'Submit'"
+    "type": "ReactNode"
    },
    {
     "name": "cancelLabel",
     "required": false,
-    "type": "ReactNode",
-    "default": "'Cancel'"
+    "type": "ReactNode"
    },
    {
     "name": "onSubmit",
@@ -19169,8 +19230,28 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "props": [
    {
     "name": "records",
-    "required": true,
+    "required": false,
     "type": "Row[]"
+   },
+   {
+    "name": "dataSource",
+    "required": false,
+    "type": "TableDataSource<Row>"
+   },
+   {
+    "name": "totalRecords",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "onDataSourceError",
+    "required": false,
+    "type": "(error: Error) => void"
+   },
+   {
+    "name": "serverSide",
+    "required": false,
+    "type": "boolean"
    },
    {
     "name": "columns",
@@ -21170,8 +21251,28 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "records",
-    "required": true,
+    "required": false,
     "type": "Row[]"
+   },
+   {
+    "name": "dataSource",
+    "required": false,
+    "type": "TableDataSource<Row>"
+   },
+   {
+    "name": "totalRecords",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "onDataSourceError",
+    "required": false,
+    "type": "(error: Error) => void"
+   },
+   {
+    "name": "serverSide",
+    "required": false,
+    "type": "boolean"
    },
    {
     "name": "columns",

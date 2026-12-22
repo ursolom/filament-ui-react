@@ -16,13 +16,13 @@ describe('round-5 parity', () => {
 
   it('auth logo 117x29 pale gold in dark', () => {
     const css = read('src/components/panels/panels.css');
-    expect(css).toContain('inline-size: 7.3125rem');
+    expect(css).toContain('inline-size: 7.5rem');
     expect(css).toContain('block-size: 1.875rem');
     expect(css).toContain('linear-gradient(90deg, #fb923c, #f97316)'); // round-6 orange
     const layout = read('src/layout/layout.css');
     expect(layout).toContain('stop-color: #fb923c');
     expect(layout).toContain('stop-color: #f97316');
-    expect(read('src/layout/AppShell.tsx')).toContain('textLength="105"');
+    expect(read('src/layout/AppShell.tsx')).toContain('textLength="117"');
   });
 
   it('login labels show red asterisk, email autofocused, eye in hidden state', () => {

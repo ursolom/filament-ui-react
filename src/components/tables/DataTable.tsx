@@ -302,11 +302,17 @@ function summariesForCell<Row>(
 /* DataTable                                                           */
 /* ------------------------------------------------------------------ */
 
+const EMPTY_RECORDS: never[] = [];
+
 export function DataTable<Row = Record<string, unknown>>(
   props: DataTableProps<Row>
 ) {
   const {
-    records,
+    records: recordsProp,
+    dataSource,
+    totalRecords,
+    onDataSourceError,
+    serverSide = false,
     columns,
     heading,
     description,
@@ -334,7 +340,7 @@ export function DataTable<Row = Record<string, unknown>>(
     stackedOnMobile = false,
     contentGrid,
     columnManagerLayout = 'dropdown',
-    isLoading = false,
+    isLoading: isLoadingProp = false,
     emptyState,
     recordUrl,
     onRecordClick,
@@ -346,6 +352,15 @@ export function DataTable<Row = Record<string, unknown>>(
     onPoll,
     onQueryChange,
   } = props;
+
+  const records = recordsProp ?? EMPTY_RECORDS;
+  const serverMode = Boolean(dataSource) || serverSide;
+  const [serverRecords, setServerRecords] = useState<Row[] | null>(null);
+  const [serverTotal, setServerTotal] = useState<number | undefined>();
+  const [serverLoading, setServerLoading] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverReloadTick, setServerReloadTick] = useState(0);
+  const isLoading = isLoadingProp || serverLoading;
 
   const getRecordId = props.getRecordId ?? ((record: Row) => {
     const id = getPathValue(record, 'id');
@@ -476,7 +491,10 @@ export function DataTable<Row = Record<string, unknown>>(
   useEffect(() => {
     if (!pollIntervalMs || reordering) return;
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') onPollRef.current?.();
+      if (document.visibilityState !== 'visible') return;
+      onPollRef.current?.();
+      // Server mode: polling refetches the current page.
+      if (dataSourceRef.current) setServerReloadTick((tick) => tick + 1);
     }, pollIntervalMs);
     return () => window.clearInterval(timer);
   }, [pollIntervalMs, reordering]);
@@ -504,6 +522,61 @@ export function DataTable<Row = Record<string, unknown>>(
     page,
     perPage,
     groupName,
+  ]);
+
+  // Server data source: one fetch per query change, stale requests
+  // aborted. The function identity may change every render (inline
+  // arrow), so it is read through a ref and only the query drives it.
+  const dataSourceRef = useRef(dataSource);
+  dataSourceRef.current = dataSource;
+  const onDataSourceErrorRef = useRef(onDataSourceError);
+  onDataSourceErrorRef.current = onDataSourceError;
+  useEffect(() => {
+    const source = dataSourceRef.current;
+    if (!source) return;
+    const controller = new AbortController();
+    setServerLoading(true);
+    source({
+      search,
+      columnSearch,
+      filters: filterState,
+      sortColumn,
+      sortDirection,
+      page,
+      perPage,
+      group: groupName,
+      signal: controller.signal,
+    })
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        const rows = Array.isArray(result) ? result : result.records;
+        setServerRecords(rows);
+        setServerTotal(
+          Array.isArray(result) ? rows.length : result.total,
+        );
+        setServerError(null);
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        const failure = err instanceof Error ? err : new Error(String(err));
+        setServerError(failure.message);
+        onDataSourceErrorRef.current?.(failure);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setServerLoading(false);
+      });
+    return () => controller.abort();
+  }, [
+    search,
+    columnSearch,
+    filterState,
+    sortColumn,
+    sortDirection,
+    page,
+    perPage,
+    groupName,
+    serverReloadTick,
+    serverMode,
   ]);
 
   /* ------------------------- derived columns ------------------------- */
@@ -546,9 +619,17 @@ export function DataTable<Row = Record<string, unknown>>(
 
   /* --------------------------- query pipeline ------------------------ */
 
-  const baseRecords = reorderable ? orderedRecords : records;
+  const baseRecords = dataSource
+    ? (serverRecords ?? records)
+    : serverSide
+      ? records
+      : reorderable
+      ? orderedRecords
+      : records;
 
   const filteredRecords = useMemo(() => {
+    // Server mode: the backend already applied search/filters.
+    if (serverMode) return baseRecords;
     let result = hasFilters
       ? applyFilters(baseRecords, filters ?? [], filterState)
       : baseRecords;
@@ -573,9 +654,10 @@ export function DataTable<Row = Record<string, unknown>>(
     return result;
     // searchColumns/visibleLeaves derive from visibleColumns.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [baseRecords, filters, filterState, hasFilters, search, columnSearch, visibleColumns]);
+  }, [baseRecords, filters, filterState, hasFilters, search, columnSearch, visibleColumns, serverMode]);
 
   const sortedRecords = useMemo(() => {
+    if (serverMode) return filteredRecords; // backend sorted the page
     if (reordering) return filteredRecords; // manual order wins (§7)
     const sortLeaf = visibleLeaves.find((leaf) => leaf.name === sortColumn);
     if (!activeGroup && !sortLeaf) return filteredRecords;
@@ -603,16 +685,18 @@ export function DataTable<Row = Record<string, unknown>>(
       return 0;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredRecords, reordering, sortColumn, sortDirection, activeGroup, groupDirection, visibleColumns]);
+  }, [filteredRecords, reordering, sortColumn, sortDirection, activeGroup, groupDirection, visibleColumns, serverMode]);
 
-  const total = sortedRecords.length;
+  const total = serverMode
+    ? (serverTotal ?? totalRecords ?? sortedRecords.length)
+    : (totalRecords ?? sortedRecords.length);
   const pageCount =
     !paginated || perPage === 'all' || reordering
       ? 1
       : Math.max(1, Math.ceil(total / perPage));
   const safePage = Math.min(page, pageCount);
   const pageRecords =
-    !paginated || perPage === 'all' || reordering
+    serverMode || !paginated || perPage === 'all' || reordering
       ? sortedRecords
       : sortedRecords.slice((safePage - 1) * perPage, safePage * perPage);
 
@@ -1200,6 +1284,8 @@ export function DataTable<Row = Record<string, unknown>>(
               column.alignment && column.alignment !== 'start'
                 ? ` fi-align-${column.alignment}`
                 : ''
+            }${column.wrap ? ' fi-wrap' : ''}${
+              isLayoutColumn(column) ? ' fi-ta-layout-cell' : ''
             }`}
             style={column.width ? { width: column.width } : undefined}
           >
@@ -1335,17 +1421,13 @@ export function DataTable<Row = Record<string, unknown>>(
             </span>
           )}
         </span>
-        <Icon
-          name={
-            isSorted
-              ? sortDirection === 'asc'
-                ? 'chevron-up'
-                : 'chevron-down'
-              : 'chevron-down'
-          }
-          size="sm"
-          className="fi-ta-sort-icon"
-        />
+        {isSorted && (
+          <Icon
+            name={sortDirection === 'asc' ? 'chevron-up' : 'chevron-down'}
+            size="sm"
+            className="fi-ta-sort-icon"
+          />
+        )}
       </button>
     );
   };
@@ -1419,7 +1501,11 @@ export function DataTable<Row = Record<string, unknown>>(
     return undefined;
   };
 
-  const tableHead = (
+  const layoutOnly =
+    cellColumns.length > 0 &&
+    cellColumns.every((column) => isLayoutColumn(column)) &&
+    individuallySearchableLeaves.length === 0;
+  const tableHead = layoutOnly ? null : (
     <thead>
       {hasColumnGroupRow ? (
         <>
@@ -1489,6 +1575,7 @@ export function DataTable<Row = Record<string, unknown>>(
                   <InputWrapper>
                     <Input
                       type="search"
+                      placeholder="Search"
                       aria-label={`Search ${columnLabel(leaf)}`}
                       value={columnSearchInput[leaf.name] ?? ''}
                       onChange={(event) =>
@@ -1801,14 +1888,11 @@ export function DataTable<Row = Record<string, unknown>>(
 
   // Even a single defined group (Orders "Order date") is user-selectable.
   const showGroupSelector = Boolean(groups && groups.length > 0);
-  // Above-content(-collapsible) renders its own panel/bar above the
-  // toolbar (official demo), so no funnel trigger inside the toolbar.
+  // AboveContentCollapsible: collapsed state is just the funnel icon
+  // in the toolbar (official); the panel expands above the content.
+  // AboveContent (non-collapsible) always shows its panel, no trigger.
   const showFiltersTrigger =
-    hasFilters &&
-    (filtersLayout === 'dropdown' ||
-      filtersLayout === 'modal' ||
-      filtersLayout === 'before-content' ||
-      filtersLayout === 'after-content');
+    hasFilters && filtersLayout !== 'above-content' && filtersLayout !== 'below-content' && filtersLayout !== 'hidden';
   const hasToolbar = Boolean(
     showGroupSelector ||
       (toolbarActions && toolbarActions.length > 0) ||
@@ -2097,7 +2181,9 @@ export function DataTable<Row = Record<string, unknown>>(
   const inlineFilters = (position: 'above' | 'below') => {
     const collapsible =
       position === 'above' && filtersLayout === 'above-content-collapsible';
-    const open = !collapsible || filtersOpen;
+    // Collapsed AboveContentCollapsible shows no bar at all — only the
+    // funnel trigger in the toolbar.
+    if (collapsible && !filtersOpen) return null;
     return (
       <div
         className={`fi-ta-filters${
@@ -2106,49 +2192,18 @@ export function DataTable<Row = Record<string, unknown>>(
         data-testid={position === 'above' ? 'filters-panel-above' : undefined}
       >
         <div className="fi-ta-filters-header">
-          {collapsible ? (
-            <button
-              type="button"
-              className="fi-ta-filters-toggle"
-              aria-expanded={filtersOpen}
-              onClick={() => {
-                setDraftFilterState(filterState);
-                setFiltersOpen((previous) => !previous);
-              }}
-            >
-              {/* Official bar: "Filters" label left, funnel icon +
-                  count badge at the right end. */}
-              <span>Filters</span>
-              <span className="fi-ta-filters-toggle-end">
-                <Icon name="o-funnel" size="sm" />
-                {filterCount > 0 && (
-                  <span className="fi-ta-filter-count">{filterCount}</span>
-                )}
-                <Icon
-                  name="o-chevron-down"
-                  size="sm"
-                  className="fi-ta-filters-chevron"
-                />
-              </span>
-            </button>
-          ) : (
-            <h3 className="fi-ta-filters-heading">Filters</h3>
-          )}
-          {open && (
-            <button
-              type="button"
-              className="fi-ta-filters-reset"
-              onClick={resetFilters}
-            >
-              Reset
-            </button>
-          )}
+          <h3 className="fi-ta-filters-heading">Filters</h3>
+          <button
+            type="button"
+            className="fi-ta-filters-reset"
+            onClick={resetFilters}
+          >
+            Reset
+          </button>
         </div>
-        {open && (
-          <div className="fi-ta-filters-body">
-            {renderFiltersForm(position === 'above')}
-          </div>
-        )}
+        <div className="fi-ta-filters-body">
+          {renderFiltersForm(position === 'above')}
+        </div>
       </div>
     );
   };
@@ -2265,11 +2320,23 @@ export function DataTable<Row = Record<string, unknown>>(
           )}
         </div>
       )}
+      {toolbar}
+      {serverError && (
+        <div className="fi-ta-data-error" role="alert">
+          <span>{serverError}</span>
+          <button
+            type="button"
+            className="fi-ta-data-error-retry"
+            onClick={() => setServerReloadTick((tick) => tick + 1)}
+          >
+            Retry
+          </button>
+        </div>
+      )}
       {hasFilters &&
         (filtersLayout === 'above-content' ||
           filtersLayout === 'above-content-collapsible') &&
         inlineFilters('above')}
-      {toolbar}
       {filterIndicatorsBar}
       {selectionBar}
       {reorderBar}

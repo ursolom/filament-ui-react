@@ -118,6 +118,9 @@ export function formatNotificationDate(iso: string): string {
     if (absSec < 3600) return rtf.format(-Math.round(diffSec / 60), 'minute');
     if (absSec < 86400) return rtf.format(-Math.round(diffSec / 3600), 'hour');
     if (absSec < 604800) return rtf.format(-Math.round(diffSec / 86400), 'day');
+    if (absSec < 2592000) return rtf.format(-Math.round(diffSec / 604800), 'week');
+    if (absSec < 31536000) return rtf.format(-Math.round(diffSec / 2592000), 'month');
+    return rtf.format(-Math.round(diffSec / 31536000), 'year');
   }
   return new Date(timestamp).toLocaleDateString();
 }

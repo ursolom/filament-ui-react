@@ -7,11 +7,17 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "**/icon-registry.*"
   ],
   "files": [
     "dist",
-    "README.md"
+    "bin",
+    "registry",
+    "README.md",
+    "SKILL.md",
+    "llms.txt",
+    "llms-full.txt"
   ],
   "exports": {
     ".": {
@@ -3944,6 +3950,26 @@
         "default": "./dist/state.cjs"
       }
     },
+    "./adapters": {
+      "import": {
+        "types": "./dist/adapters.d.ts",
+        "default": "./dist/adapters.js"
+      },
+      "require": {
+        "types": "./dist/adapters.d.cts",
+        "default": "./dist/adapters.cjs"
+      }
+    },
+    "./hooks": {
+      "import": {
+        "types": "./dist/hooks.d.ts",
+        "default": "./dist/hooks.js"
+      },
+      "require": {
+        "types": "./dist/hooks.d.cts",
+        "default": "./dist/hooks.cjs"
+      }
+    },
     "./state/react": {
       "import": {
         "types": "./dist/state/react.d.ts",
@@ -4000,7 +4026,11 @@
     "db:migrate": "prisma migrate deploy",
     "generate:entries": "node scripts/generate-entries.mjs",
     "build:package": "node scripts/generate-entries.mjs && rm -rf dist && tsup && node scripts/finalize-dist.mjs && node scripts/copy-css.mjs",
-    "prepack": "bun run build:package"
+    "prepack": "bun run build:package && node scripts/generate-registry.mjs && node scripts/generate-ai-docs.mjs",
+    "generate:registry": "node scripts/generate-registry.mjs",
+    "generate:icons": "node scripts/generate-icon-registry.mjs",
+    "generate:ai-docs": "node scripts/generate-ai-docs.mjs",
+    "generate:docs-meta": "node scripts/generate-docs-meta.mjs"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
@@ -4075,5 +4105,8 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "bin": {
+    "filament-ui-react": "bin/cli.mjs"
   }
 }

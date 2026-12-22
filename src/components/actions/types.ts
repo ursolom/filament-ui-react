@@ -15,6 +15,12 @@
  */
 
 import type { ReactNode } from 'react';
+import {
+  adapterFetch,
+  fillUrlTemplate,
+  resolveAdapterHeaders,
+  type AdapterHeaders,
+} from '../../adapters';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
 import type { ModalWidth } from '../primitives/Modal';
@@ -52,6 +58,66 @@ export interface ActionRunContext<Row = unknown> {
   selectedIds?: string[];
   arguments?: Record<string, unknown>;
   data: ActionFormValues;
+}
+
+/** Declarative backend call for an action. `{id}`-style placeholders
+ *  in the url fill from the record (then arguments, then modal data);
+ *  the modal form data is sent as the JSON body unless mapData says
+ *  otherwise. Non-2xx throws, triggering the failure notification. */
+export interface ActionRequestOptions<Row = unknown> {
+  url: string | ((ctx: ActionRunContext<Row>) => string);
+  method?: string;
+  headers?: AdapterHeaders;
+  credentials?: RequestCredentials;
+  /** Build the request body (default: modal form data, or
+   *  { ids: selectedIds } for bulk actions with no form data) */
+  mapData?: (ctx: ActionRunContext<Row>) => unknown;
+  /** Send no body (e.g. POST /products/{id}/toggle-visibility) */
+  noBody?: boolean;
+}
+
+export type ActionRequestHandler<Row = unknown> = (
+  ctx: ActionRunContext<Row>,
+) => Promise<unknown> | unknown;
+
+/** Execute an ActionDef request adapter (exported for tests and for
+ *  composing inside a custom onRun). */
+export async function runActionRequest<Row = unknown>(
+  request: ActionRequestOptions<Row> | ActionRequestHandler<Row>,
+  ctx: ActionRunContext<Row>,
+): Promise<unknown> {
+  if (typeof request === 'function') return request(ctx);
+  const values: Record<string, unknown> = {
+    ...(ctx.record && typeof ctx.record === 'object'
+      ? (ctx.record as Record<string, unknown>)
+      : {}),
+    ...(ctx.arguments ?? {}),
+    ...ctx.data,
+  };
+  const url =
+    typeof request.url === 'function'
+      ? request.url(ctx)
+      : fillUrlTemplate(request.url, values);
+  const method = request.method ?? 'POST';
+  const hasFormData = Object.keys(ctx.data).length > 0;
+  const body = request.noBody
+    ? undefined
+    : request.mapData
+      ? request.mapData(ctx)
+      : hasFormData
+        ? ctx.data
+        : ctx.selectedIds?.length
+          ? { ids: ctx.selectedIds }
+          : undefined;
+  return adapterFetch(url, {
+    method,
+    headers: {
+      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      ...(await resolveAdapterHeaders(request.headers)),
+    },
+    credentials: request.credentials,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
 }
 
 /** Extra modal footer action, e.g. create-another (ACTION-008). */
@@ -131,6 +197,14 @@ export interface ActionDef<Row = unknown> {
   href?: string | ((record?: Row) => string);
   openInNewTab?: boolean;
   onRun?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
+  /**
+   * Backend adapter: an endpoint object or handler run in the
+   * lifecycle (before → request → onRun → after). Use it instead of
+   * hand-writing fetch inside onRun for create/update/delete-style
+   * actions against any REST backend; keep onRun for local state
+   * updates after the call succeeds.
+   */
+  request?: ActionRequestOptions<Row> | ActionRequestHandler<Row>;
   before?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
   after?: (ctx: ActionRunContext<Row>) => void | Promise<void>;
   successNotificationTitle?: string;

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import '../src/index.css';
+import '../src/app-icon-registry';
 
 export const metadata: Metadata = {
   title: 'Filament Demo',

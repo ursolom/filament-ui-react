@@ -37,6 +37,16 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import {
+  createSelectOptionsLoader,
+  type SelectOptionsEndpoint,
+} from '../../adapters';
+
+export {
+  createSelectOptionsLoader,
+  mapSelectOption,
+  type SelectOptionsEndpoint,
+} from '../../adapters';
 import { FloatingPortal, isInsideFloatingPortal } from '../primitives/FloatingPortal';
 import { Badge } from '../primitives/Badge';
 import type { FilamentColor } from '../primitives/colors';
@@ -60,17 +70,28 @@ import {
   type FieldOptionsEntry,
 } from './types';
 
+export type SelectOptionsLoader = (
+  query: string,
+) => Promise<readonly FieldOptionsEntry[]>;
+
 export type SelectOptionsSource =
   | readonly FieldOptionsEntry[]
-  | ((query: string) => Promise<readonly FieldOptionsEntry[]>);
+  | SelectOptionsLoader;
 
 export interface SelectProps extends BaseFieldProps {
   /** Controlled value (scalar key for single, array of keys for multiple) */
   value: FieldKey | FieldKey[] | null;
   /** Change callback */
   onChange: (value: FieldKey | FieldKey[] | null) => void;
-  /** Static options (flat or grouped) or async search loader */
-  options: SelectOptionsSource;
+  /** Static options (flat or grouped) or async search loader.
+   *  Optional when loadOptions/optionsEndpoint is set. */
+  options?: SelectOptionsSource;
+  /** Async loader shorthand: (query) => Promise<options>. Your API
+   *  call, your mapping. Wins over options/optionsEndpoint. */
+  loadOptions?: SelectOptionsLoader;
+  /** Endpoint shorthand: GET your URL with the search text and map
+   *  rows to options (see SelectOptionsEndpoint). */
+  optionsEndpoint?: string | SelectOptionsEndpoint;
   /** Allow selecting multiple values rendered as removable badges */
   multiple?: boolean;
   /** Enable sticky search filter bar (forces custom dropdown) */
@@ -133,7 +154,9 @@ export function Select({
   name,
   value,
   onChange,
-  options,
+  options: optionsProp,
+  loadOptions,
+  optionsEndpoint,
   multiple = false,
   searchable = false,
   searchLabels = true,
@@ -219,6 +242,22 @@ export function Select({
     utilities: schema.utilities,
   });
 
+  const endpointLoader = useMemo(
+    () =>
+      optionsEndpoint
+        ? createSelectOptionsLoader(
+            typeof optionsEndpoint === 'string'
+              ? { url: optionsEndpoint }
+              : optionsEndpoint,
+          )
+        : undefined,
+    // Endpoint objects are typically inline literals; key on their
+    // serializable identity so the loader is stable across renders.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [JSON.stringify(optionsEndpoint ?? null)],
+  );
+  const options: SelectOptionsSource =
+    loadOptions ?? endpointLoader ?? optionsProp ?? [];
   const isAsync = typeof options === 'function';
   // Per spec §6 (~Select.php line 2025): custom dropdown is forced when searchable, multiple, allowHtml, or async
   const useNative = native && !searchable && !multiple && !allowHtml && !isAsync;

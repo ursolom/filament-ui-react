@@ -219,6 +219,11 @@ function entryContent(entry, resolved) {
     `// filament-ui-react/components/${entry.category}/${entry.slug}`,
     `export { ${entry.name} } from '${importPath(resolved.source)}';`,
   ];
+  if (entry.category !== 'primitives') {
+    lines.push(
+      `import '../../../components/${entry.category}/icon-registry';`,
+    );
+  }
   // Group props types by the module they are imported from.
   const bySource = new Map();
   for (const t of resolved.propsTypes) {
@@ -266,6 +271,8 @@ function buildManifest(inventory) {
     layout: 'src/layout/index.ts',
     tokens: 'src/tokens/index.ts',
     state: 'src/state/index.ts',
+    adapters: 'src/adapters.ts',
+    hooks: 'src/hooks.ts',
     'state/react': 'src/state/react.tsx',
   };
   for (const category of CATEGORIES) {
@@ -307,6 +314,8 @@ function buildExports(inventory) {
   exportsMap['./layout'] = jsExport('layout', 'layout/index');
   exportsMap['./tokens'] = jsExport('tokens', 'tokens/index');
   exportsMap['./state'] = jsExport('state', 'state/index');
+  exportsMap['./adapters'] = jsExport('adapters');
+  exportsMap['./hooks'] = jsExport('hooks');
   exportsMap['./state/react'] = jsExport('state/react', 'state/react');
   // Stylesheets. Component CSS uses Tailwind v4 @apply, so these
   // are source sheets for the consumer's Tailwind pipeline (see

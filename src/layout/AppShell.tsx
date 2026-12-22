@@ -117,11 +117,11 @@ function BrandWordmark() {
       <text
         x="0"
         y="23"
-        textLength="105"
+        textLength="117"
         lengthAdjust="spacingAndGlyphs"
         fontSize="27"
         fontWeight="700"
-        letterSpacing="-0.5"
+        letterSpacing="0"
         fill={`url(#${gradientId})`}
         fontFamily="'Albert Sans', ui-sans-serif, system-ui, sans-serif"
       >

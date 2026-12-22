@@ -323,9 +323,10 @@
 }
 
 /* Inset on the .fi-global-search wrapper (trigger is its child):
-   mx-3 mt-3 -> x=12, w=296 in the 320px sidebar (official). */
+   measured official x=10, w=300 in the 320px sidebar, mt-3 below
+   the 64px logo header. */
 .fi-layout-sidebar-header-controls > .fi-global-search {
-  margin-inline: 0.75rem;
+  margin-inline: 0.625rem;
   margin-block-start: 0.75rem;
 }
 
@@ -338,6 +339,14 @@
   padding-block-end: 0;
 }
 
+/* The header-controls wrapper carries the divider (after:mx-4
+   after:mt-3); the component slot's own ::after divider would stack
+   a second line + 13px between search and nav. One divider only. */
+.fi-layout-shell
+  .fi-sidebar-header-slot:has(> .fi-layout-sidebar-header-controls)::after {
+  content: none;
+}
+
 /* Nav: flex grow flex-col gap-y-7 overflow-y-auto px-6 py-8,
    scrollbar-gutter stable (LAYOUT-SIDEBAR-006). Groups list gap
    28px is the component's own chrome. */
@@ -347,8 +356,22 @@
   scrollbar-gutter: stable;
 }
 
+/* Groups list -mx-2 (sidebar.css): item content lands at x=24 and
+   badges end 24px from the sidebar edge, not 36px. */
+.fi-layout-shell:not([data-sidebar-collapsed]) .fi-sidebar-group {
+  margin-inline: -0.5rem;
+}
+
+/* Collapsed rail (sidebar.css): nav lg:px-0, groups lg:max-w-10
+   centered, item buttons lg:px-0 (navigation.css). */
 .fi-layout-shell[data-sidebar-collapsed] .fi-sidebar-nav {
-  padding-inline: 0.75rem;
+  padding-inline: 0;
+}
+
+.fi-layout-shell[data-sidebar-collapsed] .fi-sidebar-group {
+  inline-size: 100%;
+  max-inline-size: 2.5rem;
+  margin-inline: auto;
 }
 
 /* Footer (LAYOUT-SIDEBAR-009): mx-4 mb-3 grid gap-y-3 border-t
@@ -383,19 +406,18 @@
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
-  /* Label reads like a nav item: 15px/600, dark in light mode,
-     near-white (#f9fafb ≈ gray-50) in dark mode. */
-  color: var(--gray-800);
+  /* Label reads like a nav item: 14px/500 gray-700 (dark gray-200). */
+  color: var(--gray-700);
   font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   text-align: start;
   cursor: pointer;
   transition: background-color var(--motion-fast);
 }
 
 .dark .fi-layout-db-notifications-btn {
-  color: var(--gray-50);
+  color: var(--gray-200);
 }
 
 .fi-layout-db-notifications-badge {

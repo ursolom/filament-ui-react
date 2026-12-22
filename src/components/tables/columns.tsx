@@ -251,10 +251,11 @@ function formatItem<Row>(column: ColumnDef<Row>, item: unknown): string {
   } else if (column.numeric && numericItem !== undefined) {
     text = new Intl.NumberFormat('en-US').format(numericItem);
   } else if ((column.date || column.dateTime || column.since) && item instanceof Date) {
-    // MM/DD/YYYY date display (datetime appends the time).
+    // Official date() display: "Dec 22, 2026" (M j, Y); datetime
+    // appends the time.
     const day = new Intl.DateTimeFormat('en-US', {
-      month: '2-digit',
-      day: '2-digit',
+      month: 'short',
+      day: 'numeric',
       year: 'numeric',
     }).format(item);
     text = column.since
@@ -270,7 +271,14 @@ function formatItem<Row>(column: ColumnDef<Row>, item: unknown): string {
     const dateOnly =
       typeof item === 'string' && item.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (dateOnly && column.date && !column.dateTime && !column.since) {
-      text = `${dateOnly[2]}/${dateOnly[3]}/${dateOnly[1]}`;
+      text = new Intl.DateTimeFormat('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(
+        new Date(Date.UTC(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))),
+      );
     } else {
       const parsed = new Date(item);
       text = Number.isNaN(parsed.getTime()) ? String(item) : formatItem(column, parsed);
@@ -338,9 +346,7 @@ function TextCell<Row>({
 
   const renderItem = (item: unknown, index: number): ReactNode => {
     const color = resolveColor(column.color, item, ctx.record);
-    const icon =
-      resolveIcon(column.icon, item, ctx.record) ??
-      (column.date || column.dateTime ? 'o-calendar' : undefined);
+    const icon = resolveIcon(column.icon, item, ctx.record);
     const iconColor = resolveColor(column.iconColor, item, ctx.record) ?? color;
     const formatted = column.formatState
       ? column.formatState(item, ctx.record)
@@ -410,6 +416,7 @@ function TextCell<Row>({
           ? 'fi-color'
           : 'text-gray-950 dark:text-white',
       column.numeric || column.money ? 'tabular-nums' : '',
+      column.weight ? `font-${column.weight}` : '',
       // Single-line by default (Filament text columns are nowrap unless
       // wrap() is set): cells must not stack/wrap and inflate row height.
       column.wrap ? 'whitespace-normal break-words' : 'whitespace-nowrap',

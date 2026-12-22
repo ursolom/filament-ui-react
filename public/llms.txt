@@ -1,0 +1,124 @@
+# filament-ui-react
+
+> Filament 5.x UI system recreated in React 19 + TypeScript: 189
+> components (primitives, forms, schemas, infolists, actions,
+> tables, widgets, navigation, notifications, panels), design
+> tokens, backend adapters and hooks. Controlled components,
+> RTL-safe, light/dark, Classic (pixel parity) and Smooth (motion)
+> modes. Works with ANY backend through adapter props.
+
+## Install (pick one)
+
+Package (tree-shakeable subpaths — single component, category, or all):
+
+```bash
+npm install filament-ui-react   # or bun/pnpm/yarn add
+```
+
+```tsx
+import { Button } from 'filament-ui-react/components/primitives/button';
+import { TextInput, Select, FileUpload } from 'filament-ui-react/components/forms';
+import { DataTable } from 'filament-ui-react/components/tables';
+import { useForm, useTableQuery, useUpload, useResource } from 'filament-ui-react/hooks';
+```
+
+CLI (shadcn-style, copies only needed source into your project):
+
+```bash
+npx filament-ui-react init
+npx filament-ui-react add button
+npx filament-ui-react add text-input file-upload
+npx filament-ui-react add forms
+npx filament-ui-react add hooks
+```
+
+Styles (Tailwind CSS v4 first, then tokens + category sheets;
+@source lets Tailwind see utilities used inside the package):
+
+```css
+@import "tailwindcss";
+@import "filament-ui-react/tokens.css";
+@import "filament-ui-react/components/primitives/primitives.css";
+@import "filament-ui-react/components/forms/forms.css";
+@source "../node_modules/filament-ui-react/dist";
+```
+
+## Backend adapters (any backend)
+
+Every data-driven component accepts an endpoint object OR a
+handler function. Headers may be an object or an async factory
+(fresh auth tokens). Non-2xx throws AdapterHttpError; validation
+bodies (Laravel/Rails/DRF/FastAPI shapes) map onto fields.
+
+- FileUpload: upload={{ url, fieldName, headers, data, mapResponse,
+  deleteUrl }} or upload={async ({file, onProgress, signal}) => ({path, url})};
+  onDelete, onUploadError. Value items carry id/name/size/type/url/path.
+- DataTable: dataSource={createTableDataSource({ url })} or
+  dataSource={async (query) => ({ records, total })}; query has
+  search/columnSearch/filters/sortColumn/sortDirection/page/perPage/group/signal.
+  Client mode: records + columns. serverSide + totalRecords for host pages.
+- Form: endpoint={{ url, method, headers, mapData, mapErrors }} or
+  submit={async ({data}) => …}; schema state is the payload.
+- Select/MultiSelect: optionsEndpoint={{ url, queryParam, params,
+  mapOption }} or loadOptions={async (query) => [{value, label}]};
+  static options arrays also work.
+- ActionDef: request={{ url: '/api/products/{id}', method, noBody,
+  mapData }} or request={handler}; runs before onRun; bulk sends {ids}.
+
+## Hooks (filament-ui-react/hooks)
+
+- useResource<T>(url | endpoint | fetcher, {enabled, initialData})
+  -> { data, loading, error, refetch, setData }
+- useTableQuery<Row>(endpoint | dataSource) -> { records, total,
+  loading, error, query, setQuery, refetch, tableProps } —
+  spread tableProps into <DataTable />.
+- useForm({ initialValues, endpoint|submit, mapData, validate,
+  onSuccess }) -> { values, setValue, errors, submitting, dirty,
+  handleSubmit, reset, schemaProps, formProps }
+- useUpload({ upload, onDelete, multiple }) -> { files, paths,
+  uploading, error, uploadProps, uploadFile, remove, clear }
+- useAsyncOptions(url | endpoint | loader) -> { options, loading,
+  error, search, setSearch, loadOptions, refetch }
+
+## Icons
+
+Heroicons by name: <Icon name="o-check" /> (outline), bare names
+are solid. Only referenced glyphs are bundled (generated named-
+import registries). Add your own:
+registerIcons({ outline: { RocketLaunchIcon } }) from
+'filament-ui-react/components/primitives'.
+
+## Rules for agents
+
+- Components are controlled: value + onChange (fields), records +
+  columns (tables), ActionDef objects (actions). Inside <Schema>,
+  TextInput/Textarea bind by name to schema state.
+- Field names should match API keys so validation errors map 1:1.
+- Dates are ISO strings; money/number formatting is display-only.
+- Never send blob: preview URLs to an API; persist upload path/id.
+- Whitelist sort/filter columns server-side.
+- Prefer per-component subpath imports or the CLI over importing
+  the whole library.
+
+## Documentation
+
+- [Introduction](/docs): overview, installation, modes
+- [Backend adapters](/docs/backend-adapters): upload/table/form/select/action wiring
+- [Hooks](/docs/hooks): useResource/useTableQuery/useForm/useUpload/useAsyncOptions
+- [CLI](/docs/cli): add only the components you need
+- [All components](/docs/components): live previews, code, props
+- [Full text for agents](/llms-full.txt): every component + props
+- [Component markdown index](/ai/index.md)
+
+## Categories
+
+- [Primitives](/ai/primitives.md): Actions, Avatar, Badge, Breadcrumbs, Button, ButtonGroup, Callout, Card, Dropdown, DropdownHeader, DropdownList, DropdownListItem, EmptyState, Fieldset, FloatingPortal, Icon, IconButton, Input, InputCheckbox, InputOneTimeCode, InputRadio, InputSelect, InputWrapper, Link, LoadingIndicator, LoadingPlaceholder, LoadingSection, Modal, ModalDescription, ModalHeading, Pagination, PaginationItem, Section, SectionDescription, SectionHeading, Tabs, TabsItem, Toggle
+- [Forms](/ai/forms.md): Builder, Checkbox, CheckboxList, CodeEditor, ColorPicker, DatePicker, DateTimePicker, FieldWrapper, FileUpload, Hidden, JsField, KeyValue, LivewireField, MarkdownEditor, ModalTableSelect, MorphToSelect, MultiSelect, OneTimeCodeInput, Placeholder, Radio, RelationshipRepeater, Repeater, RichEditor, Select, Slider, SmoothCaret, TableSelect, TagsInput, TextInput, Textarea, TimePicker, Toggle, ToggleButtons, ViewField
+- [Schemas](/ai/schemas.md): Actions, Callout, EmbeddedSchema, EmbeddedTable, EmptyState, Fieldset, Flex, FlexItem, Form, FusedGroup, Grid, Group, Html, Icon, Image, JsComponent, Livewire, MaybeSchemaCol, RenderHook, RenderHookRegistryProvider, Schema, SchemaCol, SchemaContext, SchemaRegistryProvider, Section, TableRegistryProvider, Tabs, Text, UnorderedList, View, ViewRegistryProvider, Wizard
+- [Infolists](/ai/infolists.md): CodeEntry, ColorEntry, EntryPlaceholder, EntryShell, IconEntry, ImageEntry, Infolist, KeyValueEntry, RepeatableEntry, TextEntry, ViewEntry
+- [Actions](/ai/actions.md): Action, ActionGroup, ActionRenderer, BulkAction, BulkActionGroup, SelectAction
+- [Tables](/ai/tables.md): DataTable, FilterForm
+- [Widgets](/ai/widgets.md): AccountWidget, AnimatedStatValue, BarChartWidget, BubbleChartWidget, ChartSvg, ChartWidget, DoughnutChartWidget, FilamentInfoWidget, LineChartWidget, PieChartWidget, PolarAreaChartWidget, RadarChartWidget, ScatterChartWidget, Stat, StatsOverviewWidget, TableWidget, Widget, WidgetGrid
+- [Navigation](/ai/navigation.md): BreadcrumbsUsage, GlobalSearch, MenuItemList, PanelBreadcrumbs, Sidebar, SidebarNavigationGroup, SidebarNavigationItem, SubNavigation, TenantMenu, Topbar, TopbarItem, UserMenu
+- [Notifications](/ai/notifications.md): DatabaseNotificationItem, DatabaseNotificationsBell, DatabaseNotificationsModal, Notification, NotificationProvider, ToastViewport
+- [Panels](/ai/panels.md): Cluster, CreateRecordPage, CustomPage, DashboardPage, EditProfilePage, EditRecordPage, EmailVerificationPromptPage, ImportExportJobs, ImportExportToolbar, ListRecordsPage, LoginPage, ManageRecordsPage, ManageRelatedRecordsPage, MfaChallengePage, MfaSetupPage, PageFormErrors, PageHeader, PanelPage, PanelProvider, PanelShell, RecordFormPage, RegisterPage, RelationManager, RelationManagers, RequestPasswordResetPage, ResetPasswordPage, SimpleLayout, SimplePage, ViewRecordPage, WidgetGrid

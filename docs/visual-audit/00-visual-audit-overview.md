@@ -115,3 +115,49 @@ label left, funnel+badge+chevron right end.
 - Charts: real Chart.js renderer (ChartJs.tsx), SVG fallback only — closes Chart.js FAIL rows pending recapture.
 - Next.js 16.5 shell + Go route.go API + Prisma schema; classic/smooth preserved; docs SSG/ISR.
 Status: FIXED-PENDING-RECAPTURE for visual rows; never 100% claimed without browser evidence.
+
+## All-pages browser comparison round (2026-12-22)
+
+Root cause found first: Tailwind v4 automatic content detection skips
+`node_modules`, and the demo CSS had no `@source` for the package, so
+utility classes used inside package components were never generated in
+the demo (80px product images, unstyled Split/Stack, compressed
+geometry). Demo `src/index.css` now has
+`@source "../node_modules/filament-ui-react/dist"` and the package
+README documents it as required. Critical table geometry also moved
+into shipped `tables.css` so it does not depend on utilities alone.
+Demo primary Blue remains the documented override (not switched to
+amber). All rows below are FIXED-PENDING-RECAPTURE unless noted;
+100% parity is NOT claimed.
+
+| Area | Finding | Status |
+|---|---|---|
+| Tables (04) | Compression instead of min-width + horizontal scroll; badge truncation; wrapping; date stacking | Fixed: table `min-width:max-content`, cells nowrap (wrap/layout opt-out), badge label no ellipsis, dates `Dec 22, 2026` single line, no auto calendar icon |
+| Tables (04) | Product images 80px / rows 112 vs 40px / 64 | Fixed: shipped CSS pins image cell to 2.5rem; @source root cause |
+| Tables (04) | Filters header bar vs funnel only | Fixed: above-content-collapsible collapsed = funnel trigger only; panel above content when open |
+| Tables (04) | Column search blank | Fixed: individual search inputs placeholder "Search" |
+| Tables (04) | Sort chevrons on every column | Fixed: chevron only on sorted column |
+| Tables (04) | Row actions icon+text colored vs icon-only gray | Fixed: manage resources honour grouped ellipsis (Authors/Blog Categories/Departments); Brands toggle/edit gray icon buttons |
+| Tables (04) | Authors card list vs table | Fixed: layout-only tables render no thead; Split/Stack shipped CSS; name weight medium (new ColumnDef.weight) |
+| Tables (04) | Shortened headings/labels | Pending recapture: no shortened label text found in definitions; truncation root cause fixed above |
+| Forms (05) | Simple create forms narrow | Fixed: hidden edit-only rail no longer reserves grid space |
+| Forms (05) | Post create missing rail | Fixed per live browser (Image rail span 1); NOTE spec blog-posts.md §3.1 says single column — spec conflict, pending recapture |
+| Forms (05) | Employee skills grid + inner section | Fixed: CheckboxList columns(5); tab fields render bare, no inner Section |
+| Forms (05) | Segmented date inputs | Fixed: single `Dec 22, 2026` display, right calendar icon |
+| Forms (05) | Order form column wraps | Fixed: city/state/zip one Grid(3) row via 6-column section |
+| Forms (05) | Product edit upload compact row | Fixed pending recapture: preview img overlay (below); compact layout was already default |
+| Forms (05) | Save before comments | Fixed: relation managers in slot after form footer |
+| Dashboard (01/09) | Filter 2x2 | Fixed: container-query md:2 / xl:4 (2x2 at 1216px content) |
+| Dashboard (09) | Stat wrap / icon alignment | Fixed: label/value/description nowrap, description icon centered shrink-0 |
+| Dashboard (09) | HR chart series / Project Health | Fixed: per-bar fill colours for array datasets; headings/types/order already matched spec |
+| Notifications (07) | Drawer style / relative time | Fixed: slide-over flush full-height; relative time weeks/months/years (Carbon-style) |
+| Auth (10) | Login logo "filamer" | Text was already correct; glyphs were squeezed (textLength/font-size) — unsqueezed, pending recapture |
+| Sidebar (02) | META+K vs ⌘K | Fixed to ⌘K (spec NAV-006 + live); earlier META+K rounds superseded |
+| Sidebar (02) | Footer weights / collapse chevron | Fixed: notifications + user-menu 14px/500, collapse chevron lg (spacing was fixed by a460260) |
+| Loading | Skeleton everywhere | Already fixed by a460260 + route-scoped loading: heading/filters immediate, skeleton only in data region; verified in code, pending recapture |
+| Shared | OTP Ctrl/Cmd+A select-all | Fixed + tests: select-all highlight, Delete/Backspace clears all, typing replaces, paste full code, Delete/Home/End, positional digits |
+| Shared | FileUpload PNG no thumbnail (dark-green panel) | Fixed pending browser recapture: undefined aspect-ratio options no longer passed to FilePond; real preview img overlays panel covering it; DOM test in tests/parity-fixes.test.tsx (FilePond add pipeline does not run under jsdom) |
+
+Commits (local, not pushed): 3be4adf tables, f3d73b8 forms/upload,
+b93dc0d shared/OTP. Demo definitions mirrored to
+filament-ui-react-demo; tarball refreshed.

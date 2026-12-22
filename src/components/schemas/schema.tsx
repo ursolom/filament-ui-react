@@ -185,6 +185,19 @@ export function useSchema(): SchemaContextValue {
   return useContext(SchemaContext);
 }
 
+/** Validation errors for a field from schema state (server errors
+ *  mapped by Form/useForm land here, keyed by field name/path). */
+export function schemaFieldErrors(
+  schema: SchemaContextValue,
+  name: string,
+): string[] {
+  return (
+    schema.errors[name] ??
+    schema.errors[joinStatePath(schema.statePath, name)] ??
+    []
+  );
+}
+
 export function useSchemaUtilities(): SchemaUtilities {
   return useContext(SchemaContext).utilities;
 }

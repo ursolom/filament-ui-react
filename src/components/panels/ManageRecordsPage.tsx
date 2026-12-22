@@ -81,7 +81,7 @@ export function ManageRecordsPage<Row = Record<string, unknown>>({
       : []),
     ...(table.headerActions ?? []),
   ];
-  const recordActions: (ActionDef<Row> | ActionGroupDef<Row>)[] = [
+  const defaultRecordActions: ActionDef<Row>[] = [
     ...(canEdit
       ? [
           editAction<Row>({
@@ -96,8 +96,31 @@ export function ManageRecordsPage<Row = Record<string, unknown>>({
     ...(canDelete
       ? [deleteAction<Row>({ modelLabel, onRun: onDelete })]
       : []),
-    ...(table.recordActions ?? []),
   ];
+  // When the host groups record actions (official manage resources:
+  // Authors/Categories/Departments use one ActionGroup), the modal
+  // Edit/Delete defaults belong INSIDE that group — rendering them
+  // inline next to it produced icon+text coloured row actions instead
+  // of the single gray ellipsis trigger.
+  const supplied = table.recordActions ?? [];
+  const groupIndex = supplied.findIndex(
+    (entry): entry is ActionGroupDef<Row> =>
+      'actions' in entry && Array.isArray(entry.actions),
+  );
+  const recordActions: (ActionDef<Row> | ActionGroupDef<Row>)[] =
+    groupIndex >= 0
+      ? supplied.map((entry, index) =>
+          index === groupIndex
+            ? {
+                ...(entry as ActionGroupDef<Row>),
+                actions: [
+                  ...(entry as ActionGroupDef<Row>).actions,
+                  ...defaultRecordActions,
+                ],
+              }
+            : entry,
+        )
+      : [...defaultRecordActions, ...supplied];
 
   return (
     <PanelPage<Row> {...page}>

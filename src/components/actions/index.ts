@@ -10,6 +10,10 @@
  * Export (025) ExportBulk (026), SelectAction (027).
  */
 
+// Register this category's Heroicons (tree-shakeable named imports).
+import './icon-registry';
+
+
 export {
   Action,
   ActionRenderer,
@@ -62,12 +66,15 @@ export {
   isActionGroup,
   isActionVisible,
   resolveFlag,
+  runActionRequest,
   type ActionColor,
   type ActionDef,
   type ActionFormContext,
   type ActionFormErrors,
   type ActionFormValues,
   type ActionGroupDef,
+  type ActionRequestHandler,
+  type ActionRequestOptions,
   type ActionModalConfig,
   type ActionRunContext,
   type ActionSize,

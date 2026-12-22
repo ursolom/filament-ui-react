@@ -3,6 +3,7 @@
  */
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DemoRoot } from '../src/demo/DemoRoot';
 import {
   fetchSimulated,
   getSimulatedLatencyMs,
@@ -69,5 +70,21 @@ describe('simulated latency', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+  it('dashboard chrome and filters render immediately; skeleton only in widget region', () => {
+    setSimulatedLatencyMs(1000);
+    const { unmount } = render(
+      <DemoRoot pathname="/admin/shop" navigate={vi.fn()} />,
+    );
+    // Static shell + page chrome + filter fields are present on
+    // first paint, while the widget region shows the skeleton.
+    expect(screen.getByTestId('dashboard-loading')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /shop dashboard/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Start date')).toBeInTheDocument();
+    expect(screen.getByText('Order status')).toBeInTheDocument();
+    expect(screen.getByText('Welcome')).toBeInTheDocument();
+    unmount();
   });
 });

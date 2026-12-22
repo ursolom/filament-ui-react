@@ -173,8 +173,10 @@ describe('resource navigation data isolation', () => {
     );
     expect(document.body.textContent).not.toContain('Department name');
     expect(document.body.textContent).not.toContain('Air Purifier');
-    // Hire date in MM/DD/YYYY.
-    expect(document.body.textContent).toMatch(/\d{2}\/\d{2}\/\d{4}/);
+    // Hire date in official "Dec 22, 2026" format.
+    expect(document.body.textContent).toMatch(
+      /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}, \d{4}/,
+    );
 
     rerender(<DemoRoot pathname="/admin/shop/orders" navigate={navigate} />);
     await waitFor(() =>

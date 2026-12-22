@@ -67,6 +67,34 @@ export function CopyButton({ text }: { text: string }) {
   );
 }
 
+/** Copy this component's machine-readable markdown for an AI agent. */
+export function CopyForAiButton({ slug }: { slug: string }) {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  return (
+    <button
+      type="button"
+      className="docs-badge docs-badge-button"
+      onClick={async () => {
+        try {
+          const response = await fetch(`/ai/${slug}.md`);
+          if (!response.ok) throw new Error(String(response.status));
+          await navigator.clipboard.writeText(await response.text());
+          setState('copied');
+        } catch {
+          setState('failed');
+        }
+        window.setTimeout(() => setState('idle'), 2000);
+      }}
+    >
+      {state === 'copied'
+        ? 'Copied for AI'
+        : state === 'failed'
+          ? 'Copy failed'
+          : 'Copy for AI'}
+    </button>
+  );
+}
+
 export function DocsTabs({
   labels,
   children,
@@ -171,6 +199,12 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           )}
         </div>
       ))}
+      <div className="docs-sidebar-group">
+        <p className="docs-sidebar-group-title">For AI agents</p>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/llms-full.txt">llms-full.txt</a>
+        <a href="/ai/index.md">Component markdown index</a>
+      </div>
       <div className="docs-sidebar-group">
         <p className="docs-sidebar-group-title">App</p>
         {link('/admin', 'Dashboard')}

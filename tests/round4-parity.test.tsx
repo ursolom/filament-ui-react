@@ -60,13 +60,12 @@ describe('round-4 parity', () => {
     expect(container.textContent).not.toContain('Loading…');
   });
 
-  it('filters toggle puts funnel+badge at the right end', () => {
+  it('above-content-collapsible is funnel-only when collapsed', () => {
     const table = read('src/components/tables/DataTable.tsx');
-    const label = table.indexOf('<span>Filters</span>');
-    const end = table.indexOf('fi-ta-filters-toggle-end');
-    const funnel = table.indexOf('o-funnel', end);
-    expect(label).toBeGreaterThan(-1);
-    expect(end).toBeGreaterThan(label);
-    expect(funnel).toBeGreaterThan(end);
+    // No Filters header bar toggle; the funnel trigger lives in the
+    // toolbar and the panel only renders when expanded.
+    expect(table).not.toContain('fi-ta-filters-toggle-end');
+    expect(table).toContain("filtersLayout === 'above-content-collapsible'");
+    expect(table).toContain('filtersOpen');
   });
 });

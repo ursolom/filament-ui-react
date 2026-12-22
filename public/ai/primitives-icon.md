@@ -1,0 +1,35 @@
+# Icon (Primitives)
+
+Icons resolve through the generated registry (only referenced glyphs are imported, so bundlers tree-shake the rest); consumers add their own with registerIcons.
+
+- Docs: /docs/components/primitives-icon
+- Markdown: /ai/primitives-icon.md
+- Source: src/components/primitives/Icon.tsx
+
+## Install
+
+```bash
+npm install filament-ui-react
+# or copy only this component + its dependencies:
+npx filament-ui-react add primitives-icon
+```
+
+```tsx
+import { Icon } from 'filament-ui-react/components/primitives/primitives-icon';
+```
+
+Styles: import tokens + the primitives sheet once (see /llms.txt).
+
+## Backend wiring
+
+Presentational building block: props in, events out; no data fetching.
+
+## Props
+
+| Prop | Type | Default |
+| --- | --- | --- |
+| name | `IconName` | — |
+| alias | `string` | — |
+| iconStyle | `HeroiconStyle` | — |
+| size | `FilamentIconSize` | 'md' |
+| className | `string` | '' |

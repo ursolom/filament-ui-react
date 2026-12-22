@@ -25,3 +25,5 @@ CSS values — equal values, but not yet browser-pixel-measured.
 `PASS (browser)` requires an actual computed-style/bounding-box
 measurement from the parent browser comparison or local headless run.
 No row is marked Verified without one of those measurements.
+
+> 2026-12-22 all-pages round: see 00-visual-audit-overview.md table (FIXED-PENDING-RECAPTURE unless noted).

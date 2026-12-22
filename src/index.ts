@@ -20,6 +20,8 @@
  */
 
 export * from './components';
+export * from './adapters';
+export * from './hooks';
 export * from './layout';
 export * from './tokens';
 
@@ -31,3 +33,6 @@ export {
   SimpleLayout as PanelSimpleLayout,
   type SimpleLayoutProps as PanelSimpleLayoutProps,
 } from './components/panels';
+
+/* Same type via components + adapters; pin the canonical export. */
+export type { UploadedFileItem } from './adapters';

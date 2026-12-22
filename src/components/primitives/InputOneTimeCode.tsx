@@ -17,7 +17,9 @@
  */
 
 import {
+  useEffect,
   useRef,
+  useState,
   type ChangeEvent,
   type ClipboardEvent,
   type KeyboardEvent,
@@ -60,20 +62,38 @@ export function InputOneTimeCode({
   className = '',
 }: InputOneTimeCodeProps) {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
+  // Ctrl/Cmd+A selects the whole code (all boxes highlighted);
+  // Delete/Backspace then clears every digit, typing replaces it.
+  const [allSelected, setAllSelected] = useState(false);
   const normalizedValue = sanitizeDigits(value).slice(0, length);
 
-  const digits = Array.from(
-    { length },
-    (_, index) => normalizedValue[index] ?? ''
+  // Positional digit state: clearing a middle box must not shift the
+  // remaining digits left (the joined string value cannot represent
+  // gaps). External value changes resync; our own emissions don't.
+  const [digits, setDigits] = useState<string[]>(() =>
+    Array.from({ length }, (_, index) => normalizedValue[index] ?? ''),
   );
+  const lastEmittedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (normalizedValue !== lastEmittedRef.current) {
+      setDigits(
+        Array.from({ length }, (_, index) => normalizedValue[index] ?? ''),
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [normalizedValue, length]);
 
   const commitDigits = (nextDigits: string[]) => {
+    setDigits(nextDigits);
+    lastEmittedRef.current = nextDigits.join('');
     onChange(nextDigits.join(''));
   };
 
   const focusIndex = (index: number) => {
     const bounded = Math.max(0, Math.min(length - 1, index));
-    inputRefs.current[bounded]?.focus();
+    const input = inputRefs.current[bounded];
+    input?.focus();
+    input?.select();
   };
 
   const handleDigitChange = (
@@ -81,6 +101,17 @@ export function InputOneTimeCode({
     event: ChangeEvent<HTMLInputElement>
   ) => {
     const rawDigits = sanitizeDigits(event.target.value);
+
+    if (allSelected && rawDigits) {
+      setAllSelected(false);
+      const next = Array.from({ length }, () => '');
+      for (let offset = 0; offset < rawDigits.length && offset < length; offset += 1) {
+        next[offset] = rawDigits[offset];
+      }
+      commitDigits(next);
+      focusIndex(Math.min(rawDigits.length, length - 1));
+      return;
+    }
 
     if (!rawDigits) {
       const next = [...digits];
@@ -110,6 +141,48 @@ export function InputOneTimeCode({
     index: number,
     event: KeyboardEvent<HTMLInputElement>
   ) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+      event.preventDefault();
+      setAllSelected(true);
+      focusIndex(0);
+      return;
+    }
+
+    if (allSelected && (event.key === 'Delete' || event.key === 'Backspace')) {
+      event.preventDefault();
+      setAllSelected(false);
+      commitDigits(Array.from({ length }, () => ''));
+      focusIndex(0);
+      return;
+    }
+
+    if (event.key === 'Escape' && allSelected) {
+      setAllSelected(false);
+      return;
+    }
+
+    if (event.key === 'Delete') {
+      event.preventDefault();
+      if (digits[index]) {
+        const next = [...digits];
+        next[index] = '';
+        commitDigits(next);
+      }
+      return;
+    }
+
+    if (event.key === 'Home') {
+      event.preventDefault();
+      focusIndex(0);
+      return;
+    }
+
+    if (event.key === 'End') {
+      event.preventDefault();
+      focusIndex(length - 1);
+      return;
+    }
+
     if (event.key === 'Backspace') {
       event.preventDefault();
       const next = [...digits];
@@ -126,12 +199,14 @@ export function InputOneTimeCode({
 
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
+      setAllSelected(false);
       focusIndex(index - 1);
       return;
     }
 
     if (event.key === 'ArrowRight') {
       event.preventDefault();
+      setAllSelected(false);
       focusIndex(index + 1);
     }
   };
@@ -146,8 +221,9 @@ export function InputOneTimeCode({
       return;
     }
 
-    const startIndex = pasted.length >= length ? 0 : index;
-    const next = [...digits];
+    setAllSelected(false);
+    const startIndex = pasted.length >= length || allSelected ? 0 : index;
+    const next = allSelected ? Array.from({ length }, () => '') : [...digits];
     for (let offset = 0; offset < pasted.length && startIndex + offset < length; offset += 1) {
       next[startIndex + offset] = pasted[offset];
     }
@@ -178,11 +254,18 @@ export function InputOneTimeCode({
           disabled={disabled}
           autoFocus={autoFocus && index === 0}
           aria-label={`Digit ${index + 1} of ${length}`}
-          className="fi-one-time-code-input-digit"
+          className={`fi-one-time-code-input-digit${allSelected ? ' fi-selected' : ''}`}
+          aria-selected={allSelected || undefined}
           onChange={(event) => handleDigitChange(index, event)}
           onKeyDown={(event) => handleKeyDown(index, event)}
           onPaste={(event) => handlePaste(index, event)}
           onFocus={(event) => event.currentTarget.select()}
+          onBlur={(event) => {
+            // Leaving the group drops the select-all state.
+            if (!event.currentTarget.parentElement?.contains(event.relatedTarget as Node | null)) {
+              setAllSelected(false);
+            }
+          }}
         />
       ))}
     </div>

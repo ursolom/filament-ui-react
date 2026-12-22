@@ -15,13 +15,13 @@ describe('round-6 parity', () => {
     const panels = read('src/components/panels/panels.css');
     expect(panels).toContain('linear-gradient(90deg, #fb923c, #f97316)');
     expect(panels).not.toContain('#fde68a');
-    expect(panels).toContain('font-size: 2.1875rem');
+    expect(panels).toContain('font-size: 1.875rem');
     const layout = read('src/layout/layout.css');
     expect(layout).toContain('stop-color: #fb923c');
     expect(layout).toContain('stop-color: #f97316');
     expect(layout).not.toContain('#fde68a');
     expect(layout).toContain('margin-inline-start: 0.4375rem');
-    expect(read('src/layout/AppShell.tsx')).toContain('textLength="105"');
+    expect(read('src/layout/AppShell.tsx')).toContain('textLength="117"');
   });
 
   it('auth autofocus shows 2px primary ring (cascade fix)', () => {

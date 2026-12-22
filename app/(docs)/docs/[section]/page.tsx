@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DOC_SECTIONS } from '../../../../src/docs/sections';
+import { GUIDES } from '../../../../src/docs/guides';
 import { CodeBlock } from '../../../../src/docs/CodeBlock';
 import { InstallSection, PrevNext } from '../../../../src/docs/page-parts';
 import { DocsToc } from '../../../../src/docs/ui-client';
@@ -32,8 +33,10 @@ export default async function SectionPage({
   const doc = DOC_SECTIONS.find((s) => s.slug === section);
   if (!doc) notFound();
 
+  const guide = GUIDES[doc.slug];
   const toc = [
     { id: 'overview', label: 'Overview' },
+    ...(guide ? guide.toc.filter((item) => item.id !== 'overview') : []),
     ...(doc.slug === 'installation'
       ? [
           { id: 'install-package', label: 'Install the package' },
@@ -55,6 +58,31 @@ export default async function SectionPage({
         {doc.body.map((paragraph, index) => (
           <p key={index}>{paragraph}</p>
         ))}
+
+        {guide
+          ? guide.sections.map((section) => (
+              <section key={section.id}>
+                <h2 id={section.id}>{section.title}</h2>
+                {section.intro.map((paragraph) => (
+                  <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+                ))}
+                {section.code.map((block) => (
+                  <CodeBlock
+                    key={block.title}
+                    code={block.code}
+                    title={block.title}
+                  />
+                ))}
+                {section.bullets?.length ? (
+                  <ul>
+                    {section.bullets.map((bullet) => (
+                      <li key={bullet.slice(0, 48)}>{bullet}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </section>
+            ))
+          : null}
 
         {doc.slug === 'installation' ? (
           <>

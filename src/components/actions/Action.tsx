@@ -33,6 +33,7 @@ import {
   type ActionDef,
   type ActionFormErrors,
   type ActionFormValues,
+  runActionRequest,
 } from './types';
 
 /** Toasts are optional: actions still run without a NotificationProvider. */
@@ -130,6 +131,7 @@ export function ActionRenderer<Row = unknown>({
       setSubmitting(true);
       try {
         await def.before?.(ctx);
+        if (def.request) await runActionRequest(def.request, ctx);
         await def.onRun?.(ctx);
         await def.after?.(ctx);
         if (def.successNotificationTitle) {

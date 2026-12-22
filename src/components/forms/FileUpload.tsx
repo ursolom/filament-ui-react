@@ -47,9 +47,9 @@
  *   from rendered Heroicons (no hand-drawn glyphs).
  * - Error message below: text-sm text-danger-600 (dark danger-400).
  *
- * Client-side only: server.process simulates an upload with progress so
- * the FilePond processing states render; server.load fetches the item URL
- * like Filament's load. Local object URLs are revoked on removal/unmount.
+ * server.process runs the caller's upload adapter (endpoint object or
+ * handler) with real progress when one is set, and simulates locally
+ * otherwise; server.load fetches the item URL like Filament's load. Local object URLs are revoked on removal/unmount.
  * Tokens only (forms.css overrides); upstream FilePond CSS is imported
  * before forms.css in index.css, mirroring Filament's cascade.
  */
@@ -61,6 +61,31 @@ import FilePondPluginFileValidateSize from 'filepond-plugin-file-validate-size';
 import FilePondPluginFileValidateType from 'filepond-plugin-file-validate-type';
 import FilePondPluginImageExifOrientation from 'filepond-plugin-image-exif-orientation';
 import FilePondPluginImagePreview from 'filepond-plugin-image-preview';
+import {
+  AdapterHttpError,
+  adapterErrorMessage,
+  fillUrlTemplate,
+  resolveAdapterHeaders,
+  uploadFileToEndpoint,
+  type FileDeleteHandler,
+  type FileUploadAdapter,
+  type FileUploadContext,
+  type FileUploadHandler,
+  type FileUploadResult,
+  type UploadedFileItem,
+} from '../../adapters';
+
+export type { UploadedFileItem };
+export {
+  mapUploadResponse,
+  uploadFileToEndpoint,
+  type FileDeleteHandler,
+  type FileUploadAdapter,
+  type FileUploadContext,
+  type FileUploadEndpoint,
+  type FileUploadHandler,
+  type FileUploadResult,
+} from '../../adapters';
 import { Icon } from '../primitives/Icon';
 import { resolveDisabled, useSchema } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
@@ -73,16 +98,6 @@ FilePond.registerPlugin(
   FilePondPluginImagePreview
 );
 
-export interface UploadedFileItem {
-  id: string;
-  name: string;
-  size: number;
-  type: string;
-  /** Local object URL or data URL for preview/download/open */
-  url?: string;
-  /** Optional simulated/reported upload progress 0..100 */
-  progress?: number;
-}
 
 export type FileUploadPanelLayout = 'compact' | 'grid' | 'compact circle';
 export type FileUploadAlignment = 'start' | 'center' | 'end';
@@ -130,6 +145,22 @@ export interface FileUploadProps extends Omit<BaseFieldProps, 'placeholder'> {
   itemPanelAspectRatio?: string;
   /** Panel aspect ratio, e.g. '16:9' (FilePond stylePanelAspectRatio) */
   panelAspectRatio?: string;
+  /**
+   * Connect uploads to your backend. Either an endpoint object
+   * ({ url, headers, fieldName, mapResponse, deleteUrl }) — the
+   * component POSTs FormData with real progress — or a handler
+   * function for full control. The returned id/url/path land on the
+   * UploadedFileItem in value/onChange, ready to persist. Omit for
+   * the local simulated upload (files never leave the browser).
+   */
+  upload?: FileUploadAdapter;
+  /** Handler shorthand for `upload` (wins when both are set) */
+  onUpload?: FileUploadHandler;
+  /** Called when a stored file is removed; delete it server-side.
+   *  Falls back to upload.deleteUrl when set. */
+  onDelete?: FileDeleteHandler<UploadedFileItem>;
+  /** Upload/delete failure hook (the item also shows the error) */
+  onUploadError?: (error: Error, file: File | UploadedFileItem) => void;
 }
 
 /** Extension -> MIME for the validate-type plugin, which only speaks MIME. */
@@ -163,6 +194,27 @@ function toAcceptedFileTypes(accept: readonly string[] | undefined): string[] | 
   });
 }
 
+/**
+ * Overlay a real <img> covering the FilePond item panel. The
+ * image-preview plugin canvas can measure 0 height when its CSS loads
+ * lazily, leaving only the green success overlay; this img guarantees
+ * the thumbnail visibly covers the panel like Filament. Exported for
+ * DOM tests (FilePond's add pipeline does not run under jsdom).
+ */
+export function insertFileUploadPreviewImage(
+  item: HTMLElement,
+  src: string,
+): HTMLImageElement | null {
+  if (!src || item.querySelector('.fi-fo-file-upload-preview-img')) return null;
+  const img = document.createElement('img');
+  img.className = 'fi-fo-file-upload-preview-img';
+  img.src = src;
+  img.alt = '';
+  img.setAttribute('aria-hidden', 'true');
+  item.prepend(img);
+  return img;
+}
+
 export function FileUpload({
   id: providedId,
   name,
@@ -187,6 +239,10 @@ export function FileUpload({
   imagePreviewHeight,
   itemPanelAspectRatio,
   panelAspectRatio,
+  upload,
+  onUpload,
+  onDelete,
+  onUploadError,
   label,
   hiddenLabel,
   disableLabel,
@@ -270,8 +326,14 @@ export function FileUpload({
       : undefined;
   const describedBy = buildDescribedBy({ helperId, errorId, requiredId });
 
-  const latestRef = useRef({ onChange, multiple, openable, downloadable, avatar });
-  latestRef.current = { onChange, multiple, openable, downloadable, avatar };
+  const latestRef = useRef({
+    onChange, multiple, openable, downloadable, avatar,
+    upload, onUpload, onDelete, onUploadError, name,
+  });
+  latestRef.current = {
+    onChange, multiple, openable, downloadable, avatar,
+    upload, onUpload, onDelete, onUploadError, name,
+  };
 
   const signature = (items: UploadedFileItem[]) =>
     items.map((item) => `${item.id}:${item.url ?? ''}:${item.name}`).join('|');
@@ -357,6 +419,66 @@ export function FileUpload({
       main.prepend(anchor);
     };
 
+    // Guaranteed image preview: FilePond's canvas preview can draw at
+    // zero height when the item is measured before the lazy upstream
+    // CSS/layout settles (compact row), leaving only the green success
+    // overlay over the dark panel. Filament always shows the image
+    // covering the panel, so overlay a real <img> for image files;
+    // the plugin wrapper/overlays stay above it for the idle gradient.
+    const insertPreviewImage = (file: FilePond.FilePondFile) => {
+      if (!previewable || !/^image\//.test(file.fileType ?? '')) return;
+      const item = document.getElementById(`filepond--item-${file.id}`);
+      if (!item || item.querySelector('.fi-fo-file-upload-preview-img')) return;
+      const added = addedItemsRef.current.get(file.id);
+      const metaItem = file.getMetadata('item') as UploadedFileItem | undefined;
+      let src = added?.url ?? metaItem?.url;
+      if (!src && file.file instanceof File) {
+        src = URL.createObjectURL(file.file);
+        ownedUrlsRef.current.add(src);
+      }
+      if (!src) return;
+      insertFileUploadPreviewImage(item, src);
+    };
+
+    const deleteStoredFile = async (item: UploadedFileItem) => {
+      const { onDelete: handler, upload: adapter, onUploadError: onError } =
+        latestRef.current;
+      try {
+        if (handler) {
+          await handler(item);
+          return;
+        }
+        if (adapter && typeof adapter !== 'function' && adapter.deleteUrl) {
+          const url =
+            typeof adapter.deleteUrl === 'function'
+              ? adapter.deleteUrl(item)
+              : fillUrlTemplate(adapter.deleteUrl, {
+                  id: item.id,
+                  path: item.path ?? item.id,
+                });
+          const response = await fetch(url, {
+            method: adapter.deleteMethod ?? 'DELETE',
+            headers: await resolveAdapterHeaders(adapter.headers),
+            credentials: adapter.credentials,
+          });
+          if (!response.ok) {
+            const body = await response.text().catch(() => '');
+            let parsed: unknown = body;
+            try { parsed = JSON.parse(body) as unknown; } catch { /* text */ }
+            throw new AdapterHttpError(
+              response.status,
+              parsed,
+              adapterErrorMessage(response.status, parsed),
+            );
+          }
+        }
+      } catch (err) {
+        const failure = err instanceof Error ? err : new Error(String(err));
+        onError?.(failure, item);
+        setLocalError(failure.message);
+      }
+    };
+
     const pond = FilePond.create(input, {
       acceptedFileTypes: toAcceptedFileTypes(resolvedAccept),
       allowImageExifOrientation: true,
@@ -368,7 +490,7 @@ export function FileUpload({
       credits: false,
       disabled: pondDisabled,
       files: toPondFiles(files),
-      imagePreviewHeight,
+      ...(imagePreviewHeight != null && { imagePreviewHeight }),
       itemInsertLocation: 'after',
       ...(idleLabel != null && { labelIdle: idleLabel }),
       maxFiles: multiple ? maxFiles : 1,
@@ -387,31 +509,120 @@ export function FileUpload({
             .then((blob) => load(blob))
             .catch(() => error('Could not load file'));
         },
-        process: (_fieldName, file, _metadata, load, _error, progress, abort) => {
-          // Client-side only: simulate the upload so FilePond's progress
-          // indicator and processing states render like production.
-          let uploaded = 0;
-          const total = Math.max(file.size, 1);
-          const timer = window.setInterval(() => {
-            uploaded = Math.min(total, uploaded + total / 8);
-            progress(true, uploaded, total);
-            if (uploaded >= total) {
-              window.clearInterval(timer);
-              load(`${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
-            }
-          }, 60);
+        process: (fieldName, file, _metadata, load, error, progress, abort) => {
+          const { upload: adapter, onUpload: handler, name: field } =
+            latestRef.current;
+          const run = handler
+            ? (ctx: FileUploadContext) => handler(ctx)
+            : adapter
+              ? typeof adapter === 'function'
+                ? adapter
+                : (ctx: FileUploadContext) => uploadFileToEndpoint(adapter, ctx)
+              : null;
+
+          if (!run) {
+            // No adapter: simulate the upload so FilePond's progress
+            // indicator and processing states render like production.
+            // The file never leaves the browser.
+            let uploaded = 0;
+            const total = Math.max(file.size, 1);
+            const timer = window.setInterval(() => {
+              uploaded = Math.min(total, uploaded + total / 8);
+              progress(true, uploaded, total);
+              if (uploaded >= total) {
+                window.clearInterval(timer);
+                load(`${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+              }
+            }, 60);
+            return {
+              abort: () => {
+                window.clearInterval(timer);
+                abort();
+              },
+            };
+          }
+
+          // Real upload through the caller's handler/endpoint. The
+          // pond item keeps its local preview; the server result
+          // (id/url/path) is merged onto the emitted item.
+          const controller = new AbortController();
+          const pondFile = pondRef.current
+            ?.getFiles()
+            .find((candidate) => candidate.file === file);
+          run({
+            file: file as File,
+            fieldName: fieldName || field,
+            onProgress: (loaded, total) =>
+              progress(true, loaded, Math.max(total, 1)),
+            signal: controller.signal,
+          })
+            .then((result) => {
+              const mapped: FileUploadResult =
+                typeof result === 'string'
+                  ? { path: result, id: result }
+                  : (result ?? {});
+              const added = pondFile
+                ? addedItemsRef.current.get(pondFile.id)
+                : undefined;
+              if (added) {
+                if (mapped.id !== undefined) added.id = String(mapped.id);
+                if (mapped.path) added.path = mapped.path;
+                if (mapped.url) added.url = mapped.url;
+                if (mapped.name) added.name = mapped.name;
+                if (mapped.size !== undefined) added.size = mapped.size;
+                if (mapped.type) added.type = mapped.type;
+                if (mapped.meta) added.meta = mapped.meta;
+                added.progress = 100;
+              }
+              load(
+                mapped.id !== undefined
+                  ? String(mapped.id)
+                  : (mapped.path ?? added?.id ?? file.name),
+              );
+            })
+            .catch((err: unknown) => {
+              if (controller.signal.aborted) return;
+              const failure =
+                err instanceof Error ? err : new Error(String(err));
+              latestRef.current.onUploadError?.(failure, file as File);
+              setLocalError(failure.message);
+              error(failure.message);
+            });
           return {
             abort: () => {
-              window.clearInterval(timer);
+              controller.abort();
               abort();
             },
           };
         },
-        remove: (_source, load) => load(),
-        revert: (_uniqueFileId, load) => load(),
+        remove: (source, load) => {
+          // Stored file removed: notify the backend (handler wins,
+          // then endpoint deleteUrl). Removal in the UI is not
+          // blocked on the request; failures surface via
+          // onUploadError + the field error line.
+          const item = files.find(
+            (f) => f.id === source || f.url === source || f.path === source,
+          );
+          if (item) void deleteStoredFile(item);
+          load();
+        },
+        revert: (uniqueFileId, load) => {
+          const item = [...addedItemsRef.current.values()].find(
+            (f) => f.id === uniqueFileId || f.path === uniqueFileId,
+          );
+          if (item) void deleteStoredFile(item);
+          load();
+        },
       },
-      styleItemPanelAspectRatio: itemPanelAspectRatio,
-      stylePanelAspectRatio: panelAspectRatio,
+      // Never pass undefined aspect ratios: FilePond stringifies them
+      // into data-style-*-aspect-ratio="undefined", which breaks its
+      // panel/preview measurement.
+      ...(itemPanelAspectRatio != null && {
+        styleItemPanelAspectRatio: itemPanelAspectRatio,
+      }),
+      ...(panelAspectRatio != null && {
+        stylePanelAspectRatio: panelAspectRatio,
+      }),
       // 'grid' is supported at runtime (Filament passes it through) but
       // missing from FilePond's published types.
       stylePanelLayout: resolvedLayout as FilePond.FilePondOptions['stylePanelLayout'],
@@ -448,6 +659,7 @@ export function FileUpload({
         }
         insertActionLink(file, 'download');
         insertActionLink(file, 'open');
+        insertPreviewImage(file);
         // Non-image files (PDF etc.) get no preview in Filament — the
         // settled item is the dark panel with name/size. Prepend a
         // document glyph so the file type reads at a glance.
@@ -468,6 +680,7 @@ export function FileUpload({
         if (addedItemsRef.current.has(file.id)) emit(pond.getFiles());
       },
       onprocessfile: (_processError, file) => {
+        insertPreviewImage(file);
         // Remeasure so the complete-state panel covers info + status.
         window.requestAnimationFrame(() =>
           window.dispatchEvent(new Event('resize'))
@@ -536,13 +749,17 @@ export function FileUpload({
       allowRemove: deletable && !pondDisabled,
       allowReorder: reorderable && !pondDisabled,
       disabled: pondDisabled,
-      imagePreviewHeight,
+      ...(imagePreviewHeight != null && { imagePreviewHeight }),
       ...(idleLabel != null && { labelIdle: idleLabel }),
       maxFiles: multiple ? maxFiles : 1,
       maxFileSize: maxSizeKb != null ? `${maxSizeKb}KB` : null,
       minFileSize: minSizeKb != null ? `${minSizeKb}KB` : null,
-      styleItemPanelAspectRatio: itemPanelAspectRatio,
-      stylePanelAspectRatio: panelAspectRatio,
+      ...(itemPanelAspectRatio != null && {
+        styleItemPanelAspectRatio: itemPanelAspectRatio,
+      }),
+      ...(panelAspectRatio != null && {
+        stylePanelAspectRatio: panelAspectRatio,
+      }),
       // 'grid' is supported at runtime (Filament passes it through) but
       // missing from FilePond's published types.
       stylePanelLayout: resolvedLayout as FilePond.FilePondOptions['stylePanelLayout'],

@@ -16,6 +16,8 @@ const TOC = [
   { id: 'introduction', label: 'Introduction' },
   { id: 'installation', label: 'Installation' },
   { id: 'components', label: 'Components' },
+  { id: 'backend', label: 'Any backend' },
+  { id: 'ai', label: 'For AI agents' },
   { id: 'modes', label: 'Classic & Smooth modes' },
   { id: 'demo', label: 'Live demo' },
 ];
@@ -93,6 +95,49 @@ export default function DocsIntroduction() {
             </Link>
           ))}
         </div>
+
+        <h2 id="backend">Works with any backend</h2>
+        <p>
+          Install one component, a category, or everything — then wire
+          it to your API with adapter props: upload endpoints, table
+          data sources, form submit, async options and action
+          requests, plus headless hooks for the same contracts.
+        </p>
+        <div className="docs-card-grid">
+          <Link className="docs-card" href="/docs/backend-adapters">
+            <h3>Backend adapters</h3>
+            <p>
+              FileUpload upload endpoint, DataTable dataSource, Form
+              endpoint, Select optionsEndpoint, Action request — any
+              REST or custom transport.
+            </p>
+          </Link>
+          <Link className="docs-card" href="/docs/hooks">
+            <h3>Hooks</h3>
+            <p>
+              useResource, useTableQuery, useForm, useUpload and
+              useAsyncOptions with typed state and props bundles.
+            </p>
+          </Link>
+          <Link className="docs-card" href="/docs/cli">
+            <h3>CLI — add only what you need</h3>
+            <p>
+              npx filament-ui-react add button copies just that
+              component and its dependencies into your project,
+              shadcn-style. Or use tree-shakeable package subpaths.
+            </p>
+          </Link>
+        </div>
+
+        <h2 id="ai">For AI agents</h2>
+        <p>
+          Machine-readable docs are generated from the same metadata
+          as these pages: <a href="/llms.txt">llms.txt</a>,{' '}
+          <a href="/llms-full.txt">llms-full.txt</a> (every component
+          and prop), and per-component markdown at{' '}
+          <code>/ai/&lt;slug&gt;.md</code> — or use the Copy for AI
+          button on any component page.
+        </p>
 
         <h2 id="modes">Classic &amp; Smooth modes</h2>
         <p>

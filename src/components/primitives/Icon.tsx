@@ -8,23 +8,45 @@
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Strategy: Official @heroicons/react v2 per ICONOGRAPHY.md §1 & §5 (no silent lucide substitution).
+ * Icons resolve through the generated registry (only referenced
+ * glyphs are imported, so bundlers tree-shake the rest); consumers
+ * add their own with registerIcons().
  * - Outlined ('o-*' or outlined style) -> 24/outline at any size
  * - Solid -> xs/sm: 16/solid (micro), md: 20/solid (mini), lg/xl/2xl: 24/solid (solid)
  */
 
-import type { ComponentType, SVGProps } from 'react';
-import * as OutlineIcons from '@heroicons/react/24/outline';
-import * as SolidIcons from '@heroicons/react/24/solid';
-import * as MiniIcons from '@heroicons/react/20/solid';
-import * as MicroIcons from '@heroicons/react/16/solid';
+import {
+  ICON_REGISTRY,
+  type HeroiconComponent,
+} from './icon-registry';
 import {
   resolveHeroiconSet,
   type FilamentIconSize,
   type HeroiconStyle,
 } from '../../tokens/icons';
 
-type HeroiconComponent = ComponentType<SVGProps<SVGSVGElement>>;
-type IconModule = Record<string, HeroiconComponent>;
+export type { HeroiconComponent };
+
+/**
+ * Register additional Heroicons (the built-in registry only ships
+ * the icons this library itself uses, so bundles stay small):
+ *
+ *   import { RocketLaunchIcon } from '@heroicons/react/24/outline';
+ *   registerIcons({ outline: { RocketLaunchIcon } });
+ *   <Icon name="o-rocket-launch" />
+ *
+ * Keys are component names (PascalCase + Icon); sets are
+ * outline | solid | mini | micro. Registering the same name in a
+ * set overrides the built-in glyph.
+ */
+export function registerIcons(
+  icons: Partial<Record<string, Record<string, HeroiconComponent>>>,
+): void {
+  for (const [set, entries] of Object.entries(icons)) {
+    if (!entries) continue;
+    ICON_REGISTRY[set] = { ...(ICON_REGISTRY[set] ?? {}), ...entries };
+  }
+}
 
 export type IconName = string;
 
@@ -110,15 +132,14 @@ function getHeroiconComponent(
   size: FilamentIconSize
 ): HeroiconComponent | null {
   const set = resolveHeroiconSet(style, size);
-  const mod: IconModule =
-    set === 'outline'
-      ? (OutlineIcons as unknown as IconModule)
-      : set === 'micro'
-        ? (MicroIcons as unknown as IconModule)
-        : set === 'mini'
-          ? (MiniIcons as unknown as IconModule)
-          : (SolidIcons as unknown as IconModule);
-  return mod[componentName] ?? null;
+  return (
+    ICON_REGISTRY[set]?.[componentName] ??
+    // A solid name registered only in outline (or vice versa) still
+    // renders instead of disappearing.
+    ICON_REGISTRY.outline?.[componentName] ??
+    ICON_REGISTRY.solid?.[componentName] ??
+    null
+  );
 }
 
 export function Icon({

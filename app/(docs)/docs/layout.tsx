@@ -35,6 +35,10 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
           <nav className="docs-topnav" aria-label="Primary">
             <Link href="/docs">Docs</Link>
             <Link href="/docs/components">Components</Link>
+            <Link href="/docs/backend-adapters">Backend</Link>
+            <Link href="/docs/hooks">Hooks</Link>
+            <Link href="/docs/cli">CLI</Link>
+            <a href="/llms.txt">llms.txt</a>
             <Link href="/admin" prefetch={false}>
               Dashboard
             </Link>

@@ -11,7 +11,7 @@ import {
   PrevNext,
   usageCode,
 } from '../../../../../src/docs/page-parts';
-import { DocsToc } from '../../../../../src/docs/ui-client';
+import { CopyForAiButton, DocsToc } from '../../../../../src/docs/ui-client';
 import { CATEGORY_LABELS } from '../../../../../src/docs/nav';
 import { integrationSections } from '../../../../../src/docs/integration';
 
@@ -90,6 +90,10 @@ export default async function ComponentPage({
               <code>{meta.source}</code>
             </span>
           ) : null}
+          <CopyForAiButton slug={doc.slug} />
+          <a className="docs-badge docs-badge-link" href={`/ai/${doc.slug}.md`}>
+            Markdown for AI
+          </a>
         </div>
 
         <h2 id="preview">Preview</h2>
@@ -105,6 +109,7 @@ export default async function ComponentPage({
         <h2 id="installation">Installation</h2>
         <InstallSection
           importLine={`import { ${doc.name} } from 'filament-ui-react/components/${doc.category}/${doc.slug}';`}
+          cliName={doc.slug}
         />
         <p>
           Styles ship with the package — import the tokens and component

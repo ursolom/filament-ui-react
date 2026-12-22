@@ -54,7 +54,7 @@ export interface GlobalSearchProps {
   emptyMessage?: string;
   /** globalSearchKeyBindings([...]) (NAV-006 §6); demo default below. */
   keyBindings?: readonly string[];
-  /** globalSearchFieldKeyBindingSuffix() — shows the META+K hint (NAV-006 §6). */
+  /** globalSearchFieldKeyBindingSuffix() — shows the ⌘K hint (NAV-006 §6). */
   showKeyBindingSuffix?: boolean;
   /** Cap per resource group; no default cap invented (TODO-VERIFY §8). */
   limitPerGroup?: number;
@@ -119,11 +119,11 @@ function detailEntries(
 }
 
 /**
- * Field suffix hint: literal plain text "META+K" (measured official
- * rendering), not a platform-dependent ⌘K / Ctrl K kbd chip. The
+ * Field suffix hint: "⌘K" (spec NAV-006 §6 + live official), plain
+ * text rather than a kbd chip. The
  * command+k / ctrl+k bindings themselves still both open search.
  */
-const KEY_BINDING_SUFFIX = 'META+K';
+const KEY_BINDING_SUFFIX = '⌘K';
 
 interface FlatResult {
   group: GlobalSearchGroupDef;

@@ -22,7 +22,7 @@
 
 import { useCallback, useEffect, useId, useRef } from 'react';
 import { InputWrapper } from '../primitives/InputWrapper';
-import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
+import { resolveDisabled, useSchema, schemaFieldErrors, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
 import { SmoothCaret } from './SmoothCaret';
 import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
@@ -130,7 +130,8 @@ export function Textarea({
     utilities: schema.utilities,
   });
 
-  const errors = resolveErrorList(error);
+  const propErrors = resolveErrorList(error);
+  const errors = propErrors.length ? propErrors : schemaFieldErrors(schema, name);
   const isInvalid = errors.length > 0;
   const showRequiredDescription =
     (Boolean(required) || Boolean(markAsRequired)) &&

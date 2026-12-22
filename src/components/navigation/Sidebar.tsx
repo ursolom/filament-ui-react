@@ -139,7 +139,7 @@ export function Sidebar({
                       ? 'panels::sidebar.expand-button'
                       : 'panels::sidebar.collapse-button'
                   }
-                  size="md"
+                  size="lg"
                   className="fi-sidebar-collapse-icon fi-ltr"
                 />
                 <Icon
@@ -148,7 +148,7 @@ export function Sidebar({
                       ? 'panels::sidebar.expand-button.rtl'
                       : 'panels::sidebar.collapse-button.rtl'
                   }
-                  size="md"
+                  size="lg"
                   className="fi-sidebar-collapse-icon fi-rtl"
                 />
               </button>

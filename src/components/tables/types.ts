@@ -13,6 +13,12 @@
  */
 
 import type { ReactNode } from 'react';
+import {
+  adapterFetch,
+  appendQueryParams,
+  resolveAdapterHeaders,
+  type AdapterHeaders,
+} from '../../adapters';
 import type { ActionDef, ActionGroupDef } from '../actions/types';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
@@ -87,6 +93,8 @@ export interface ColumnDef<Row = Record<string, unknown>> {
   icon?: IconName | ((value: unknown, record: Row) => IconName | undefined);
   iconColor?: FilamentColor | ((value: unknown, record: Row) => FilamentColor | undefined);
   color?: FilamentColor | ((value: unknown, record: Row) => FilamentColor | undefined);
+  /** TextColumn weight() — e.g. Authors name is medium. */
+  weight?: 'thin' | 'extralight' | 'light' | 'normal' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black';
   badge?: boolean;
   /** text: numeric/money/date formatting shortcuts per spec. */
   numeric?: boolean;
@@ -234,8 +242,150 @@ export interface TableQueryState {
   group?: string;
 }
 
-export interface DataTableProps<Row = Record<string, unknown>> {
+/**
+ * Server data source: given the table's full query state, return
+ * one page of records plus the total count across all pages.
+ * Search/filter/sort/pagination are then YOUR backend's job — the
+ * table stops applying them client-side. Return a bare array when
+ * the endpoint is unpaginated (total = array length).
+ */
+export type TableDataSource<Row = Record<string, unknown>> = (
+  query: TableQueryState & { signal: AbortSignal },
+) => Promise<TableDataResult<Row> | Row[]>;
+
+export interface TableDataResult<Row = Record<string, unknown>> {
   records: Row[];
+  /** Total matching records across all pages (drives pagination) */
+  total?: number;
+}
+
+/** Declarative endpoint for createTableDataSource. */
+export interface TableDataEndpoint<Row = Record<string, unknown>> {
+  url: string;
+  headers?: AdapterHeaders;
+  credentials?: RequestCredentials;
+  /** Extra static query params merged into every request */
+  params?: Record<string, unknown>;
+  /** Rename query params for your API, e.g. { perPage: 'per_page' }.
+   *  Defaults: search, page, per_page, sort, direction, group,
+   *  filter[name], column_search[name]. */
+  paramNames?: Partial<
+    Record<'search' | 'page' | 'perPage' | 'sort' | 'direction' | 'group', string>
+  >;
+  /** Map your JSON to { records, total }. Default understands a bare
+   *  array, { data, total }, { data, meta: { total } } (Laravel),
+   *  { results, count } (DRF), { items, totalCount }. */
+  mapResponse?: (body: unknown) => TableDataResult<Row>;
+}
+
+/** Serialize table query state to URLSearchParams (exported so a
+ *  hand-written dataSource can reuse the exact same mapping). */
+export function tableQueryToSearchParams(
+  query: TableQueryState,
+  paramNames: TableDataEndpoint['paramNames'] = {},
+): URLSearchParams {
+  const names = {
+    search: 'search',
+    page: 'page',
+    perPage: 'per_page',
+    sort: 'sort',
+    direction: 'direction',
+    group: 'group',
+    ...paramNames,
+  };
+  const params = new URLSearchParams();
+  if (query.search) params.set(names.search, query.search);
+  params.set(names.page, String(query.page));
+  params.set(names.perPage, String(query.perPage));
+  if (query.sortColumn) {
+    params.set(names.sort, query.sortColumn);
+    params.set(names.direction, query.sortDirection);
+  }
+  if (query.group) params.set(names.group, query.group);
+  for (const [key, value] of Object.entries(query.filters)) {
+    if (value === undefined || value === null || value === '') continue;
+    if (Array.isArray(value)) {
+      for (const item of value) params.append(`filter[${key}][]`, String(item));
+    } else if (typeof value === 'object') {
+      for (const [sub, subValue] of Object.entries(
+        value as Record<string, unknown>,
+      )) {
+        if (subValue !== undefined && subValue !== null && subValue !== '') {
+          params.set(`filter[${key}][${sub}]`, String(subValue));
+        }
+      }
+    } else {
+      params.set(`filter[${key}]`, String(value));
+    }
+  }
+  for (const [column, term] of Object.entries(query.columnSearch)) {
+    if (term) params.set(`column_search[${column}]`, term);
+  }
+  return params;
+}
+
+/** Default response mapping for table endpoints. */
+export function mapTableResponse<Row = Record<string, unknown>>(
+  body: unknown,
+): TableDataResult<Row> {
+  if (Array.isArray(body)) return { records: body as Row[], total: body.length };
+  if (!body || typeof body !== 'object') return { records: [], total: 0 };
+  const root = body as Record<string, unknown>;
+  const rows = [root.data, root.results, root.items, root.records].find(
+    Array.isArray,
+  ) as Row[] | undefined;
+  const meta =
+    root.meta && typeof root.meta === 'object'
+      ? (root.meta as Record<string, unknown>)
+      : {};
+  const total = [root.total, root.count, root.totalCount, meta.total].find(
+    (value): value is number => typeof value === 'number',
+  );
+  return { records: rows ?? [], total: total ?? rows?.length ?? 0 };
+}
+
+/** Build a dataSource from an endpoint object:
+ *  dataSource={createTableDataSource({ url: '/api/products' })} */
+export function createTableDataSource<Row = Record<string, unknown>>(
+  endpoint: TableDataEndpoint<Row>,
+): TableDataSource<Row> {
+  return async ({ signal, ...query }) => {
+    const params = tableQueryToSearchParams(query, endpoint.paramNames);
+    const url = appendQueryParams(
+      `${endpoint.url}${endpoint.url.includes('?') ? '&' : '?'}${params.toString()}`,
+      endpoint.params ?? {},
+    );
+    const body = await adapterFetch(url, {
+      headers: await resolveAdapterHeaders(endpoint.headers),
+      credentials: endpoint.credentials,
+      signal,
+    });
+    return endpoint.mapResponse
+      ? endpoint.mapResponse(body)
+      : mapTableResponse<Row>(body);
+  };
+}
+
+export interface DataTableProps<Row = Record<string, unknown>> {
+  /** Client-side records. Optional when dataSource is set. */
+  records?: Row[];
+  /**
+   * Server adapter: fetch one page per query change (search,
+   * filters, sort, page, per-page, group) with an AbortSignal for
+   * stale requests. Use createTableDataSource({ url }) for a plain
+   * REST endpoint, or write the function for any other transport.
+   * While set, the table does not re-filter/sort/paginate locally.
+   */
+  dataSource?: TableDataSource<Row>;
+  /** Total across pages when records are server-paginated by the
+   *  host (alternative to returning total from dataSource) */
+  totalRecords?: number;
+  /** dataSource failure hook (an inline error + Retry also renders) */
+  onDataSourceError?: (error: Error) => void;
+  /** Records already are one server page (host fetched them, e.g.
+   *  via useTableQuery): skip client filter/sort/pagination and use
+   *  totalRecords for pagination. Implied by dataSource. */
+  serverSide?: boolean;
   columns: ColumnDef<Row>[];
   getRecordId?: (record: Row) => RowId;
   heading?: ReactNode;

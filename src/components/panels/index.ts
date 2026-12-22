@@ -36,6 +36,10 @@
  * No Demo screens/resources (Phase 6).
  */
 
+// Register this category's Heroicons (tree-shakeable named imports).
+import './icon-registry';
+
+
 export {
   definePanel,
   isPanelPath,

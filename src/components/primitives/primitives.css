@@ -1072,6 +1072,11 @@
     @apply h-11 w-10 rounded-lg border border-gray-950/10 bg-white text-center font-mono text-base font-medium text-gray-950 transition duration-75 outline-none focus:border-primary-600 focus:ring-1 focus:ring-primary-600 disabled:pointer-events-none disabled:text-gray-500 disabled:opacity-70 dark:border-white/20 dark:bg-white/5 dark:text-white dark:focus:border-primary-500 dark:focus:ring-primary-500 dark:disabled:text-gray-400;
   }
 
+  /* Ctrl/Cmd+A select-all state: every digit box highlighted. */
+  .fi-one-time-code-input-digit.fi-selected {
+    @apply border-primary-600 bg-primary-50 ring-1 ring-primary-600 dark:border-primary-500 dark:bg-primary-500/10 dark:ring-primary-500;
+  }
+
   /* ========================================================================
      Actions — PRIM-001-001 (packages/actions/resources/css/actions.css)
      ======================================================================== */
@@ -1541,15 +1546,36 @@
     }
 
     &.fi-modal-slide-over.fi-modal-slide-over-from-start {
+      & > .fi-modal-window-ctn {
+        justify-items: start;
+      }
+
       & > .fi-modal-window-ctn > .fi-modal-window {
         @apply me-auto;
       }
     }
 
     &.fi-modal-slide-over.fi-modal-slide-over-from-end {
+      & > .fi-modal-window-ctn {
+        justify-items: end;
+      }
+
       & > .fi-modal-window-ctn > .fi-modal-window {
         @apply ms-auto;
       }
+    }
+
+    /* Slide-over drawer is flush to the edge and full-height (no
+       centered-modal grid rows leaving top/bottom gaps). */
+    &.fi-modal-slide-over > .fi-modal-window-ctn {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    &.fi-modal-slide-over > .fi-modal-window-ctn > .fi-modal-window {
+      grid-row: 1;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
     }
 
     &.fi-modal-slide-over {

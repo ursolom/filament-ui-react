@@ -30,6 +30,10 @@
  * - JsComponent           (SCHEMA-023-001)
  */
 
+// Register this category's Heroicons (tree-shakeable named imports).
+import './icon-registry';
+
+
 export { Actions, type SchemaActionsProps } from './Actions';
 export {
   Callout,
@@ -53,7 +57,14 @@ export {
 export { EmptyState, type SchemaEmptyStateProps } from './EmptyState';
 export { Fieldset, type SchemaFieldsetProps } from './Fieldset';
 export { Flex, FlexItem, type FlexItemProps, type FlexProps } from './Flex';
-export { Form, type SchemaFormProps } from './Form';
+export {
+  Form,
+  type FormSubmitAdapter,
+  type FormSubmitContext,
+  type FormSubmitEndpoint,
+  type FormSubmitHandler,
+  type SchemaFormProps,
+} from './Form';
 export { FusedGroup, type FusedGroupProps } from './FusedGroup';
 export { Grid, GridCol, type GridProps } from './Grid';
 export { Group, type GroupProps } from './Group';
@@ -82,6 +93,7 @@ export {
   MaybeSchemaCol,
   resolveDisabled,
   resolveVisibility,
+  schemaFieldErrors,
   Schema,
   SchemaCol,
   SchemaContext,

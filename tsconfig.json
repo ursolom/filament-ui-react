@@ -38,7 +38,9 @@
   "exclude": [
     "dist",
     "prisma",
-    "node_modules"
+    "node_modules",
+    "registry",
+    "public"
   ],
   "include": [
     "next-env.d.ts",

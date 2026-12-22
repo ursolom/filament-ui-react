@@ -4,6 +4,8 @@
   "layout": "src/layout/index.ts",
   "tokens": "src/tokens/index.ts",
   "state": "src/state/index.ts",
+  "adapters": "src/adapters.ts",
+  "hooks": "src/hooks.ts",
   "state/react": "src/state/react.tsx",
   "components/actions": "src/components/actions/index.ts",
   "components/forms": "src/components/forms/index.ts",

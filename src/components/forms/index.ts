@@ -40,13 +40,25 @@
  * - FORM-032-001 LivewireField
  */
 
+// Register this category's Heroicons (tree-shakeable named imports).
+import './icon-registry';
+
+
 export { InputWrapper, type InputWrapperProps } from '../primitives/InputWrapper';
 export { FieldWrapper, type FieldWrapperProps } from './FieldWrapper';
 
 // Batch 1
 export { TextInput, type TextInputProps, type TextInputType } from './TextInput';
 export { Textarea, type TextareaProps } from './Textarea';
-export { Select, type SelectOptionsSource, type SelectProps } from './Select';
+export {
+  Select,
+  createSelectOptionsLoader,
+  mapSelectOption,
+  type SelectOptionsEndpoint,
+  type SelectOptionsLoader,
+  type SelectOptionsSource,
+  type SelectProps,
+} from './Select';
 export { MultiSelect, type MultiSelectProps } from './MultiSelect';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { CheckboxList, type CheckboxListProps } from './CheckboxList';
@@ -75,10 +87,17 @@ export { TagsInput, type TagsInputProps } from './TagsInput';
 export { KeyValue, type KeyValueProps } from './KeyValue';
 export { OneTimeCodeInput, type OneTimeCodeInputProps } from './OneTimeCodeInput';
 export { FileUpload } from './lazyEditors';
+export { mapUploadResponse, uploadFileToEndpoint } from './FileUpload';
 export type {
+  FileDeleteHandler,
+  FileUploadAdapter,
   FileUploadAlignment,
+  FileUploadContext,
+  FileUploadEndpoint,
+  FileUploadHandler,
   FileUploadPanelLayout,
   FileUploadProps,
+  FileUploadResult,
   UploadedFileItem,
 } from './FileUpload';
 export {

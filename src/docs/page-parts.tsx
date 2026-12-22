@@ -6,9 +6,21 @@ import { prevNext } from './nav';
 import type { ComponentMeta } from './component-meta';
 
 /** Installation tabs (npm/bun/pnpm/yarn) with highlighted commands. */
-export function InstallSection({ importLine }: { importLine?: string }) {
+export function InstallSection({
+  importLine,
+  cliName,
+}: {
+  importLine?: string;
+  /** Component slug or category for the shadcn-style CLI alternative */
+  cliName?: string;
+}) {
   return (
     <>
+      <p>
+        Install the package (tree-shakeable per-component subpaths), or
+        copy only this component&apos;s source into your project with the
+        CLI — see <a href="/docs/cli">CLI</a>.
+      </p>
       <InstallTabs
         blocks={PACKAGE_MANAGERS.map((manager) => (
           <CodeBlock
@@ -25,6 +37,16 @@ export function InstallSection({ importLine }: { importLine?: string }) {
             library is also available from the package root):
           </p>
           <CodeBlock code={importLine} title="import" />
+        </>
+      ) : null}
+      {cliName ? (
+        <>
+          <p>Or copy only this component and its dependencies:</p>
+          <CodeBlock
+            code={`npx filament-ui-react add ${cliName}`}
+            title="terminal"
+            language="bash"
+          />
         </>
       ) : null}
     </>

@@ -29,6 +29,7 @@ import {
   MaybeSchemaCol,
   resolveDisabled,
   resolveVisibility,
+  schemaFieldErrors,
   useSchema,
 } from '../schemas/schema';
 import type { SchemaComponentBaseProps } from '../schemas/types';
@@ -155,7 +156,12 @@ export function FieldWrapper({
   });
 
   const resolvedLabel = label !== undefined ? label : resolveDefaultLabel(name);
-  const errors = resolveErrorList(error);
+  // Explicit error prop wins; otherwise server/client validation
+  // errors held in schema state (Form endpoint, useForm) display.
+  const propErrors = resolveErrorList(error);
+  const errors = propErrors.length
+    ? propErrors
+    : schemaFieldErrors(schema, name);
   const hasErrors = errors.length > 0;
   const showRequiredMark =
     (required || markAsRequired) && !isDisabled && !requiredDescription;

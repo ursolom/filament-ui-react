@@ -17,7 +17,22 @@
  * Tokens only — zero hard-coded hex/px values.
  */
 
-import { useMemo, type FormEvent, type ReactNode } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import {
+  AdapterHttpError,
+  adapterFetch,
+  mapValidationErrors,
+  resolveAdapterHeaders,
+  type FormSubmitAdapter,
+  type FormSubmitEndpoint,
+} from '../../adapters';
+
+export type {
+  FormSubmitAdapter,
+  FormSubmitContext,
+  FormSubmitEndpoint,
+  FormSubmitHandler,
+} from '../../adapters';
 import { resolveGridProps } from './gridUtils';
 import {
   MaybeSchemaCol,
@@ -29,8 +44,22 @@ import {
 import type { ColumnsConfig, SchemaComponentBaseProps } from './types';
 
 export interface SchemaFormProps extends SchemaComponentBaseProps {
-  /** Submit handler (prevents default browser navigation) */
-  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+  /** Submit handler (prevents default browser navigation).
+   *  Runs after a successful submit/endpoint call when both set. */
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
+  /**
+   * Connect the form to your backend: a handler receiving the
+   * schema state, or an endpoint object ({ url, method, headers,
+   * mapData, mapErrors }). While it runs the form is aria-busy and
+   * re-submits are ignored; validation errors land on their fields.
+   */
+  submit?: FormSubmitAdapter;
+  /** Endpoint shorthand for submit (wins over submit) */
+  endpoint?: string | FormSubmitEndpoint;
+  /** Transform state before a handler/endpoint sees it */
+  mapData?: (data: Record<string, unknown>) => Record<string, unknown>;
+  onSubmitSuccess?: (result: unknown, data: Record<string, unknown>) => void;
+  onSubmitError?: (error: Error, data: Record<string, unknown>) => void;
   /** Optional header content slot */
   header?: ReactNode;
   /** Optional footer content slot */
@@ -47,6 +76,11 @@ export function Form({
   id,
   className = '',
   onSubmit,
+  submit,
+  endpoint,
+  mapData,
+  onSubmitSuccess,
+  onSubmitError,
   header,
   footer,
   dense = false,
@@ -106,9 +140,61 @@ export function Form({
     return null;
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit?.(event);
+    if (submitting) return;
+    const adapter: FormSubmitAdapter | undefined =
+      endpoint !== undefined
+        ? typeof endpoint === 'string'
+          ? { url: endpoint }
+          : endpoint
+        : submit;
+    if (!adapter) {
+      await onSubmit?.(event);
+      return;
+    }
+    const rawData = parent.state as Record<string, unknown>;
+    const data = mapData ? mapData(rawData) : rawData;
+    setSubmitting(true);
+    parent.clearErrors();
+    try {
+      let result: unknown;
+      if (typeof adapter === 'function') {
+        result = await adapter({ data, event });
+      } else {
+        result = await adapterFetch(adapter.url, {
+          method: adapter.method ?? 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(await resolveAdapterHeaders(adapter.headers)),
+          },
+          credentials: adapter.credentials,
+          body: JSON.stringify(adapter.mapData ? adapter.mapData(data) : data),
+        });
+      }
+      onSubmitSuccess?.(result, data);
+      await onSubmit?.(event);
+    } catch (err) {
+      const failure = err instanceof Error ? err : new Error(String(err));
+      // Map server validation errors back onto schema fields.
+      const body =
+        failure instanceof AdapterHttpError
+          ? failure.body
+          : (failure as { body?: unknown }).body;
+      const mapErrors =
+        adapter && typeof adapter !== 'function' ? adapter.mapErrors : undefined;
+      const fieldErrors = mapErrors
+        ? mapErrors(body)
+        : mapValidationErrors(body);
+      for (const [field, messages] of Object.entries(fieldErrors)) {
+        parent.setFieldError(field, messages);
+      }
+      onSubmitError?.(failure, data);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const gridConfig = resolveGridProps(columns, 1);
@@ -137,6 +223,8 @@ export function Form({
         className={classes}
         onSubmit={handleSubmit}
         noValidate={noValidate}
+        aria-busy={submitting || undefined}
+        data-submitting={submitting || undefined}
       >
         <SchemaContext.Provider value={childContext}>
           {header}

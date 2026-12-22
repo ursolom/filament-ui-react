@@ -46,6 +46,17 @@ export const DOC_SECTIONS: DocSection[] = [
     'Classic mode is the pixel-parity surface: every value measured against the official Filament demo. Smooth mode layers motion on top — directional page slides, shared-element morphs, gliding caret, count-up stats, theme circular reveal — scoped under html[data-motion=smooth] so classic is untouched.',
     'Toggle in the user menu; the choice persists. prefers-reduced-motion disables smooth entirely.'],
     links: [['Dashboard', '/admin']] },
+  { slug: 'backend-adapters', title: 'Backend adapters', description: 'Connect any component to any backend: upload endpoints, table data sources, form submit, async options and action requests.', body: [
+    'Every data-driven component accepts an endpoint object or a handler function: FileUpload upload, DataTable dataSource, Form submit/endpoint, Select optionsEndpoint/loadOptions, ActionDef request.',
+    'Headers can be a factory for fresh auth tokens; mapResponse/mapData/mapErrors adapt any API shape; validation errors map onto fields automatically.'],
+    links: [['FileUpload', '/docs/components/file-upload'], ['DataTable', '/docs/components/data-table'], ['Hooks', '/docs/hooks']] },
+  { slug: 'hooks', title: 'Hooks', description: 'useResource, useTableQuery, useForm, useUpload and useAsyncOptions — headless state + backend wiring.', body: [
+    'Public hooks wrap the same adapter contracts headlessly, with abort, loading/error state and props bundles for DataTable, Schema/Form and FileUpload.'],
+    links: [['Backend adapters', '/docs/backend-adapters'], ['CLI', '/docs/cli']] },
+  { slug: 'cli', title: 'CLI — add only what you need', description: 'shadcn-style CLI: copy a component, a category, or the hooks into your project with only their dependencies.', body: [
+    'npx filament-ui-react init, then add button / add forms / add hooks. Source is copied into your project; you own it.',
+    'The npm package remains available with tree-shakeable per-component subpath imports.'],
+    links: [['Components', '/docs/components'], ['Installation', '/docs/installation']] },
   { slug: 'api', title: 'Go API & Prisma', description: 'Go route.go handlers and Prisma Postgres behind the demo.', body: [
     'All API endpoints are Go route.go handlers under app/api (health, state, collections CRUD, search, notifications, auth). Shared code lives in internal/.',
     'Prisma owns schema/migrations (prisma/schema.prisma, 23 models); Go reads/writes Postgres via pgx because the Prisma Go client is deprecated.'],

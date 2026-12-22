@@ -553,13 +553,13 @@
 .fi-simple-logo .fi-demo-auth-logo,
 .fi-layout-simple-header-logo .fi-demo-auth-logo {
   display: inline-block;
-  inline-size: 7.3125rem; /* 117px box, glyph ~111 measured official */
+  inline-size: 7.5rem; /* 120px box */
   block-size: 1.875rem; /* 30px */
   font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
-  font-size: 2.1875rem; /* glyph 108->~111 wide, ~30 tall */
+  font-size: 1.875rem;
   line-height: 1.875rem;
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
   text-align: center;
   white-space: nowrap;
   color: transparent;
