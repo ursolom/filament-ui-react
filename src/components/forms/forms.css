@@ -837,11 +837,10 @@
 
     /* File item height: FilePond measures the item before its lazily
        loaded upstream CSS/font settles and can lock in a ~1.4em panel,
-       leaving the two-line file info/status overflowing the green
-       (complete) / red (error) panel. Pin the item to the height its
-       content needs (0.5625em padding ×2 + two text lines) so the
-       panel always covers filename, size and status. Grid/card mode
-       items are aspect-ratio driven and already taller. */
+       leaving the two-line file info/status overflowing the panel.
+       Pin the item to the height its content needs (0.5625em padding
+       ×2 + two text lines). Grid/card mode items are aspect-ratio
+       driven and already taller. */
     & .filepond--root:not([data-style-panel-layout='grid']) .filepond--item,
     & .filepond--root:not([data-style-panel-layout='grid']) .filepond--file {
       min-height: 3.5em;
@@ -851,14 +850,106 @@
       box-sizing: border-box;
     }
 
+    /* Panel fill: upstream scales .filepond--panel-center (100px tall)
+       with a JS transform from the measured item height; when that
+       measure happens before the lazy CSS/font settles the panel
+       collapses to a thin bar with the file info spilling below it.
+       Force the three panel slices to fill the item box instead —
+       same geometry FilePond computes when measurement is correct
+       (top/bottom 0.5em, center the remainder). */
+    & .filepond--item > .filepond--panel {
+      height: 100% !important;
+    }
+
+    & .filepond--item > .filepond--panel .filepond--panel-center {
+      height: calc(100% - 1em) !important;
+      transform: translate3d(0, 0.5em, 0) !important;
+      visibility: visible;
+    }
+
+    & .filepond--item > .filepond--panel .filepond--panel-bottom {
+      top: auto;
+      bottom: 0;
+      transform: none !important;
+    }
+
+    /* Settled state: in Filament a finished upload is re-rendered by
+       Livewire as a local file — idle dark panel (#64605e upstream),
+       name + size, remove button, image preview on top; the green
+       processing-complete panel and "Upload complete / tap to undo"
+       status are transient. Our simulated process never re-renders,
+       so present the settled Filament look for the complete state.
+       Error/invalid keep the upstream red panel (#c44e47). */
+    &
+      .filepond--item[data-filepond-item-state='processing-complete']
+      .filepond--item-panel {
+      background-color: #64605e;
+    }
+
+    &
+      .filepond--item[data-filepond-item-state='processing-complete']
+      .filepond--file-status,
+    &
+      .filepond--item[data-filepond-item-state='processing-complete']
+      .filepond--processing-complete-indicator {
+      display: none;
+    }
+
+    /* Image preview must cover the panel (Filament image cards):
+       wrapper above the panel slices, canvas filling the item, and
+       the success overlay capped so it tints rather than hides the
+       image. Idle overlay gradient keeps white info readable. */
+    & .filepond--image-preview-wrapper {
+      z-index: 3;
+      overflow: hidden;
+      border-radius: 0.45em;
+    }
+
+    & .filepond--image-preview,
+    & .filepond--image-preview canvas,
+    & .filepond--image-preview img {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    & .filepond--image-preview-overlay-success {
+      opacity: 0.45 !important;
+    }
+
     /* Keep status clear of the remove button and let long names
-       ellipsize instead of pushing status off the panel. */
+       ellipsize instead of pushing status off the panel. Logical
+       margins so RTL mirrors (upstream uses physical right). */
     & .filepond--file-info {
       min-width: 0;
     }
 
-    & .filepond--file-status {
+    & .filepond--file .filepond--file-status {
       flex-shrink: 0;
+      margin-inline-start: auto;
+      margin-inline-end: 2.25em;
+      margin-left: unset;
+      margin-right: unset;
+    }
+
+    [dir='rtl'] & .filepond--file [data-align*='right'] {
+      right: auto;
+      left: 0.5625em;
+    }
+
+    [dir='rtl'] & .filepond--file [data-align*='left'] {
+      left: auto;
+      right: 0.5625em;
+    }
+
+    /* Non-image file icon prepended into file info (PDF etc. have no
+       preview in Filament — dark panel + document glyph + name). */
+    & .fi-fo-file-upload-file-icon {
+      @apply me-1 inline-block size-4 align-bottom text-white;
+
+      & svg {
+        @apply size-4;
+      }
     }
 
     & .filepond--drop-label {

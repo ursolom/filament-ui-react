@@ -32,9 +32,11 @@
  *   action text-primary-700 hover:text-primary-600 (dark primary-400 /
  *   hover primary-400) font-medium no-underline; drop label cursor is
  *   default, only the Browse action is cursor-pointer (FilePond CSS).
- * - File items are FilePond cards: dark item panel (green when
- *   processing-complete, red on error/invalid), white file-info
- *   (name + size), circular black/50 remove button, progress indicator,
+ * - File items are FilePond cards: dark item panel (#64605e idle and
+ *   settled-complete like Filament's Livewire re-render, red #c44e47 on
+ *   error/invalid — Filament's file-upload.css does not override these
+ *   upstream colors), white file-info (name + size, document glyph for
+ *   non-images), circular black/50 remove button, progress indicator,
  *   image-preview thumbnails covering the panel, drag reorder with
  *   cursor-grab / grabbing while dragging.
  * - Grid layout: items calc(50% - 0.5rem) wide, calc(33.33% - 0.5rem)
@@ -446,6 +448,23 @@ export function FileUpload({
         }
         insertActionLink(file, 'download');
         insertActionLink(file, 'open');
+        // Non-image files (PDF etc.) get no preview in Filament — the
+        // settled item is the dark panel with name/size. Prepend a
+        // document glyph so the file type reads at a glance.
+        if (!/^image\//.test(file.fileType ?? '')) {
+          const main = document
+            .getElementById(`filepond--item-${file.id}`)
+            ?.querySelector('.filepond--file-info-main');
+          const template = iconTemplateRef.current?.querySelector(
+            '[data-icon="file"] svg'
+          );
+          if (main && template && !main.querySelector('.fi-fo-file-upload-file-icon')) {
+            const span = document.createElement('span');
+            span.className = 'fi-fo-file-upload-file-icon';
+            span.appendChild(template.cloneNode(true));
+            main.prepend(span);
+          }
+        }
         if (addedItemsRef.current.has(file.id)) emit(pond.getFiles());
       },
       onprocessfile: (_processError, file) => {
@@ -640,6 +659,9 @@ export function FileUpload({
           </span>
           <span data-icon="download">
             <Icon name="o-arrow-down-tray" size="sm" />
+          </span>
+          <span data-icon="file">
+            <Icon name="o-document-text" size="sm" />
           </span>
         </span>
 
