@@ -136,6 +136,10 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
     <Link
       key={href}
       href={href}
+      // ~200 sidebar links: default prefetch preloads every linked
+      // page's CSS chunk, which the browser then warns was preloaded
+      // but unused. Docs pages are SSG, so navigation stays fast.
+      prefetch={false}
       onClick={onNavigate}
       aria-current={pathname === href ? 'page' : undefined}
     >
@@ -491,7 +495,9 @@ export function ComponentsFilter({
             <ul className="docs-component-list">
               {group.items.map((item) => (
                 <li key={item.slug}>
-                  <Link href={`/docs/components/${item.slug}`}>{item.name}</Link>
+                  <Link href={`/docs/components/${item.slug}`} prefetch={false}>
+                    {item.name}
+                  </Link>
                 </li>
               ))}
             </ul>

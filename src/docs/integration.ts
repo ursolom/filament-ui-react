@@ -1,0 +1,1911 @@
+/**
+ * Per-component integration guides rendered on every docs page:
+ * state management, feeding API data in, sending data back to the
+ * backend, and filtering/searching where the component supports it.
+ *
+ * Patterns are written against the real props in src/components
+ * (controlled value/onChange fields, Schema state binding for
+ * TextInput/Textarea, DataTable onQueryChange, ActionDef onRun,
+ * Select async options loader, widget onPoll/onFilterChange,
+ * useNotifications toast, GlobalSearch onSearch, FileUpload
+ * UploadedFileItem value). Where a pattern is shared by a whole
+ * category rather than unique to the component, the copy says so.
+ */
+
+import type { ComponentDoc } from './components-data';
+import type { ComponentMeta } from './component-meta';
+
+export interface IntegrationCode {
+  title: string;
+  code: string;
+}
+
+export interface IntegrationSection {
+  id: string;
+  title: string;
+  intro: string[];
+  code: IntegrationCode[];
+  bullets?: string[];
+}
+
+const imp = (doc: ComponentDoc) =>
+  `import { ${doc.name} } from 'filament-ui-react/components/${doc.category}/${doc.slug}';`;
+
+const has = (meta: ComponentMeta | undefined, prop: string) =>
+  Boolean(meta?.props.some((p) => p.name === prop));
+
+/* ------------------------------------------------------------------ */
+/* Forms                                                               */
+/* ------------------------------------------------------------------ */
+
+/** Initial-state literal + TS type per field slug, for honest examples. */
+const FIELD_VALUE: Record<string, { init: string; type: string; api: string }> = {
+  'text-input': { init: "''", type: 'string', api: 'record.name ?? \'\'' },
+  textarea: { init: "''", type: 'string', api: 'record.description ?? \'\'' },
+  'code-editor': { init: "''", type: 'string', api: 'record.snippet ?? \'\'' },
+  'markdown-editor': { init: "''", type: 'string', api: 'record.body ?? \'\'' },
+  'rich-editor': { init: "''", type: 'string', api: 'record.body ?? \'\'' },
+  'color-picker': { init: "'#2563eb'", type: 'string', api: 'record.color ?? \'#2563eb\'' },
+  checkbox: { init: 'false', type: 'boolean', api: 'Boolean(record.is_active)' },
+  toggle: { init: 'false', type: 'boolean', api: 'Boolean(record.is_visible)' },
+  'checkbox-list': { init: '[]', type: 'string[]', api: 'record.tag_ids ?? []' },
+  'multi-select': { init: '[]', type: 'string[]', api: 'record.category_ids ?? []' },
+  'tags-input': { init: '[]', type: 'string[]', api: 'record.tags ?? []' },
+  select: { init: 'null', type: 'string | null', api: 'record.brand_id ?? null' },
+  radio: { init: 'null', type: 'string | null', api: 'record.status ?? null' },
+  'toggle-buttons': { init: 'null', type: 'string | null', api: 'record.status ?? null' },
+  'morph-to-select': { init: 'null', type: 'string | null', api: 'record.owner_id ?? null' },
+  'table-select': { init: 'null', type: 'string | null', api: 'record.product_id ?? null' },
+  'modal-table-select': { init: 'null', type: 'string | null', api: 'record.product_id ?? null' },
+  'date-picker': { init: 'null', type: 'string | null', api: 'record.starts_on ?? null' },
+  'date-time-picker': { init: 'null', type: 'string | null', api: 'record.published_at ?? null' },
+  'time-picker': { init: 'null', type: 'string | null', api: 'record.opens_at ?? null' },
+  slider: { init: '50', type: 'number', api: 'record.discount_percent ?? 50' },
+  'key-value': { init: '{}', type: 'Record<string, string>', api: 'record.meta ?? {}' },
+  repeater: { init: '[]', type: 'Record<string, unknown>[]', api: 'record.items ?? []' },
+  'relationship-repeater': { init: '[]', type: 'Record<string, unknown>[]', api: 'record.items ?? []' },
+  builder: { init: '[]', type: 'BuilderBlockItem[]', api: 'record.blocks ?? []' },
+  'one-time-code-input': { init: "''", type: 'string', api: "''" },
+  hidden: { init: "''", type: 'string', api: 'record.id' },
+};
+
+const fieldValue = (slug: string) =>
+  FIELD_VALUE[slug] ?? { init: "''", type: 'string', api: "record.value ?? ''" };
+
+const BOOLEAN_FIELDS = new Set(['checkbox', 'toggle']);
+const SELECT_LIKE = new Set([
+  'select', 'multi-select', 'morph-to-select', 'table-select',
+  'modal-table-select', 'checkbox-list', 'radio', 'toggle-buttons',
+]);
+const SCHEMA_BOUND = new Set(['text-input', 'textarea']);
+
+function formSections(doc: ComponentDoc, meta: ComponentMeta | undefined): IntegrationSection[] {
+  const v = fieldValue(doc.slug);
+  const booleanField = BOOLEAN_FIELDS.has(doc.slug);
+  const valueProp = booleanField ? 'checked' : 'value';
+  const stateName = booleanField ? 'checked' : 'value';
+  const setter = booleanField ? 'setChecked' : 'setValue';
+  const extraProps = SELECT_LIKE.has(doc.slug)
+    ? '\n        options={options}'
+    : doc.slug === 'repeater' || doc.slug === 'relationship-repeater'
+      ? '\n        createItem={() => ({ id: crypto.randomUUID(), name: \'\' })}\n        renderItem={(item, index, updateItem) => (\n          <TextInput\n            name={"items." + index + ".name"}\n            label="Name"\n            value={String(item.name ?? \'\')}\n            onChange={(name) => updateItem({ name })}\n          />\n        )}'
+      : '';
+
+  const sections: IntegrationSection[] = [
+    {
+      id: 'state-management',
+      title: 'State management',
+      intro: [
+        SCHEMA_BOUND.has(doc.slug)
+          ? `${doc.name} works three ways: fully controlled with value + onChange, bound to Schema state by name (omit both props inside a Schema/Wizard/Tabs and the value lives in the schema state object), or uncontrolled with defaultValue. Pick controlled when the value must react to other state; pick schema binding when a whole form submits as one object.`
+          : `${doc.name} is a controlled field: you own the value in React state and pass ${valueProp} + onChange. Inside a larger form, keep one state object for the whole record and update the single key, so submit sends exactly what the API expects.`,
+      ],
+      code: [
+        {
+          title: 'controlled.tsx',
+          code: `'use client';
+
+import { useState } from 'react';
+${imp(doc)}
+
+export function Example() {
+  const [${stateName}, ${setter}] = useState<${v.type}>(${v.init});
+
+  return (
+    <${doc.name}
+      name="${doc.slug.replace(/-/g, '_')}"
+      label="${doc.name}"
+      ${valueProp}={${stateName}}
+      onChange={${setter}}${extraProps}
+    />
+  );
+}`,
+        },
+        ...(SCHEMA_BOUND.has(doc.slug)
+          ? [
+              {
+                title: 'schema-bound.tsx',
+                code: `'use client';
+
+import { useState } from 'react';
+import { Schema, Form } from 'filament-ui-react/components/schemas';
+${imp(doc)}
+import { Button } from 'filament-ui-react/components/primitives';
+
+// No value/onChange: the field binds to schema state by name,
+// so one object holds the whole form.
+export function EditForm() {
+  const [data, setData] = useState<Record<string, unknown>>({ name: '' });
+
+  return (
+    <Schema state={data} onStateChange={setData}>
+      <Form onSubmit={() => save(data)}>
+        <${doc.name} name="name" label="Name" required />
+        <Button type="submit">Save</Button>
+      </Form>
+    </Schema>
+  );
+}`,
+              },
+            ]
+          : [
+              {
+                title: 'form-object.tsx',
+                code: `'use client';
+
+import { useState } from 'react';
+${imp(doc)}
+
+// One state object for the whole record; update a single key.
+export function EditForm() {
+  const [data, setData] = useState({ ${doc.slug.replace(/-/g, '_')}: ${v.init} });
+
+  return (
+    <${doc.name}
+      name="${doc.slug.replace(/-/g, '_')}"
+      label="${doc.name}"
+      ${valueProp}={data.${doc.slug.replace(/-/g, '_')}}
+      onChange={(next) =>
+        setData((prev) => ({ ...prev, ${doc.slug.replace(/-/g, '_')}: next }))
+      }${extraProps}
+    />
+  );
+}`,
+              },
+            ]),
+      ],
+      bullets: [
+        'The error prop renders validation messages under the field; feed it from your API 422 response (see below).',
+        'disabled / readOnly follow the record state (e.g. while a save is in flight).',
+      ],
+    },
+    {
+      id: 'with-api-data',
+      title: 'With API data & backend integration',
+      intro: [
+        `Load the record, map the API field into state, render ${doc.name} once data is ready (or disabled while loading), then send the same state back on submit. Server validation errors map onto the error prop by field name — this is the category pattern for every form field, shown here for ${doc.name}.`,
+      ],
+      code: [
+        {
+          title: 'api-form.tsx',
+          code: `'use client';
+
+import { useEffect, useState } from 'react';
+${imp(doc)}
+import { Button } from 'filament-ui-react/components/primitives';
+
+export function EditRecord({ id }: { id: string }) {
+  const [${stateName}, ${setter}] = useState<${v.type}>(${v.init});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+
+  // 1. API -> form: fetch the record, map its field into state.
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/records/' + id)
+      .then((res) => res.json())
+      .then((record) => {
+        if (!cancelled) ${setter}(${v.api});
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  // 2. Form -> API: send the state back; map 422 errors to the field.
+  async function save() {
+    setSaving(true);
+    setError(undefined);
+    const res = await fetch('/api/records/' + id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ${doc.slug.replace(/-/g, '_')}: ${stateName} }),
+    });
+    setSaving(false);
+    if (res.status === 422) {
+      const body = await res.json();
+      setError(body.errors?.${doc.slug.replace(/-/g, '_')}?.[0]);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      <${doc.name}
+        name="${doc.slug.replace(/-/g, '_')}"
+        label="${doc.name}"
+        ${valueProp}={${stateName}}
+        onChange={${setter}}${extraProps}
+        disabled={loading || saving}
+        error={error}
+      />
+      <Button type="submit" disabled={loading || saving}>
+        {saving ? 'Saving…' : 'Save'}
+      </Button>
+    </form>
+  );
+}`,
+        },
+      ],
+      bullets: [
+        'Optimistic update: set state immediately (onChange already does), and only roll back + show the error if the request fails.',
+        'Keep the API field name and the field name identical so 422 errors map without translation.',
+        'Dates travel as ISO strings (yyyy-mm-dd / ISO datetime); format only for display, never store a locale string.',
+      ],
+    },
+  ];
+
+  if (SELECT_LIKE.has(doc.slug)) {
+    sections.push({
+      id: 'filtering-search',
+      title: 'Filtering & searching options',
+      intro: [
+        doc.slug === 'select' || doc.slug === 'multi-select'
+          ? 'Options can be a static array, or an async loader function: pass options as (query) => Promise<options> with searchable, and the component debounces typing and calls your API. The value stored is always the option value (the id), never the label.'
+          : 'Options come from your API as { value, label } pairs; filter them client-side for short lists, or refetch with a query parameter when the list is long. The stored value is the option value (the id), never the label.',
+      ],
+      code: [
+        {
+          title: 'async-options.tsx',
+          code: `'use client';
+
+import { useState } from 'react';
+${imp(doc)}
+
+// The loader receives the search text and returns matching options.
+async function searchOptions(query: string) {
+  const res = await fetch(
+    '/api/options?search=' + encodeURIComponent(query),
+  );
+  const rows = (await res.json()) as { id: string; name: string }[];
+  return rows.map((row) => ({ value: row.id, label: row.name }));
+}
+
+export function Example() {
+  const [${stateName}, ${setter}] = useState<${v.type}>(${v.init});
+
+  return (
+    <${doc.name}
+      name="${doc.slug.replace(/-/g, '_')}"
+      label="${doc.name}"
+      ${valueProp}={${stateName}}
+      onChange={${setter}}
+      options={searchOptions}
+      searchable
+    />
+  );
+}`,
+        },
+      ],
+      bullets: [
+        'Return at most a page of options (e.g. 50) from the search endpoint; the dropdown is not a table.',
+        'When editing, the current value may not be in the first options page — include the selected record in the response or preload its label.',
+      ],
+    });
+  }
+
+  if (doc.slug === 'file-upload') sections.push(fileUploadSection(doc));
+  return sections;
+}
+
+function fileUploadSection(doc: ComponentDoc): IntegrationSection {
+  return {
+    id: 'upload-handling',
+    title: 'Upload handling & backend endpoint',
+    intro: [
+      'FileUpload is client-side: value is an UploadedFileItem (or array when multiple) with id, name, size, type and a local preview url — there is no built-in upload endpoint prop. You own the transport: either upload immediately when onChange fires and store the returned path, or keep the files in state and send them with the form as FormData. Existing files from the API are just items whose url points at the stored file.',
+    ],
+    code: [
+      {
+        title: 'immediate-upload.tsx',
+        code: `'use client';
+
+import { useState } from 'react';
+import {
+  FileUpload,
+  type UploadedFileItem,
+} from 'filament-ui-react/components/forms/file-upload';
+
+// Upload as soon as a file is chosen; store only the server path
+// in your form state, and show progress on the item itself.
+export function AvatarField() {
+  const [file, setFile] = useState<UploadedFileItem | null>(null);
+  const [path, setPath] = useState<string | null>(null);
+  const [error, setError] = useState<string | undefined>();
+
+  async function handleChange(next: UploadedFileItem | UploadedFileItem[] | null) {
+    const item = Array.isArray(next) ? next[0] : next;
+    setFile(item);
+    setError(undefined);
+    if (!item) {
+      setPath(null);
+      return;
+    }
+
+    const body = new FormData();
+    body.append('file', await (await fetch(item.url!)).blob(), item.name);
+
+    // XMLHttpRequest because fetch cannot report upload progress.
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/uploads');
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        setFile({ ...item, progress: Math.round((event.loaded / event.total) * 100) });
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        // Expected response shape: { "path": "avatars/123.png", "url": "https://…" }
+        const saved = JSON.parse(xhr.responseText) as { path: string; url: string };
+        setPath(saved.path);
+        setFile({ ...item, url: saved.url, progress: 100 });
+      } else {
+        setError('Upload failed. Try again.');
+      }
+    };
+    xhr.onerror = () => setError('Upload failed. Check your connection.');
+    xhr.send(body);
+  }
+
+  return (
+    <FileUpload
+      name="avatar"
+      label="Avatar"
+      image
+      avatar
+      accept={['image/*']}
+      maxSizeKb={2048}
+      value={file}
+      onChange={handleChange}
+      error={error}
+    />
+  );
+}`,
+      },
+      {
+        title: 'with-form-submit.tsx',
+        code: `// Alternative: keep files in state and send them with the form.
+// Existing API files render from their stored url.
+const [attachments, setAttachments] = useState<UploadedFileItem[]>(
+  record.attachments.map((a) => ({
+    id: String(a.id),
+    name: a.filename,
+    size: a.size,
+    type: a.mime_type,
+    url: a.url,
+  })),
+);
+
+async function save() {
+  const body = new FormData();
+  body.append('title', title);
+  for (const item of attachments) {
+    // New files have a blob: url; stored files keep their id only.
+    if (item.url?.startsWith('blob:')) {
+      body.append('attachments[]', await (await fetch(item.url)).blob(), item.name);
+    } else {
+      body.append('keep_attachment_ids[]', item.id);
+    }
+  }
+  await fetch('/api/records/' + id, { method: 'POST', body });
+}
+
+<FileUpload
+  name="attachments"
+  label="Attachments"
+  multiple
+  reorderable
+  accept={['.pdf', 'image/*']}
+  maxFiles={5}
+  value={attachments}
+  onChange={(next) => setAttachments(Array.isArray(next) ? next : next ? [next] : [])}
+/>`,
+      },
+    ],
+    bullets: [
+      'Validate on both sides: accept / maxSizeKb / maxFiles in the component for instant feedback, and again on the server — client checks are not security.',
+      'Deleting: when an item disappears from onChange, call DELETE /api/uploads/:id if it was already stored, or send keep_attachment_ids as above and let the server prune.',
+      'Never send the blob: preview url to the API; send the File bytes (FormData) or the path returned by your upload endpoint.',
+    ],
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Schemas                                                             */
+/* ------------------------------------------------------------------ */
+
+function schemaSections(doc: ComponentDoc): IntegrationSection[] {
+  const isWizard = doc.slug === 'wizard';
+  const isTabs = doc.slug === 'tabs';
+  return [
+    {
+      id: 'state-management',
+      title: 'State management',
+      intro: [
+        doc.slug === 'schema' || doc.slug === 'form'
+          ? 'Schema owns the form state object: pass state + onStateChange to control it from your page, or defaultState to let it manage itself. Fields inside bind by name (TextInput/Textarea automatically; other fields read/write the same object through your onChange), nested names like address.city write nested objects, and errors map by state path.'
+          : `${doc.name} is a layout container inside a Schema: it holds no data itself — the fields inside it bind to the surrounding schema state by name, so moving a field into or out of ${doc.name} never changes the submitted object. This is the schemas category pattern, shown with ${doc.name} in place.`,
+      ],
+      code: [
+        {
+          title: 'schema-state.tsx',
+          code: `'use client';
+
+import { useState } from 'react';
+import { Schema, Form } from 'filament-ui-react/components/schemas';
+${imp(doc)}
+import { TextInput } from 'filament-ui-react/components/forms';
+import { Button } from 'filament-ui-react/components/primitives';
+
+export function EditForm() {
+  // One object = the whole form payload, exactly as the API sees it.
+  const [data, setData] = useState<Record<string, unknown>>({
+    name: '',
+    address: { city: '' },
+  });
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
+
+  return (
+    <Schema state={data} onStateChange={setData} errors={errors}>
+      <Form onSubmit={() => save(data, setErrors)}>
+        <${doc.name}${isWizard ? ' steps={steps}' : ''}>
+          <TextInput name="name" label="Name" required />
+          <TextInput name="address.city" label="City" />
+        </${doc.name}>
+        <Button type="submit">Save</Button>
+      </Form>
+    </Schema>
+  );
+}`,
+        },
+      ],
+      bullets: [
+        isWizard
+          ? 'Wizard keeps every step mounted in the same schema state, so Next/Back never loses typed values; validate the current step before advancing and submit the whole object at the end.'
+          : isTabs
+            ? 'Tabs only switch visibility; hidden tab fields stay in schema state and still submit.'
+            : 'Visibility (hidden/visible, hiddenOn operation) is presentational: hidden fields keep their state unless you clear them.',
+        'operation="create" | "edit" | "view" drives disabledOn/hiddenOn rules per page type.',
+      ],
+    },
+    {
+      id: 'with-api-data',
+      title: 'With API data & backend integration',
+      intro: [
+        'Fetch the record, drop it straight into schema state (field names match API keys), and submit the same object back. While loading, Schema loading shows the placeholder; a failed load goes to loadingError instead of an empty form.',
+      ],
+      code: [
+        {
+          title: 'api-schema-form.tsx',
+          code: `'use client';
+
+import { useEffect, useState } from 'react';
+import { Schema, Form } from 'filament-ui-react/components/schemas';
+import { TextInput } from 'filament-ui-react/components/forms';
+import { Button } from 'filament-ui-react/components/primitives';
+
+export function EditRecord({ id }: { id: string }) {
+  const [data, setData] = useState<Record<string, unknown>>({});
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | undefined>();
+  const [saving, setSaving] = useState(false);
+
+  // API -> form
+  useEffect(() => {
+    fetch('/api/records/' + id)
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Could not load the record.');
+        setData(await res.json());
+      })
+      .catch((err: Error) => setLoadError(err.message))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  // Form -> API, with 422 errors mapped back by field name.
+  async function save() {
+    setSaving(true);
+    const res = await fetch('/api/records/' + id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    setSaving(false);
+    if (res.status === 422) {
+      setErrors((await res.json()).errors ?? {});
+    }
+  }
+
+  return (
+    <Schema
+      state={data}
+      onStateChange={setData}
+      errors={errors}
+      loading={loading}
+      loadingError={loadError}
+      operation="edit"
+    >
+      <Form onSubmit={() => void save()}>
+        <TextInput name="name" label="Name" required />
+        <Button type="submit" disabled={saving}>
+          {saving ? 'Saving…' : 'Save'}
+        </Button>
+      </Form>
+    </Schema>
+  );
+}`,
+        },
+      ],
+      bullets: [
+        'Strip read-only keys (id, created_at) before submit if your API rejects unknown fields.',
+        'For create pages start from defaultState with empty values and POST instead of PATCH.',
+      ],
+    },
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Tables                                                              */
+/* ------------------------------------------------------------------ */
+
+function tableSections(doc: ComponentDoc): IntegrationSection[] {
+  if (doc.slug === 'filter-form') {
+    return [
+      {
+        id: 'state-management',
+        title: 'State management',
+        intro: [
+          'FilterForm renders the filter definitions you pass and reports every change through onChange with the full filter state object. Keep that object in page state (or the URL) and feed it to your data fetch — the form itself never fetches.',
+        ],
+        code: [
+          {
+            title: 'filter-state.tsx',
+            code: `'use client';
+
+import { useState } from 'react';
+${imp(doc)}
+
+const filters = [
+  {
+    name: 'status',
+    kind: 'select' as const,
+    label: 'Status',
+    options: [
+      { value: 'draft', label: 'Draft' },
+      { value: 'published', label: 'Published' },
+    ],
+  },
+  { name: 'is_visible', kind: 'ternary' as const, label: 'Visible' },
+];
+
+export function Example() {
+  const [filterState, setFilterState] = useState<Record<string, unknown>>({});
+
+  return (
+    <FilterForm
+      filters={filters}
+      state={filterState}
+      onChange={setFilterState}
+    />
+  );
+}`,
+          },
+        ],
+      },
+      {
+        id: 'with-api-data',
+        title: 'With API data & backend integration',
+        intro: [
+          'Serialize the filter state into query parameters and refetch whenever it changes. Debounce text-like filters; select/ternary changes can fetch immediately.',
+        ],
+        code: [
+          {
+            title: 'filter-api.tsx',
+            code: `useEffect(() => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filterState)) {
+    if (value !== null && value !== undefined && value !== '') {
+      params.set('filter[' + key + ']', String(value));
+    }
+  }
+  fetch('/api/products?' + params.toString())
+    .then((res) => res.json())
+    .then(setRecords);
+}, [filterState]);`,
+          },
+        ],
+      },
+    ];
+  }
+
+  return [
+    {
+      id: 'state-management',
+      title: 'State management',
+      intro: [
+        'DataTable is controlled by data, not by fetching: you pass records + columns, and it runs the client pipeline (filters → search → grouping → sort → pagination) over them. Selection can be controlled with selectedIds + onSelectionChange; every query change is reported through onQueryChange so the page can persist it in the URL or refetch from the server.',
+      ],
+      code: [
+        {
+          title: 'table-state.tsx',
+          code: `'use client';
+
+import { useState } from 'react';
+${imp(doc)}
+
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  is_visible: boolean;
+}
+
+export function ProductsTable({ initial }: { initial: Product[] }) {
+  const [records, setRecords] = useState(initial);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  return (
+    <DataTable
+      records={records}
+      getRecordId={(record) => record.id}
+      columns={[
+        { name: 'name', label: 'Name', sortable: true, searchable: true },
+        { name: 'price', label: 'Price', money: 'USD', sortable: true },
+        { name: 'is_visible', label: 'Visible', kind: 'boolean' },
+      ]}
+      selectable
+      selectedIds={selectedIds}
+      onSelectionChange={setSelectedIds}
+      onRecordUpdate={(record, column, value) =>
+        setRecords((prev) =>
+          prev.map((row) =>
+            row.id === record.id ? { ...row, [column]: value } : row,
+          ),
+        )
+      }
+    />
+  );
+}`,
+        },
+      ],
+    },
+    {
+      id: 'with-api-data',
+      title: 'With API data & backend integration',
+      intro: [
+        'Fetch records from your API into state and pass them in; isLoading shows the skeleton while the request runs. For small/medium sets fetch once and let the table search/sort/paginate client-side. For large sets, listen to onQueryChange and refetch server-side with the query as parameters (next section). Inline cell edits and row actions call your API, then update local state — optimistically, with rollback on failure.',
+      ],
+      code: [
+        {
+          title: 'api-table.tsx',
+          code: `'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+${imp(doc)}
+
+export function ProductsPage() {
+  const [records, setRecords] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | undefined>();
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/products');
+      if (!res.ok) throw new Error('Could not load products.');
+      setRecords(await res.json());
+      setError(undefined);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Load failed.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // Optimistic inline edit: update the row now, roll back on failure.
+  async function updateCell(record: Product, column: string, value: unknown) {
+    const previous = records;
+    setRecords((prev) =>
+      prev.map((row) => (row.id === record.id ? { ...row, [column]: value } : row)),
+    );
+    const res = await fetch('/api/products/' + record.id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ [column]: value }),
+    });
+    if (!res.ok) setRecords(previous);
+  }
+
+  if (error) return <p role="alert">{error}</p>;
+
+  return (
+    <DataTable
+      records={records}
+      getRecordId={(record) => record.id}
+      isLoading={loading}
+      columns={[
+        { name: 'name', label: 'Name', sortable: true, searchable: true },
+        { name: 'price', label: 'Price', money: 'USD', sortable: true },
+        { name: 'is_visible', label: 'Visible', kind: 'toggle' },
+      ]}
+      onRecordUpdate={updateCell}
+      pollIntervalMs={30000}
+      onPoll={() => void load()}
+    />
+  );
+}`,
+        },
+      ],
+    },
+    {
+      id: 'filtering-search',
+      title: 'Filtering, searching, sorting & pagination',
+      intro: [
+        'Declare filters as data (select, multi-select, ternary, trashed, query-builder, or a custom form) and mark columns searchable/sortable. Client-side, the table applies them to records for you. Server-side, onQueryChange hands you the full query state — serialize it into the request and pass back the returned page; keep isLoading on while fetching so the table does not flash empty.',
+      ],
+      code: [
+        {
+          title: 'server-query.tsx',
+          code: `'use client';
+
+import { useRef, useState } from 'react';
+import {
+  DataTable,
+  type TableQueryState,
+} from 'filament-ui-react/components/tables/data-table';
+
+export function ServerProductsTable() {
+  const [records, setRecords] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(false);
+  const requestId = useRef(0);
+
+  async function handleQueryChange(query: TableQueryState) {
+    const params = new URLSearchParams({
+      search: query.search,
+      page: String(query.page),
+      per_page: String(query.perPage),
+    });
+    if (query.sortColumn) {
+      params.set('sort', query.sortColumn);
+      params.set('direction', query.sortDirection);
+    }
+    for (const [key, value] of Object.entries(query.filters)) {
+      if (value !== null && value !== undefined && value !== '') {
+        params.set('filter[' + key + ']', String(value));
+      }
+    }
+    for (const [column, term] of Object.entries(query.columnSearch)) {
+      if (term) params.set('column_search[' + column + ']', term);
+    }
+
+    // Ignore stale responses when the user types faster than the API.
+    const id = ++requestId.current;
+    setLoading(true);
+    const res = await fetch('/api/products?' + params.toString());
+    const body = await res.json();
+    if (id === requestId.current) {
+      setRecords(body.data);
+      setLoading(false);
+    }
+  }
+
+  return (
+    <DataTable
+      records={records}
+      getRecordId={(record) => record.id}
+      isLoading={loading}
+      searchable
+      filtersLayout="above-content-collapsible"
+      filters={[
+        {
+          name: 'status',
+          kind: 'select',
+          label: 'Status',
+          options: [
+            { value: 'draft', label: 'Draft' },
+            { value: 'published', label: 'Published' },
+          ],
+        },
+        { name: 'is_visible', kind: 'ternary', label: 'Visible' },
+      ]}
+      columns={[
+        { name: 'name', label: 'Name', sortable: true, searchable: true },
+        { name: 'price', label: 'Price', money: 'USD', sortable: true },
+      ]}
+      onQueryChange={handleQueryChange}
+    />
+  );
+}`,
+        },
+      ],
+      bullets: [
+        'Search input is debounced (searchDebounceMs, default 500) before onQueryChange fires.',
+        'Whitelist sort/filter columns on the server; never pass raw column names into SQL.',
+        'Persist the query in the URL search params if back/refresh should restore the table state.',
+      ],
+    },
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Actions                                                             */
+/* ------------------------------------------------------------------ */
+
+function actionSections(doc: ComponentDoc): IntegrationSection[] {
+  const bulk = doc.slug.includes('bulk');
+  return [
+    {
+      id: 'state-management',
+      title: 'State management',
+      intro: [
+        `Actions are data, not components with hidden state: you build an ActionDef (label, icon, color, confirmation, modal form, lifecycle hooks) and ${doc.name} renders and runs it. The record${bulk ? 's and selectedIds' : ''} come from the host (usually a DataTable row${bulk ? ' selection' : ''}); after a successful run you update your own records state.`,
+      ],
+      code: [
+        {
+          title: 'action-def.tsx',
+          code: `'use client';
+
+${imp(doc)}
+import type { ActionDef } from 'filament-ui-react/components/actions';
+
+interface Product {
+  id: number;
+  name: string;
+  is_visible: boolean;
+}
+
+const toggleVisibility: ActionDef<Product> = {
+  name: 'toggle-visibility',
+  label: (record) => (record?.is_visible ? 'Hide' : 'Show'),
+  icon: (record) => (record?.is_visible ? 'o-eye-slash' : 'o-eye'),
+  color: 'gray',
+  onRun: async ({ record }) => {
+    if (!record) return;
+    await fetch('/api/products/' + record.id + '/toggle-visibility', {
+      method: 'POST',
+    });
+  },
+  successNotificationTitle: 'Visibility updated',
+};
+
+export function RowAction({ product }: { product: Product }) {
+  return <${doc.name} def={toggleVisibility} record={product} />;
+}`,
+        },
+      ],
+    },
+    {
+      id: 'with-api-data',
+      title: 'With API data & backend integration',
+      intro: [
+        'onRun is where the backend call lives: it may be async, and the button shows its processing state until the promise settles. Throw (or reject) to trigger the failure notification; return normally for success. Modal forms collect data first — fillForm seeds it from the record, validate returns field errors that keep the modal open, and onRun receives the submitted data.',
+      ],
+      code: [
+        {
+          title: 'api-action.tsx',
+          code: `const adjustPrice: ActionDef<Product> = {
+  name: 'adjust-price',
+  label: 'Adjust price',
+  icon: 'o-currency-dollar',
+  color: 'warning',
+  modal: { heading: 'Adjust price', submitLabel: 'Save' },
+  // API record -> modal form
+  fillForm: (record) => ({ price: record?.price ?? 0 }),
+  form: ({ data, setData, errors }) => (
+    <TextInput
+      name="price"
+      label="Price"
+      type="number"
+      value={String(data.price ?? '')}
+      onChange={(price) => setData({ price })}
+      error={errors.price}
+    />
+  ),
+  validate: (data) =>
+    Number(data.price) < 0 ? { price: 'Price cannot be negative.' } : null,
+  // Modal form -> API
+  onRun: async ({ record, data }) => {
+    const res = await fetch('/api/products/' + record!.id, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ price: Number(data.price) }),
+    });
+    if (!res.ok) throw new Error('Could not update the price.');
+  },
+  successNotificationTitle: 'Price updated',
+  failureNotificationTitle: 'Price update failed',
+};`,
+        },
+        ...(bulk
+          ? [
+              {
+                title: 'bulk-api.tsx',
+                code: `const deleteSelected: ActionDef<Product> = {
+  name: 'delete-selected',
+  label: 'Delete selected',
+  icon: 'o-trash',
+  color: 'danger',
+  requiresConfirmation: true,
+  // selectedIds comes from the table selection; send ids, not rows.
+  onRun: async ({ selectedIds }) => {
+    const res = await fetch('/api/products/bulk-delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: selectedIds }),
+    });
+    if (!res.ok) throw new Error('Bulk delete failed.');
+  },
+  successNotificationTitle: 'Products deleted',
+};`,
+              },
+            ]
+          : []),
+      ],
+      bullets: [
+        'Optimistic: update records state in onRun before awaiting, roll back in a catch if the API fails.',
+        'authorized / hidden / disabled can be functions of the record — but always re-check permissions on the server.',
+        'Destructive actions: requiresConfirmation + color danger, and let the server soft-delete so restore stays possible.',
+      ],
+    },
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Widgets                                                             */
+/* ------------------------------------------------------------------ */
+
+function widgetSections(doc: ComponentDoc): IntegrationSection[] {
+  const chart = doc.slug.includes('chart');
+  const stats = doc.slug === 'stats-overview-widget' || doc.slug === 'stat';
+  const table = doc.slug === 'table-widget';
+  const dataShape = chart
+    ? 'ChartData ({ labels, datasets })'
+    : stats
+      ? 'StatDef[] (label, value, description, sparkline chart)'
+      : table
+        ? 'the same records + columns as DataTable'
+        : 'plain props';
+  return [
+    {
+      id: 'state-management',
+      title: 'State management',
+      intro: [
+        `${doc.name} is presentational: the dashboard page owns the data state and passes ${dataShape} in. The widget adds layout state only — columnSpan/sort in the grid, lazy placeholder while isLoading, canView to hide it entirely, and pollingInterval + onPoll when it should refresh itself.`,
+      ],
+      code: [
+        {
+          title: 'widget-state.tsx',
+          code: `'use client';
+
+import { useState } from 'react';
+${imp(doc)}
+
+export function DashboardWidget() {
+  const [data, setData] = useState(${chart ? "{ labels: [], datasets: [] }" : stats ? '[]' : 'null'});
+  const [loading, setLoading] = useState(true);
+
+  return (
+    <${doc.name}
+      ${chart ? 'data={data}' : stats ? 'stats={data}' : table ? 'records={data ?? []} columns={columns}' : 'data={data}'}
+      isLoading={loading}
+      columnSpan="full"
+      pollingInterval={30000}
+      onPoll={() => void refresh(setData, setLoading)}
+    />
+  );
+}`,
+        },
+      ],
+    },
+    {
+      id: 'with-api-data',
+      title: 'With API data & backend integration',
+      intro: [
+        chart
+          ? 'Fetch aggregated series from the API and map rows into labels + datasets; keep aggregation (grouping, sums) on the server and send only the points the chart draws. The filter select (filters + filterValue + onFilterChange) is the range switcher — refetch with the selected range.'
+          : stats
+            ? 'Fetch KPI aggregates and map each one to a StatDef; the sparkline chart array is just the recent series for that metric. Format money/percent on the server or with Intl on the client, consistently.'
+            : 'Fetch on mount, store the response in state, pass it down. Refresh with pollingInterval + onPoll for near-live dashboards, or refetch after a mutation elsewhere on the page.',
+      ],
+      code: [
+        {
+          title: 'api-widget.tsx',
+          code: chart
+            ? `'use client';
+
+import { useEffect, useState } from 'react';
+${imp(doc)}
+import type { ChartData } from 'filament-ui-react/components/widgets';
+
+export function RevenueWidget() {
+  const [range, setRange] = useState('30d');
+  const [data, setData] = useState<ChartData>({ labels: [], datasets: [] });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    fetch('/api/stats/revenue?range=' + range)
+      .then((res) => res.json())
+      .then((rows: { day: string; total: number }[]) => {
+        if (cancelled) return;
+        setData({
+          labels: rows.map((row) => row.day),
+          datasets: [{ label: 'Revenue', data: rows.map((row) => row.total) }],
+        });
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [range]);
+
+  return (
+    <${doc.name}
+      heading="Revenue"
+      data={data}
+      isLoading={loading}
+      filters={[
+        { value: '7d', label: 'Last 7 days' },
+        { value: '30d', label: 'Last 30 days' },
+        { value: '12m', label: 'Last 12 months' },
+      ]}
+      filterValue={range}
+      onFilterChange={setRange}
+    />
+  );
+}`
+            : `'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+${imp(doc)}
+
+export function DashboardWidget() {
+  const [data, setData] = useState(${stats ? '[]' : 'null'});
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | undefined>();
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch('/api/stats/overview');
+      if (!res.ok) throw new Error('Could not load stats.');
+      const body = await res.json();
+      setData(${
+        stats
+          ? `[
+        {
+          label: 'Orders',
+          value: body.orders.total,
+          description: body.orders.change_label,
+          descriptionIcon: 'o-arrow-trending-up',
+          color: 'success',
+          chart: body.orders.series,
+        },
+        { label: 'Revenue', value: body.revenue.formatted, chart: body.revenue.series },
+      ]`
+          : 'body'
+      });
+      setError(undefined);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Load failed.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  if (error) return <p role="alert">{error}</p>;
+
+  return (
+    <${doc.name}
+      ${stats ? 'stats={data}' : table ? 'records={data ?? []} columns={columns}' : 'data={data}'}
+      isLoading={loading}
+      pollingInterval={30000}
+      onPoll={() => void load()}
+    />
+  );
+}`,
+        },
+      ],
+      bullets: [
+        'Cache dashboard aggregates server-side; polling every widget against raw tables gets expensive fast.',
+        'Keep the previous data visible during poll refreshes (only the first load shows the placeholder).',
+      ],
+    },
+    ...(chart || table
+      ? [
+          {
+            id: 'filtering-search',
+            title: 'Filtering',
+            intro: [
+              chart
+                ? 'The built-in filter select is controlled: filters lists the ranges, filterValue holds the selection, onFilterChange refetches. For richer filters (date range, segment), keep them in page state above the widget grid and pass the same parameters to every widget fetch.'
+                : 'TableWidget accepts the full DataTable props, including filters, searchable and onQueryChange — see the DataTable page for the server-side query pattern.',
+            ],
+            code: [
+              {
+                title: 'widget-filter.tsx',
+                code: chart
+                  ? `const [range, setRange] = useState('30d');
+const [segment, setSegment] = useState('all');
+
+// Both values go into every widget request on the page:
+useEffect(() => {
+  const params = new URLSearchParams({ range, segment });
+  fetch('/api/stats/revenue?' + params.toString())
+    .then((res) => res.json())
+    .then(setData);
+}, [range, segment]);`
+                  : `<TableWidget
+  records={records}
+  columns={columns}
+  searchable
+  filters={[
+    {
+      name: 'status',
+      kind: 'select',
+      label: 'Status',
+      options: [
+        { value: 'draft', label: 'Draft' },
+        { value: 'published', label: 'Published' },
+      ],
+    },
+  ]}
+  onQueryChange={handleQueryChange}
+/>`,
+              },
+            ],
+          } satisfies IntegrationSection,
+        ]
+      : []),
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Notifications                                                       */
+/* ------------------------------------------------------------------ */
+
+function notificationSections(doc: ComponentDoc): IntegrationSection[] {
+  const database = doc.slug.includes('database');
+  return [
+    {
+      id: 'state-management',
+      title: 'State management',
+      intro: [
+        database
+          ? 'Database notifications are server state rendered client-side: your API returns records ({ id, data: { title, body, status, actions }, readAt, createdAt }), the bell shows the unread count, and marking read is an API call that updates local state. Poll on an interval (Filament default 30s) or push over websockets/SSE and prepend.'
+          : 'Toast state lives in NotificationProvider at the app root; any component below it calls useNotifications().toast(...) and the viewport renders the queue with auto-dismiss (6s default, persistent: true to keep). Mount the provider once, next to your layout.',
+      ],
+      code: [
+        {
+          title: database ? 'database-notifications.tsx' : 'toast-state.tsx',
+          code: database
+            ? `'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+${imp(doc)}
+import type { DatabaseNotificationRecord } from 'filament-ui-react/components/notifications';
+
+export function NotificationsBell() {
+  const [records, setRecords] = useState<DatabaseNotificationRecord[]>([]);
+
+  const load = useCallback(async () => {
+    const res = await fetch('/api/notifications');
+    if (res.ok) setRecords(await res.json());
+  }, []);
+
+  useEffect(() => {
+    void load();
+    const timer = setInterval(() => void load(), 30000);
+    return () => clearInterval(timer);
+  }, [load]);
+
+  async function markRead(id: string) {
+    // Optimistic: clear the badge now, persist in the background.
+    setRecords((prev) =>
+      prev.map((row) =>
+        row.id === id ? { ...row, readAt: new Date().toISOString() } : row,
+      ),
+    );
+    await fetch('/api/notifications/' + id + '/read', { method: 'POST' });
+  }
+
+  return <${doc.name} items={records} onMarkAsRead={markRead} />;
+}`
+            : `'use client';
+
+// app/layout.tsx — mount once at the root.
+import { NotificationProvider } from 'filament-ui-react/components/notifications';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <NotificationProvider>{children}</NotificationProvider>
+      </body>
+    </html>
+  );
+}
+
+// Anywhere below the provider:
+import { useNotifications } from 'filament-ui-react/components/notifications';
+
+export function SaveButton() {
+  const { toast } = useNotifications();
+  return (
+    <button
+      onClick={() =>
+        toast({ title: 'Saved', body: 'Your changes are live.', status: 'success' })
+      }
+    >
+      Save
+    </button>
+  );
+}`,
+        },
+      ],
+    },
+    {
+      id: 'with-api-data',
+      title: 'With API data & backend integration',
+      intro: [
+        database
+          ? 'The backend creates notifications (order placed, job finished) and stores them per user; the frontend only reads, marks read, and deep-links through notification actions. Scope every query to the authenticated user on the server.'
+          : 'The standard flow: run the API call, toast success with the server message, toast danger on failure — and for events the user must not miss (exports ready, mentions), have the backend also store a database notification.',
+      ],
+      code: [
+        {
+          title: 'api-toast.tsx',
+          code: `async function saveProduct(id: string, payload: unknown) {
+  const res = await fetch('/api/products/' + id, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (res.ok) {
+    toast({ title: 'Product saved', status: 'success' });
+  } else {
+    const body = await res.json().catch(() => null);
+    toast({
+      title: 'Save failed',
+      body: body?.message ?? 'Please try again.',
+      status: 'danger',
+      persistent: true,
+    });
+  }
+}`,
+        },
+      ],
+      bullets: [
+        'Action buttons inside a notification take href (deep link) or onClick; keep them to one primary action.',
+        'Do not toast on every keystroke-level autosave; toast on explicit saves and background job completion.',
+      ],
+    },
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Navigation                                                          */
+/* ------------------------------------------------------------------ */
+
+function navigationSections(doc: ComponentDoc): IntegrationSection[] {
+  const search = doc.slug === 'global-search';
+  return [
+    {
+      id: 'state-management',
+      title: 'State management',
+      intro: [
+        search
+          ? 'GlobalSearch owns its open/query state and the Cmd+K binding; you supply results. Pass static groups for client-side filtering, or onSearch for a debounced async lookup against your API — onSelect navigates to the chosen record.'
+          : `${doc.name} renders navigation data you build: items/groups with labels, icons, hrefs and badges, plus currentUrl so the active item highlights. Collapsed/mobile-open state is controlled by the layout (collapsed + onCollapsedChange), and badge counts come from your API. This is the navigation category pattern.`,
+      ],
+      code: [
+        {
+          title: search ? 'global-search.tsx' : 'navigation-state.tsx',
+          code: search
+            ? `'use client';
+
+import { useRouter } from 'next/navigation';
+${imp(doc)}
+
+export function AppSearch() {
+  const router = useRouter();
+
+  return (
+    <GlobalSearch
+      placeholder="Search products, orders, customers…"
+      onSearch={async (query) => {
+        const res = await fetch(
+          '/api/search?q=' + encodeURIComponent(query),
+        );
+        const body = await res.json();
+        // Map API rows into grouped results.
+        return body.groups.map((group: any) => ({
+          label: group.label,
+          results: group.results.map((row: any) => ({
+            id: row.id,
+            title: row.title,
+            details: { SKU: row.subtitle },
+            href: row.url,
+          })),
+        }));
+      }}
+      onSelect={(result) => result.href && router.push(result.href)}
+    />
+  );
+}`
+            : `'use client';
+
+import { usePathname } from 'next/navigation';
+${imp(doc)}
+
+export function AppNavigation({ badges }: { badges: Record<string, number> }) {
+  const pathname = usePathname();
+
+  return (
+    <${doc.name}
+      currentUrl={pathname}
+      items={[
+        { label: 'Dashboard', icon: 'o-home', href: '/admin' },
+        {
+          label: 'Products',
+          icon: 'o-shopping-bag',
+          href: '/admin/products',
+          badge: badges.products,
+          group: 'Shop',
+        },
+        {
+          label: 'Orders',
+          icon: 'o-shopping-cart',
+          href: '/admin/orders',
+          badge: badges.orders,
+          group: 'Shop',
+        },
+      ]}
+    />
+  );
+}`,
+        },
+      ],
+    },
+    {
+      id: 'with-api-data',
+      title: 'With API data & backend integration',
+      intro: [
+        search
+          ? 'The search endpoint should query each resource with a LIMIT per group, return only records the user may see, and rank exact/prefix matches first. Debounce is built in; cancel stale responses by ignoring results for outdated queries.'
+          : 'Fetch badge counts (pending orders, unread notifications) from one lightweight endpoint and refresh them on navigation or a slow poll. Build the item list from the user permissions returned by your session endpoint so unauthorized sections never render — and still enforce authorization on the server.',
+      ],
+      code: [
+        {
+          title: search ? 'search-endpoint.ts' : 'nav-badges.tsx',
+          code: search
+            ? `// GET /api/search?q=shoes  ->
+// {
+//   "groups": [
+//     { "label": "Products", "results": [
+//       { "id": 1, "title": "Running shoes", "subtitle": "SKU-001", "url": "/admin/products/1" }
+//     ]},
+//     { "label": "Orders", "results": [ /* … */ ] }
+//   ]
+// }
+// Server: one indexed query per resource, LIMIT 5 per group,
+// scoped to the authenticated user/tenant.`
+            : `'use client';
+
+import { useEffect, useState } from 'react';
+
+export function useNavBadges() {
+  const [badges, setBadges] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () =>
+      fetch('/api/nav-badges')
+        .then((res) => res.json())
+        .then((body) => {
+          if (!cancelled) setBadges(body);
+        })
+        .catch(() => undefined);
+    void load();
+    const timer = setInterval(load, 60000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
+
+  return badges;
+}`,
+        },
+      ],
+    },
+    ...(search
+      ? [
+          {
+            id: 'filtering-search',
+            title: 'Filtering & searching',
+            intro: [
+              'Typing filters through onSearch (async) or the static groups (client-side by title/details/group). Keyboard: Cmd/Ctrl+K opens, arrows move, Enter selects, Esc closes.',
+            ],
+            code: [
+              {
+                title: 'static-groups.tsx',
+                code: `<GlobalSearch
+  groups={[
+    {
+      label: 'Pages',
+      results: [
+        { id: 'products', title: 'Products', href: '/admin/products' },
+        { id: 'orders', title: 'Orders', href: '/admin/orders' },
+      ],
+    },
+  ]}
+  onSelect={(result) => result.href && router.push(result.href)}
+/>`,
+              },
+            ],
+          } satisfies IntegrationSection,
+        ]
+      : []),
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Infolists                                                           */
+/* ------------------------------------------------------------------ */
+
+function infolistSections(doc: ComponentDoc): IntegrationSection[] {
+  return [
+    {
+      id: 'state-management',
+      title: 'State management',
+      intro: [
+        doc.slug === 'infolist'
+          ? 'Infolist is a read-only layout: it arranges entries in a grid and optionally carries the record for composition. Entries receive plain values — there is no form state, nothing dehydrates or submits.'
+          : `${doc.name} is a read-only entry: pass value (plus label/name) and it formats and displays it, with a placeholder for null/empty. No state lives in the entry; the page owns the record. This is the infolists category pattern.`,
+      ],
+      code: [
+        {
+          title: 'entry-state.tsx',
+          code: `'use client';
+
+${imp(doc)}
+import { Infolist, TextEntry } from 'filament-ui-react/components/infolists';
+
+export function RecordSummary({ record }: { record: Product }) {
+  return (
+    <Infolist record={record} columns={2}>
+      <TextEntry name="name" label="Name" value={record.name} />
+      <${doc.name} name="${doc.slug.replace(/-/g, '_')}" label="${doc.name}" value={record.${doc.slug.replace(/-/g, '_')}} />
+    </Infolist>
+  );
+}`,
+        },
+      ],
+    },
+    {
+      id: 'with-api-data',
+      title: 'With API data & backend integration',
+      intro: [
+        'Fetch the record once on the view page and pass fields straight into entries. Format money/dates with Intl (or pre-format on the server) and let placeholder cover missing values instead of conditional rendering everywhere.',
+      ],
+      code: [
+        {
+          title: 'api-infolist.tsx',
+          code: `'use client';
+
+import { useEffect, useState } from 'react';
+import { Infolist, TextEntry } from 'filament-ui-react/components/infolists';
+
+export function ViewProduct({ id }: { id: string }) {
+  const [record, setRecord] = useState<Product | null>(null);
+  const [error, setError] = useState<string | undefined>();
+
+  useEffect(() => {
+    fetch('/api/products/' + id)
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Product not found.');
+        setRecord(await res.json());
+      })
+      .catch((err: Error) => setError(err.message));
+  }, [id]);
+
+  if (error) return <p role="alert">{error}</p>;
+  if (!record) return <p>Loading…</p>;
+
+  return (
+    <Infolist record={record} columns={2}>
+      <TextEntry name="name" label="Name" value={record.name} />
+      <TextEntry
+        name="price"
+        label="Price"
+        value={record.price}
+        format={(value) =>
+          new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+          }).format(Number(value))
+        }
+      />
+      <TextEntry name="sku" label="SKU" value={record.sku} placeholder="—" />
+    </Infolist>
+  );
+}`,
+        },
+      ],
+      bullets: [
+        'Related data (brand, category) should arrive embedded in the record response, not as extra per-entry fetches.',
+        'After an edit action saves, refetch the record or merge the PATCH response into state so entries stay truthful.',
+      ],
+    },
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Panels                                                              */
+/* ------------------------------------------------------------------ */
+
+function panelSections(doc: ComponentDoc): IntegrationSection[] {
+  const auth = /login|register|password|mfa|verification|profile/.test(doc.slug);
+  const list = /list|manage|relation/.test(doc.slug);
+  return [
+    {
+      id: 'state-management',
+      title: 'State management',
+      intro: [
+        auth
+          ? `${doc.name} owns its field state and submitting flag; you supply initialValues and an onSubmit handler, and feed server errors back through error/errors. Return { requiresMfa: true } from login onSubmit to enter the MFA step.`
+          : `${doc.name} is a page template: it composes the shell, header, breadcrumbs and actions, while your page owns data state and passes it down (table props for lists, schema state for record forms, widgets for dashboards). This is the panels category pattern.`,
+      ],
+      code: [
+        {
+          title: auth ? 'auth-state.tsx' : 'page-state.tsx',
+          code: auth
+            ? `'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+${imp(doc)}
+
+export function LoginRoute() {
+  const router = useRouter();
+  const [error, setError] = useState<string | undefined>();
+
+  return (
+    <${doc.name}
+      error={error}
+      onSubmit={async (values) => {
+        setError(undefined);
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(values),
+        });
+        if (res.ok) {
+          router.push('/admin');
+          router.refresh();
+        } else {
+          const body = await res.json().catch(() => null);
+          setError(body?.message ?? 'These credentials do not match our records.');
+        }
+      }}
+    />
+  );
+}`
+            : `'use client';
+
+import { useEffect, useState } from 'react';
+${imp(doc)}
+
+export function ProductsPage() {
+  const [records, setRecords] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/products')
+      .then((res) => res.json())
+      .then(setRecords)
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <${doc.name}
+      heading="Products"
+      ${list ? `table={{
+        records,
+        isLoading: loading,
+        getRecordId: (record) => record.id,
+        columns: [
+          { name: 'name', label: 'Name', sortable: true, searchable: true },
+          { name: 'price', label: 'Price', money: 'USD' },
+        ],
+      }}` : '/* schema / widgets / children composed here */'}
+    />
+  );
+}`,
+        },
+      ],
+    },
+    {
+      id: 'with-api-data',
+      title: 'With API data & backend integration',
+      intro: [
+        auth
+          ? 'Credentials go to your auth endpoint over HTTPS; the server sets an HttpOnly session cookie (never store tokens in localStorage). Rate-limit login attempts server-side and surface rateLimited when throttled.'
+          : 'The page fetches, the template renders: list pages pass records into the table, create/edit pages load the record into schema state and PATCH/POST it back, view pages feed infolist entries. Guard the route server-side (middleware/session check) so unauthenticated users never receive panel HTML with data.',
+      ],
+      code: [
+        {
+          title: 'backend-contract.ts',
+          code: auth
+            ? `// POST /api/auth/login  { email, password, remember }
+//   200 -> Set-Cookie: session=…; HttpOnly; SameSite=Lax
+//   401 -> { "message": "These credentials do not match our records." }
+//   429 -> show the rateLimited callout and disable submit briefly.
+// POST /api/auth/logout -> clears the cookie.
+// GET  /api/auth/session -> { "user": { id, name, email } | null }`
+            : `// Resource endpoints the panel pages expect (adapt names to your API):
+// GET    /api/products?search=&filter[status]=&sort=&page=&per_page=
+// POST   /api/products            { …form state }        -> 201 record
+// GET    /api/products/:id                               -> record
+// PATCH  /api/products/:id        { …form state }        -> record | 422 { errors }
+// DELETE /api/products/:id                               -> 204
+// POST   /api/products/bulk-delete { ids: [...] }        -> 204`,
+        },
+      ],
+      bullets: [
+        'After create/update/delete, refetch the list or merge the returned record into state; do not trust stale rows.',
+        'Tenant panels: include the tenant id in every request path/header and scope queries server-side.',
+      ],
+    },
+    ...(list
+      ? [
+          {
+            id: 'filtering-search',
+            title: 'Filtering & searching',
+            intro: [
+              'List pages inherit DataTable filtering: declare filters/searchable columns in the table props and use onQueryChange for server-side search, filters, sort and pagination — see the DataTable page for the full query-serialization example. Tabs (getTabs) are just preset filters: onTabChange refetches with the tab constraint.',
+            ],
+            code: [
+              {
+                title: 'list-tabs.tsx',
+                code: `const [activeTab, setActiveTab] = useState('all');
+
+<ListRecordsPage
+  heading="Orders"
+  tabs={[
+    { id: 'all', label: 'All' },
+    { id: 'pending', label: 'Pending', badge: counts.pending },
+    { id: 'shipped', label: 'Shipped', badge: counts.shipped },
+  ]}
+  activeTabId={activeTab}
+  onTabChange={(tabId) => {
+    setActiveTab(tabId);
+    void load({ status: tabId === 'all' ? undefined : tabId });
+  }}
+  table={{ records, columns, searchable: true, onQueryChange: handleQueryChange }}
+/>`,
+              },
+            ],
+          } satisfies IntegrationSection,
+        ]
+      : []),
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Primitives                                                          */
+/* ------------------------------------------------------------------ */
+
+const STATEFUL_PRIMITIVES: Record<string, { state: string; usage: string }> = {
+  modal: {
+    state: 'const [open, setOpen] = useState(false);',
+    usage: '<Modal open={open} onClose={() => setOpen(false)} heading="Delete product?">\n        This cannot be undone.\n      </Modal>',
+  },
+  dropdown: {
+    state: 'const [open, setOpen] = useState(false);',
+    usage: '<Dropdown trigger={<Button>Actions</Button>}>\n        <DropdownList>\n          <DropdownListItem onClick={edit}>Edit</DropdownListItem>\n        </DropdownList>\n      </Dropdown>',
+  },
+  tabs: {
+    state: "const [active, setActive] = useState('details');",
+    usage: '<Tabs label="Record tabs">\n        <TabsItem active={active === \'details\'} onClick={() => setActive(\'details\')}>\n          Details\n        </TabsItem>\n      </Tabs>',
+  },
+  pagination: {
+    state: 'const [page, setPage] = useState(1);',
+    usage: '<Pagination page={page} pageCount={12} onPageChange={setPage} />',
+  },
+  toggle: {
+    state: 'const [checked, setChecked] = useState(false);',
+    usage: '<Toggle checked={checked} onChange={setChecked} label="Visible" />',
+  },
+  'input-checkbox': {
+    state: 'const [checked, setChecked] = useState(false);',
+    usage: '<InputCheckbox checked={checked} onChange={(event) => setChecked(event.target.checked)} />',
+  },
+};
+
+function primitiveSections(doc: ComponentDoc, meta: ComponentMeta | undefined): IntegrationSection[] {
+  const stateful = STATEFUL_PRIMITIVES[doc.slug];
+  const asyncButton = doc.slug === 'button' || doc.slug === 'icon-button';
+  return [
+    {
+      id: 'state-management',
+      title: 'State management',
+      intro: [
+        stateful
+          ? `${doc.name} is controlled: the parent owns the state and passes it down with a change callback. Keep that state next to the data it affects (page or form state), not inside the primitive.`
+          : `${doc.name} is presentational: it renders props and holds no data state. Derive its props from your page/record state so it always reflects the latest API response. This is the primitives category pattern.`,
+      ],
+      code: [
+        {
+          title: 'primitive-state.tsx',
+          code: stateful
+            ? `'use client';
+
+import { useState } from 'react';
+${imp(doc)}
+
+export function Example() {
+  ${stateful.state}
+
+  return ${stateful.usage};
+}`
+            : `'use client';
+
+${imp(doc)}
+
+export function Example({ record }: { record: Product }) {
+  // Props derive from record state; re-render follows the data.
+  return <${doc.name}${has(meta, 'children') ? '>{\n      record.name\n    }</' + doc.name + '>' : ' />'};
+}`,
+        },
+      ],
+    },
+    {
+      id: 'with-api-data',
+      title: 'With API data & backend integration',
+      intro: [
+        asyncButton
+          ? 'For async actions, disable the button while the request runs (processing state) and re-enable on settle; pair with a toast for the result. Never fire the same mutation twice from double-clicks.'
+          : `Feed ${doc.name} from fetched data: render a loading placeholder (LoadingPlaceholder / skeleton) while the request runs, the component with real props on success, and an EmptyState/Callout on error or empty results.`,
+      ],
+      code: [
+        {
+          title: 'api-primitive.tsx',
+          code: asyncButton
+            ? `'use client';
+
+import { useState } from 'react';
+${imp(doc)}
+import { useNotifications } from 'filament-ui-react/components/notifications';
+
+export function SaveButton({ id, payload }: { id: string; payload: unknown }) {
+  const [saving, setSaving] = useState(false);
+  const { toast } = useNotifications();
+
+  async function save() {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch('/api/products/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error('Save failed.');
+      toast({ title: 'Saved', status: 'success' });
+    } catch {
+      toast({ title: 'Save failed', status: 'danger' });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <${doc.name} onClick={() => void save()} disabled={saving}>
+      {saving ? 'Saving…' : 'Save'}
+    </${doc.name}>
+  );
+}`
+            : `'use client';
+
+import { useEffect, useState } from 'react';
+${imp(doc)}
+import { EmptyState, LoadingPlaceholder } from 'filament-ui-react/components/primitives';
+
+export function Example() {
+  const [record, setRecord] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | undefined>();
+
+  useEffect(() => {
+    fetch('/api/products/1')
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Could not load the product.');
+        setRecord(await res.json());
+      })
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <LoadingPlaceholder />;
+  if (error || !record) {
+    return <EmptyState heading="Nothing to show" description={error} />;
+  }
+  return <${doc.name} />;
+}`,
+        },
+      ],
+    },
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Dispatcher                                                          */
+/* ------------------------------------------------------------------ */
+
+export function integrationSections(
+  doc: ComponentDoc,
+  meta: ComponentMeta | undefined,
+): IntegrationSection[] {
+  switch (doc.category) {
+    case 'forms':
+      return formSections(doc, meta);
+    case 'schemas':
+      return schemaSections(doc);
+    case 'tables':
+      return tableSections(doc);
+    case 'actions':
+      return actionSections(doc);
+    case 'widgets':
+      return widgetSections(doc);
+    case 'notifications':
+      return notificationSections(doc);
+    case 'navigation':
+      return navigationSections(doc);
+    case 'infolists':
+      return infolistSections(doc);
+    case 'panels':
+      return panelSections(doc);
+    default:
+      return primitiveSections(doc, meta);
+  }
+}

@@ -13,6 +13,7 @@ import {
 } from '../../../../../src/docs/page-parts';
 import { DocsToc } from '../../../../../src/docs/ui-client';
 import { CATEGORY_LABELS } from '../../../../../src/docs/nav';
+import { integrationSections } from '../../../../../src/docs/integration';
 
 export const revalidate = 3600;
 
@@ -49,11 +50,17 @@ export default async function ComponentPage({
   const usage = usageCode(doc.name, doc.category, meta);
   const hasDefaults = meta?.props.some((p) => p.default !== undefined);
 
+  const integration = integrationSections(doc, meta);
+
   const toc = [
     { id: 'preview', label: 'Preview' },
     ...(example?.variants ? [{ id: 'variants', label: 'Variants' }] : []),
     { id: 'installation', label: 'Installation' },
     { id: 'usage', label: 'Usage' },
+    ...integration.map((section) => ({
+      id: section.id,
+      label: section.title,
+    })),
     { id: 'props', label: 'Props' },
     { id: 'accessibility', label: 'Accessibility' },
   ];
@@ -113,6 +120,29 @@ export default async function ComponentPage({
             state wired up.
           </p>
         ) : null}
+
+        {integration.map((section) => (
+          <section key={section.id}>
+            <h2 id={section.id}>{section.title}</h2>
+            {section.intro.map((paragraph) => (
+              <p key={paragraph.slice(0, 48)}>{paragraph}</p>
+            ))}
+            {section.code.map((block) => (
+              <CodeBlock
+                key={block.title}
+                code={block.code}
+                title={block.title}
+              />
+            ))}
+            {section.bullets?.length ? (
+              <ul>
+                {section.bullets.map((bullet) => (
+                  <li key={bullet.slice(0, 48)}>{bullet}</li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+        ))}
 
         <h2 id="props">Props</h2>
         {meta?.propsSource === 'extracted' ? (
