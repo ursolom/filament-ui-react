@@ -4013,17 +4013,11 @@
   "scripts": {
     "dev": "next dev --port=3000",
     "build": "next build",
-    "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "smoke": "bun scripts/state-smoke.ts",
     "start": "next start",
-    "vite:dev": "vite --port=3000 --host=0.0.0.0",
-    "vite:build": "vite build",
-    "db:seed": "bun prisma/seed.ts",
-    "db:migrate": "prisma migrate deploy",
     "generate:entries": "node scripts/generate-entries.mjs",
     "build:package": "node scripts/generate-entries.mjs && rm -rf dist && tsup && node scripts/finalize-dist.mjs && node scripts/copy-css.mjs",
     "prepack": "bun run build:package && node scripts/generate-registry.mjs && node scripts/generate-ai-docs.mjs",
@@ -4080,7 +4074,6 @@
     "nouislider": "15.8.1"
   },
   "devDependencies": {
-    "@prisma/client": "7.10.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/jest-dom": "^8.0.0",
@@ -4094,7 +4087,6 @@
     "esbuild": "^0.25.0",
     "jsdom": "^31.3.0",
     "next": "16.5.1",
-    "prisma": "7.10.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "tailwindcss": "^4.3.3",

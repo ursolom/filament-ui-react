@@ -1,2 +1,3 @@
-import Shell from '../src/next/Shell';
-export default function Page() { return <Shell />; }
+import { redirect } from 'next/navigation';
+
+export default function Page() { redirect('/docs'); }

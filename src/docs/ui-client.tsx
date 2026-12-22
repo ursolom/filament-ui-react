@@ -207,8 +207,8 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
       </div>
       <div className="docs-sidebar-group">
         <p className="docs-sidebar-group-title">App</p>
-        {link('/admin', 'Dashboard')}
-        {link('/app', 'App panel')}
+        {link('https://filament-ui-react-demo.vercel.app/admin', 'Dashboard')}
+        {link('https://filament-ui-react-demo.vercel.app/app', 'App panel')}
       </div>
     </nav>
   );
