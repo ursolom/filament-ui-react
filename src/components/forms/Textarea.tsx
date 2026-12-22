@@ -22,16 +22,18 @@
 
 import { useCallback, useEffect, useId, useRef } from 'react';
 import { InputWrapper } from '../primitives/InputWrapper';
-import { resolveDisabled, useSchema } from '../schemas/schema';
+import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
 import { SmoothCaret } from './SmoothCaret';
 import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
 
 export interface TextareaProps extends BaseFieldProps {
-  /** Controlled string value */
-  value: string | null;
-  /** Change callback */
-  onChange: (value: string) => void;
+  /** Controlled value; omit (with onChange) to bind to schema state by name */
+  value?: string | null;
+  /** Change callback; omit to bind to schema state by name / internal state */
+  onChange?: (value: string) => void;
+  /** Initial value when uncontrolled / schema-bound */
+  defaultValue?: string | null;
   /** Visible text rows (default 3 — TODO-VERIFY original default per spec §13) */
   rows?: number;
   /** Visible character columns */
@@ -54,8 +56,9 @@ export interface TextareaProps extends BaseFieldProps {
 export function Textarea({
   id: providedId,
   name,
-  value,
-  onChange,
+  value: valueProp,
+  onChange: onChangeProp,
+  defaultValue,
   rows = 3,
   cols,
   autosize = false,
@@ -113,6 +116,13 @@ export function Textarea({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const schema = useSchema();
+  const [value, setBoundValue] = useSchemaField<string | null>(
+    name,
+    valueProp,
+    onChangeProp ? (next) => onChangeProp(next ?? '') : undefined,
+    defaultValue
+  );
+  const onChange = (next: string) => setBoundValue(next);
   const isDisabled = resolveDisabled({
     disabled,
     disabledOn,

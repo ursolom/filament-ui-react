@@ -36,7 +36,7 @@ import type { IconName } from '../primitives/Icon';
 import { IconButton } from '../primitives/IconButton';
 import { Input, type InputAlignment } from '../primitives/Input';
 import { InputWrapper } from '../primitives/InputWrapper';
-import { resolveDisabled, useSchema } from '../schemas/schema';
+import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
 import { SmoothCaret } from './SmoothCaret';
 import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
@@ -44,10 +44,12 @@ import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types
 export type TextInputType = 'text' | 'email' | 'password' | 'tel' | 'url' | 'number';
 
 export interface TextInputProps extends BaseFieldProps {
-  /** Controlled value */
-  value: string | number | null;
-  /** Change callback */
-  onChange: (value: string | number | null) => void;
+  /** Controlled value; omit (with onChange) to bind to schema state by name */
+  value?: string | number | null;
+  /** Change callback; omit to bind to schema state by name / internal state */
+  onChange?: (value: string | number | null) => void;
+  /** Initial value when uncontrolled / schema-bound */
+  defaultValue?: string | number | null;
   /** Input type (default 'text') */
   type?: TextInputType;
   /** Text alignment inside input */
@@ -129,8 +131,9 @@ function applySimpleMask(raw: string, mask: string): string {
 export function TextInput({
   id: providedId,
   name,
-  value,
-  onChange,
+  value: valueProp,
+  onChange: onChangeProp,
+  defaultValue,
   type = 'text',
   align = 'start',
   label,
@@ -206,6 +209,7 @@ export function TextInput({
   const id = providedId ?? `fi-field-${name.replace(/[^a-zA-Z0-9_-]/g, '-')}-${autoId}`;
   const datalistId = datalist && datalist.length > 0 ? `${id}-datalist` : undefined;
   const schema = useSchema();
+  const [value, onChange] = useSchemaField(name, valueProp, onChangeProp, defaultValue);
   const isDisabled = resolveDisabled({
     disabled,
     disabledOn,

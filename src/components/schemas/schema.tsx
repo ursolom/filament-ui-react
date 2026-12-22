@@ -76,10 +76,13 @@ function writeNested(root: SchemaState, path: string, value: unknown): SchemaSta
   for (let i = 0; i < parts.length - 1; i++) {
     const key = parts[i];
     const existing = cursor[key];
-    const clone =
-      existing !== null && typeof existing === 'object' && !Array.isArray(existing)
+    // Preserve arrays (Repeater/Builder item paths like `items.0.name`);
+    // converting them to objects would silently drop sibling items.
+    const clone = Array.isArray(existing)
+      ? ([...existing] as unknown as Record<string, unknown>)
+      : existing !== null && typeof existing === 'object'
         ? { ...(existing as Record<string, unknown>) }
-        : {};
+        : (/^\d+$/.test(parts[i + 1]) ? [] : {}) as Record<string, unknown>;
     cursor[key] = clone;
     cursor = clone;
   }
@@ -131,6 +134,8 @@ function createGetUtility(state: SchemaState, basePath: string): SchemaGet {
 }
 
 export interface SchemaContextValue {
+  /** True when a real Schema/container state provider is an ancestor. */
+  bound: boolean;
   state: SchemaState;
   statePath: string;
   errors: SchemaErrors;
@@ -155,6 +160,7 @@ const defaultGet = createGetUtility(DEFAULT_STATE, '');
 const defaultSet: SchemaSet = () => {};
 
 const DEFAULT_SCHEMA_CONTEXT: SchemaContextValue = {
+  bound: false,
   state: DEFAULT_STATE,
   statePath: '',
   errors: DEFAULT_ERRORS,
@@ -340,6 +346,7 @@ export function Schema({
 
   const contextValue: SchemaContextValue = useMemo(
     () => ({
+      bound: true,
       state,
       statePath,
       errors,
@@ -417,6 +424,66 @@ export function Schema({
       )}
     </SchemaContext.Provider>
   );
+}
+
+/**
+ * Gives schema containers (Wizard, Tabs) their own state when no Schema
+ * ancestor provides one, so fields inside can bind by name and values
+ * survive step/tab switches. No-op when already bound.
+ */
+export function SchemaStateProvider({ children }: { children: ReactNode }) {
+  const parent = useSchema();
+  const [state, setState] = useState<SchemaState>({});
+  const set: SchemaSet = useCallback(
+    (path: string, value: unknown) => {
+      setState((prev) => writeNested(prev, joinStatePath(parent.statePath, path), value));
+    },
+    [parent.statePath]
+  );
+  const get = useMemo(
+    () => createGetUtility(state, parent.statePath),
+    [state, parent.statePath]
+  );
+  const value: SchemaContextValue = useMemo(
+    () => ({
+      ...parent,
+      bound: true,
+      state,
+      get,
+      set,
+      utilities: { get, set, state, record: parent.record, operation: parent.operation },
+    }),
+    [parent, state, get, set]
+  );
+  if (parent.bound) return <>{children}</>;
+  return <SchemaContext.Provider value={value}>{children}</SchemaContext.Provider>;
+}
+
+/**
+ * Field value binding (Filament fields bind to schema state by name):
+ * - onChange provided: fully controlled, caller owns the value.
+ * - inside a bound Schema/Wizard/Tabs: value lives in schema state at
+ *   `name`; `value`/`defaultValue` only seed the initial display.
+ * - standalone: internal state seeded from defaultValue/value, so a
+ *   field rendered without onChange is editable instead of frozen.
+ */
+export function useSchemaField<T>(
+  name: string,
+  value: T | undefined,
+  onChange: ((value: T) => void) | undefined,
+  defaultValue?: T
+): [T | undefined, (value: T) => void] {
+  const schema = useSchema();
+  const [local, setLocal] = useState<T | undefined>(() => defaultValue ?? value);
+  if (onChange) return [value, onChange];
+  if (schema.bound) {
+    const stored = schema.get(name) as T | undefined;
+    return [
+      stored === undefined ? (defaultValue ?? value) : stored,
+      (next: T) => schema.set(name, next),
+    ];
+  }
+  return [local, setLocal];
 }
 
 /**

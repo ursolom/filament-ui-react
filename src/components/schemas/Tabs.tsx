@@ -46,6 +46,7 @@ import {
   resolveDisabled,
   resolveVisibility,
   SchemaContext,
+  SchemaStateProvider,
   useSchema,
 } from './schema';
 import type {
@@ -117,7 +118,7 @@ function readQueryTab(key: string): string | null {
   }
 }
 
-export function Tabs({
+function TabsInner({
   id,
   className = '',
   tabs,
@@ -615,5 +616,14 @@ export function Tabs({
           })}
       </div>
     </MaybeSchemaCol>
+  );
+}
+
+/** Tabs with fallback schema state so panel fields bind by name. */
+export function Tabs(props: SchemaTabsProps) {
+  return (
+    <SchemaStateProvider>
+      <TabsInner {...props} />
+    </SchemaStateProvider>
   );
 }

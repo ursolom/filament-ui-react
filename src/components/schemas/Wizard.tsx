@@ -38,6 +38,7 @@ import {
   resolveDisabled,
   resolveVisibility,
   SchemaContext,
+  SchemaStateProvider,
   useSchema,
 } from './schema';
 import type {
@@ -101,7 +102,7 @@ function readQueryStep(key: string): string | null {
   }
 }
 
-export function Wizard({
+function WizardInner({
   id,
   className = '',
   steps,
@@ -422,5 +423,14 @@ export function Wizard({
         </div>
       </div>
     </MaybeSchemaCol>
+  );
+}
+
+/** Wizard with fallback schema state so step fields bind by name. */
+export function Wizard(props: SchemaWizardProps) {
+  return (
+    <SchemaStateProvider>
+      <WizardInner {...props} />
+    </SchemaStateProvider>
   );
 }

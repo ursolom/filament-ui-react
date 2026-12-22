@@ -116,8 +116,8 @@ export const SCHEMAS_EXAMPLES: ExampleRegistry = {
     () => (
       <div style={wrap}>
         <Fieldset label="Shipping address" required columns={{ default: 1, sm: 2 }}>
-          <TextInput name="street" label="Street" value="Herengracht 420" onChange={() => {}} />
-          <TextInput name="city" label="City" value="Amsterdam" onChange={() => {}} />
+          <TextInput name="street" label="Street" defaultValue="Herengracht 420" />
+          <TextInput name="city" label="City" defaultValue="Amsterdam" />
         </Fieldset>
       </div>
     ),
@@ -202,8 +202,8 @@ export const SCHEMAS_EXAMPLES: ExampleRegistry = {
     () => (
       <div style={wrap}>
         <Group columns={{ default: 1, md: 2 }}>
-          <TextInput name="first_name" label="First name" value="Ada" onChange={() => {}} />
-          <TextInput name="last_name" label="Last name" value="Lovelace" onChange={() => {}} />
+          <TextInput name="first_name" label="First name" defaultValue="Ada" />
+          <TextInput name="last_name" label="Last name" defaultValue="Lovelace" />
         </Group>
       </div>
     ),
@@ -316,9 +316,9 @@ export const SCHEMAS_EXAMPLES: ExampleRegistry = {
   schema: ex(
     () => (
       <div style={wrap}>
-        <Schema state={{ country: 'NL' }} operation="edit" columns={{ default: 1, md: 2 }}>
-          <TextInput name="name" label="Name" value="Ada Lovelace" onChange={() => {}} />
-          <TextInput name="country" label="Country" value="Netherlands" onChange={() => {}} />
+        <Schema defaultState={{ name: 'Ada Lovelace', country: 'Netherlands' }} operation="edit" columns={{ default: 1, md: 2 }}>
+          <TextInput name="name" label="Name" />
+          <TextInput name="country" label="Country" />
         </Schema>
       </div>
     ),
@@ -442,12 +442,12 @@ export const SCHEMAS_EXAMPLES: ExampleRegistry = {
               {
                 id: 'customer', label: 'Customer', description: 'Account & contact',
                 icon: 'o-user',
-                content: <TextInput name="customer_name" label="Name" value="Ada Lovelace" onChange={() => {}} />,
+                content: <TextInput name="customer_name" label="Name" defaultValue="Ada Lovelace" />,
               },
               {
                 id: 'shipping', label: 'Shipping', description: 'Address & method',
                 icon: 'o-truck',
-                content: <TextInput name="city" label="City" value="Amsterdam" onChange={() => {}} />,
+                content: <TextInput name="city" label="City" defaultValue="Amsterdam" />,
               },
               {
                 id: 'review', label: 'Review', icon: 'o-check-circle',
