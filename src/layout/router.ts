@@ -39,9 +39,7 @@ export function usePathname(): [string, Navigate] {
       const direction = isBackTarget
         ? 'back'
         : navDirection(from, path);
-      // Smooth mode: directional View Transition between pages.
-      // Classic/reduced-motion/unsupported: instant, as before.
-      withPageTransition(() => {
+      const applyNavigation = () => {
         if (typeof window !== 'undefined' && window.location.pathname !== path) {
           window.history.pushState(null, '', path);
         }
@@ -49,7 +47,17 @@ export function usePathname(): [string, Navigate] {
         if (typeof window !== 'undefined') {
           window.scrollTo(0, 0);
         }
-      }, direction);
+      };
+      if (path === from) {
+        // Re-clicking the active item: keep the classic scroll-
+        // to-top, but do not replay a page transition to the
+        // page already on screen.
+        applyNavigation();
+      } else {
+        // Smooth mode: directional View Transition between pages.
+        // Classic/reduced-motion/unsupported: instant, as before.
+        withPageTransition(applyNavigation, direction);
+      }
       if (path !== from) {
         stackRef.current = [
           ...stackRef.current.slice(0, indexRef.current + 1),
@@ -68,13 +76,29 @@ export function usePathname(): [string, Navigate] {
     const onPopState = () => {
       const next = window.location.pathname;
       const from = stackRef.current[indexRef.current] ?? next;
-      const prevIndex = stackRef.current.lastIndexOf(
-        next,
-        indexRef.current - 1,
-      );
-      const isBack = prevIndex >= 0;
-      if (isBack) {
-        indexRef.current = prevIndex;
+      // popstate fires for browser Forward too. Prefer the
+      // nearest matching stack entry: checking only backwards
+      // misread Forward-to-a-previously-visited page as Back
+      // and rewound the stack index to the wrong entry.
+      const currentIndex = indexRef.current;
+      let targetIndex = -1;
+      for (
+        let distance = 1;
+        distance < stackRef.current.length;
+        distance += 1
+      ) {
+        if (stackRef.current[currentIndex + distance] === next) {
+          targetIndex = currentIndex + distance;
+          break;
+        }
+        if (stackRef.current[currentIndex - distance] === next) {
+          targetIndex = currentIndex - distance;
+          break;
+        }
+      }
+      const isBack = targetIndex >= 0 && targetIndex < currentIndex;
+      if (targetIndex >= 0) {
+        indexRef.current = targetIndex;
       } else {
         stackRef.current = [
           ...stackRef.current.slice(0, indexRef.current + 1),

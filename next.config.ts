@@ -21,7 +21,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/docs/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }] },
-      { source: '/gallery/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' }] },
+    ];
+  },
+  // The component gallery was retired in favour of the docs
+  // (live previews now live on each /docs/components/[slug] page).
+  async redirects() {
+    return [
+      { source: '/gallery', destination: '/docs', permanent: false },
+      { source: '/gallery/:path*', destination: '/docs', permanent: false },
     ];
   },
 };

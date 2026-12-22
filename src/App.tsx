@@ -2,31 +2,28 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * Route switcher (Phase 4 layout):
- * - `/` redirects to `/gallery` (unchanged).
- * - `/gallery*` renders the component gallery with the docs-style
- *   top navigation (DocsTopNav untouched).
- * - `/admin/*` mounts the Demo admin shell (DEMO-PANEL-001:
- *   no topbar, Blue/Albert Sans, Cmd+K, database notifications).
- * - `/app/*` mounts the app/tenancy shell (DEMO-PANEL-002:
- *   production defaults, topbar shown, tenant menu).
- * Phase 6: shell routes render the full Demo recreation
- * (src/demo/DemoApp.tsx) on the centralized store.
+ * Route switcher:
+ * - `/admin/*` mounts the Demo admin shell (no topbar, Blue/Albert
+ *   Sans, Cmd+K, database notifications).
+ * - `/app/*` mounts the app/tenancy shell (production defaults,
+ *   topbar shown, tenant menu).
+ * - Everything else (`/`, the retired `/gallery*`, unknown paths)
+ *   goes to the documentation at `/docs` — component docs live
+ *   there now (app/(docs)), not in a gallery. Next also redirects
+ *   `/gallery*` server-side (next.config.ts); this covers SPA
+ *   navigation that never reaches the server.
  *
  * SPA navigation is history.pushState + popstate (no router
  * library present); see src/layout/router.ts.
  */
 
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
-import { DocsTopNav, GALLERY_LINKS, type GalleryPath } from './gallery/DocsTopNav';
 import { panelIdForPath, usePathname, type Navigate } from './layout/router';
 import { applyMotionMode, initSharedElementMorph, initSlidingIndicators, readStoredMotionMode } from './layout/motion';
 
 /**
- * Phase 7 QA — route-level code splitting. Gallery pages and the
- * Demo app load on demand so the initial chunk carries only the
- * shell, tokens and docs navigation (heavy editors split further
- * in components/forms/lazyEditors.tsx).
+ * Route-level code splitting: the Demo app loads on demand so the
+ * initial chunk carries only the shell and tokens.
  */
 function lazyPage<P extends object>(
   load: () => Promise<Record<string, unknown>>,
@@ -37,17 +34,6 @@ function lazyPage<P extends object>(
   );
 }
 
-const ActionsGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/ActionsGalleryPage'), 'ActionsGalleryPage');
-const ComponentsGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/ComponentsGalleryPage'), 'ComponentsGalleryPage');
-const FormsGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/FormsGalleryPage'), 'FormsGalleryPage');
-const InfolistsGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/InfolistsGalleryPage'), 'InfolistsGalleryPage');
-const NavigationGalleryPage = lazyPage<Record<string, never>>(() => import('./gallery/NavigationGalleryPage'), 'NavigationGalleryPage');
-const NotificationsGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/NotificationsGalleryPage'), 'NotificationsGalleryPage');
-const PanelsGalleryPage = lazyPage<Record<string, never>>(() => import('./gallery/PanelsGalleryPage'), 'PanelsGalleryPage');
-const SchemasGalleryPage = lazyPage<{ onNavigate: Navigate }>(() => import('./gallery/SchemasGalleryPage'), 'SchemasGalleryPage');
-const TablesGalleryPage = lazyPage<Record<string, never>>(() => import('./gallery/TablesGalleryPage'), 'TablesGalleryPage');
-const TokensPreviewPage = lazyPage<Record<string, never>>(() => import('./gallery/TokensPreviewPage'), 'TokensPreviewPage');
-const WidgetsGalleryPage = lazyPage<Record<string, never>>(() => import('./gallery/WidgetsGalleryPage'), 'WidgetsGalleryPage');
 const DemoApp = lazyPage<{ pathname: string; navigate: Navigate }>(() => import('./demo/DemoRoot'), 'DemoRoot');
 
 /**
@@ -110,11 +96,6 @@ export function PageFallback() {
   );
 }
 
-function normalizeGalleryPath(pathname: string): GalleryPath {
-  const match = GALLERY_LINKS.find((link) => link.path === pathname);
-  return match ? match.path : '/gallery';
-}
-
 export default function App() {
   const [pathname, navigate] = usePathname();
 
@@ -129,55 +110,33 @@ export default function App() {
     };
   }, []);
 
-  // Phase 7 QA (ACCESSIBILITY §7): page title names the screen.
+  const panelId = panelIdForPath(pathname);
+
+  // Page title names the screen.
   useEffect(() => {
-    const segment = pathname.split('/').filter(Boolean).pop() ?? 'gallery';
+    if (!panelId) return;
+    const segment = pathname.split('/').filter(Boolean).pop() ?? 'dashboard';
     const label = segment
       .replace(/-/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase());
-    document.title =
-      pathname.startsWith('/admin') || pathname.startsWith('/app')
-        ? `${label} - Filament Demo`
-        : `${label} · filament-ui-react`;
-  }, [pathname]);
+    document.title = `${label} - Filament Demo`;
+  }, [pathname, panelId]);
 
+  // Non-panel routes belong to the docs (a separate Next route
+  // group); leave the SPA shell for them.
   useEffect(() => {
-    if (window.location.pathname === '/' || window.location.pathname === '') {
-      window.history.replaceState(null, '', '/gallery');
-      navigate('/gallery');
+    if (!panelId) {
+      window.location.replace('/docs');
     }
-  }, [navigate]);
+  }, [panelId]);
 
-  const panelId = panelIdForPath(pathname);
-
-  // Phase 6: /admin/* and /app/* mount the full Demo recreation
-  // (dashboards, 15 resources, auth, tenancy) on the Phase 5 store.
-  if (panelId) {
-    return (
-      <Suspense fallback={<PageFallback />}>
-        <DemoApp pathname={pathname} navigate={navigate} />
-      </Suspense>
-    );
+  if (!panelId) {
+    return <PageFallback />;
   }
 
-  const path = normalizeGalleryPath(pathname);
   return (
-    <>
-      <DocsTopNav path={path} onNavigate={navigate} />
-      <Suspense fallback={<PageFallback />}>      {path === '/gallery/tokens' && <TokensPreviewPage />}
-      {path === '/gallery/schemas' && <SchemasGalleryPage onNavigate={navigate} />}
-      {path === '/gallery/forms' && <FormsGalleryPage onNavigate={navigate} />}
-      {path === '/gallery/infolists' && <InfolistsGalleryPage onNavigate={navigate} />}
-      {path === '/gallery/notifications' && (
-        <NotificationsGalleryPage onNavigate={navigate} />
-      )}
-      {path === '/gallery/actions' && <ActionsGalleryPage onNavigate={navigate} />}
-      {path === '/gallery/tables' && <TablesGalleryPage />}
-      {path === '/gallery/widgets' && <WidgetsGalleryPage />}
-      {path === '/gallery/navigation' && <NavigationGalleryPage />}
-      {path === '/gallery/panels' && <PanelsGalleryPage />}
-      {path === '/gallery' && <ComponentsGalleryPage onNavigate={navigate} />}
-      </Suspense>
-    </>
+    <Suspense fallback={<PageFallback />}>
+      <DemoApp pathname={pathname} navigate={navigate} />
+    </Suspense>
   );
 }

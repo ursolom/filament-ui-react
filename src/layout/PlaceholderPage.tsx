@@ -121,7 +121,7 @@ export function PlaceholderPage({
           color="gray"
           outlined
           icon="o-squares-2x2"
-          onClick={() => onNavigate('/gallery')}
+          onClick={() => onNavigate('/docs')}
         >
           Component gallery
         </Button>

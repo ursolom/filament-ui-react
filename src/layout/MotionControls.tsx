@@ -5,7 +5,7 @@
  * leaves the pixel-parity Filament behaviour untouched.
  */
 
-import { useMotionMode, type MotionMode } from './motion';
+import { useMotionMode, usePrefersReducedMotion, type MotionMode } from './motion';
 
 // No Icon import here: DocsTopNav is in the initial chunk and
 // @heroicons would add ~150 kB gzip to it. Inline SVG only.
@@ -22,6 +22,10 @@ export function MotionControls({
   className?: string;
 }) {
   const [mode, setMode] = useMotionMode();
+  // Smooth can be the chosen mode while the OS reduced-motion
+  // preference keeps it from animating; say so on the toggle
+  // instead of looking broken.
+  const reducedMotion = usePrefersReducedMotion();
   return (
     <div
       className={`fi-layout-theme-controls fi-layout-motion-controls ${className}`.trim()}
@@ -37,8 +41,16 @@ export function MotionControls({
             type="button"
             className={`fi-layout-theme-btn${mode === value ? ' fi-active' : ''}`}
             aria-pressed={mode === value}
-            aria-label={`${label} motion`}
-            title={`${label} motion`}
+            aria-label={
+              value === 'smooth' && reducedMotion
+                ? 'Smooth motion (paused by reduced-motion preference)'
+                : `${label} motion`
+            }
+            title={
+              value === 'smooth' && reducedMotion
+                ? 'Smooth motion (paused by reduced-motion preference)'
+                : `${label} motion`
+            }
             onClick={() => setMode(value)}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="fi-icon"><path d={path} strokeLinejoin="round" /></svg>

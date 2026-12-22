@@ -45,6 +45,7 @@ export interface CaretBoxMetrics {
   fontSize: number;
   direction: 'ltr' | 'rtl';
   textAlign: string;
+  textTransform?: string;
 }
 
 export interface CaretPosition {
@@ -53,9 +54,24 @@ export interface CaretPosition {
   height: number;
 }
 
-/** Password mask used for measurement (Chrome renders • dots). */
+/** Password mask used for measurement (Chrome renders • dots).
+ * One dot per code point, not per UTF-16 unit: an emoji password
+ * is masked with a single dot, so text.length over-measures. */
 export function maskPasswordText(text: string): string {
-  return '•'.repeat(text.length);
+  return '•'.repeat([...text].length);
+}
+
+/** Apply the field's CSS text-transform before measuring, so an
+ * uppercase field does not measure lowercase glyph widths. */
+export function applyTextTransform(text: string, transform: string): string {
+  if (transform === 'uppercase') return text.toUpperCase();
+  if (transform === 'lowercase') return text.toLowerCase();
+  if (transform === 'capitalize') {
+    return text.replace(/(^|\s)(\S)/g, (_m, pre: string, ch: string) =>
+      pre + ch.toUpperCase(),
+    );
+  }
+  return text;
 }
 
 function resolveAlign(metrics: CaretBoxMetrics): 'left' | 'right' | 'center' {
@@ -87,11 +103,16 @@ export function inputCaretPosition(
   const align = resolveAlign(metrics);
   let x: number;
   if (align === 'right') {
+    // Scrolled content shifts by -scrollLeft in both directions:
+    // LTR scrollLeft is positive (content moves left); RTL uses
+    // the negative model in modern browsers (content moves right
+    // as leftward overflow is revealed). Adding scrollLeft here
+    // pushed the caret off-field in scrolled RTL inputs.
     x =
       metrics.width -
       metrics.borderRight -
       metrics.paddingRight -
-      textWidth +
+      textWidth -
       metrics.scrollLeft;
   } else if (align === 'center') {
     x =
@@ -191,10 +212,11 @@ export function textareaCaretPosition(
       visualLine += lineIndex;
       const lineStart = starts[lineIndex];
       const before = paragraph.slice(lineStart, local);
-      const lineText = paragraph.slice(
-        lineStart,
-        starts[lineIndex + 1] ?? paragraph.length,
-      );
+      // Trailing spaces hang at a wrap point and do not count
+      // toward the line's aligned width in the browser.
+      const lineText = paragraph
+        .slice(lineStart, starts[lineIndex + 1] ?? paragraph.length)
+        .replace(/ +$/, '');
       const pos = inputCaretPosition(
         measure(before),
         measure(lineText),
@@ -221,6 +243,9 @@ export function textareaCaretPosition(
 function isSmoothCaretEnabled(): boolean {
   if (typeof document === 'undefined') return false;
   if (document.documentElement.dataset.motion !== 'smooth') return false;
+  // matchMedia is absent in some embedded/jsdom environments;
+  // throwing here would kill the rAF loop and strand the caret.
+  if (typeof window.matchMedia !== 'function') return true;
   return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
@@ -233,6 +258,11 @@ function canvasMeasure(el: HTMLElement): MeasureText | null {
     if (!ctx) return null;
     const style = getComputedStyle(el);
     ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    try {
+      ctx.fontKerning = style.fontKerning as CanvasFontKerning;
+    } catch {
+      // Older canvas implementations: kerning stays at default.
+    }
     const letterSpacing = parseFloat(style.letterSpacing);
     return (text: string) =>
       ctx.measureText(text).width +
@@ -262,6 +292,7 @@ function readMetrics(el: HTMLInputElement | HTMLTextAreaElement): CaretBoxMetric
     fontSize,
     direction: style.direction === 'rtl' ? 'rtl' : 'ltr',
     textAlign: style.textAlign,
+    textTransform: style.textTransform,
   };
 }
 
@@ -273,32 +304,96 @@ type FieldElement = HTMLInputElement | HTMLTextAreaElement;
  */
 export function SmoothCaret({ children }: { children: ReactNode }) {
   const fieldRef = useRef<FieldElement | null>(null);
+  const originalRef = useRef<unknown>(null);
+  const previousOriginalRef = useRef<unknown>(null);
   const [caret, setCaret] = useState<CaretPosition | null>(null);
   const [blinking, setBlinking] = useState(false);
   const [instant, setInstant] = useState(true);
   const lastPos = useRef<string>('');
   const idleTimer = useRef<number | null>(null);
+  const rafId = useRef<number | null>(null);
+  const composing = useRef(false);
+  // Cheap identity of everything that can move the caret. When it
+  // is unchanged we skip getComputedStyle + canvas measurement
+  // (textarea wrap measurement is O(n^2) in the text length, so
+  // re-measuring every frame while idle was the main jank source).
+  const lastMeasureKey = useRef<unknown[] | null>(null);
+  const lastViewportKey = useRef<string>('');
+
+  const hide = useCallback(() => {
+    // Resetting lastPos is essential: without it, refocusing at
+    // the exact same caret position (or collapsing a selection
+    // back to it) matched the stale key, setCaret never ran, and
+    // the field was left with the native caret hidden and no
+    // overlay caret at all.
+    lastPos.current = '';
+    lastMeasureKey.current = null;
+    lastViewportKey.current = '';
+    if (idleTimer.current !== null) {
+      window.clearTimeout(idleTimer.current);
+      idleTimer.current = null;
+    }
+    setBlinking(false);
+    setCaret((prev) => (prev === null ? prev : null));
+    fieldRef.current?.classList.remove('fi-smooth-caret-on');
+  }, []);
 
   const update = useCallback(() => {
     const el = fieldRef.current;
-    if (!el || document.activeElement !== el || !isSmoothCaretEnabled()) {
-      setCaret((prev) => (prev === null ? prev : null));
-      el?.classList.remove('fi-smooth-caret-on');
+    if (
+      !el ||
+      document.activeElement !== el ||
+      composing.current ||
+      !isSmoothCaretEnabled()
+    ) {
+      hide();
+      return;
+    }
+    const selectionStart = el.selectionStart;
+    const selectionEnd = el.selectionEnd;
+    if (
+      selectionStart === null ||
+      selectionEnd === null ||
+      selectionStart !== selectionEnd
+    ) {
+      // No caret API (type=number) or a range is selected: the
+      // native selection/caret is the correct indicator.
+      hide();
+      return;
+    }
+    const type = el instanceof HTMLInputElement ? el.type : 'textarea';
+    const measureKey: unknown[] = [
+      el.value,
+      selectionStart,
+      el.scrollLeft,
+      el.scrollTop,
+      el.clientWidth,
+      el.clientHeight,
+      el.className,
+      type,
+      document.documentElement.dir,
+      document.fonts?.status ?? '',
+    ];
+    const previousKey = lastMeasureKey.current;
+    if (
+      previousKey !== null &&
+      lastPos.current !== '' &&
+      measureKey.every((value, index) => value === previousKey[index])
+    ) {
       return;
     }
     const measure = canvasMeasure(el);
-    const selectionStart = el.selectionStart;
-    if (!measure || selectionStart === null) {
+    if (!measure) {
       // Measurement failed: keep the native caret.
-      el.classList.remove('fi-smooth-caret-on');
-      setCaret((prev) => (prev === null ? prev : null));
+      hide();
       return;
     }
-    const isPassword =
-      el instanceof HTMLInputElement && el.type === 'password';
-    const raw = el.value ?? '';
-    const text = isPassword ? maskPasswordText(raw) : raw;
     const metrics = readMetrics(el);
+    const isPassword = type === 'password';
+    const raw = el.value ?? '';
+    const text = isPassword
+      ? maskPasswordText(raw)
+      : applyTextTransform(raw, metrics.textTransform ?? 'none');
     const pos =
       el instanceof HTMLTextAreaElement
         ? textareaCaretPosition(text, selectionStart, measure, metrics)
@@ -307,52 +402,129 @@ export function SmoothCaret({ children }: { children: ReactNode }) {
             measure(text),
             metrics,
           );
+    // Caret scrolled out of the field (wheel-scroll a focused
+    // textarea, resize): the overlay is not clipped by the field,
+    // so it would float over neighbouring UI. Hide it and give
+    // the native caret back (the field clips that one itself).
+    const outsideX =
+      metrics.width > 0 && (pos.x < -1 || pos.x > metrics.width);
+    const outsideY =
+      metrics.height > 0 && (pos.y + pos.height < 0 || pos.y > metrics.height);
+    if (outsideX || outsideY) {
+      hide();
+      return;
+    }
+    lastMeasureKey.current = measureKey;
     el.classList.add('fi-smooth-caret-on');
     const key = `${pos.x.toFixed(1)}|${pos.y.toFixed(1)}|${pos.height}`;
     if (key !== lastPos.current) {
+      // Glide only for caret movement. First appearance, scroll
+      // and resize must land instantly or the caret visibly lags
+      // behind the text it belongs to.
+      const viewportKey = `${el.scrollLeft}|${el.scrollTop}|${el.clientWidth}|${el.clientHeight}`;
       const first = lastPos.current === '';
+      setInstant(first || viewportKey !== lastViewportKey.current);
+      lastViewportKey.current = viewportKey;
       lastPos.current = key;
-      setInstant(first);
       setCaret(pos);
       // Word: caret stays solid while moving, blinks when idle.
       setBlinking(false);
       if (idleTimer.current !== null) window.clearTimeout(idleTimer.current);
       idleTimer.current = window.setTimeout(() => setBlinking(true), 530);
     }
-  }, []);
+  }, [hide]);
 
-  // rAF loop while mounted: catches typing, clicks, selection,
-  // scroll and programmatic value changes without extra wiring.
-  useEffect(() => {
-    let raf = 0;
+  // rAF loop only while the field is focused: a page can mount
+  // dozens of fields, and each used to run a permanent 60fps
+  // loop even in Classic mode. While focused it catches typing,
+  // clicks, selection, scroll, resize and programmatic changes.
+  const stopLoop = useCallback(() => {
+    if (rafId.current !== null) {
+      cancelAnimationFrame(rafId.current);
+      rafId.current = null;
+    }
+  }, []);
+  const startLoop = useCallback(() => {
+    if (rafId.current !== null) return;
     const loop = () => {
       update();
-      raf = requestAnimationFrame(loop);
+      rafId.current = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    rafId.current = requestAnimationFrame(loop);
+  }, [update]);
+
+  useEffect(() => {
+    // autoFocus can land before this effect runs.
+    if (fieldRef.current && document.activeElement === fieldRef.current) {
+      startLoop();
+    }
     return () => {
-      cancelAnimationFrame(raf);
+      stopLoop();
       if (idleTimer.current !== null) window.clearTimeout(idleTimer.current);
       fieldRef.current?.classList.remove('fi-smooth-caret-on');
     };
-  }, [update]);
+  }, [startLoop, stopLoop]);
+
+  // Stable merged ref: an inline ref callback changes identity
+  // every render, so React called it with null then the node on
+  // each render, churning the wrapped field's own ref.
+  const mergedRef = useCallback((node: FieldElement | null) => {
+    fieldRef.current = node;
+    const original = originalRef.current;
+    if (typeof original === 'function') {
+      (original as (n: FieldElement | null) => void)(node);
+    } else if (original && typeof original === 'object') {
+      (original as { current: FieldElement | null }).current = node;
+    }
+  }, []);
+
+  // If the wrapped field's own ref identity changes, hand the
+  // node over from the old ref to the new one.
+  useEffect(() => {
+    const previous = previousOriginalRef.current;
+    const current = originalRef.current;
+    if (previous !== current) {
+      if (typeof previous === 'function') {
+        (previous as (n: FieldElement | null) => void)(null);
+      } else if (previous && typeof previous === 'object') {
+        (previous as { current: FieldElement | null }).current = null;
+      }
+      if (typeof current === 'function') {
+        (current as (n: FieldElement | null) => void)(fieldRef.current);
+      } else if (current && typeof current === 'object') {
+        (current as { current: FieldElement | null }).current =
+          fieldRef.current;
+      }
+      previousOriginalRef.current = current;
+    }
+  });
 
   if (!isValidElement(children)) return <>{children}</>;
   const child = children as ReactElement<Record<string, unknown>>;
-  const originalRef = (child as { ref?: unknown }).ref;
+  // React 19: ref is a regular prop. Reading element.ref logs a
+  // deprecation warning and is removed in a future release.
+  originalRef.current = child.props.ref ?? null;
   const merged = cloneElement(child, {
-    ref: (node: FieldElement | null) => {
-      fieldRef.current = node;
-      if (typeof originalRef === 'function') {
-        (originalRef as (n: FieldElement | null) => void)(node);
-      } else if (originalRef && typeof originalRef === 'object') {
-        (originalRef as { current: FieldElement | null }).current = node;
-      }
-    },
+    ref: mergedRef,
   } as Record<string, unknown>);
 
   return (
-    <span className="fi-smooth-caret-ctn">
+    <span
+      className="fi-smooth-caret-ctn"
+      onFocus={startLoop}
+      onBlur={() => {
+        stopLoop();
+        hide();
+      }}
+      onCompositionStart={() => {
+        composing.current = true;
+        hide();
+      }}
+      onCompositionEnd={() => {
+        composing.current = false;
+        update();
+      }}
+    >
       {merged}
       {caret && (
         <span

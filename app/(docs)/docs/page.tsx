@@ -1,44 +1,120 @@
 import Link from 'next/link';
+import { CodeBlock } from '../../../src/docs/CodeBlock';
+import { InstallSection, PrevNext } from '../../../src/docs/page-parts';
+import { DocsToc } from '../../../src/docs/ui-client';
+import {
+  CATEGORY_DESCRIPTIONS,
+  CATEGORY_LABELS,
+  CATEGORY_ORDER,
+  componentsInCategory,
+} from '../../../src/docs/nav';
+import { COMPONENT_DOCS } from '../../../src/docs/components-data';
 
 export const revalidate = 3600;
 
-const TOC = ['Introduction', 'Resources', 'Widgets', 'Custom pages', 'Modes', 'Next steps'];
+const TOC = [
+  { id: 'introduction', label: 'Introduction' },
+  { id: 'installation', label: 'Installation' },
+  { id: 'components', label: 'Components' },
+  { id: 'modes', label: 'Classic & Smooth modes' },
+  { id: 'demo', label: 'Live demo' },
+];
 
-export default function GettingStarted() {
+export default function DocsIntroduction() {
   return (
-    <article>
-      <h1 style={{ fontSize: 32, fontWeight: 700 }}>Getting started</h1>
-      <nav aria-label="On this page" style={{ margin: '16px 0', opacity: 0.8 }}>
-        On this page: {TOC.join(' · ')}
-      </nav>
-      <div role="note" style={{ border: '1px solid var(--primary-500, #3b82f6)', borderRadius: 12, padding: 16 }}>
-        Note: this is the Filament UI system and official Demo recreated in
-        React + TypeScript on Next.js, with a Go route.go API and Prisma
-        Postgres. Classic mode is pixel-matched to the official demo;
-        Smooth mode adds motion.
-      </div>
-      <h2 id="introduction" style={{ fontSize: 24, fontWeight: 600, marginTop: 32 }}>Introduction</h2>
-      <p>Open the live <Link href="/admin">dashboard</Link> — it is the demo
-      itself, not a screenshot: sidebar, global search, database
-      notifications, Shop and HR dashboards.</p>
-      <h2 id="resources" style={{ fontSize: 24, fontWeight: 600, marginTop: 32 }}>Resources</h2>
-      <p>Resources provide List, Create, Edit and View pages with tables,
-      forms, infolists, actions and relation managers. Try{' '}
-      <Link href="/admin/shop/products">Products</Link>,{' '}
-      <Link href="/admin/shop/orders">Orders</Link> and{' '}
-      <Link href="/admin/hr/employees">Employees</Link>.</p>
-      <h2 id="widgets" style={{ fontSize: 24, fontWeight: 600, marginTop: 32 }}>Widgets</h2>
-      <p>Stats, charts and tables on the <Link href="/admin/shop">Shop
-      dashboard</Link> and <Link href="/admin/hr">HR dashboard</Link>.</p>
-      <h2 id="custom-pages" style={{ fontSize: 24, fontWeight: 600, marginTop: 32 }}>Custom pages</h2>
-      <p>Welcome, auth pages and the tenancy <Link href="/app">app panel</Link>.</p>
-      <h2 id="modes" style={{ fontSize: 24, fontWeight: 600, marginTop: 32 }}>Modes</h2>
-      <p>Classic for pixel parity, Smooth for motion. See{' '}
-      <Link href="/docs/modes">Classic &amp; Smooth modes</Link>.</p>
-      <h2 id="next-steps" style={{ fontSize: 24, fontWeight: 600, marginTop: 32 }}>Next steps</h2>
-      <p><Link href="/docs/installation">Installation</Link> ·{' '}
-      <Link href="/docs/components">Components</Link> ·{' '}
-      <Link href="/gallery">Gallery</Link></p>
-    </article>
+    <div className="docs-page">
+      <article className="docs-article">
+        <p className="docs-eyebrow">Getting Started</p>
+        <h1 className="docs-title">Introduction</h1>
+        <p className="docs-lede">
+          The Filament UI system and official Demo, recreated in React +
+          TypeScript. {COMPONENT_DOCS.length} components with live previews,
+          real code, installation commands and props extracted from the
+          source — plus a working dashboard demo behind them.
+        </p>
+
+        <div className="docs-callout">
+          Classic mode is pixel-matched to the official Filament demo;
+          Smooth mode layers motion on top. Toggle both — and light/dark —
+          from the header of this page, or press{' '}
+          <kbd>⌘K</kbd> to search the docs.
+        </div>
+
+        <h2 id="introduction">What is filament-ui-react?</h2>
+        <p>
+          A production component library (<code>src/components</code>,{' '}
+          <code>src/tokens</code>, <code>src/layout</code>) themed with the
+          Demo overrides — Blue primary, Albert Sans, no admin topbar, SPA
+          navigation, database notifications and Cmd+K global search —
+          together with the full Demo recreation: Shop and HR dashboards,
+          15 resources, 12 relation managers and tenancy.
+        </p>
+        <p>
+          Every value comes from design tokens measured against Filament
+          5.x production sources. Components are controlled, RTL-safe
+          (logical properties throughout) and keyboard operable with
+          visible focus rings.
+        </p>
+
+        <h2 id="installation">Installation</h2>
+        <InstallSection
+          importLine={`import { Button } from 'filament-ui-react/components/primitives';`}
+        />
+        <p>Import the styles once in your CSS entry (Tailwind v4 first):</p>
+        <CodeBlock
+          title="app/globals.css"
+          language="css"
+          code={`@import "tailwindcss";
+@import "filament-ui-react/tokens.css";
+@import "filament-ui-react/components/primitives/primitives.css";
+/* or everything: @import "filament-ui-react/styles.css"; */`}
+        />
+        <p>
+          Full setup — theme variant, dark mode and per-category subpaths —
+          is on the <Link href="/docs/installation">Installation</Link>{' '}
+          page.
+        </p>
+
+        <h2 id="components">Components</h2>
+        <div className="docs-card-grid">
+          {CATEGORY_ORDER.map((category) => (
+            <Link
+              key={category}
+              className="docs-card"
+              href={`/docs/components#${category}`}
+            >
+              <h3>
+                {CATEGORY_LABELS[category]}{' '}
+                <span className="docs-muted">
+                  {componentsInCategory(category).length}
+                </span>
+              </h3>
+              <p>{CATEGORY_DESCRIPTIONS[category]}</p>
+            </Link>
+          ))}
+        </div>
+
+        <h2 id="modes">Classic &amp; Smooth modes</h2>
+        <p>
+          Classic is the parity surface: every value measured against the
+          official demo. Smooth adds directional page slides,
+          shared-element morphs, the gliding caret, count-up stats and a
+          circular theme reveal — scoped so Classic stays untouched, and
+          disabled entirely under <code>prefers-reduced-motion</code>. See{' '}
+          <Link href="/docs/modes">Classic &amp; Smooth modes</Link>.
+        </p>
+
+        <h2 id="demo">Live demo</h2>
+        <p>
+          The <Link href="/admin">admin dashboard</Link> is the demo itself,
+          not a screenshot: sidebar, global search, database notifications,
+          Shop and HR dashboards. The tenancy{' '}
+          <Link href="/app">app panel</Link> shows the topbar layout.
+        </p>
+
+        <PrevNext href="/docs" />
+      </article>
+      <DocsToc items={TOC} />
+    </div>
   );
 }

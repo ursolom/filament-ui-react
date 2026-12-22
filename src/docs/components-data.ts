@@ -1,4 +1,6 @@
 // Generated from src/components exports; regenerate when adding components.
+// Slugs are unique across categories: names exported by two categories
+// (Toggle, Section, Tabs, ...) carry a category prefix, e.g. forms-toggle.
 export interface ComponentDoc { name: string; slug: string; category: string }
 export const COMPONENT_DOCS: ComponentDoc[] = [
  {
@@ -188,7 +190,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "Toggle",
-  "slug": "toggle",
+  "slug": "forms-toggle",
   "category": "forms"
  },
  {
@@ -493,12 +495,12 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "WidgetGrid",
-  "slug": "widget-grid",
+  "slug": "panels-widget-grid",
   "category": "panels"
  },
  {
   "name": "Actions",
-  "slug": "actions",
+  "slug": "primitives-actions",
   "category": "primitives"
  },
  {
@@ -528,7 +530,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "Callout",
-  "slug": "callout",
+  "slug": "primitives-callout",
   "category": "primitives"
  },
  {
@@ -558,12 +560,12 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "EmptyState",
-  "slug": "empty-state",
+  "slug": "primitives-empty-state",
   "category": "primitives"
  },
  {
   "name": "Fieldset",
-  "slug": "fieldset",
+  "slug": "primitives-fieldset",
   "category": "primitives"
  },
  {
@@ -573,7 +575,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "Icon",
-  "slug": "icon",
+  "slug": "primitives-icon",
   "category": "primitives"
  },
  {
@@ -658,7 +660,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "Section",
-  "slug": "section",
+  "slug": "primitives-section",
   "category": "primitives"
  },
  {
@@ -673,7 +675,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "Tabs",
-  "slug": "tabs",
+  "slug": "primitives-tabs",
   "category": "primitives"
  },
  {
@@ -683,17 +685,17 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "Toggle",
-  "slug": "toggle",
+  "slug": "primitives-toggle",
   "category": "primitives"
  },
  {
   "name": "Actions",
-  "slug": "actions",
+  "slug": "schemas-actions",
   "category": "schemas"
  },
  {
   "name": "Callout",
-  "slug": "callout",
+  "slug": "schemas-callout",
   "category": "schemas"
  },
  {
@@ -708,12 +710,12 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "EmptyState",
-  "slug": "empty-state",
+  "slug": "schemas-empty-state",
   "category": "schemas"
  },
  {
   "name": "Fieldset",
-  "slug": "fieldset",
+  "slug": "schemas-fieldset",
   "category": "schemas"
  },
  {
@@ -753,7 +755,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "Icon",
-  "slug": "icon",
+  "slug": "schemas-icon",
   "category": "schemas"
  },
  {
@@ -808,7 +810,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "Section",
-  "slug": "section",
+  "slug": "schemas-section",
   "category": "schemas"
  },
  {
@@ -818,7 +820,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "Tabs",
-  "slug": "tabs",
+  "slug": "schemas-tabs",
   "category": "schemas"
  },
  {
@@ -943,7 +945,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  },
  {
   "name": "WidgetGrid",
-  "slug": "widget-grid",
+  "slug": "widgets-widget-grid",
   "category": "widgets"
  }
 ];

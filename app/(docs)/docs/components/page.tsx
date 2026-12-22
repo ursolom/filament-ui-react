@@ -1,23 +1,52 @@
-import Link from 'next/link';
-import { COMPONENT_DOCS, DOC_CATEGORIES } from '../../../../src/docs/components-data';
+import type { Metadata } from 'next';
+import { COMPONENT_DOCS } from '../../../../src/docs/components-data';
+import {
+  CATEGORY_DESCRIPTIONS,
+  CATEGORY_LABELS,
+  CATEGORY_ORDER,
+  componentsInCategory,
+} from '../../../../src/docs/nav';
+import { ComponentsFilter, DocsToc } from '../../../../src/docs/ui-client';
+import { PrevNext } from '../../../../src/docs/page-parts';
 
 export const revalidate = 3600;
 
+export const metadata: Metadata = {
+  title: 'Components',
+  description: `All ${COMPONENT_DOCS.length} filament-ui-react components with live previews, installation, usage and props.`,
+};
+
 export default function ComponentsIndex() {
+  const groups = CATEGORY_ORDER.map((category) => ({
+    category,
+    label: CATEGORY_LABELS[category],
+    description: CATEGORY_DESCRIPTIONS[category],
+    items: componentsInCategory(category).map((c) => ({
+      name: c.name,
+      slug: c.slug,
+    })),
+  }));
+
   return (
-    <article>
-      <h1 style={{ fontSize: 32, fontWeight: 700 }}>Components</h1>
-      <p style={{ marginTop: 12 }}>{COMPONENT_DOCS.length} components across {DOC_CATEGORIES.length} categories.</p>
-      {DOC_CATEGORIES.map((cat) => (
-        <section key={cat} id={cat}>
-          <h2 style={{ fontSize: 22, fontWeight: 600, marginTop: 28, textTransform: 'capitalize' }}>{cat}</h2>
-          <ul style={{ columns: 2, marginTop: 8 }}>
-            {COMPONENT_DOCS.filter((c) => c.category === cat).map((c) => (
-              <li key={c.slug}><Link href={`/docs/components/${c.slug}`}>{c.name}</Link></li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </article>
+    <div className="docs-page docs-page-wide">
+      <article className="docs-article">
+        <p className="docs-eyebrow">Components</p>
+        <h1 className="docs-title">Components</h1>
+        <p className="docs-lede">
+          {COMPONENT_DOCS.length} components across {CATEGORY_ORDER.length}{' '}
+          categories. Every page has a live interactive preview, the code
+          behind it, installation commands, usage and a props table
+          extracted from the TypeScript source.
+        </p>
+        <ComponentsFilter groups={groups} />
+        <PrevNext href="/docs/components" />
+      </article>
+      <DocsToc
+        items={CATEGORY_ORDER.map((category) => ({
+          id: category,
+          label: CATEGORY_LABELS[category],
+        }))}
+      />
+    </div>
   );
 }

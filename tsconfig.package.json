@@ -1,0 +1,36 @@
+{
+  // TypeScript config for the npm package build only (tsup d.ts
+  // generation). Scoped to the library surface — the Next.js app,
+  // demo, gallery and docs are deliberately excluded so the
+  // published types never depend on them. The app keeps using
+  // tsconfig.json.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["vite/client", "node"]
+  },
+  "include": [
+    "src/index.ts",
+    "src/components/**/*.ts",
+    "src/components/**/*.tsx",
+    "src/layout/**/*.ts",
+    "src/layout/**/*.tsx",
+    "src/tokens/**/*.ts",
+    "src/state/**/*.ts",
+    "src/state/**/*.tsx",
+    "src/entries/**/*.ts"
+  ]
+}

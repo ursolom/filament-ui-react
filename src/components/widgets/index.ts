@@ -40,7 +40,7 @@ export {
   type FilamentInfoLink,
   type FilamentInfoWidgetProps,
 } from './FilamentInfoWidget';
-export { Stat, StatsOverviewWidget, chartColorVars } from './StatsOverviewWidget';
+export { Stat, StatsOverviewWidget, AnimatedStatValue, chartColorVars } from './StatsOverviewWidget';
 export { TableWidget, type TableWidgetProps } from './TableWidget';
 export { Widget, WidgetGrid, sortWidgets, useWidgetPolling } from './Widget';
 export * from './types';

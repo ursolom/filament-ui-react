@@ -42,6 +42,19 @@ html[data-motion='smooth']::view-transition-old(root) {
 html[data-motion='smooth']::view-transition-new(root) {
   animation: fi-motion-page-in var(--fi-motion-slow) var(--fi-motion-spring) both;
 }
+/* During page navigation the named fi-main element carries the
+   motion; animating the root snapshot too faded/slid the whole
+   sidebar and topbar on every navigation. */
+html[data-motion='smooth'][data-nav-direction]::view-transition-old(root),
+html[data-motion='smooth'][data-nav-direction]::view-transition-new(root) {
+  animation: none;
+}
+html[data-motion='smooth'][data-nav-direction='sibling']::view-transition-old(fi-main) {
+  animation: fi-motion-page-out var(--fi-motion-med) var(--fi-motion-out) both;
+}
+html[data-motion='smooth'][data-nav-direction='sibling']::view-transition-new(fi-main) {
+  animation: fi-motion-page-in var(--fi-motion-slow) var(--fi-motion-spring) both;
+}
 @keyframes fi-motion-page-out {
   to { opacity: 0; transform: translateY(-6px) scale(0.998); }
 }
@@ -169,24 +182,37 @@ html[data-motion='smooth'] .fi-sidebar {
 }
 
 /* ---------- Modal / dropdown / toast enter-exit ---------- */
+/* Fill backwards, not both: a forwards fill kept overriding
+   the modal's own leave classes (scale-95/opacity-0), so in
+   Smooth the modal stayed fully visible then vanished. The
+   slide-over class is fi-modal-slide-over; the previous
+   old slide-over selector matched nothing. */
 html[data-motion='smooth'] .fi-modal-window {
-  animation: fi-motion-pop var(--fi-motion-med) var(--fi-motion-spring) both;
+  animation: fi-motion-pop var(--fi-motion-med) var(--fi-motion-spring) backwards;
 }
-html[data-motion='smooth'] .fi-modal.fi-slide-over .fi-modal-window {
-  animation: fi-motion-slide-in var(--fi-motion-slow) var(--fi-motion-spring) both;
+html[data-motion='smooth'] .fi-modal-slide-over .fi-modal-window {
+  animation: fi-motion-slide-in var(--fi-motion-slow) var(--fi-motion-spring) backwards;
 }
-[dir='rtl'] html[data-motion='smooth'] .fi-modal.fi-slide-over .fi-modal-window,
-html[data-motion='smooth'][dir='rtl'] .fi-modal.fi-slide-over .fi-modal-window {
+html[data-motion='smooth'][dir='rtl'] .fi-modal-slide-over .fi-modal-window {
   animation-name: fi-motion-slide-in-rtl;
+}
+html[data-motion='smooth'] .fi-modal-slide-over-from-start .fi-modal-window {
+  animation-name: fi-motion-slide-in-rtl;
+}
+html[data-motion='smooth'][dir='rtl'] .fi-modal-slide-over-from-start .fi-modal-window {
+  animation-name: fi-motion-slide-in;
 }
 @keyframes fi-motion-pop {
   from { opacity: 0; transform: translateY(12px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes fi-motion-slide-in {
   from { opacity: 0.4; transform: translateX(48px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 @keyframes fi-motion-slide-in-rtl {
   from { opacity: 0.4; transform: translateX(-48px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 html[data-motion='smooth'] .fi-dropdown-panel,
@@ -196,10 +222,25 @@ html[data-motion='smooth'] .fi-floating-portal > .fi-fo-color-picker-panel,
 html[data-motion='smooth'] .fi-floating-portal > .fi-fo-tags-input-suggestions,
 html[data-motion='smooth'] .fi-floating-portal > .fi-fo-builder-block-picker-panel {
   transform-origin: top center;
-  animation: fi-motion-dropdown var(--fi-motion-fast) var(--fi-motion-spring) both;
+  animation: fi-motion-dropdown var(--fi-motion-fast) var(--fi-motion-spring) backwards;
+}
+/* Panels flipped above their trigger grow from the bottom. */
+html[data-motion='smooth'] .fi-floating-portal[data-placement^='top'] > .fi-dropdown-panel,
+html[data-motion='smooth'] .fi-floating-portal[data-placement^='top'] > .fi-select-input-dropdown,
+html[data-motion='smooth'] .fi-floating-portal[data-placement^='top'] > .fi-fo-date-time-picker-panel,
+html[data-motion='smooth'] .fi-floating-portal[data-placement^='top'] > .fi-fo-color-picker-panel,
+html[data-motion='smooth'] .fi-floating-portal[data-placement^='top'] > .fi-fo-tags-input-suggestions,
+html[data-motion='smooth'] .fi-floating-portal[data-placement^='top'] > .fi-fo-builder-block-picker-panel {
+  transform-origin: bottom center;
+  animation-name: fi-motion-dropdown-up;
 }
 @keyframes fi-motion-dropdown {
   from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes fi-motion-dropdown-up {
+  from { opacity: 0; transform: translateY(4px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 html[data-motion='smooth'] .fi-dropdown-list-item {
   transition: background-color var(--fi-motion-fast) var(--fi-motion-out),
@@ -249,8 +290,8 @@ html[data-motion='smooth'] .fi-btn:active:not(:disabled),
 html[data-motion='smooth'] .fi-icon-btn:active:not(:disabled) {
   transform: translateY(0) scale(0.96);
 }
-html[data-motion='smooth'] .fi-toggle .fi-toggle-track,
-html[data-motion='smooth'] .fi-toggle-thumb {
+html[data-motion='smooth'] .fi-toggle,
+html[data-motion='smooth'] .fi-toggle .fi-toggle-knob {
   transition: transform var(--fi-motion-med) var(--fi-motion-spring),
     background-color var(--fi-motion-med) var(--fi-motion-out);
 }
@@ -324,18 +365,23 @@ html[data-motion='smooth'] .fi-wi-stats-overview-stat:hover {
   transform: translateY(-2px);
 }
 
-/* Chart draw-in: stroke dash + fade for SVG series */
-html[data-motion='smooth'] .fi-wi-chart svg path,
-html[data-motion='smooth'] .fi-wi-chart svg polyline {
-  animation: fi-motion-chart-draw 900ms var(--fi-motion-out) both;
+/* Chart draw-in: stroke dash + fade for the line series only.
+   The old `svg path` selector hit pie/doughnut slices (the only
+   paths ChartSvg emits) and the forwards fill permanently
+   replaced a dataset's borderDash with a solid 1200 dash. */
+html[data-motion='smooth'] .fi-wi-chart svg .fi-wi-chart-line {
+  animation: fi-motion-chart-draw 900ms var(--fi-motion-out) backwards;
 }
 @keyframes fi-motion-chart-draw {
   from { opacity: 0; stroke-dasharray: 1200; stroke-dashoffset: 1200; }
   to { opacity: 1; stroke-dasharray: 1200; stroke-dashoffset: 0; }
 }
 html[data-motion='smooth'] .fi-wi-chart svg rect {
+  /* Without fill-box, transform-origin resolves against the
+     SVG view box and bars flew toward the chart bottom. */
+  transform-box: fill-box;
   transform-origin: bottom;
-  animation: fi-motion-bar-grow var(--fi-motion-slow) var(--fi-motion-spring) both;
+  animation: fi-motion-bar-grow var(--fi-motion-slow) var(--fi-motion-spring) backwards;
 }
 @keyframes fi-motion-bar-grow {
   from { transform: scaleY(0); }
@@ -343,11 +389,13 @@ html[data-motion='smooth'] .fi-wi-chart svg rect {
 
 /* ---------- Skeleton shimmer ---------- */
 html[data-motion='smooth'] .fi-demo-skeleton-bar,
+html[data-motion='smooth'] .fi-ta-skeleton-bar,
 html[data-motion='smooth'] [data-testid='page-skeleton-bar'] {
   position: relative;
   overflow: hidden;
 }
 html[data-motion='smooth'] .fi-demo-skeleton-bar::after,
+html[data-motion='smooth'] .fi-ta-skeleton-bar::after,
 html[data-motion='smooth'] [data-testid='page-skeleton-bar']::after {
   content: '';
   position: absolute;
@@ -364,7 +412,9 @@ html[data-motion='smooth'] [data-testid='page-skeleton-bar']::after {
   from { transform: translateX(-100%); }
   to { transform: translateX(100%); }
 }
-html[data-motion='smooth'][dir='rtl'] .fi-demo-skeleton-bar::after {
+html[data-motion='smooth'][dir='rtl'] .fi-demo-skeleton-bar::after,
+html[data-motion='smooth'][dir='rtl'] .fi-ta-skeleton-bar::after,
+html[data-motion='smooth'][dir='rtl'] [data-testid='page-skeleton-bar']::after {
   animation-name: fi-motion-shimmer-rtl;
 }
 @keyframes fi-motion-shimmer-rtl {
@@ -406,7 +456,6 @@ html[data-motion='smooth'] .fi-smooth-caret {
   will-change: transform;
   z-index: 2;
 }
-.dark html[data-motion='smooth'] .fi-smooth-caret,
 html[data-motion='smooth'].dark .fi-smooth-caret {
   background: var(--primary-400, var(--primary-500));
 }
@@ -423,7 +472,10 @@ html[data-motion='smooth'] .fi-smooth-caret-blink {
 
 /* ---------- Search results: crossfade + stagger ---------- */
 html[data-motion='smooth'] .fi-global-search-results {
-  overflow: hidden;
+  /* Clip the stagger horizontally only; overflow:hidden here
+     overrode overflow-y:auto and made long result lists
+     unscrollable in Smooth mode. */
+  overflow-x: hidden;
 }
 html[data-motion='smooth'] .fi-global-search-exiting .fi-global-search-group,
 html[data-motion='smooth'] .fi-global-search-exiting .fi-global-search-empty {
@@ -453,9 +505,9 @@ html[data-motion='smooth'] .fi-global-search-shimmer .fi-demo-skeleton-bar {
   border-radius: 8px;
   background: color-mix(in oklch, var(--gray-500) 18%, transparent);
 }
-html[data-motion='smooth'] .fi-ta-content-ctn {
-  overflow: hidden;
-}
+/* No overflow rule for .fi-ta-content-ctn: overflow:hidden
+   overrode its overflow-x:auto and clipped wide tables with
+   no way to scroll them in Smooth mode. */
 
 /* ---------- Badge count pop ---------- */
 html[data-motion='smooth'] .fi-badge-label {
@@ -506,6 +558,11 @@ html[data-motion='smooth'] .fi-no-notification-progress {
 html[data-motion='smooth'][dir='rtl'] .fi-no-notification-progress {
   transform-origin: right;
 }
+/* Hover pauses the auto-dismiss timer (NotificationProvider);
+   the progress bar must pause with it or it empties early. */
+html[data-motion='smooth'] .fi-no-notification:hover .fi-no-notification-progress {
+  animation-play-state: paused;
+}
 @keyframes fi-motion-toast-progress {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
@@ -525,20 +582,18 @@ html[data-motion='smooth'] .fi-ta-row.fi-drag-over {
   box-shadow: inset 0 2px 0 var(--primary-500);
 }
 
-/* ---------- Skeleton morphs into content (blur crossfade) ---------- */
-html[data-motion='smooth'] .fi-page > *,
-html[data-motion='smooth'] .fi-layout-main > * {
-  animation-name: fi-motion-rise-blur;
-}
-@keyframes fi-motion-rise-blur {
-  from { opacity: 0; transform: translateY(8px); filter: blur(6px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
-}
-html[data-motion='smooth'] .fi-demo-skeleton-bar {
-  animation: fi-motion-skeleton-in var(--fi-motion-med) var(--fi-motion-out) both;
+/* ---------- Skeleton morphs into content ---------- */
+/* The entrance used to also animate filter:blur on every direct
+   page child: repainting whole subtrees through a blur for
+   420ms is the classic Smooth-mode jank source, and the filter
+   made each child a containing block for fixed descendants.
+   Transform/opacity rise (above) carries the effect. */
+html[data-motion='smooth'] .fi-demo-skeleton-bar,
+html[data-motion='smooth'] .fi-ta-skeleton-bar {
+  animation: fi-motion-skeleton-in var(--fi-motion-med) var(--fi-motion-out) backwards;
 }
 @keyframes fi-motion-skeleton-in {
-  from { opacity: 0; filter: blur(4px); }
+  from { opacity: 0; }
 }
 
 /* ---------- Reduced motion: Smooth fully disabled ---------- */
@@ -547,15 +602,23 @@ html[data-motion='smooth'] .fi-demo-skeleton-bar {
   html[data-motion='smooth'] *::before,
   html[data-motion='smooth'] *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
+  html[data-motion='smooth']::view-transition-group(root),
   html[data-motion='smooth']::view-transition-old(root),
   html[data-motion='smooth']::view-transition-new(root),
+  html[data-motion='smooth']::view-transition-group(fi-main),
   html[data-motion='smooth']::view-transition-old(fi-main),
   html[data-motion='smooth']::view-transition-new(fi-main),
   html[data-motion='smooth']::view-transition-group(fi-shared-record),
-  html[data-motion='smooth']::view-transition-group(fi-shared-media) {
+  html[data-motion='smooth']::view-transition-old(fi-shared-record),
+  html[data-motion='smooth']::view-transition-new(fi-shared-record),
+  html[data-motion='smooth']::view-transition-group(fi-shared-media),
+  html[data-motion='smooth']::view-transition-old(fi-shared-media),
+  html[data-motion='smooth']::view-transition-new(fi-shared-media) {
     animation: none !important;
   }
   html[data-motion='smooth'] .fi-smooth-caret {

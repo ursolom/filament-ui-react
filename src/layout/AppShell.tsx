@@ -389,7 +389,7 @@ export function AppShell({
       // Theme switcher lives inside the user-menu dropdown
       // (user-menu.blade.php), never in the topbar/sidebar chrome.
       themeSwitcher={<ThemeControls collapsed />}
-      onLogout={chrome.onLogout ?? (() => onNavigate('/gallery'))}
+      onLogout={chrome.onLogout ?? (() => onNavigate('/docs'))}
     />
   );
 

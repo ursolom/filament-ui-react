@@ -1,54 +1,3986 @@
 {
   "name": "filament-ui-react",
-  "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Filament UI system recreated in React + TypeScript: 189 components across 10 categories, layout shell, design tokens and state layer.",
   "type": "module",
-  "main": "./src/index.ts",
-  "module": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "sideEffects": [
     "**/*.css"
   ],
   "files": [
-    "src",
-    "docs/ARCHITECTURE.md",
+    "dist",
     "README.md"
   ],
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts",
-      "default": "./src/index.ts"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./components": {
-      "types": "./src/components/index.ts",
-      "import": "./src/components/index.ts",
-      "default": "./src/components/index.ts"
+      "import": {
+        "types": "./dist/components/index.d.ts",
+        "default": "./dist/components.js"
+      },
+      "require": {
+        "types": "./dist/components/index.d.cts",
+        "default": "./dist/components.cjs"
+      }
     },
-    "./components/*.css": "./src/components/*.css",
-    "./components/*": {
-      "types": "./src/components/*/index.ts",
-      "import": "./src/components/*/index.ts",
-      "default": "./src/components/*/index.ts"
+    "./components/actions": {
+      "import": {
+        "types": "./dist/components/actions/index.d.ts",
+        "default": "./dist/components/actions.js"
+      },
+      "require": {
+        "types": "./dist/components/actions/index.d.cts",
+        "default": "./dist/components/actions.cjs"
+      }
+    },
+    "./components/forms": {
+      "import": {
+        "types": "./dist/components/forms/index.d.ts",
+        "default": "./dist/components/forms.js"
+      },
+      "require": {
+        "types": "./dist/components/forms/index.d.cts",
+        "default": "./dist/components/forms.cjs"
+      }
+    },
+    "./components/infolists": {
+      "import": {
+        "types": "./dist/components/infolists/index.d.ts",
+        "default": "./dist/components/infolists.js"
+      },
+      "require": {
+        "types": "./dist/components/infolists/index.d.cts",
+        "default": "./dist/components/infolists.cjs"
+      }
+    },
+    "./components/navigation": {
+      "import": {
+        "types": "./dist/components/navigation/index.d.ts",
+        "default": "./dist/components/navigation.js"
+      },
+      "require": {
+        "types": "./dist/components/navigation/index.d.cts",
+        "default": "./dist/components/navigation.cjs"
+      }
+    },
+    "./components/notifications": {
+      "import": {
+        "types": "./dist/components/notifications/index.d.ts",
+        "default": "./dist/components/notifications.js"
+      },
+      "require": {
+        "types": "./dist/components/notifications/index.d.cts",
+        "default": "./dist/components/notifications.cjs"
+      }
+    },
+    "./components/panels": {
+      "import": {
+        "types": "./dist/components/panels/index.d.ts",
+        "default": "./dist/components/panels.js"
+      },
+      "require": {
+        "types": "./dist/components/panels/index.d.cts",
+        "default": "./dist/components/panels.cjs"
+      }
+    },
+    "./components/primitives": {
+      "import": {
+        "types": "./dist/components/primitives/index.d.ts",
+        "default": "./dist/components/primitives.js"
+      },
+      "require": {
+        "types": "./dist/components/primitives/index.d.cts",
+        "default": "./dist/components/primitives.cjs"
+      }
+    },
+    "./components/schemas": {
+      "import": {
+        "types": "./dist/components/schemas/index.d.ts",
+        "default": "./dist/components/schemas.js"
+      },
+      "require": {
+        "types": "./dist/components/schemas/index.d.cts",
+        "default": "./dist/components/schemas.cjs"
+      }
+    },
+    "./components/tables": {
+      "import": {
+        "types": "./dist/components/tables/index.d.ts",
+        "default": "./dist/components/tables.js"
+      },
+      "require": {
+        "types": "./dist/components/tables/index.d.cts",
+        "default": "./dist/components/tables.cjs"
+      }
+    },
+    "./components/widgets": {
+      "import": {
+        "types": "./dist/components/widgets/index.d.ts",
+        "default": "./dist/components/widgets.js"
+      },
+      "require": {
+        "types": "./dist/components/widgets/index.d.cts",
+        "default": "./dist/components/widgets.cjs"
+      }
+    },
+    "./components/actions/action": {
+      "import": {
+        "types": "./dist/entries/components/actions/action.d.ts",
+        "default": "./dist/components/actions/action.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/action.d.cts",
+        "default": "./dist/components/actions/action.cjs"
+      }
+    },
+    "./components/action": {
+      "import": {
+        "types": "./dist/entries/components/actions/action.d.ts",
+        "default": "./dist/components/actions/action.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/action.d.cts",
+        "default": "./dist/components/actions/action.cjs"
+      }
+    },
+    "./components/actions/action-group": {
+      "import": {
+        "types": "./dist/entries/components/actions/action-group.d.ts",
+        "default": "./dist/components/actions/action-group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/action-group.d.cts",
+        "default": "./dist/components/actions/action-group.cjs"
+      }
+    },
+    "./components/action-group": {
+      "import": {
+        "types": "./dist/entries/components/actions/action-group.d.ts",
+        "default": "./dist/components/actions/action-group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/action-group.d.cts",
+        "default": "./dist/components/actions/action-group.cjs"
+      }
+    },
+    "./components/actions/action-renderer": {
+      "import": {
+        "types": "./dist/entries/components/actions/action-renderer.d.ts",
+        "default": "./dist/components/actions/action-renderer.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/action-renderer.d.cts",
+        "default": "./dist/components/actions/action-renderer.cjs"
+      }
+    },
+    "./components/action-renderer": {
+      "import": {
+        "types": "./dist/entries/components/actions/action-renderer.d.ts",
+        "default": "./dist/components/actions/action-renderer.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/action-renderer.d.cts",
+        "default": "./dist/components/actions/action-renderer.cjs"
+      }
+    },
+    "./components/actions/bulk-action": {
+      "import": {
+        "types": "./dist/entries/components/actions/bulk-action.d.ts",
+        "default": "./dist/components/actions/bulk-action.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/bulk-action.d.cts",
+        "default": "./dist/components/actions/bulk-action.cjs"
+      }
+    },
+    "./components/bulk-action": {
+      "import": {
+        "types": "./dist/entries/components/actions/bulk-action.d.ts",
+        "default": "./dist/components/actions/bulk-action.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/bulk-action.d.cts",
+        "default": "./dist/components/actions/bulk-action.cjs"
+      }
+    },
+    "./components/actions/bulk-action-group": {
+      "import": {
+        "types": "./dist/entries/components/actions/bulk-action-group.d.ts",
+        "default": "./dist/components/actions/bulk-action-group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/bulk-action-group.d.cts",
+        "default": "./dist/components/actions/bulk-action-group.cjs"
+      }
+    },
+    "./components/bulk-action-group": {
+      "import": {
+        "types": "./dist/entries/components/actions/bulk-action-group.d.ts",
+        "default": "./dist/components/actions/bulk-action-group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/bulk-action-group.d.cts",
+        "default": "./dist/components/actions/bulk-action-group.cjs"
+      }
+    },
+    "./components/actions/select-action": {
+      "import": {
+        "types": "./dist/entries/components/actions/select-action.d.ts",
+        "default": "./dist/components/actions/select-action.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/select-action.d.cts",
+        "default": "./dist/components/actions/select-action.cjs"
+      }
+    },
+    "./components/select-action": {
+      "import": {
+        "types": "./dist/entries/components/actions/select-action.d.ts",
+        "default": "./dist/components/actions/select-action.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/actions/select-action.d.cts",
+        "default": "./dist/components/actions/select-action.cjs"
+      }
+    },
+    "./components/forms/builder": {
+      "import": {
+        "types": "./dist/entries/components/forms/builder.d.ts",
+        "default": "./dist/components/forms/builder.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/builder.d.cts",
+        "default": "./dist/components/forms/builder.cjs"
+      }
+    },
+    "./components/builder": {
+      "import": {
+        "types": "./dist/entries/components/forms/builder.d.ts",
+        "default": "./dist/components/forms/builder.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/builder.d.cts",
+        "default": "./dist/components/forms/builder.cjs"
+      }
+    },
+    "./components/forms/checkbox": {
+      "import": {
+        "types": "./dist/entries/components/forms/checkbox.d.ts",
+        "default": "./dist/components/forms/checkbox.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/checkbox.d.cts",
+        "default": "./dist/components/forms/checkbox.cjs"
+      }
+    },
+    "./components/checkbox": {
+      "import": {
+        "types": "./dist/entries/components/forms/checkbox.d.ts",
+        "default": "./dist/components/forms/checkbox.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/checkbox.d.cts",
+        "default": "./dist/components/forms/checkbox.cjs"
+      }
+    },
+    "./components/forms/checkbox-list": {
+      "import": {
+        "types": "./dist/entries/components/forms/checkbox-list.d.ts",
+        "default": "./dist/components/forms/checkbox-list.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/checkbox-list.d.cts",
+        "default": "./dist/components/forms/checkbox-list.cjs"
+      }
+    },
+    "./components/checkbox-list": {
+      "import": {
+        "types": "./dist/entries/components/forms/checkbox-list.d.ts",
+        "default": "./dist/components/forms/checkbox-list.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/checkbox-list.d.cts",
+        "default": "./dist/components/forms/checkbox-list.cjs"
+      }
+    },
+    "./components/forms/code-editor": {
+      "import": {
+        "types": "./dist/entries/components/forms/code-editor.d.ts",
+        "default": "./dist/components/forms/code-editor.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/code-editor.d.cts",
+        "default": "./dist/components/forms/code-editor.cjs"
+      }
+    },
+    "./components/code-editor": {
+      "import": {
+        "types": "./dist/entries/components/forms/code-editor.d.ts",
+        "default": "./dist/components/forms/code-editor.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/code-editor.d.cts",
+        "default": "./dist/components/forms/code-editor.cjs"
+      }
+    },
+    "./components/forms/color-picker": {
+      "import": {
+        "types": "./dist/entries/components/forms/color-picker.d.ts",
+        "default": "./dist/components/forms/color-picker.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/color-picker.d.cts",
+        "default": "./dist/components/forms/color-picker.cjs"
+      }
+    },
+    "./components/color-picker": {
+      "import": {
+        "types": "./dist/entries/components/forms/color-picker.d.ts",
+        "default": "./dist/components/forms/color-picker.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/color-picker.d.cts",
+        "default": "./dist/components/forms/color-picker.cjs"
+      }
+    },
+    "./components/forms/date-picker": {
+      "import": {
+        "types": "./dist/entries/components/forms/date-picker.d.ts",
+        "default": "./dist/components/forms/date-picker.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/date-picker.d.cts",
+        "default": "./dist/components/forms/date-picker.cjs"
+      }
+    },
+    "./components/date-picker": {
+      "import": {
+        "types": "./dist/entries/components/forms/date-picker.d.ts",
+        "default": "./dist/components/forms/date-picker.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/date-picker.d.cts",
+        "default": "./dist/components/forms/date-picker.cjs"
+      }
+    },
+    "./components/forms/date-time-picker": {
+      "import": {
+        "types": "./dist/entries/components/forms/date-time-picker.d.ts",
+        "default": "./dist/components/forms/date-time-picker.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/date-time-picker.d.cts",
+        "default": "./dist/components/forms/date-time-picker.cjs"
+      }
+    },
+    "./components/date-time-picker": {
+      "import": {
+        "types": "./dist/entries/components/forms/date-time-picker.d.ts",
+        "default": "./dist/components/forms/date-time-picker.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/date-time-picker.d.cts",
+        "default": "./dist/components/forms/date-time-picker.cjs"
+      }
+    },
+    "./components/forms/field-wrapper": {
+      "import": {
+        "types": "./dist/entries/components/forms/field-wrapper.d.ts",
+        "default": "./dist/components/forms/field-wrapper.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/field-wrapper.d.cts",
+        "default": "./dist/components/forms/field-wrapper.cjs"
+      }
+    },
+    "./components/field-wrapper": {
+      "import": {
+        "types": "./dist/entries/components/forms/field-wrapper.d.ts",
+        "default": "./dist/components/forms/field-wrapper.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/field-wrapper.d.cts",
+        "default": "./dist/components/forms/field-wrapper.cjs"
+      }
+    },
+    "./components/forms/file-upload": {
+      "import": {
+        "types": "./dist/entries/components/forms/file-upload.d.ts",
+        "default": "./dist/components/forms/file-upload.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/file-upload.d.cts",
+        "default": "./dist/components/forms/file-upload.cjs"
+      }
+    },
+    "./components/file-upload": {
+      "import": {
+        "types": "./dist/entries/components/forms/file-upload.d.ts",
+        "default": "./dist/components/forms/file-upload.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/file-upload.d.cts",
+        "default": "./dist/components/forms/file-upload.cjs"
+      }
+    },
+    "./components/forms/hidden": {
+      "import": {
+        "types": "./dist/entries/components/forms/hidden.d.ts",
+        "default": "./dist/components/forms/hidden.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/hidden.d.cts",
+        "default": "./dist/components/forms/hidden.cjs"
+      }
+    },
+    "./components/hidden": {
+      "import": {
+        "types": "./dist/entries/components/forms/hidden.d.ts",
+        "default": "./dist/components/forms/hidden.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/hidden.d.cts",
+        "default": "./dist/components/forms/hidden.cjs"
+      }
+    },
+    "./components/forms/js-field": {
+      "import": {
+        "types": "./dist/entries/components/forms/js-field.d.ts",
+        "default": "./dist/components/forms/js-field.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/js-field.d.cts",
+        "default": "./dist/components/forms/js-field.cjs"
+      }
+    },
+    "./components/js-field": {
+      "import": {
+        "types": "./dist/entries/components/forms/js-field.d.ts",
+        "default": "./dist/components/forms/js-field.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/js-field.d.cts",
+        "default": "./dist/components/forms/js-field.cjs"
+      }
+    },
+    "./components/forms/key-value": {
+      "import": {
+        "types": "./dist/entries/components/forms/key-value.d.ts",
+        "default": "./dist/components/forms/key-value.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/key-value.d.cts",
+        "default": "./dist/components/forms/key-value.cjs"
+      }
+    },
+    "./components/key-value": {
+      "import": {
+        "types": "./dist/entries/components/forms/key-value.d.ts",
+        "default": "./dist/components/forms/key-value.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/key-value.d.cts",
+        "default": "./dist/components/forms/key-value.cjs"
+      }
+    },
+    "./components/forms/livewire-field": {
+      "import": {
+        "types": "./dist/entries/components/forms/livewire-field.d.ts",
+        "default": "./dist/components/forms/livewire-field.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/livewire-field.d.cts",
+        "default": "./dist/components/forms/livewire-field.cjs"
+      }
+    },
+    "./components/livewire-field": {
+      "import": {
+        "types": "./dist/entries/components/forms/livewire-field.d.ts",
+        "default": "./dist/components/forms/livewire-field.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/livewire-field.d.cts",
+        "default": "./dist/components/forms/livewire-field.cjs"
+      }
+    },
+    "./components/forms/markdown-editor": {
+      "import": {
+        "types": "./dist/entries/components/forms/markdown-editor.d.ts",
+        "default": "./dist/components/forms/markdown-editor.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/markdown-editor.d.cts",
+        "default": "./dist/components/forms/markdown-editor.cjs"
+      }
+    },
+    "./components/markdown-editor": {
+      "import": {
+        "types": "./dist/entries/components/forms/markdown-editor.d.ts",
+        "default": "./dist/components/forms/markdown-editor.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/markdown-editor.d.cts",
+        "default": "./dist/components/forms/markdown-editor.cjs"
+      }
+    },
+    "./components/forms/modal-table-select": {
+      "import": {
+        "types": "./dist/entries/components/forms/modal-table-select.d.ts",
+        "default": "./dist/components/forms/modal-table-select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/modal-table-select.d.cts",
+        "default": "./dist/components/forms/modal-table-select.cjs"
+      }
+    },
+    "./components/modal-table-select": {
+      "import": {
+        "types": "./dist/entries/components/forms/modal-table-select.d.ts",
+        "default": "./dist/components/forms/modal-table-select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/modal-table-select.d.cts",
+        "default": "./dist/components/forms/modal-table-select.cjs"
+      }
+    },
+    "./components/forms/morph-to-select": {
+      "import": {
+        "types": "./dist/entries/components/forms/morph-to-select.d.ts",
+        "default": "./dist/components/forms/morph-to-select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/morph-to-select.d.cts",
+        "default": "./dist/components/forms/morph-to-select.cjs"
+      }
+    },
+    "./components/morph-to-select": {
+      "import": {
+        "types": "./dist/entries/components/forms/morph-to-select.d.ts",
+        "default": "./dist/components/forms/morph-to-select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/morph-to-select.d.cts",
+        "default": "./dist/components/forms/morph-to-select.cjs"
+      }
+    },
+    "./components/forms/multi-select": {
+      "import": {
+        "types": "./dist/entries/components/forms/multi-select.d.ts",
+        "default": "./dist/components/forms/multi-select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/multi-select.d.cts",
+        "default": "./dist/components/forms/multi-select.cjs"
+      }
+    },
+    "./components/multi-select": {
+      "import": {
+        "types": "./dist/entries/components/forms/multi-select.d.ts",
+        "default": "./dist/components/forms/multi-select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/multi-select.d.cts",
+        "default": "./dist/components/forms/multi-select.cjs"
+      }
+    },
+    "./components/forms/one-time-code-input": {
+      "import": {
+        "types": "./dist/entries/components/forms/one-time-code-input.d.ts",
+        "default": "./dist/components/forms/one-time-code-input.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/one-time-code-input.d.cts",
+        "default": "./dist/components/forms/one-time-code-input.cjs"
+      }
+    },
+    "./components/one-time-code-input": {
+      "import": {
+        "types": "./dist/entries/components/forms/one-time-code-input.d.ts",
+        "default": "./dist/components/forms/one-time-code-input.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/one-time-code-input.d.cts",
+        "default": "./dist/components/forms/one-time-code-input.cjs"
+      }
+    },
+    "./components/forms/placeholder": {
+      "import": {
+        "types": "./dist/entries/components/forms/placeholder.d.ts",
+        "default": "./dist/components/forms/placeholder.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/placeholder.d.cts",
+        "default": "./dist/components/forms/placeholder.cjs"
+      }
+    },
+    "./components/placeholder": {
+      "import": {
+        "types": "./dist/entries/components/forms/placeholder.d.ts",
+        "default": "./dist/components/forms/placeholder.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/placeholder.d.cts",
+        "default": "./dist/components/forms/placeholder.cjs"
+      }
+    },
+    "./components/forms/radio": {
+      "import": {
+        "types": "./dist/entries/components/forms/radio.d.ts",
+        "default": "./dist/components/forms/radio.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/radio.d.cts",
+        "default": "./dist/components/forms/radio.cjs"
+      }
+    },
+    "./components/radio": {
+      "import": {
+        "types": "./dist/entries/components/forms/radio.d.ts",
+        "default": "./dist/components/forms/radio.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/radio.d.cts",
+        "default": "./dist/components/forms/radio.cjs"
+      }
+    },
+    "./components/forms/relationship-repeater": {
+      "import": {
+        "types": "./dist/entries/components/forms/relationship-repeater.d.ts",
+        "default": "./dist/components/forms/relationship-repeater.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/relationship-repeater.d.cts",
+        "default": "./dist/components/forms/relationship-repeater.cjs"
+      }
+    },
+    "./components/relationship-repeater": {
+      "import": {
+        "types": "./dist/entries/components/forms/relationship-repeater.d.ts",
+        "default": "./dist/components/forms/relationship-repeater.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/relationship-repeater.d.cts",
+        "default": "./dist/components/forms/relationship-repeater.cjs"
+      }
+    },
+    "./components/forms/repeater": {
+      "import": {
+        "types": "./dist/entries/components/forms/repeater.d.ts",
+        "default": "./dist/components/forms/repeater.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/repeater.d.cts",
+        "default": "./dist/components/forms/repeater.cjs"
+      }
+    },
+    "./components/repeater": {
+      "import": {
+        "types": "./dist/entries/components/forms/repeater.d.ts",
+        "default": "./dist/components/forms/repeater.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/repeater.d.cts",
+        "default": "./dist/components/forms/repeater.cjs"
+      }
+    },
+    "./components/forms/rich-editor": {
+      "import": {
+        "types": "./dist/entries/components/forms/rich-editor.d.ts",
+        "default": "./dist/components/forms/rich-editor.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/rich-editor.d.cts",
+        "default": "./dist/components/forms/rich-editor.cjs"
+      }
+    },
+    "./components/rich-editor": {
+      "import": {
+        "types": "./dist/entries/components/forms/rich-editor.d.ts",
+        "default": "./dist/components/forms/rich-editor.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/rich-editor.d.cts",
+        "default": "./dist/components/forms/rich-editor.cjs"
+      }
+    },
+    "./components/forms/select": {
+      "import": {
+        "types": "./dist/entries/components/forms/select.d.ts",
+        "default": "./dist/components/forms/select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/select.d.cts",
+        "default": "./dist/components/forms/select.cjs"
+      }
+    },
+    "./components/select": {
+      "import": {
+        "types": "./dist/entries/components/forms/select.d.ts",
+        "default": "./dist/components/forms/select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/select.d.cts",
+        "default": "./dist/components/forms/select.cjs"
+      }
+    },
+    "./components/forms/slider": {
+      "import": {
+        "types": "./dist/entries/components/forms/slider.d.ts",
+        "default": "./dist/components/forms/slider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/slider.d.cts",
+        "default": "./dist/components/forms/slider.cjs"
+      }
+    },
+    "./components/slider": {
+      "import": {
+        "types": "./dist/entries/components/forms/slider.d.ts",
+        "default": "./dist/components/forms/slider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/slider.d.cts",
+        "default": "./dist/components/forms/slider.cjs"
+      }
+    },
+    "./components/forms/smooth-caret": {
+      "import": {
+        "types": "./dist/entries/components/forms/smooth-caret.d.ts",
+        "default": "./dist/components/forms/smooth-caret.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/smooth-caret.d.cts",
+        "default": "./dist/components/forms/smooth-caret.cjs"
+      }
+    },
+    "./components/smooth-caret": {
+      "import": {
+        "types": "./dist/entries/components/forms/smooth-caret.d.ts",
+        "default": "./dist/components/forms/smooth-caret.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/smooth-caret.d.cts",
+        "default": "./dist/components/forms/smooth-caret.cjs"
+      }
+    },
+    "./components/forms/table-select": {
+      "import": {
+        "types": "./dist/entries/components/forms/table-select.d.ts",
+        "default": "./dist/components/forms/table-select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/table-select.d.cts",
+        "default": "./dist/components/forms/table-select.cjs"
+      }
+    },
+    "./components/table-select": {
+      "import": {
+        "types": "./dist/entries/components/forms/table-select.d.ts",
+        "default": "./dist/components/forms/table-select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/table-select.d.cts",
+        "default": "./dist/components/forms/table-select.cjs"
+      }
+    },
+    "./components/forms/tags-input": {
+      "import": {
+        "types": "./dist/entries/components/forms/tags-input.d.ts",
+        "default": "./dist/components/forms/tags-input.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/tags-input.d.cts",
+        "default": "./dist/components/forms/tags-input.cjs"
+      }
+    },
+    "./components/tags-input": {
+      "import": {
+        "types": "./dist/entries/components/forms/tags-input.d.ts",
+        "default": "./dist/components/forms/tags-input.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/tags-input.d.cts",
+        "default": "./dist/components/forms/tags-input.cjs"
+      }
+    },
+    "./components/forms/text-input": {
+      "import": {
+        "types": "./dist/entries/components/forms/text-input.d.ts",
+        "default": "./dist/components/forms/text-input.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/text-input.d.cts",
+        "default": "./dist/components/forms/text-input.cjs"
+      }
+    },
+    "./components/text-input": {
+      "import": {
+        "types": "./dist/entries/components/forms/text-input.d.ts",
+        "default": "./dist/components/forms/text-input.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/text-input.d.cts",
+        "default": "./dist/components/forms/text-input.cjs"
+      }
+    },
+    "./components/forms/textarea": {
+      "import": {
+        "types": "./dist/entries/components/forms/textarea.d.ts",
+        "default": "./dist/components/forms/textarea.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/textarea.d.cts",
+        "default": "./dist/components/forms/textarea.cjs"
+      }
+    },
+    "./components/textarea": {
+      "import": {
+        "types": "./dist/entries/components/forms/textarea.d.ts",
+        "default": "./dist/components/forms/textarea.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/textarea.d.cts",
+        "default": "./dist/components/forms/textarea.cjs"
+      }
+    },
+    "./components/forms/time-picker": {
+      "import": {
+        "types": "./dist/entries/components/forms/time-picker.d.ts",
+        "default": "./dist/components/forms/time-picker.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/time-picker.d.cts",
+        "default": "./dist/components/forms/time-picker.cjs"
+      }
+    },
+    "./components/time-picker": {
+      "import": {
+        "types": "./dist/entries/components/forms/time-picker.d.ts",
+        "default": "./dist/components/forms/time-picker.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/time-picker.d.cts",
+        "default": "./dist/components/forms/time-picker.cjs"
+      }
+    },
+    "./components/forms/forms-toggle": {
+      "import": {
+        "types": "./dist/entries/components/forms/forms-toggle.d.ts",
+        "default": "./dist/components/forms/forms-toggle.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/forms-toggle.d.cts",
+        "default": "./dist/components/forms/forms-toggle.cjs"
+      }
+    },
+    "./components/forms-toggle": {
+      "import": {
+        "types": "./dist/entries/components/forms/forms-toggle.d.ts",
+        "default": "./dist/components/forms/forms-toggle.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/forms-toggle.d.cts",
+        "default": "./dist/components/forms/forms-toggle.cjs"
+      }
+    },
+    "./components/forms/toggle-buttons": {
+      "import": {
+        "types": "./dist/entries/components/forms/toggle-buttons.d.ts",
+        "default": "./dist/components/forms/toggle-buttons.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/toggle-buttons.d.cts",
+        "default": "./dist/components/forms/toggle-buttons.cjs"
+      }
+    },
+    "./components/toggle-buttons": {
+      "import": {
+        "types": "./dist/entries/components/forms/toggle-buttons.d.ts",
+        "default": "./dist/components/forms/toggle-buttons.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/toggle-buttons.d.cts",
+        "default": "./dist/components/forms/toggle-buttons.cjs"
+      }
+    },
+    "./components/forms/view-field": {
+      "import": {
+        "types": "./dist/entries/components/forms/view-field.d.ts",
+        "default": "./dist/components/forms/view-field.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/view-field.d.cts",
+        "default": "./dist/components/forms/view-field.cjs"
+      }
+    },
+    "./components/view-field": {
+      "import": {
+        "types": "./dist/entries/components/forms/view-field.d.ts",
+        "default": "./dist/components/forms/view-field.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/forms/view-field.d.cts",
+        "default": "./dist/components/forms/view-field.cjs"
+      }
+    },
+    "./components/infolists/code-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/code-entry.d.ts",
+        "default": "./dist/components/infolists/code-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/code-entry.d.cts",
+        "default": "./dist/components/infolists/code-entry.cjs"
+      }
+    },
+    "./components/code-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/code-entry.d.ts",
+        "default": "./dist/components/infolists/code-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/code-entry.d.cts",
+        "default": "./dist/components/infolists/code-entry.cjs"
+      }
+    },
+    "./components/infolists/color-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/color-entry.d.ts",
+        "default": "./dist/components/infolists/color-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/color-entry.d.cts",
+        "default": "./dist/components/infolists/color-entry.cjs"
+      }
+    },
+    "./components/color-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/color-entry.d.ts",
+        "default": "./dist/components/infolists/color-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/color-entry.d.cts",
+        "default": "./dist/components/infolists/color-entry.cjs"
+      }
+    },
+    "./components/infolists/entry-placeholder": {
+      "import": {
+        "types": "./dist/entries/components/infolists/entry-placeholder.d.ts",
+        "default": "./dist/components/infolists/entry-placeholder.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/entry-placeholder.d.cts",
+        "default": "./dist/components/infolists/entry-placeholder.cjs"
+      }
+    },
+    "./components/entry-placeholder": {
+      "import": {
+        "types": "./dist/entries/components/infolists/entry-placeholder.d.ts",
+        "default": "./dist/components/infolists/entry-placeholder.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/entry-placeholder.d.cts",
+        "default": "./dist/components/infolists/entry-placeholder.cjs"
+      }
+    },
+    "./components/infolists/entry-shell": {
+      "import": {
+        "types": "./dist/entries/components/infolists/entry-shell.d.ts",
+        "default": "./dist/components/infolists/entry-shell.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/entry-shell.d.cts",
+        "default": "./dist/components/infolists/entry-shell.cjs"
+      }
+    },
+    "./components/entry-shell": {
+      "import": {
+        "types": "./dist/entries/components/infolists/entry-shell.d.ts",
+        "default": "./dist/components/infolists/entry-shell.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/entry-shell.d.cts",
+        "default": "./dist/components/infolists/entry-shell.cjs"
+      }
+    },
+    "./components/infolists/icon-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/icon-entry.d.ts",
+        "default": "./dist/components/infolists/icon-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/icon-entry.d.cts",
+        "default": "./dist/components/infolists/icon-entry.cjs"
+      }
+    },
+    "./components/icon-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/icon-entry.d.ts",
+        "default": "./dist/components/infolists/icon-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/icon-entry.d.cts",
+        "default": "./dist/components/infolists/icon-entry.cjs"
+      }
+    },
+    "./components/infolists/image-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/image-entry.d.ts",
+        "default": "./dist/components/infolists/image-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/image-entry.d.cts",
+        "default": "./dist/components/infolists/image-entry.cjs"
+      }
+    },
+    "./components/image-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/image-entry.d.ts",
+        "default": "./dist/components/infolists/image-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/image-entry.d.cts",
+        "default": "./dist/components/infolists/image-entry.cjs"
+      }
+    },
+    "./components/infolists/infolist": {
+      "import": {
+        "types": "./dist/entries/components/infolists/infolist.d.ts",
+        "default": "./dist/components/infolists/infolist.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/infolist.d.cts",
+        "default": "./dist/components/infolists/infolist.cjs"
+      }
+    },
+    "./components/infolist": {
+      "import": {
+        "types": "./dist/entries/components/infolists/infolist.d.ts",
+        "default": "./dist/components/infolists/infolist.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/infolist.d.cts",
+        "default": "./dist/components/infolists/infolist.cjs"
+      }
+    },
+    "./components/infolists/key-value-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/key-value-entry.d.ts",
+        "default": "./dist/components/infolists/key-value-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/key-value-entry.d.cts",
+        "default": "./dist/components/infolists/key-value-entry.cjs"
+      }
+    },
+    "./components/key-value-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/key-value-entry.d.ts",
+        "default": "./dist/components/infolists/key-value-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/key-value-entry.d.cts",
+        "default": "./dist/components/infolists/key-value-entry.cjs"
+      }
+    },
+    "./components/infolists/repeatable-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/repeatable-entry.d.ts",
+        "default": "./dist/components/infolists/repeatable-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/repeatable-entry.d.cts",
+        "default": "./dist/components/infolists/repeatable-entry.cjs"
+      }
+    },
+    "./components/repeatable-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/repeatable-entry.d.ts",
+        "default": "./dist/components/infolists/repeatable-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/repeatable-entry.d.cts",
+        "default": "./dist/components/infolists/repeatable-entry.cjs"
+      }
+    },
+    "./components/infolists/text-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/text-entry.d.ts",
+        "default": "./dist/components/infolists/text-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/text-entry.d.cts",
+        "default": "./dist/components/infolists/text-entry.cjs"
+      }
+    },
+    "./components/text-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/text-entry.d.ts",
+        "default": "./dist/components/infolists/text-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/text-entry.d.cts",
+        "default": "./dist/components/infolists/text-entry.cjs"
+      }
+    },
+    "./components/infolists/view-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/view-entry.d.ts",
+        "default": "./dist/components/infolists/view-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/view-entry.d.cts",
+        "default": "./dist/components/infolists/view-entry.cjs"
+      }
+    },
+    "./components/view-entry": {
+      "import": {
+        "types": "./dist/entries/components/infolists/view-entry.d.ts",
+        "default": "./dist/components/infolists/view-entry.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/infolists/view-entry.d.cts",
+        "default": "./dist/components/infolists/view-entry.cjs"
+      }
+    },
+    "./components/navigation/breadcrumbs-usage": {
+      "import": {
+        "types": "./dist/entries/components/navigation/breadcrumbs-usage.d.ts",
+        "default": "./dist/components/navigation/breadcrumbs-usage.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/breadcrumbs-usage.d.cts",
+        "default": "./dist/components/navigation/breadcrumbs-usage.cjs"
+      }
+    },
+    "./components/breadcrumbs-usage": {
+      "import": {
+        "types": "./dist/entries/components/navigation/breadcrumbs-usage.d.ts",
+        "default": "./dist/components/navigation/breadcrumbs-usage.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/breadcrumbs-usage.d.cts",
+        "default": "./dist/components/navigation/breadcrumbs-usage.cjs"
+      }
+    },
+    "./components/navigation/global-search": {
+      "import": {
+        "types": "./dist/entries/components/navigation/global-search.d.ts",
+        "default": "./dist/components/navigation/global-search.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/global-search.d.cts",
+        "default": "./dist/components/navigation/global-search.cjs"
+      }
+    },
+    "./components/global-search": {
+      "import": {
+        "types": "./dist/entries/components/navigation/global-search.d.ts",
+        "default": "./dist/components/navigation/global-search.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/global-search.d.cts",
+        "default": "./dist/components/navigation/global-search.cjs"
+      }
+    },
+    "./components/navigation/menu-item-list": {
+      "import": {
+        "types": "./dist/entries/components/navigation/menu-item-list.d.ts",
+        "default": "./dist/components/navigation/menu-item-list.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/menu-item-list.d.cts",
+        "default": "./dist/components/navigation/menu-item-list.cjs"
+      }
+    },
+    "./components/menu-item-list": {
+      "import": {
+        "types": "./dist/entries/components/navigation/menu-item-list.d.ts",
+        "default": "./dist/components/navigation/menu-item-list.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/menu-item-list.d.cts",
+        "default": "./dist/components/navigation/menu-item-list.cjs"
+      }
+    },
+    "./components/navigation/panel-breadcrumbs": {
+      "import": {
+        "types": "./dist/entries/components/navigation/panel-breadcrumbs.d.ts",
+        "default": "./dist/components/navigation/panel-breadcrumbs.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/panel-breadcrumbs.d.cts",
+        "default": "./dist/components/navigation/panel-breadcrumbs.cjs"
+      }
+    },
+    "./components/panel-breadcrumbs": {
+      "import": {
+        "types": "./dist/entries/components/navigation/panel-breadcrumbs.d.ts",
+        "default": "./dist/components/navigation/panel-breadcrumbs.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/panel-breadcrumbs.d.cts",
+        "default": "./dist/components/navigation/panel-breadcrumbs.cjs"
+      }
+    },
+    "./components/navigation/sidebar": {
+      "import": {
+        "types": "./dist/entries/components/navigation/sidebar.d.ts",
+        "default": "./dist/components/navigation/sidebar.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/sidebar.d.cts",
+        "default": "./dist/components/navigation/sidebar.cjs"
+      }
+    },
+    "./components/sidebar": {
+      "import": {
+        "types": "./dist/entries/components/navigation/sidebar.d.ts",
+        "default": "./dist/components/navigation/sidebar.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/sidebar.d.cts",
+        "default": "./dist/components/navigation/sidebar.cjs"
+      }
+    },
+    "./components/navigation/sidebar-navigation-group": {
+      "import": {
+        "types": "./dist/entries/components/navigation/sidebar-navigation-group.d.ts",
+        "default": "./dist/components/navigation/sidebar-navigation-group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/sidebar-navigation-group.d.cts",
+        "default": "./dist/components/navigation/sidebar-navigation-group.cjs"
+      }
+    },
+    "./components/sidebar-navigation-group": {
+      "import": {
+        "types": "./dist/entries/components/navigation/sidebar-navigation-group.d.ts",
+        "default": "./dist/components/navigation/sidebar-navigation-group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/sidebar-navigation-group.d.cts",
+        "default": "./dist/components/navigation/sidebar-navigation-group.cjs"
+      }
+    },
+    "./components/navigation/sidebar-navigation-item": {
+      "import": {
+        "types": "./dist/entries/components/navigation/sidebar-navigation-item.d.ts",
+        "default": "./dist/components/navigation/sidebar-navigation-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/sidebar-navigation-item.d.cts",
+        "default": "./dist/components/navigation/sidebar-navigation-item.cjs"
+      }
+    },
+    "./components/sidebar-navigation-item": {
+      "import": {
+        "types": "./dist/entries/components/navigation/sidebar-navigation-item.d.ts",
+        "default": "./dist/components/navigation/sidebar-navigation-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/sidebar-navigation-item.d.cts",
+        "default": "./dist/components/navigation/sidebar-navigation-item.cjs"
+      }
+    },
+    "./components/navigation/sub-navigation": {
+      "import": {
+        "types": "./dist/entries/components/navigation/sub-navigation.d.ts",
+        "default": "./dist/components/navigation/sub-navigation.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/sub-navigation.d.cts",
+        "default": "./dist/components/navigation/sub-navigation.cjs"
+      }
+    },
+    "./components/sub-navigation": {
+      "import": {
+        "types": "./dist/entries/components/navigation/sub-navigation.d.ts",
+        "default": "./dist/components/navigation/sub-navigation.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/sub-navigation.d.cts",
+        "default": "./dist/components/navigation/sub-navigation.cjs"
+      }
+    },
+    "./components/navigation/tenant-menu": {
+      "import": {
+        "types": "./dist/entries/components/navigation/tenant-menu.d.ts",
+        "default": "./dist/components/navigation/tenant-menu.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/tenant-menu.d.cts",
+        "default": "./dist/components/navigation/tenant-menu.cjs"
+      }
+    },
+    "./components/tenant-menu": {
+      "import": {
+        "types": "./dist/entries/components/navigation/tenant-menu.d.ts",
+        "default": "./dist/components/navigation/tenant-menu.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/tenant-menu.d.cts",
+        "default": "./dist/components/navigation/tenant-menu.cjs"
+      }
+    },
+    "./components/navigation/topbar": {
+      "import": {
+        "types": "./dist/entries/components/navigation/topbar.d.ts",
+        "default": "./dist/components/navigation/topbar.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/topbar.d.cts",
+        "default": "./dist/components/navigation/topbar.cjs"
+      }
+    },
+    "./components/topbar": {
+      "import": {
+        "types": "./dist/entries/components/navigation/topbar.d.ts",
+        "default": "./dist/components/navigation/topbar.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/topbar.d.cts",
+        "default": "./dist/components/navigation/topbar.cjs"
+      }
+    },
+    "./components/navigation/topbar-item": {
+      "import": {
+        "types": "./dist/entries/components/navigation/topbar-item.d.ts",
+        "default": "./dist/components/navigation/topbar-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/topbar-item.d.cts",
+        "default": "./dist/components/navigation/topbar-item.cjs"
+      }
+    },
+    "./components/topbar-item": {
+      "import": {
+        "types": "./dist/entries/components/navigation/topbar-item.d.ts",
+        "default": "./dist/components/navigation/topbar-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/topbar-item.d.cts",
+        "default": "./dist/components/navigation/topbar-item.cjs"
+      }
+    },
+    "./components/navigation/user-menu": {
+      "import": {
+        "types": "./dist/entries/components/navigation/user-menu.d.ts",
+        "default": "./dist/components/navigation/user-menu.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/user-menu.d.cts",
+        "default": "./dist/components/navigation/user-menu.cjs"
+      }
+    },
+    "./components/user-menu": {
+      "import": {
+        "types": "./dist/entries/components/navigation/user-menu.d.ts",
+        "default": "./dist/components/navigation/user-menu.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/navigation/user-menu.d.cts",
+        "default": "./dist/components/navigation/user-menu.cjs"
+      }
+    },
+    "./components/notifications/database-notification-item": {
+      "import": {
+        "types": "./dist/entries/components/notifications/database-notification-item.d.ts",
+        "default": "./dist/components/notifications/database-notification-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/database-notification-item.d.cts",
+        "default": "./dist/components/notifications/database-notification-item.cjs"
+      }
+    },
+    "./components/database-notification-item": {
+      "import": {
+        "types": "./dist/entries/components/notifications/database-notification-item.d.ts",
+        "default": "./dist/components/notifications/database-notification-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/database-notification-item.d.cts",
+        "default": "./dist/components/notifications/database-notification-item.cjs"
+      }
+    },
+    "./components/notifications/database-notifications-bell": {
+      "import": {
+        "types": "./dist/entries/components/notifications/database-notifications-bell.d.ts",
+        "default": "./dist/components/notifications/database-notifications-bell.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/database-notifications-bell.d.cts",
+        "default": "./dist/components/notifications/database-notifications-bell.cjs"
+      }
+    },
+    "./components/database-notifications-bell": {
+      "import": {
+        "types": "./dist/entries/components/notifications/database-notifications-bell.d.ts",
+        "default": "./dist/components/notifications/database-notifications-bell.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/database-notifications-bell.d.cts",
+        "default": "./dist/components/notifications/database-notifications-bell.cjs"
+      }
+    },
+    "./components/notifications/database-notifications-modal": {
+      "import": {
+        "types": "./dist/entries/components/notifications/database-notifications-modal.d.ts",
+        "default": "./dist/components/notifications/database-notifications-modal.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/database-notifications-modal.d.cts",
+        "default": "./dist/components/notifications/database-notifications-modal.cjs"
+      }
+    },
+    "./components/database-notifications-modal": {
+      "import": {
+        "types": "./dist/entries/components/notifications/database-notifications-modal.d.ts",
+        "default": "./dist/components/notifications/database-notifications-modal.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/database-notifications-modal.d.cts",
+        "default": "./dist/components/notifications/database-notifications-modal.cjs"
+      }
+    },
+    "./components/notifications/notification": {
+      "import": {
+        "types": "./dist/entries/components/notifications/notification.d.ts",
+        "default": "./dist/components/notifications/notification.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/notification.d.cts",
+        "default": "./dist/components/notifications/notification.cjs"
+      }
+    },
+    "./components/notification": {
+      "import": {
+        "types": "./dist/entries/components/notifications/notification.d.ts",
+        "default": "./dist/components/notifications/notification.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/notification.d.cts",
+        "default": "./dist/components/notifications/notification.cjs"
+      }
+    },
+    "./components/notifications/notification-provider": {
+      "import": {
+        "types": "./dist/entries/components/notifications/notification-provider.d.ts",
+        "default": "./dist/components/notifications/notification-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/notification-provider.d.cts",
+        "default": "./dist/components/notifications/notification-provider.cjs"
+      }
+    },
+    "./components/notification-provider": {
+      "import": {
+        "types": "./dist/entries/components/notifications/notification-provider.d.ts",
+        "default": "./dist/components/notifications/notification-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/notification-provider.d.cts",
+        "default": "./dist/components/notifications/notification-provider.cjs"
+      }
+    },
+    "./components/notifications/toast-viewport": {
+      "import": {
+        "types": "./dist/entries/components/notifications/toast-viewport.d.ts",
+        "default": "./dist/components/notifications/toast-viewport.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/toast-viewport.d.cts",
+        "default": "./dist/components/notifications/toast-viewport.cjs"
+      }
+    },
+    "./components/toast-viewport": {
+      "import": {
+        "types": "./dist/entries/components/notifications/toast-viewport.d.ts",
+        "default": "./dist/components/notifications/toast-viewport.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/notifications/toast-viewport.d.cts",
+        "default": "./dist/components/notifications/toast-viewport.cjs"
+      }
+    },
+    "./components/panels/cluster": {
+      "import": {
+        "types": "./dist/entries/components/panels/cluster.d.ts",
+        "default": "./dist/components/panels/cluster.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/cluster.d.cts",
+        "default": "./dist/components/panels/cluster.cjs"
+      }
+    },
+    "./components/cluster": {
+      "import": {
+        "types": "./dist/entries/components/panels/cluster.d.ts",
+        "default": "./dist/components/panels/cluster.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/cluster.d.cts",
+        "default": "./dist/components/panels/cluster.cjs"
+      }
+    },
+    "./components/panels/create-record-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/create-record-page.d.ts",
+        "default": "./dist/components/panels/create-record-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/create-record-page.d.cts",
+        "default": "./dist/components/panels/create-record-page.cjs"
+      }
+    },
+    "./components/create-record-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/create-record-page.d.ts",
+        "default": "./dist/components/panels/create-record-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/create-record-page.d.cts",
+        "default": "./dist/components/panels/create-record-page.cjs"
+      }
+    },
+    "./components/panels/custom-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/custom-page.d.ts",
+        "default": "./dist/components/panels/custom-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/custom-page.d.cts",
+        "default": "./dist/components/panels/custom-page.cjs"
+      }
+    },
+    "./components/custom-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/custom-page.d.ts",
+        "default": "./dist/components/panels/custom-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/custom-page.d.cts",
+        "default": "./dist/components/panels/custom-page.cjs"
+      }
+    },
+    "./components/panels/dashboard-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/dashboard-page.d.ts",
+        "default": "./dist/components/panels/dashboard-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/dashboard-page.d.cts",
+        "default": "./dist/components/panels/dashboard-page.cjs"
+      }
+    },
+    "./components/dashboard-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/dashboard-page.d.ts",
+        "default": "./dist/components/panels/dashboard-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/dashboard-page.d.cts",
+        "default": "./dist/components/panels/dashboard-page.cjs"
+      }
+    },
+    "./components/panels/edit-profile-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/edit-profile-page.d.ts",
+        "default": "./dist/components/panels/edit-profile-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/edit-profile-page.d.cts",
+        "default": "./dist/components/panels/edit-profile-page.cjs"
+      }
+    },
+    "./components/edit-profile-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/edit-profile-page.d.ts",
+        "default": "./dist/components/panels/edit-profile-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/edit-profile-page.d.cts",
+        "default": "./dist/components/panels/edit-profile-page.cjs"
+      }
+    },
+    "./components/panels/edit-record-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/edit-record-page.d.ts",
+        "default": "./dist/components/panels/edit-record-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/edit-record-page.d.cts",
+        "default": "./dist/components/panels/edit-record-page.cjs"
+      }
+    },
+    "./components/edit-record-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/edit-record-page.d.ts",
+        "default": "./dist/components/panels/edit-record-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/edit-record-page.d.cts",
+        "default": "./dist/components/panels/edit-record-page.cjs"
+      }
+    },
+    "./components/panels/email-verification-prompt-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/email-verification-prompt-page.d.ts",
+        "default": "./dist/components/panels/email-verification-prompt-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/email-verification-prompt-page.d.cts",
+        "default": "./dist/components/panels/email-verification-prompt-page.cjs"
+      }
+    },
+    "./components/email-verification-prompt-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/email-verification-prompt-page.d.ts",
+        "default": "./dist/components/panels/email-verification-prompt-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/email-verification-prompt-page.d.cts",
+        "default": "./dist/components/panels/email-verification-prompt-page.cjs"
+      }
+    },
+    "./components/panels/import-export-jobs": {
+      "import": {
+        "types": "./dist/entries/components/panels/import-export-jobs.d.ts",
+        "default": "./dist/components/panels/import-export-jobs.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/import-export-jobs.d.cts",
+        "default": "./dist/components/panels/import-export-jobs.cjs"
+      }
+    },
+    "./components/import-export-jobs": {
+      "import": {
+        "types": "./dist/entries/components/panels/import-export-jobs.d.ts",
+        "default": "./dist/components/panels/import-export-jobs.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/import-export-jobs.d.cts",
+        "default": "./dist/components/panels/import-export-jobs.cjs"
+      }
+    },
+    "./components/panels/import-export-toolbar": {
+      "import": {
+        "types": "./dist/entries/components/panels/import-export-toolbar.d.ts",
+        "default": "./dist/components/panels/import-export-toolbar.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/import-export-toolbar.d.cts",
+        "default": "./dist/components/panels/import-export-toolbar.cjs"
+      }
+    },
+    "./components/import-export-toolbar": {
+      "import": {
+        "types": "./dist/entries/components/panels/import-export-toolbar.d.ts",
+        "default": "./dist/components/panels/import-export-toolbar.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/import-export-toolbar.d.cts",
+        "default": "./dist/components/panels/import-export-toolbar.cjs"
+      }
+    },
+    "./components/panels/list-records-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/list-records-page.d.ts",
+        "default": "./dist/components/panels/list-records-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/list-records-page.d.cts",
+        "default": "./dist/components/panels/list-records-page.cjs"
+      }
+    },
+    "./components/list-records-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/list-records-page.d.ts",
+        "default": "./dist/components/panels/list-records-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/list-records-page.d.cts",
+        "default": "./dist/components/panels/list-records-page.cjs"
+      }
+    },
+    "./components/panels/login-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/login-page.d.ts",
+        "default": "./dist/components/panels/login-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/login-page.d.cts",
+        "default": "./dist/components/panels/login-page.cjs"
+      }
+    },
+    "./components/login-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/login-page.d.ts",
+        "default": "./dist/components/panels/login-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/login-page.d.cts",
+        "default": "./dist/components/panels/login-page.cjs"
+      }
+    },
+    "./components/panels/manage-records-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/manage-records-page.d.ts",
+        "default": "./dist/components/panels/manage-records-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/manage-records-page.d.cts",
+        "default": "./dist/components/panels/manage-records-page.cjs"
+      }
+    },
+    "./components/manage-records-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/manage-records-page.d.ts",
+        "default": "./dist/components/panels/manage-records-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/manage-records-page.d.cts",
+        "default": "./dist/components/panels/manage-records-page.cjs"
+      }
+    },
+    "./components/panels/manage-related-records-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/manage-related-records-page.d.ts",
+        "default": "./dist/components/panels/manage-related-records-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/manage-related-records-page.d.cts",
+        "default": "./dist/components/panels/manage-related-records-page.cjs"
+      }
+    },
+    "./components/manage-related-records-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/manage-related-records-page.d.ts",
+        "default": "./dist/components/panels/manage-related-records-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/manage-related-records-page.d.cts",
+        "default": "./dist/components/panels/manage-related-records-page.cjs"
+      }
+    },
+    "./components/panels/mfa-challenge-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/mfa-challenge-page.d.ts",
+        "default": "./dist/components/panels/mfa-challenge-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/mfa-challenge-page.d.cts",
+        "default": "./dist/components/panels/mfa-challenge-page.cjs"
+      }
+    },
+    "./components/mfa-challenge-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/mfa-challenge-page.d.ts",
+        "default": "./dist/components/panels/mfa-challenge-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/mfa-challenge-page.d.cts",
+        "default": "./dist/components/panels/mfa-challenge-page.cjs"
+      }
+    },
+    "./components/panels/mfa-setup-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/mfa-setup-page.d.ts",
+        "default": "./dist/components/panels/mfa-setup-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/mfa-setup-page.d.cts",
+        "default": "./dist/components/panels/mfa-setup-page.cjs"
+      }
+    },
+    "./components/mfa-setup-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/mfa-setup-page.d.ts",
+        "default": "./dist/components/panels/mfa-setup-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/mfa-setup-page.d.cts",
+        "default": "./dist/components/panels/mfa-setup-page.cjs"
+      }
+    },
+    "./components/panels/page-form-errors": {
+      "import": {
+        "types": "./dist/entries/components/panels/page-form-errors.d.ts",
+        "default": "./dist/components/panels/page-form-errors.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/page-form-errors.d.cts",
+        "default": "./dist/components/panels/page-form-errors.cjs"
+      }
+    },
+    "./components/page-form-errors": {
+      "import": {
+        "types": "./dist/entries/components/panels/page-form-errors.d.ts",
+        "default": "./dist/components/panels/page-form-errors.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/page-form-errors.d.cts",
+        "default": "./dist/components/panels/page-form-errors.cjs"
+      }
+    },
+    "./components/panels/page-header": {
+      "import": {
+        "types": "./dist/entries/components/panels/page-header.d.ts",
+        "default": "./dist/components/panels/page-header.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/page-header.d.cts",
+        "default": "./dist/components/panels/page-header.cjs"
+      }
+    },
+    "./components/page-header": {
+      "import": {
+        "types": "./dist/entries/components/panels/page-header.d.ts",
+        "default": "./dist/components/panels/page-header.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/page-header.d.cts",
+        "default": "./dist/components/panels/page-header.cjs"
+      }
+    },
+    "./components/panels/panel-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/panel-page.d.ts",
+        "default": "./dist/components/panels/panel-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/panel-page.d.cts",
+        "default": "./dist/components/panels/panel-page.cjs"
+      }
+    },
+    "./components/panel-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/panel-page.d.ts",
+        "default": "./dist/components/panels/panel-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/panel-page.d.cts",
+        "default": "./dist/components/panels/panel-page.cjs"
+      }
+    },
+    "./components/panels/panel-provider": {
+      "import": {
+        "types": "./dist/entries/components/panels/panel-provider.d.ts",
+        "default": "./dist/components/panels/panel-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/panel-provider.d.cts",
+        "default": "./dist/components/panels/panel-provider.cjs"
+      }
+    },
+    "./components/panel-provider": {
+      "import": {
+        "types": "./dist/entries/components/panels/panel-provider.d.ts",
+        "default": "./dist/components/panels/panel-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/panel-provider.d.cts",
+        "default": "./dist/components/panels/panel-provider.cjs"
+      }
+    },
+    "./components/panels/panel-shell": {
+      "import": {
+        "types": "./dist/entries/components/panels/panel-shell.d.ts",
+        "default": "./dist/components/panels/panel-shell.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/panel-shell.d.cts",
+        "default": "./dist/components/panels/panel-shell.cjs"
+      }
+    },
+    "./components/panel-shell": {
+      "import": {
+        "types": "./dist/entries/components/panels/panel-shell.d.ts",
+        "default": "./dist/components/panels/panel-shell.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/panel-shell.d.cts",
+        "default": "./dist/components/panels/panel-shell.cjs"
+      }
+    },
+    "./components/panels/record-form-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/record-form-page.d.ts",
+        "default": "./dist/components/panels/record-form-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/record-form-page.d.cts",
+        "default": "./dist/components/panels/record-form-page.cjs"
+      }
+    },
+    "./components/record-form-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/record-form-page.d.ts",
+        "default": "./dist/components/panels/record-form-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/record-form-page.d.cts",
+        "default": "./dist/components/panels/record-form-page.cjs"
+      }
+    },
+    "./components/panels/register-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/register-page.d.ts",
+        "default": "./dist/components/panels/register-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/register-page.d.cts",
+        "default": "./dist/components/panels/register-page.cjs"
+      }
+    },
+    "./components/register-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/register-page.d.ts",
+        "default": "./dist/components/panels/register-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/register-page.d.cts",
+        "default": "./dist/components/panels/register-page.cjs"
+      }
+    },
+    "./components/panels/relation-manager": {
+      "import": {
+        "types": "./dist/entries/components/panels/relation-manager.d.ts",
+        "default": "./dist/components/panels/relation-manager.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/relation-manager.d.cts",
+        "default": "./dist/components/panels/relation-manager.cjs"
+      }
+    },
+    "./components/relation-manager": {
+      "import": {
+        "types": "./dist/entries/components/panels/relation-manager.d.ts",
+        "default": "./dist/components/panels/relation-manager.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/relation-manager.d.cts",
+        "default": "./dist/components/panels/relation-manager.cjs"
+      }
+    },
+    "./components/panels/relation-managers": {
+      "import": {
+        "types": "./dist/entries/components/panels/relation-managers.d.ts",
+        "default": "./dist/components/panels/relation-managers.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/relation-managers.d.cts",
+        "default": "./dist/components/panels/relation-managers.cjs"
+      }
+    },
+    "./components/relation-managers": {
+      "import": {
+        "types": "./dist/entries/components/panels/relation-managers.d.ts",
+        "default": "./dist/components/panels/relation-managers.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/relation-managers.d.cts",
+        "default": "./dist/components/panels/relation-managers.cjs"
+      }
+    },
+    "./components/panels/request-password-reset-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/request-password-reset-page.d.ts",
+        "default": "./dist/components/panels/request-password-reset-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/request-password-reset-page.d.cts",
+        "default": "./dist/components/panels/request-password-reset-page.cjs"
+      }
+    },
+    "./components/request-password-reset-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/request-password-reset-page.d.ts",
+        "default": "./dist/components/panels/request-password-reset-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/request-password-reset-page.d.cts",
+        "default": "./dist/components/panels/request-password-reset-page.cjs"
+      }
+    },
+    "./components/panels/reset-password-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/reset-password-page.d.ts",
+        "default": "./dist/components/panels/reset-password-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/reset-password-page.d.cts",
+        "default": "./dist/components/panels/reset-password-page.cjs"
+      }
+    },
+    "./components/reset-password-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/reset-password-page.d.ts",
+        "default": "./dist/components/panels/reset-password-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/reset-password-page.d.cts",
+        "default": "./dist/components/panels/reset-password-page.cjs"
+      }
+    },
+    "./components/panels/simple-layout": {
+      "import": {
+        "types": "./dist/entries/components/panels/simple-layout.d.ts",
+        "default": "./dist/components/panels/simple-layout.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/simple-layout.d.cts",
+        "default": "./dist/components/panels/simple-layout.cjs"
+      }
+    },
+    "./components/simple-layout": {
+      "import": {
+        "types": "./dist/entries/components/panels/simple-layout.d.ts",
+        "default": "./dist/components/panels/simple-layout.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/simple-layout.d.cts",
+        "default": "./dist/components/panels/simple-layout.cjs"
+      }
+    },
+    "./components/panels/simple-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/simple-page.d.ts",
+        "default": "./dist/components/panels/simple-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/simple-page.d.cts",
+        "default": "./dist/components/panels/simple-page.cjs"
+      }
+    },
+    "./components/simple-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/simple-page.d.ts",
+        "default": "./dist/components/panels/simple-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/simple-page.d.cts",
+        "default": "./dist/components/panels/simple-page.cjs"
+      }
+    },
+    "./components/panels/view-record-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/view-record-page.d.ts",
+        "default": "./dist/components/panels/view-record-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/view-record-page.d.cts",
+        "default": "./dist/components/panels/view-record-page.cjs"
+      }
+    },
+    "./components/view-record-page": {
+      "import": {
+        "types": "./dist/entries/components/panels/view-record-page.d.ts",
+        "default": "./dist/components/panels/view-record-page.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/view-record-page.d.cts",
+        "default": "./dist/components/panels/view-record-page.cjs"
+      }
+    },
+    "./components/panels/panels-widget-grid": {
+      "import": {
+        "types": "./dist/entries/components/panels/panels-widget-grid.d.ts",
+        "default": "./dist/components/panels/panels-widget-grid.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/panels-widget-grid.d.cts",
+        "default": "./dist/components/panels/panels-widget-grid.cjs"
+      }
+    },
+    "./components/panels-widget-grid": {
+      "import": {
+        "types": "./dist/entries/components/panels/panels-widget-grid.d.ts",
+        "default": "./dist/components/panels/panels-widget-grid.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/panels/panels-widget-grid.d.cts",
+        "default": "./dist/components/panels/panels-widget-grid.cjs"
+      }
+    },
+    "./components/primitives/primitives-actions": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-actions.d.ts",
+        "default": "./dist/components/primitives/primitives-actions.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-actions.d.cts",
+        "default": "./dist/components/primitives/primitives-actions.cjs"
+      }
+    },
+    "./components/primitives-actions": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-actions.d.ts",
+        "default": "./dist/components/primitives/primitives-actions.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-actions.d.cts",
+        "default": "./dist/components/primitives/primitives-actions.cjs"
+      }
+    },
+    "./components/primitives/avatar": {
+      "import": {
+        "types": "./dist/entries/components/primitives/avatar.d.ts",
+        "default": "./dist/components/primitives/avatar.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/avatar.d.cts",
+        "default": "./dist/components/primitives/avatar.cjs"
+      }
+    },
+    "./components/avatar": {
+      "import": {
+        "types": "./dist/entries/components/primitives/avatar.d.ts",
+        "default": "./dist/components/primitives/avatar.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/avatar.d.cts",
+        "default": "./dist/components/primitives/avatar.cjs"
+      }
+    },
+    "./components/primitives/badge": {
+      "import": {
+        "types": "./dist/entries/components/primitives/badge.d.ts",
+        "default": "./dist/components/primitives/badge.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/badge.d.cts",
+        "default": "./dist/components/primitives/badge.cjs"
+      }
+    },
+    "./components/badge": {
+      "import": {
+        "types": "./dist/entries/components/primitives/badge.d.ts",
+        "default": "./dist/components/primitives/badge.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/badge.d.cts",
+        "default": "./dist/components/primitives/badge.cjs"
+      }
+    },
+    "./components/primitives/breadcrumbs": {
+      "import": {
+        "types": "./dist/entries/components/primitives/breadcrumbs.d.ts",
+        "default": "./dist/components/primitives/breadcrumbs.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/breadcrumbs.d.cts",
+        "default": "./dist/components/primitives/breadcrumbs.cjs"
+      }
+    },
+    "./components/breadcrumbs": {
+      "import": {
+        "types": "./dist/entries/components/primitives/breadcrumbs.d.ts",
+        "default": "./dist/components/primitives/breadcrumbs.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/breadcrumbs.d.cts",
+        "default": "./dist/components/primitives/breadcrumbs.cjs"
+      }
+    },
+    "./components/primitives/button": {
+      "import": {
+        "types": "./dist/entries/components/primitives/button.d.ts",
+        "default": "./dist/components/primitives/button.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/button.d.cts",
+        "default": "./dist/components/primitives/button.cjs"
+      }
+    },
+    "./components/button": {
+      "import": {
+        "types": "./dist/entries/components/primitives/button.d.ts",
+        "default": "./dist/components/primitives/button.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/button.d.cts",
+        "default": "./dist/components/primitives/button.cjs"
+      }
+    },
+    "./components/primitives/button-group": {
+      "import": {
+        "types": "./dist/entries/components/primitives/button-group.d.ts",
+        "default": "./dist/components/primitives/button-group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/button-group.d.cts",
+        "default": "./dist/components/primitives/button-group.cjs"
+      }
+    },
+    "./components/button-group": {
+      "import": {
+        "types": "./dist/entries/components/primitives/button-group.d.ts",
+        "default": "./dist/components/primitives/button-group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/button-group.d.cts",
+        "default": "./dist/components/primitives/button-group.cjs"
+      }
+    },
+    "./components/primitives/primitives-callout": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-callout.d.ts",
+        "default": "./dist/components/primitives/primitives-callout.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-callout.d.cts",
+        "default": "./dist/components/primitives/primitives-callout.cjs"
+      }
+    },
+    "./components/primitives-callout": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-callout.d.ts",
+        "default": "./dist/components/primitives/primitives-callout.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-callout.d.cts",
+        "default": "./dist/components/primitives/primitives-callout.cjs"
+      }
+    },
+    "./components/primitives/card": {
+      "import": {
+        "types": "./dist/entries/components/primitives/card.d.ts",
+        "default": "./dist/components/primitives/card.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/card.d.cts",
+        "default": "./dist/components/primitives/card.cjs"
+      }
+    },
+    "./components/card": {
+      "import": {
+        "types": "./dist/entries/components/primitives/card.d.ts",
+        "default": "./dist/components/primitives/card.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/card.d.cts",
+        "default": "./dist/components/primitives/card.cjs"
+      }
+    },
+    "./components/primitives/dropdown": {
+      "import": {
+        "types": "./dist/entries/components/primitives/dropdown.d.ts",
+        "default": "./dist/components/primitives/dropdown.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/dropdown.d.cts",
+        "default": "./dist/components/primitives/dropdown.cjs"
+      }
+    },
+    "./components/dropdown": {
+      "import": {
+        "types": "./dist/entries/components/primitives/dropdown.d.ts",
+        "default": "./dist/components/primitives/dropdown.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/dropdown.d.cts",
+        "default": "./dist/components/primitives/dropdown.cjs"
+      }
+    },
+    "./components/primitives/dropdown-header": {
+      "import": {
+        "types": "./dist/entries/components/primitives/dropdown-header.d.ts",
+        "default": "./dist/components/primitives/dropdown-header.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/dropdown-header.d.cts",
+        "default": "./dist/components/primitives/dropdown-header.cjs"
+      }
+    },
+    "./components/dropdown-header": {
+      "import": {
+        "types": "./dist/entries/components/primitives/dropdown-header.d.ts",
+        "default": "./dist/components/primitives/dropdown-header.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/dropdown-header.d.cts",
+        "default": "./dist/components/primitives/dropdown-header.cjs"
+      }
+    },
+    "./components/primitives/dropdown-list": {
+      "import": {
+        "types": "./dist/entries/components/primitives/dropdown-list.d.ts",
+        "default": "./dist/components/primitives/dropdown-list.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/dropdown-list.d.cts",
+        "default": "./dist/components/primitives/dropdown-list.cjs"
+      }
+    },
+    "./components/dropdown-list": {
+      "import": {
+        "types": "./dist/entries/components/primitives/dropdown-list.d.ts",
+        "default": "./dist/components/primitives/dropdown-list.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/dropdown-list.d.cts",
+        "default": "./dist/components/primitives/dropdown-list.cjs"
+      }
+    },
+    "./components/primitives/dropdown-list-item": {
+      "import": {
+        "types": "./dist/entries/components/primitives/dropdown-list-item.d.ts",
+        "default": "./dist/components/primitives/dropdown-list-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/dropdown-list-item.d.cts",
+        "default": "./dist/components/primitives/dropdown-list-item.cjs"
+      }
+    },
+    "./components/dropdown-list-item": {
+      "import": {
+        "types": "./dist/entries/components/primitives/dropdown-list-item.d.ts",
+        "default": "./dist/components/primitives/dropdown-list-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/dropdown-list-item.d.cts",
+        "default": "./dist/components/primitives/dropdown-list-item.cjs"
+      }
+    },
+    "./components/primitives/primitives-empty-state": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-empty-state.d.ts",
+        "default": "./dist/components/primitives/primitives-empty-state.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-empty-state.d.cts",
+        "default": "./dist/components/primitives/primitives-empty-state.cjs"
+      }
+    },
+    "./components/primitives-empty-state": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-empty-state.d.ts",
+        "default": "./dist/components/primitives/primitives-empty-state.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-empty-state.d.cts",
+        "default": "./dist/components/primitives/primitives-empty-state.cjs"
+      }
+    },
+    "./components/primitives/primitives-fieldset": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-fieldset.d.ts",
+        "default": "./dist/components/primitives/primitives-fieldset.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-fieldset.d.cts",
+        "default": "./dist/components/primitives/primitives-fieldset.cjs"
+      }
+    },
+    "./components/primitives-fieldset": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-fieldset.d.ts",
+        "default": "./dist/components/primitives/primitives-fieldset.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-fieldset.d.cts",
+        "default": "./dist/components/primitives/primitives-fieldset.cjs"
+      }
+    },
+    "./components/primitives/floating-portal": {
+      "import": {
+        "types": "./dist/entries/components/primitives/floating-portal.d.ts",
+        "default": "./dist/components/primitives/floating-portal.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/floating-portal.d.cts",
+        "default": "./dist/components/primitives/floating-portal.cjs"
+      }
+    },
+    "./components/floating-portal": {
+      "import": {
+        "types": "./dist/entries/components/primitives/floating-portal.d.ts",
+        "default": "./dist/components/primitives/floating-portal.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/floating-portal.d.cts",
+        "default": "./dist/components/primitives/floating-portal.cjs"
+      }
+    },
+    "./components/primitives/primitives-icon": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-icon.d.ts",
+        "default": "./dist/components/primitives/primitives-icon.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-icon.d.cts",
+        "default": "./dist/components/primitives/primitives-icon.cjs"
+      }
+    },
+    "./components/primitives-icon": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-icon.d.ts",
+        "default": "./dist/components/primitives/primitives-icon.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-icon.d.cts",
+        "default": "./dist/components/primitives/primitives-icon.cjs"
+      }
+    },
+    "./components/primitives/icon-button": {
+      "import": {
+        "types": "./dist/entries/components/primitives/icon-button.d.ts",
+        "default": "./dist/components/primitives/icon-button.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/icon-button.d.cts",
+        "default": "./dist/components/primitives/icon-button.cjs"
+      }
+    },
+    "./components/icon-button": {
+      "import": {
+        "types": "./dist/entries/components/primitives/icon-button.d.ts",
+        "default": "./dist/components/primitives/icon-button.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/icon-button.d.cts",
+        "default": "./dist/components/primitives/icon-button.cjs"
+      }
+    },
+    "./components/primitives/input": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input.d.ts",
+        "default": "./dist/components/primitives/input.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input.d.cts",
+        "default": "./dist/components/primitives/input.cjs"
+      }
+    },
+    "./components/input": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input.d.ts",
+        "default": "./dist/components/primitives/input.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input.d.cts",
+        "default": "./dist/components/primitives/input.cjs"
+      }
+    },
+    "./components/primitives/input-checkbox": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input-checkbox.d.ts",
+        "default": "./dist/components/primitives/input-checkbox.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input-checkbox.d.cts",
+        "default": "./dist/components/primitives/input-checkbox.cjs"
+      }
+    },
+    "./components/input-checkbox": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input-checkbox.d.ts",
+        "default": "./dist/components/primitives/input-checkbox.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input-checkbox.d.cts",
+        "default": "./dist/components/primitives/input-checkbox.cjs"
+      }
+    },
+    "./components/primitives/input-one-time-code": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input-one-time-code.d.ts",
+        "default": "./dist/components/primitives/input-one-time-code.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input-one-time-code.d.cts",
+        "default": "./dist/components/primitives/input-one-time-code.cjs"
+      }
+    },
+    "./components/input-one-time-code": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input-one-time-code.d.ts",
+        "default": "./dist/components/primitives/input-one-time-code.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input-one-time-code.d.cts",
+        "default": "./dist/components/primitives/input-one-time-code.cjs"
+      }
+    },
+    "./components/primitives/input-radio": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input-radio.d.ts",
+        "default": "./dist/components/primitives/input-radio.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input-radio.d.cts",
+        "default": "./dist/components/primitives/input-radio.cjs"
+      }
+    },
+    "./components/input-radio": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input-radio.d.ts",
+        "default": "./dist/components/primitives/input-radio.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input-radio.d.cts",
+        "default": "./dist/components/primitives/input-radio.cjs"
+      }
+    },
+    "./components/primitives/input-select": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input-select.d.ts",
+        "default": "./dist/components/primitives/input-select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input-select.d.cts",
+        "default": "./dist/components/primitives/input-select.cjs"
+      }
+    },
+    "./components/input-select": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input-select.d.ts",
+        "default": "./dist/components/primitives/input-select.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input-select.d.cts",
+        "default": "./dist/components/primitives/input-select.cjs"
+      }
+    },
+    "./components/primitives/input-wrapper": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input-wrapper.d.ts",
+        "default": "./dist/components/primitives/input-wrapper.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input-wrapper.d.cts",
+        "default": "./dist/components/primitives/input-wrapper.cjs"
+      }
+    },
+    "./components/input-wrapper": {
+      "import": {
+        "types": "./dist/entries/components/primitives/input-wrapper.d.ts",
+        "default": "./dist/components/primitives/input-wrapper.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/input-wrapper.d.cts",
+        "default": "./dist/components/primitives/input-wrapper.cjs"
+      }
+    },
+    "./components/primitives/link": {
+      "import": {
+        "types": "./dist/entries/components/primitives/link.d.ts",
+        "default": "./dist/components/primitives/link.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/link.d.cts",
+        "default": "./dist/components/primitives/link.cjs"
+      }
+    },
+    "./components/link": {
+      "import": {
+        "types": "./dist/entries/components/primitives/link.d.ts",
+        "default": "./dist/components/primitives/link.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/link.d.cts",
+        "default": "./dist/components/primitives/link.cjs"
+      }
+    },
+    "./components/primitives/loading-indicator": {
+      "import": {
+        "types": "./dist/entries/components/primitives/loading-indicator.d.ts",
+        "default": "./dist/components/primitives/loading-indicator.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/loading-indicator.d.cts",
+        "default": "./dist/components/primitives/loading-indicator.cjs"
+      }
+    },
+    "./components/loading-indicator": {
+      "import": {
+        "types": "./dist/entries/components/primitives/loading-indicator.d.ts",
+        "default": "./dist/components/primitives/loading-indicator.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/loading-indicator.d.cts",
+        "default": "./dist/components/primitives/loading-indicator.cjs"
+      }
+    },
+    "./components/primitives/loading-placeholder": {
+      "import": {
+        "types": "./dist/entries/components/primitives/loading-placeholder.d.ts",
+        "default": "./dist/components/primitives/loading-placeholder.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/loading-placeholder.d.cts",
+        "default": "./dist/components/primitives/loading-placeholder.cjs"
+      }
+    },
+    "./components/loading-placeholder": {
+      "import": {
+        "types": "./dist/entries/components/primitives/loading-placeholder.d.ts",
+        "default": "./dist/components/primitives/loading-placeholder.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/loading-placeholder.d.cts",
+        "default": "./dist/components/primitives/loading-placeholder.cjs"
+      }
+    },
+    "./components/primitives/loading-section": {
+      "import": {
+        "types": "./dist/entries/components/primitives/loading-section.d.ts",
+        "default": "./dist/components/primitives/loading-section.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/loading-section.d.cts",
+        "default": "./dist/components/primitives/loading-section.cjs"
+      }
+    },
+    "./components/loading-section": {
+      "import": {
+        "types": "./dist/entries/components/primitives/loading-section.d.ts",
+        "default": "./dist/components/primitives/loading-section.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/loading-section.d.cts",
+        "default": "./dist/components/primitives/loading-section.cjs"
+      }
+    },
+    "./components/primitives/modal": {
+      "import": {
+        "types": "./dist/entries/components/primitives/modal.d.ts",
+        "default": "./dist/components/primitives/modal.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/modal.d.cts",
+        "default": "./dist/components/primitives/modal.cjs"
+      }
+    },
+    "./components/modal": {
+      "import": {
+        "types": "./dist/entries/components/primitives/modal.d.ts",
+        "default": "./dist/components/primitives/modal.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/modal.d.cts",
+        "default": "./dist/components/primitives/modal.cjs"
+      }
+    },
+    "./components/primitives/modal-description": {
+      "import": {
+        "types": "./dist/entries/components/primitives/modal-description.d.ts",
+        "default": "./dist/components/primitives/modal-description.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/modal-description.d.cts",
+        "default": "./dist/components/primitives/modal-description.cjs"
+      }
+    },
+    "./components/modal-description": {
+      "import": {
+        "types": "./dist/entries/components/primitives/modal-description.d.ts",
+        "default": "./dist/components/primitives/modal-description.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/modal-description.d.cts",
+        "default": "./dist/components/primitives/modal-description.cjs"
+      }
+    },
+    "./components/primitives/modal-heading": {
+      "import": {
+        "types": "./dist/entries/components/primitives/modal-heading.d.ts",
+        "default": "./dist/components/primitives/modal-heading.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/modal-heading.d.cts",
+        "default": "./dist/components/primitives/modal-heading.cjs"
+      }
+    },
+    "./components/modal-heading": {
+      "import": {
+        "types": "./dist/entries/components/primitives/modal-heading.d.ts",
+        "default": "./dist/components/primitives/modal-heading.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/modal-heading.d.cts",
+        "default": "./dist/components/primitives/modal-heading.cjs"
+      }
+    },
+    "./components/primitives/pagination": {
+      "import": {
+        "types": "./dist/entries/components/primitives/pagination.d.ts",
+        "default": "./dist/components/primitives/pagination.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/pagination.d.cts",
+        "default": "./dist/components/primitives/pagination.cjs"
+      }
+    },
+    "./components/pagination": {
+      "import": {
+        "types": "./dist/entries/components/primitives/pagination.d.ts",
+        "default": "./dist/components/primitives/pagination.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/pagination.d.cts",
+        "default": "./dist/components/primitives/pagination.cjs"
+      }
+    },
+    "./components/primitives/pagination-item": {
+      "import": {
+        "types": "./dist/entries/components/primitives/pagination-item.d.ts",
+        "default": "./dist/components/primitives/pagination-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/pagination-item.d.cts",
+        "default": "./dist/components/primitives/pagination-item.cjs"
+      }
+    },
+    "./components/pagination-item": {
+      "import": {
+        "types": "./dist/entries/components/primitives/pagination-item.d.ts",
+        "default": "./dist/components/primitives/pagination-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/pagination-item.d.cts",
+        "default": "./dist/components/primitives/pagination-item.cjs"
+      }
+    },
+    "./components/primitives/primitives-section": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-section.d.ts",
+        "default": "./dist/components/primitives/primitives-section.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-section.d.cts",
+        "default": "./dist/components/primitives/primitives-section.cjs"
+      }
+    },
+    "./components/primitives-section": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-section.d.ts",
+        "default": "./dist/components/primitives/primitives-section.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-section.d.cts",
+        "default": "./dist/components/primitives/primitives-section.cjs"
+      }
+    },
+    "./components/primitives/section-description": {
+      "import": {
+        "types": "./dist/entries/components/primitives/section-description.d.ts",
+        "default": "./dist/components/primitives/section-description.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/section-description.d.cts",
+        "default": "./dist/components/primitives/section-description.cjs"
+      }
+    },
+    "./components/section-description": {
+      "import": {
+        "types": "./dist/entries/components/primitives/section-description.d.ts",
+        "default": "./dist/components/primitives/section-description.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/section-description.d.cts",
+        "default": "./dist/components/primitives/section-description.cjs"
+      }
+    },
+    "./components/primitives/section-heading": {
+      "import": {
+        "types": "./dist/entries/components/primitives/section-heading.d.ts",
+        "default": "./dist/components/primitives/section-heading.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/section-heading.d.cts",
+        "default": "./dist/components/primitives/section-heading.cjs"
+      }
+    },
+    "./components/section-heading": {
+      "import": {
+        "types": "./dist/entries/components/primitives/section-heading.d.ts",
+        "default": "./dist/components/primitives/section-heading.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/section-heading.d.cts",
+        "default": "./dist/components/primitives/section-heading.cjs"
+      }
+    },
+    "./components/primitives/primitives-tabs": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-tabs.d.ts",
+        "default": "./dist/components/primitives/primitives-tabs.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-tabs.d.cts",
+        "default": "./dist/components/primitives/primitives-tabs.cjs"
+      }
+    },
+    "./components/primitives-tabs": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-tabs.d.ts",
+        "default": "./dist/components/primitives/primitives-tabs.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-tabs.d.cts",
+        "default": "./dist/components/primitives/primitives-tabs.cjs"
+      }
+    },
+    "./components/primitives/tabs-item": {
+      "import": {
+        "types": "./dist/entries/components/primitives/tabs-item.d.ts",
+        "default": "./dist/components/primitives/tabs-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/tabs-item.d.cts",
+        "default": "./dist/components/primitives/tabs-item.cjs"
+      }
+    },
+    "./components/tabs-item": {
+      "import": {
+        "types": "./dist/entries/components/primitives/tabs-item.d.ts",
+        "default": "./dist/components/primitives/tabs-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/tabs-item.d.cts",
+        "default": "./dist/components/primitives/tabs-item.cjs"
+      }
+    },
+    "./components/primitives/primitives-toggle": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-toggle.d.ts",
+        "default": "./dist/components/primitives/primitives-toggle.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-toggle.d.cts",
+        "default": "./dist/components/primitives/primitives-toggle.cjs"
+      }
+    },
+    "./components/primitives-toggle": {
+      "import": {
+        "types": "./dist/entries/components/primitives/primitives-toggle.d.ts",
+        "default": "./dist/components/primitives/primitives-toggle.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/primitives/primitives-toggle.d.cts",
+        "default": "./dist/components/primitives/primitives-toggle.cjs"
+      }
+    },
+    "./components/schemas/schemas-actions": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-actions.d.ts",
+        "default": "./dist/components/schemas/schemas-actions.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-actions.d.cts",
+        "default": "./dist/components/schemas/schemas-actions.cjs"
+      }
+    },
+    "./components/schemas-actions": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-actions.d.ts",
+        "default": "./dist/components/schemas/schemas-actions.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-actions.d.cts",
+        "default": "./dist/components/schemas/schemas-actions.cjs"
+      }
+    },
+    "./components/schemas/schemas-callout": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-callout.d.ts",
+        "default": "./dist/components/schemas/schemas-callout.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-callout.d.cts",
+        "default": "./dist/components/schemas/schemas-callout.cjs"
+      }
+    },
+    "./components/schemas-callout": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-callout.d.ts",
+        "default": "./dist/components/schemas/schemas-callout.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-callout.d.cts",
+        "default": "./dist/components/schemas/schemas-callout.cjs"
+      }
+    },
+    "./components/schemas/embedded-schema": {
+      "import": {
+        "types": "./dist/entries/components/schemas/embedded-schema.d.ts",
+        "default": "./dist/components/schemas/embedded-schema.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/embedded-schema.d.cts",
+        "default": "./dist/components/schemas/embedded-schema.cjs"
+      }
+    },
+    "./components/embedded-schema": {
+      "import": {
+        "types": "./dist/entries/components/schemas/embedded-schema.d.ts",
+        "default": "./dist/components/schemas/embedded-schema.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/embedded-schema.d.cts",
+        "default": "./dist/components/schemas/embedded-schema.cjs"
+      }
+    },
+    "./components/schemas/embedded-table": {
+      "import": {
+        "types": "./dist/entries/components/schemas/embedded-table.d.ts",
+        "default": "./dist/components/schemas/embedded-table.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/embedded-table.d.cts",
+        "default": "./dist/components/schemas/embedded-table.cjs"
+      }
+    },
+    "./components/embedded-table": {
+      "import": {
+        "types": "./dist/entries/components/schemas/embedded-table.d.ts",
+        "default": "./dist/components/schemas/embedded-table.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/embedded-table.d.cts",
+        "default": "./dist/components/schemas/embedded-table.cjs"
+      }
+    },
+    "./components/schemas/schemas-empty-state": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-empty-state.d.ts",
+        "default": "./dist/components/schemas/schemas-empty-state.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-empty-state.d.cts",
+        "default": "./dist/components/schemas/schemas-empty-state.cjs"
+      }
+    },
+    "./components/schemas-empty-state": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-empty-state.d.ts",
+        "default": "./dist/components/schemas/schemas-empty-state.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-empty-state.d.cts",
+        "default": "./dist/components/schemas/schemas-empty-state.cjs"
+      }
+    },
+    "./components/schemas/schemas-fieldset": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-fieldset.d.ts",
+        "default": "./dist/components/schemas/schemas-fieldset.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-fieldset.d.cts",
+        "default": "./dist/components/schemas/schemas-fieldset.cjs"
+      }
+    },
+    "./components/schemas-fieldset": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-fieldset.d.ts",
+        "default": "./dist/components/schemas/schemas-fieldset.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-fieldset.d.cts",
+        "default": "./dist/components/schemas/schemas-fieldset.cjs"
+      }
+    },
+    "./components/schemas/flex": {
+      "import": {
+        "types": "./dist/entries/components/schemas/flex.d.ts",
+        "default": "./dist/components/schemas/flex.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/flex.d.cts",
+        "default": "./dist/components/schemas/flex.cjs"
+      }
+    },
+    "./components/flex": {
+      "import": {
+        "types": "./dist/entries/components/schemas/flex.d.ts",
+        "default": "./dist/components/schemas/flex.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/flex.d.cts",
+        "default": "./dist/components/schemas/flex.cjs"
+      }
+    },
+    "./components/schemas/flex-item": {
+      "import": {
+        "types": "./dist/entries/components/schemas/flex-item.d.ts",
+        "default": "./dist/components/schemas/flex-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/flex-item.d.cts",
+        "default": "./dist/components/schemas/flex-item.cjs"
+      }
+    },
+    "./components/flex-item": {
+      "import": {
+        "types": "./dist/entries/components/schemas/flex-item.d.ts",
+        "default": "./dist/components/schemas/flex-item.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/flex-item.d.cts",
+        "default": "./dist/components/schemas/flex-item.cjs"
+      }
+    },
+    "./components/schemas/form": {
+      "import": {
+        "types": "./dist/entries/components/schemas/form.d.ts",
+        "default": "./dist/components/schemas/form.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/form.d.cts",
+        "default": "./dist/components/schemas/form.cjs"
+      }
+    },
+    "./components/form": {
+      "import": {
+        "types": "./dist/entries/components/schemas/form.d.ts",
+        "default": "./dist/components/schemas/form.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/form.d.cts",
+        "default": "./dist/components/schemas/form.cjs"
+      }
+    },
+    "./components/schemas/fused-group": {
+      "import": {
+        "types": "./dist/entries/components/schemas/fused-group.d.ts",
+        "default": "./dist/components/schemas/fused-group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/fused-group.d.cts",
+        "default": "./dist/components/schemas/fused-group.cjs"
+      }
+    },
+    "./components/fused-group": {
+      "import": {
+        "types": "./dist/entries/components/schemas/fused-group.d.ts",
+        "default": "./dist/components/schemas/fused-group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/fused-group.d.cts",
+        "default": "./dist/components/schemas/fused-group.cjs"
+      }
+    },
+    "./components/schemas/grid": {
+      "import": {
+        "types": "./dist/entries/components/schemas/grid.d.ts",
+        "default": "./dist/components/schemas/grid.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/grid.d.cts",
+        "default": "./dist/components/schemas/grid.cjs"
+      }
+    },
+    "./components/grid": {
+      "import": {
+        "types": "./dist/entries/components/schemas/grid.d.ts",
+        "default": "./dist/components/schemas/grid.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/grid.d.cts",
+        "default": "./dist/components/schemas/grid.cjs"
+      }
+    },
+    "./components/schemas/group": {
+      "import": {
+        "types": "./dist/entries/components/schemas/group.d.ts",
+        "default": "./dist/components/schemas/group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/group.d.cts",
+        "default": "./dist/components/schemas/group.cjs"
+      }
+    },
+    "./components/group": {
+      "import": {
+        "types": "./dist/entries/components/schemas/group.d.ts",
+        "default": "./dist/components/schemas/group.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/group.d.cts",
+        "default": "./dist/components/schemas/group.cjs"
+      }
+    },
+    "./components/schemas/html": {
+      "import": {
+        "types": "./dist/entries/components/schemas/html.d.ts",
+        "default": "./dist/components/schemas/html.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/html.d.cts",
+        "default": "./dist/components/schemas/html.cjs"
+      }
+    },
+    "./components/html": {
+      "import": {
+        "types": "./dist/entries/components/schemas/html.d.ts",
+        "default": "./dist/components/schemas/html.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/html.d.cts",
+        "default": "./dist/components/schemas/html.cjs"
+      }
+    },
+    "./components/schemas/schemas-icon": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-icon.d.ts",
+        "default": "./dist/components/schemas/schemas-icon.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-icon.d.cts",
+        "default": "./dist/components/schemas/schemas-icon.cjs"
+      }
+    },
+    "./components/schemas-icon": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-icon.d.ts",
+        "default": "./dist/components/schemas/schemas-icon.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-icon.d.cts",
+        "default": "./dist/components/schemas/schemas-icon.cjs"
+      }
+    },
+    "./components/schemas/image": {
+      "import": {
+        "types": "./dist/entries/components/schemas/image.d.ts",
+        "default": "./dist/components/schemas/image.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/image.d.cts",
+        "default": "./dist/components/schemas/image.cjs"
+      }
+    },
+    "./components/image": {
+      "import": {
+        "types": "./dist/entries/components/schemas/image.d.ts",
+        "default": "./dist/components/schemas/image.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/image.d.cts",
+        "default": "./dist/components/schemas/image.cjs"
+      }
+    },
+    "./components/schemas/js-component": {
+      "import": {
+        "types": "./dist/entries/components/schemas/js-component.d.ts",
+        "default": "./dist/components/schemas/js-component.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/js-component.d.cts",
+        "default": "./dist/components/schemas/js-component.cjs"
+      }
+    },
+    "./components/js-component": {
+      "import": {
+        "types": "./dist/entries/components/schemas/js-component.d.ts",
+        "default": "./dist/components/schemas/js-component.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/js-component.d.cts",
+        "default": "./dist/components/schemas/js-component.cjs"
+      }
+    },
+    "./components/schemas/livewire": {
+      "import": {
+        "types": "./dist/entries/components/schemas/livewire.d.ts",
+        "default": "./dist/components/schemas/livewire.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/livewire.d.cts",
+        "default": "./dist/components/schemas/livewire.cjs"
+      }
+    },
+    "./components/livewire": {
+      "import": {
+        "types": "./dist/entries/components/schemas/livewire.d.ts",
+        "default": "./dist/components/schemas/livewire.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/livewire.d.cts",
+        "default": "./dist/components/schemas/livewire.cjs"
+      }
+    },
+    "./components/schemas/maybe-schema-col": {
+      "import": {
+        "types": "./dist/entries/components/schemas/maybe-schema-col.d.ts",
+        "default": "./dist/components/schemas/maybe-schema-col.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/maybe-schema-col.d.cts",
+        "default": "./dist/components/schemas/maybe-schema-col.cjs"
+      }
+    },
+    "./components/maybe-schema-col": {
+      "import": {
+        "types": "./dist/entries/components/schemas/maybe-schema-col.d.ts",
+        "default": "./dist/components/schemas/maybe-schema-col.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/maybe-schema-col.d.cts",
+        "default": "./dist/components/schemas/maybe-schema-col.cjs"
+      }
+    },
+    "./components/schemas/render-hook": {
+      "import": {
+        "types": "./dist/entries/components/schemas/render-hook.d.ts",
+        "default": "./dist/components/schemas/render-hook.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/render-hook.d.cts",
+        "default": "./dist/components/schemas/render-hook.cjs"
+      }
+    },
+    "./components/render-hook": {
+      "import": {
+        "types": "./dist/entries/components/schemas/render-hook.d.ts",
+        "default": "./dist/components/schemas/render-hook.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/render-hook.d.cts",
+        "default": "./dist/components/schemas/render-hook.cjs"
+      }
+    },
+    "./components/schemas/render-hook-registry-provider": {
+      "import": {
+        "types": "./dist/entries/components/schemas/render-hook-registry-provider.d.ts",
+        "default": "./dist/components/schemas/render-hook-registry-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/render-hook-registry-provider.d.cts",
+        "default": "./dist/components/schemas/render-hook-registry-provider.cjs"
+      }
+    },
+    "./components/render-hook-registry-provider": {
+      "import": {
+        "types": "./dist/entries/components/schemas/render-hook-registry-provider.d.ts",
+        "default": "./dist/components/schemas/render-hook-registry-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/render-hook-registry-provider.d.cts",
+        "default": "./dist/components/schemas/render-hook-registry-provider.cjs"
+      }
+    },
+    "./components/schemas/schema": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schema.d.ts",
+        "default": "./dist/components/schemas/schema.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schema.d.cts",
+        "default": "./dist/components/schemas/schema.cjs"
+      }
+    },
+    "./components/schema": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schema.d.ts",
+        "default": "./dist/components/schemas/schema.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schema.d.cts",
+        "default": "./dist/components/schemas/schema.cjs"
+      }
+    },
+    "./components/schemas/schema-col": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schema-col.d.ts",
+        "default": "./dist/components/schemas/schema-col.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schema-col.d.cts",
+        "default": "./dist/components/schemas/schema-col.cjs"
+      }
+    },
+    "./components/schema-col": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schema-col.d.ts",
+        "default": "./dist/components/schemas/schema-col.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schema-col.d.cts",
+        "default": "./dist/components/schemas/schema-col.cjs"
+      }
+    },
+    "./components/schemas/schema-context": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schema-context.d.ts",
+        "default": "./dist/components/schemas/schema-context.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schema-context.d.cts",
+        "default": "./dist/components/schemas/schema-context.cjs"
+      }
+    },
+    "./components/schema-context": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schema-context.d.ts",
+        "default": "./dist/components/schemas/schema-context.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schema-context.d.cts",
+        "default": "./dist/components/schemas/schema-context.cjs"
+      }
+    },
+    "./components/schemas/schema-registry-provider": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schema-registry-provider.d.ts",
+        "default": "./dist/components/schemas/schema-registry-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schema-registry-provider.d.cts",
+        "default": "./dist/components/schemas/schema-registry-provider.cjs"
+      }
+    },
+    "./components/schema-registry-provider": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schema-registry-provider.d.ts",
+        "default": "./dist/components/schemas/schema-registry-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schema-registry-provider.d.cts",
+        "default": "./dist/components/schemas/schema-registry-provider.cjs"
+      }
+    },
+    "./components/schemas/schemas-section": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-section.d.ts",
+        "default": "./dist/components/schemas/schemas-section.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-section.d.cts",
+        "default": "./dist/components/schemas/schemas-section.cjs"
+      }
+    },
+    "./components/schemas-section": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-section.d.ts",
+        "default": "./dist/components/schemas/schemas-section.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-section.d.cts",
+        "default": "./dist/components/schemas/schemas-section.cjs"
+      }
+    },
+    "./components/schemas/table-registry-provider": {
+      "import": {
+        "types": "./dist/entries/components/schemas/table-registry-provider.d.ts",
+        "default": "./dist/components/schemas/table-registry-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/table-registry-provider.d.cts",
+        "default": "./dist/components/schemas/table-registry-provider.cjs"
+      }
+    },
+    "./components/table-registry-provider": {
+      "import": {
+        "types": "./dist/entries/components/schemas/table-registry-provider.d.ts",
+        "default": "./dist/components/schemas/table-registry-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/table-registry-provider.d.cts",
+        "default": "./dist/components/schemas/table-registry-provider.cjs"
+      }
+    },
+    "./components/schemas/schemas-tabs": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-tabs.d.ts",
+        "default": "./dist/components/schemas/schemas-tabs.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-tabs.d.cts",
+        "default": "./dist/components/schemas/schemas-tabs.cjs"
+      }
+    },
+    "./components/schemas-tabs": {
+      "import": {
+        "types": "./dist/entries/components/schemas/schemas-tabs.d.ts",
+        "default": "./dist/components/schemas/schemas-tabs.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/schemas-tabs.d.cts",
+        "default": "./dist/components/schemas/schemas-tabs.cjs"
+      }
+    },
+    "./components/schemas/text": {
+      "import": {
+        "types": "./dist/entries/components/schemas/text.d.ts",
+        "default": "./dist/components/schemas/text.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/text.d.cts",
+        "default": "./dist/components/schemas/text.cjs"
+      }
+    },
+    "./components/text": {
+      "import": {
+        "types": "./dist/entries/components/schemas/text.d.ts",
+        "default": "./dist/components/schemas/text.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/text.d.cts",
+        "default": "./dist/components/schemas/text.cjs"
+      }
+    },
+    "./components/schemas/unordered-list": {
+      "import": {
+        "types": "./dist/entries/components/schemas/unordered-list.d.ts",
+        "default": "./dist/components/schemas/unordered-list.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/unordered-list.d.cts",
+        "default": "./dist/components/schemas/unordered-list.cjs"
+      }
+    },
+    "./components/unordered-list": {
+      "import": {
+        "types": "./dist/entries/components/schemas/unordered-list.d.ts",
+        "default": "./dist/components/schemas/unordered-list.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/unordered-list.d.cts",
+        "default": "./dist/components/schemas/unordered-list.cjs"
+      }
+    },
+    "./components/schemas/view": {
+      "import": {
+        "types": "./dist/entries/components/schemas/view.d.ts",
+        "default": "./dist/components/schemas/view.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/view.d.cts",
+        "default": "./dist/components/schemas/view.cjs"
+      }
+    },
+    "./components/view": {
+      "import": {
+        "types": "./dist/entries/components/schemas/view.d.ts",
+        "default": "./dist/components/schemas/view.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/view.d.cts",
+        "default": "./dist/components/schemas/view.cjs"
+      }
+    },
+    "./components/schemas/view-registry-provider": {
+      "import": {
+        "types": "./dist/entries/components/schemas/view-registry-provider.d.ts",
+        "default": "./dist/components/schemas/view-registry-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/view-registry-provider.d.cts",
+        "default": "./dist/components/schemas/view-registry-provider.cjs"
+      }
+    },
+    "./components/view-registry-provider": {
+      "import": {
+        "types": "./dist/entries/components/schemas/view-registry-provider.d.ts",
+        "default": "./dist/components/schemas/view-registry-provider.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/view-registry-provider.d.cts",
+        "default": "./dist/components/schemas/view-registry-provider.cjs"
+      }
+    },
+    "./components/schemas/wizard": {
+      "import": {
+        "types": "./dist/entries/components/schemas/wizard.d.ts",
+        "default": "./dist/components/schemas/wizard.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/wizard.d.cts",
+        "default": "./dist/components/schemas/wizard.cjs"
+      }
+    },
+    "./components/wizard": {
+      "import": {
+        "types": "./dist/entries/components/schemas/wizard.d.ts",
+        "default": "./dist/components/schemas/wizard.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/schemas/wizard.d.cts",
+        "default": "./dist/components/schemas/wizard.cjs"
+      }
+    },
+    "./components/tables/data-table": {
+      "import": {
+        "types": "./dist/entries/components/tables/data-table.d.ts",
+        "default": "./dist/components/tables/data-table.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/tables/data-table.d.cts",
+        "default": "./dist/components/tables/data-table.cjs"
+      }
+    },
+    "./components/data-table": {
+      "import": {
+        "types": "./dist/entries/components/tables/data-table.d.ts",
+        "default": "./dist/components/tables/data-table.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/tables/data-table.d.cts",
+        "default": "./dist/components/tables/data-table.cjs"
+      }
+    },
+    "./components/tables/filter-form": {
+      "import": {
+        "types": "./dist/entries/components/tables/filter-form.d.ts",
+        "default": "./dist/components/tables/filter-form.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/tables/filter-form.d.cts",
+        "default": "./dist/components/tables/filter-form.cjs"
+      }
+    },
+    "./components/filter-form": {
+      "import": {
+        "types": "./dist/entries/components/tables/filter-form.d.ts",
+        "default": "./dist/components/tables/filter-form.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/tables/filter-form.d.cts",
+        "default": "./dist/components/tables/filter-form.cjs"
+      }
+    },
+    "./components/widgets/account-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/account-widget.d.ts",
+        "default": "./dist/components/widgets/account-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/account-widget.d.cts",
+        "default": "./dist/components/widgets/account-widget.cjs"
+      }
+    },
+    "./components/account-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/account-widget.d.ts",
+        "default": "./dist/components/widgets/account-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/account-widget.d.cts",
+        "default": "./dist/components/widgets/account-widget.cjs"
+      }
+    },
+    "./components/widgets/animated-stat-value": {
+      "import": {
+        "types": "./dist/entries/components/widgets/animated-stat-value.d.ts",
+        "default": "./dist/components/widgets/animated-stat-value.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/animated-stat-value.d.cts",
+        "default": "./dist/components/widgets/animated-stat-value.cjs"
+      }
+    },
+    "./components/animated-stat-value": {
+      "import": {
+        "types": "./dist/entries/components/widgets/animated-stat-value.d.ts",
+        "default": "./dist/components/widgets/animated-stat-value.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/animated-stat-value.d.cts",
+        "default": "./dist/components/widgets/animated-stat-value.cjs"
+      }
+    },
+    "./components/widgets/bar-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/bar-chart-widget.d.ts",
+        "default": "./dist/components/widgets/bar-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/bar-chart-widget.d.cts",
+        "default": "./dist/components/widgets/bar-chart-widget.cjs"
+      }
+    },
+    "./components/bar-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/bar-chart-widget.d.ts",
+        "default": "./dist/components/widgets/bar-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/bar-chart-widget.d.cts",
+        "default": "./dist/components/widgets/bar-chart-widget.cjs"
+      }
+    },
+    "./components/widgets/bubble-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/bubble-chart-widget.d.ts",
+        "default": "./dist/components/widgets/bubble-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/bubble-chart-widget.d.cts",
+        "default": "./dist/components/widgets/bubble-chart-widget.cjs"
+      }
+    },
+    "./components/bubble-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/bubble-chart-widget.d.ts",
+        "default": "./dist/components/widgets/bubble-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/bubble-chart-widget.d.cts",
+        "default": "./dist/components/widgets/bubble-chart-widget.cjs"
+      }
+    },
+    "./components/widgets/chart-svg": {
+      "import": {
+        "types": "./dist/entries/components/widgets/chart-svg.d.ts",
+        "default": "./dist/components/widgets/chart-svg.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/chart-svg.d.cts",
+        "default": "./dist/components/widgets/chart-svg.cjs"
+      }
+    },
+    "./components/chart-svg": {
+      "import": {
+        "types": "./dist/entries/components/widgets/chart-svg.d.ts",
+        "default": "./dist/components/widgets/chart-svg.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/chart-svg.d.cts",
+        "default": "./dist/components/widgets/chart-svg.cjs"
+      }
+    },
+    "./components/widgets/chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/chart-widget.d.ts",
+        "default": "./dist/components/widgets/chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/chart-widget.d.cts",
+        "default": "./dist/components/widgets/chart-widget.cjs"
+      }
+    },
+    "./components/chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/chart-widget.d.ts",
+        "default": "./dist/components/widgets/chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/chart-widget.d.cts",
+        "default": "./dist/components/widgets/chart-widget.cjs"
+      }
+    },
+    "./components/widgets/doughnut-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/doughnut-chart-widget.d.ts",
+        "default": "./dist/components/widgets/doughnut-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/doughnut-chart-widget.d.cts",
+        "default": "./dist/components/widgets/doughnut-chart-widget.cjs"
+      }
+    },
+    "./components/doughnut-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/doughnut-chart-widget.d.ts",
+        "default": "./dist/components/widgets/doughnut-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/doughnut-chart-widget.d.cts",
+        "default": "./dist/components/widgets/doughnut-chart-widget.cjs"
+      }
+    },
+    "./components/widgets/filament-info-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/filament-info-widget.d.ts",
+        "default": "./dist/components/widgets/filament-info-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/filament-info-widget.d.cts",
+        "default": "./dist/components/widgets/filament-info-widget.cjs"
+      }
+    },
+    "./components/filament-info-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/filament-info-widget.d.ts",
+        "default": "./dist/components/widgets/filament-info-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/filament-info-widget.d.cts",
+        "default": "./dist/components/widgets/filament-info-widget.cjs"
+      }
+    },
+    "./components/widgets/line-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/line-chart-widget.d.ts",
+        "default": "./dist/components/widgets/line-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/line-chart-widget.d.cts",
+        "default": "./dist/components/widgets/line-chart-widget.cjs"
+      }
+    },
+    "./components/line-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/line-chart-widget.d.ts",
+        "default": "./dist/components/widgets/line-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/line-chart-widget.d.cts",
+        "default": "./dist/components/widgets/line-chart-widget.cjs"
+      }
+    },
+    "./components/widgets/pie-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/pie-chart-widget.d.ts",
+        "default": "./dist/components/widgets/pie-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/pie-chart-widget.d.cts",
+        "default": "./dist/components/widgets/pie-chart-widget.cjs"
+      }
+    },
+    "./components/pie-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/pie-chart-widget.d.ts",
+        "default": "./dist/components/widgets/pie-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/pie-chart-widget.d.cts",
+        "default": "./dist/components/widgets/pie-chart-widget.cjs"
+      }
+    },
+    "./components/widgets/polar-area-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/polar-area-chart-widget.d.ts",
+        "default": "./dist/components/widgets/polar-area-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/polar-area-chart-widget.d.cts",
+        "default": "./dist/components/widgets/polar-area-chart-widget.cjs"
+      }
+    },
+    "./components/polar-area-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/polar-area-chart-widget.d.ts",
+        "default": "./dist/components/widgets/polar-area-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/polar-area-chart-widget.d.cts",
+        "default": "./dist/components/widgets/polar-area-chart-widget.cjs"
+      }
+    },
+    "./components/widgets/radar-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/radar-chart-widget.d.ts",
+        "default": "./dist/components/widgets/radar-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/radar-chart-widget.d.cts",
+        "default": "./dist/components/widgets/radar-chart-widget.cjs"
+      }
+    },
+    "./components/radar-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/radar-chart-widget.d.ts",
+        "default": "./dist/components/widgets/radar-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/radar-chart-widget.d.cts",
+        "default": "./dist/components/widgets/radar-chart-widget.cjs"
+      }
+    },
+    "./components/widgets/scatter-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/scatter-chart-widget.d.ts",
+        "default": "./dist/components/widgets/scatter-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/scatter-chart-widget.d.cts",
+        "default": "./dist/components/widgets/scatter-chart-widget.cjs"
+      }
+    },
+    "./components/scatter-chart-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/scatter-chart-widget.d.ts",
+        "default": "./dist/components/widgets/scatter-chart-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/scatter-chart-widget.d.cts",
+        "default": "./dist/components/widgets/scatter-chart-widget.cjs"
+      }
+    },
+    "./components/widgets/stat": {
+      "import": {
+        "types": "./dist/entries/components/widgets/stat.d.ts",
+        "default": "./dist/components/widgets/stat.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/stat.d.cts",
+        "default": "./dist/components/widgets/stat.cjs"
+      }
+    },
+    "./components/stat": {
+      "import": {
+        "types": "./dist/entries/components/widgets/stat.d.ts",
+        "default": "./dist/components/widgets/stat.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/stat.d.cts",
+        "default": "./dist/components/widgets/stat.cjs"
+      }
+    },
+    "./components/widgets/stats-overview-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/stats-overview-widget.d.ts",
+        "default": "./dist/components/widgets/stats-overview-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/stats-overview-widget.d.cts",
+        "default": "./dist/components/widgets/stats-overview-widget.cjs"
+      }
+    },
+    "./components/stats-overview-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/stats-overview-widget.d.ts",
+        "default": "./dist/components/widgets/stats-overview-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/stats-overview-widget.d.cts",
+        "default": "./dist/components/widgets/stats-overview-widget.cjs"
+      }
+    },
+    "./components/widgets/table-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/table-widget.d.ts",
+        "default": "./dist/components/widgets/table-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/table-widget.d.cts",
+        "default": "./dist/components/widgets/table-widget.cjs"
+      }
+    },
+    "./components/table-widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/table-widget.d.ts",
+        "default": "./dist/components/widgets/table-widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/table-widget.d.cts",
+        "default": "./dist/components/widgets/table-widget.cjs"
+      }
+    },
+    "./components/widgets/widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/widget.d.ts",
+        "default": "./dist/components/widgets/widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/widget.d.cts",
+        "default": "./dist/components/widgets/widget.cjs"
+      }
+    },
+    "./components/widget": {
+      "import": {
+        "types": "./dist/entries/components/widgets/widget.d.ts",
+        "default": "./dist/components/widgets/widget.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/widget.d.cts",
+        "default": "./dist/components/widgets/widget.cjs"
+      }
+    },
+    "./components/widgets/widgets-widget-grid": {
+      "import": {
+        "types": "./dist/entries/components/widgets/widgets-widget-grid.d.ts",
+        "default": "./dist/components/widgets/widgets-widget-grid.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/widgets-widget-grid.d.cts",
+        "default": "./dist/components/widgets/widgets-widget-grid.cjs"
+      }
+    },
+    "./components/widgets-widget-grid": {
+      "import": {
+        "types": "./dist/entries/components/widgets/widgets-widget-grid.d.ts",
+        "default": "./dist/components/widgets/widgets-widget-grid.js"
+      },
+      "require": {
+        "types": "./dist/entries/components/widgets/widgets-widget-grid.d.cts",
+        "default": "./dist/components/widgets/widgets-widget-grid.cjs"
+      }
     },
     "./layout": {
-      "types": "./src/layout/index.ts",
-      "import": "./src/layout/index.ts",
-      "default": "./src/layout/index.ts"
+      "import": {
+        "types": "./dist/layout/index.d.ts",
+        "default": "./dist/layout.js"
+      },
+      "require": {
+        "types": "./dist/layout/index.d.cts",
+        "default": "./dist/layout.cjs"
+      }
     },
-    "./layout/layout.css": "./src/layout/layout.css",
     "./tokens": {
-      "types": "./src/tokens/index.ts",
-      "import": "./src/tokens/index.ts",
-      "default": "./src/tokens/index.ts"
+      "import": {
+        "types": "./dist/tokens/index.d.ts",
+        "default": "./dist/tokens.js"
+      },
+      "require": {
+        "types": "./dist/tokens/index.d.cts",
+        "default": "./dist/tokens.cjs"
+      }
     },
-    "./tokens.css": "./src/tokens/tokens.css",
-    "./styles.css": "./src/styles.css",
     "./state": {
-      "types": "./src/state/index.ts",
-      "import": "./src/state/index.ts",
-      "default": "./src/state/index.ts"
+      "import": {
+        "types": "./dist/state/index.d.ts",
+        "default": "./dist/state.js"
+      },
+      "require": {
+        "types": "./dist/state/index.d.cts",
+        "default": "./dist/state.cjs"
+      }
     },
+    "./state/react": {
+      "import": {
+        "types": "./dist/state/react.d.ts",
+        "default": "./dist/state/react.js"
+      },
+      "require": {
+        "types": "./dist/state/react.d.cts",
+        "default": "./dist/state/react.cjs"
+      }
+    },
+    "./styles.css": "./dist/styles.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./layout.css": "./dist/layout.css",
+    "./layout/layout.css": "./dist/layout.css",
+    "./motion.css": "./dist/motion.css",
+    "./components/actions.css": "./dist/components/actions.css",
+    "./components/actions/actions.css": "./dist/components/actions.css",
+    "./components/forms.css": "./dist/components/forms.css",
+    "./components/forms/forms.css": "./dist/components/forms.css",
+    "./components/infolists.css": "./dist/components/infolists.css",
+    "./components/infolists/infolists.css": "./dist/components/infolists.css",
+    "./components/navigation.css": "./dist/components/navigation.css",
+    "./components/navigation/navigation.css": "./dist/components/navigation.css",
+    "./components/notifications.css": "./dist/components/notifications.css",
+    "./components/notifications/notifications.css": "./dist/components/notifications.css",
+    "./components/panels.css": "./dist/components/panels.css",
+    "./components/panels/panels.css": "./dist/components/panels.css",
+    "./components/primitives.css": "./dist/components/primitives.css",
+    "./components/primitives/primitives.css": "./dist/components/primitives.css",
+    "./components/schemas.css": "./dist/components/schemas.css",
+    "./components/schemas/schemas.css": "./dist/components/schemas.css",
+    "./components/tables.css": "./dist/components/tables.css",
+    "./components/tables/tables.css": "./dist/components/tables.css",
+    "./components/widgets.css": "./dist/components/widgets.css",
+    "./components/widgets/widgets.css": "./dist/components/widgets.css",
+    "./components/forms/filepond-upstream.css": "./dist/components/forms/filepond-upstream.css",
+    "./components/forms/nouislider-upstream.css": "./dist/components/forms/nouislider-upstream.css",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -64,13 +3996,23 @@
     "vite:dev": "vite --port=3000 --host=0.0.0.0",
     "vite:build": "vite build",
     "db:seed": "bun prisma/seed.ts",
-    "db:migrate": "prisma migrate deploy"
+    "db:migrate": "prisma migrate deploy",
+    "generate:entries": "node scripts/generate-entries.mjs",
+    "build:package": "node scripts/generate-entries.mjs && rm -rf dist && tsup && node scripts/finalize-dist.mjs && node scripts/copy-css.mjs",
+    "prepack": "bun run build:package"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
-    "@prisma/client": "7.10.1",
-    "@tailwindcss/postcss": "^4.3.3",
-    "@tailwindcss/vite": "^4.3.3",
     "@tiptap/core": "3.31.4",
     "@tiptap/extension-blockquote": "3.31.4",
     "@tiptap/extension-bold": "3.31.4",
@@ -97,7 +4039,6 @@
     "@tiptap/extension-underline": "3.31.4",
     "@tiptap/extensions": "3.31.4",
     "@tiptap/react": "3.31.4",
-    "@vitejs/plugin-react": "^6.1.1",
     "chart.js": "^4.6.3",
     "easymde": "2.18.0",
     "filepond": "4.32.7",
@@ -105,25 +4046,33 @@
     "filepond-plugin-file-validate-type": "1.2.8",
     "filepond-plugin-image-exif-orientation": "1.0.11",
     "filepond-plugin-image-preview": "4.6.11",
-    "next": "16.5.1",
-    "nouislider": "15.8.1",
-    "react": "^19.0.1",
-    "react-dom": "^19.0.1",
-    "vite": "^8.3.0"
+    "nouislider": "15.8.1"
   },
   "devDependencies": {
+    "@prisma/client": "7.10.1",
+    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/vite": "^4.3.3",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
     "jsdom": "^31.3.0",
+    "next": "16.5.1",
     "prisma": "7.10.1",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
     "tailwindcss": "^4.3.3",
+    "tsup": "^9.0.0",
     "typescript": "^7.0.2",
+    "vite": "^8.3.0",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

@@ -165,3 +165,5 @@ export {
   type FieldOptionsEntry,
   type FieldSlotsProps,
 } from './types';
+
+export { SmoothCaret } from './SmoothCaret';

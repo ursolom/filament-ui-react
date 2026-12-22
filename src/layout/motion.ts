@@ -81,8 +81,19 @@ export function useMotionMode(): [MotionMode, (mode: MotionMode) => void] {
     const onChange = (event: Event) => {
       setMode((event as CustomEvent<MotionMode>).detail);
     };
+    // Another tab toggling the mode writes localStorage; without
+    // this listener this tab kept showing/using the stale mode
+    // until reload.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== MOTION_STORAGE_KEY) return;
+      applyMotionMode(readStoredMotionMode(), false);
+    };
     window.addEventListener(MOTION_EVENT, onChange);
-    return () => window.removeEventListener(MOTION_EVENT, onChange);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(MOTION_EVENT, onChange);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
   const update = useCallback((next: MotionMode) => {
@@ -93,10 +104,33 @@ export function useMotionMode(): [MotionMode, (mode: MotionMode) => void] {
   return [mode, update];
 }
 
+/** Live prefers-reduced-motion, for toggle UI that must explain
+ * why Smooth is chosen but not actually animating. */
+export function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState<boolean>(() =>
+    prefersReducedMotion(),
+  );
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReduced(media.matches);
+    onChange();
+    media.addEventListener?.('change', onChange);
+    return () => media.removeEventListener?.('change', onChange);
+  }, []);
+  return reduced;
+}
+
+type ViewTransition = {
+  finished: Promise<void>;
+  ready?: Promise<void>;
+  updateCallbackDone?: Promise<void>;
+};
+
 type ViewTransitionDocument = Document & {
   startViewTransition?: (
     update: (() => void) | { update: () => void; types?: string[] },
-  ) => { finished: Promise<void> };
+  ) => ViewTransition;
 };
 
 export type NavDirection = 'forward' | 'back' | 'sibling';
@@ -104,7 +138,7 @@ export type NavDirection = 'forward' | 'back' | 'sibling';
 const RECORD_ACTION_SEGMENTS = new Set(['create', 'edit', 'view']);
 
 function pathSegments(path: string): string[] {
-  return path.split('?')[0].split('/').filter(Boolean);
+  return path.split(/[?#]/)[0].split('/').filter(Boolean);
 }
 
 function isRecordPage(path: string): boolean {
@@ -114,7 +148,14 @@ function isRecordPage(path: string): boolean {
   if (RECORD_ACTION_SEGMENTS.has(last)) return true;
   // View page: /{panel}/{group}/{resource}/{id} — an id-like tail
   // (numeric or long token) under a resource list.
-  return segments.length >= 4 && (/^\d+$/.test(last) || /^[0-9a-f-]{16,}$/i.test(last));
+  return (
+    segments.length >= 4 &&
+    (/^\d+$/.test(last) ||
+      /^[0-9a-f-]{16,}$/i.test(last) ||
+      // ULID / cuid / nanoid-style opaque ids (a 20+ char single
+      // token is not a resource slug in this route scheme).
+      /^[0-9a-z_-]{20,}$/i.test(last))
+  );
 }
 
 /**
@@ -147,6 +188,62 @@ export function navDirection(
 }
 
 /**
+ * Monotonic token for the transition that currently owns the
+ * html[data-nav-direction] / [data-theme-transition] attributes.
+ * Rapid navigation used to let the first transition's cleanup
+ * delete the second transition's direction mid-flight (same
+ * direction = the equality check passed), flipping it to the
+ * default root animation.
+ */
+let transitionToken = 0;
+
+/**
+ * Duplicate view-transition-names make the browser skip the
+ * whole transition. Two headings (layout header + page heading)
+ * or a leftover shared-element name can produce duplicates, so
+ * suppress extras for the duration and restore them after.
+ * Returns a restore function.
+ */
+function dedupeViewTransitionNames(): () => void {
+  const named = new Map<string, HTMLElement[]>();
+  const collect = (selector: string, name: string) => {
+    document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+      const list = named.get(name) ?? [];
+      list.push(el);
+      named.set(name, list);
+    });
+  };
+  collect('#fi-main-content', 'fi-main');
+  collect('.fi-layout-header-heading, .fi-page-heading', 'fi-shared-record');
+  const suppressed: { el: HTMLElement; previous: string }[] = [];
+  named.forEach((elements) => {
+    elements.slice(1).forEach((el) => {
+      suppressed.push({ el, previous: el.style.viewTransitionName });
+      el.style.viewTransitionName = 'none';
+    });
+  });
+  return () => {
+    suppressed.forEach(({ el, previous }) => {
+      el.style.viewTransitionName = previous;
+    });
+  };
+}
+
+function settleTransition(
+  transition: ViewTransition,
+  cleanup: () => void,
+): void {
+  // A skipped/interrupted transition rejects ready and
+  // updateCallbackDone as well as finished; catching only
+  // finished left unhandled AbortError rejections in console.
+  transition.ready?.catch(() => {});
+  transition.updateCallbackDone?.catch(() => {});
+  transition.finished
+    .catch(() => {})
+    .finally(cleanup);
+}
+
+/**
  * Run a route change inside a View Transition when Smooth is on
  * and the browser supports it; otherwise run it immediately
  * (Classic / reduced-motion / unsupported = unchanged behaviour).
@@ -170,23 +267,46 @@ export function withPageTransition(
     return;
   }
   const root = document.documentElement;
+  const token = ++transitionToken;
+  delete root.dataset.themeTransition;
   root.dataset.navDirection = direction;
-  let transition: { finished: Promise<void> };
+  const restoreNames = dedupeViewTransitionNames();
+  let ran = false;
+  const runOnce = () => {
+    if (ran) return;
+    ran = true;
+    update();
+  };
+  let transition: ViewTransition;
   try {
     transition = doc.startViewTransition({
-      update,
+      update: runOnce,
       types: [`fi-nav-${direction}`],
     });
   } catch {
-    transition = doc.startViewTransition(update);
+    // Older engines reject the dictionary form. Only retry when
+    // the update has not run yet, or navigation would run twice.
+    if (ran) {
+      restoreNames();
+      return;
+    }
+    try {
+      transition = doc.startViewTransition(runOnce);
+    } catch {
+      // Transition machinery unavailable: navigate instantly
+      // rather than leaving the user on the old page.
+      delete root.dataset.navDirection;
+      restoreNames();
+      runOnce();
+      return;
+    }
   }
-  transition.finished
-    .catch(() => {})
-    .finally(() => {
-      if (root.dataset.navDirection === direction) {
-        delete root.dataset.navDirection;
-      }
-    });
+  settleTransition(transition, () => {
+    restoreNames();
+    if (token === transitionToken) {
+      delete root.dataset.navDirection;
+    }
+  });
 }
 
 function animateMainIn(direction: NavDirection): void {
@@ -194,6 +314,9 @@ function animateMainIn(direction: NavDirection): void {
     '#fi-main-content, .fi-layout-main-ctn main, main',
   );
   if (!main || typeof main.animate !== 'function') return;
+  // Rapid navigation stacked WAAPI animations on the same main;
+  // cancel the previous slide so only the latest runs.
+  main.getAnimations?.().forEach((animation) => animation.cancel());
   const rtl = document.documentElement.dir === 'rtl';
   const sign = direction === 'forward' ? 1 : direction === 'back' ? -1 : 0;
   const x = sign * (rtl ? -1 : 1) * 48;
@@ -221,22 +344,49 @@ export function withThemeTransition(
     return;
   }
   const root = document.documentElement;
-  const x = origin?.x ?? window.innerWidth / 2;
-  const y = origin?.y ?? window.innerHeight / 2;
+  const finite = (value: number | undefined, fallback: number) =>
+    value !== undefined && Number.isFinite(value) ? value : fallback;
+  const x = Math.min(
+    Math.max(finite(origin?.x, window.innerWidth / 2), 0),
+    window.innerWidth,
+  );
+  const y = Math.min(
+    Math.max(finite(origin?.y, window.innerHeight / 2), 0),
+    window.innerHeight,
+  );
   const radius = Math.hypot(
     Math.max(x, window.innerWidth - x),
     Math.max(y, window.innerHeight - y),
   );
+  const token = ++transitionToken;
+  delete root.dataset.navDirection;
   root.style.setProperty('--fi-theme-x', `${x}px`);
   root.style.setProperty('--fi-theme-y', `${y}px`);
   root.style.setProperty('--fi-theme-r', `${radius}px`);
   root.dataset.themeTransition = 'circle';
-  const transition = doc.startViewTransition(update);
-  transition.finished
-    .catch(() => {})
-    .finally(() => {
+  let ran = false;
+  const runOnce = () => {
+    if (ran) return;
+    ran = true;
+    update();
+  };
+  let transition: ViewTransition;
+  try {
+    transition = doc.startViewTransition(runOnce);
+  } catch {
+    // Never let a transition failure swallow the theme change.
+    delete root.dataset.themeTransition;
+    runOnce();
+    return;
+  }
+  settleTransition(transition, () => {
+    if (token === transitionToken) {
       delete root.dataset.themeTransition;
-    });
+      root.style.removeProperty('--fi-theme-x');
+      root.style.removeProperty('--fi-theme-y');
+      root.style.removeProperty('--fi-theme-r');
+    }
+  });
 }
 
 /**
@@ -249,44 +399,76 @@ export function withThemeTransition(
  */
 export function initSharedElementMorph(): () => void {
   if (typeof document === 'undefined') return () => {};
+  let cleanupTimer: number | null = null;
+  let clearNames: (() => void) | null = null;
   const onClick = (event: MouseEvent) => {
     if (!isSmoothActive()) return;
+    // Modified/middle clicks open a new tab or window: naming
+    // elements here would leave duplicate view-transition-names
+    // behind for the next in-page transition.
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
     const target = event.target as Element;
     if (target.closest('button, input, select, textarea, label')) return;
     const row = target.closest('.fi-ta-row, .fi-ta-record-card');
-    if (!row) return;
+    if (!row || row.getAttribute('aria-hidden') === 'true') return;
+    if (row.classList.contains('fi-ta-row-exit')) return;
+    // A second row click supersedes the first: clear its names
+    // now instead of letting its timer clear this click's names.
+    if (cleanupTimer !== null) window.clearTimeout(cleanupTimer);
+    clearNames?.();
     const heading = document.querySelector<HTMLElement>(
       '.fi-layout-header-heading, .fi-page-heading',
     );
     if (heading) heading.style.viewTransitionName = 'none';
+    // Sequential queries: a selector list returns document order,
+    // so 'td' would win over the title span inside it.
     const title =
       row.querySelector<HTMLElement>('[data-shared-title]') ??
-      row.querySelector<HTMLElement>('a, .fi-ta-text, td span, td');
+      row.querySelector<HTMLElement>('.fi-ta-text') ??
+      row.querySelector<HTMLElement>('a') ??
+      row.querySelector<HTMLElement>('td span') ??
+      row.querySelector<HTMLElement>('td');
     if (title) title.style.viewTransitionName = 'fi-shared-record';
     const media = row.querySelector<HTMLElement>('img');
     if (media) media.style.viewTransitionName = 'fi-shared-media';
-    window.setTimeout(() => {
+    clearNames = () => {
       if (heading) heading.style.viewTransitionName = '';
       if (title) title.style.viewTransitionName = '';
       if (media) media.style.viewTransitionName = '';
+      clearNames = null;
+    };
+    cleanupTimer = window.setTimeout(() => {
+      cleanupTimer = null;
+      clearNames?.();
     }, 900);
   };
   document.addEventListener('click', onClick, true);
-  return () => document.removeEventListener('click', onClick, true);
+  return () => {
+    document.removeEventListener('click', onClick, true);
+    if (cleanupTimer !== null) window.clearTimeout(cleanupTimer);
+    clearNames?.();
+  };
 }
 
 /**
  * Sliding active indicator for tabs and sidebar nav (FLIP).
- * On click we remember the currently-active item's box, then on
- * the next frame animate a temporary pill from the old box to
- * the newly-active item's box with WAAPI. Transform-only, so no
- * layout shift; RTL-safe because rects are physical.
+ * On click we remember the currently-active item's box, then
+ * animate the newly-active item from the old box to its own
+ * with WAAPI. Transform-only, so no layout shift; positions are
+ * container-relative so page scroll between click and paint
+ * does not add a phantom offset, and transform-origin is the
+ * top-left corner the FLIP maths assumes (the default centre
+ * origin landed scaled tab items in the wrong place).
  * Returns a cleanup function. No-op outside Smooth mode.
  */
 export function initSlidingIndicators(): () => void {
   if (typeof document === 'undefined') return () => {};
   const ITEM = '.fi-tabs-item, .fi-sidebar-item-main, .fi-sub-navigation-item';
-  let pending: { from: DOMRect; container: Element } | null = null;
+  const ACTIVE =
+    '.fi-tabs-item.fi-active, .fi-sidebar-item.fi-active .fi-sidebar-item-main, .fi-sub-navigation-item.fi-active';
+  const disposers = new Set<() => void>();
 
   const onClick = (event: MouseEvent) => {
     if (!isSmoothActive()) return;
@@ -296,34 +478,92 @@ export function initSlidingIndicators(): () => void {
       target.closest('.fi-tabs, .fi-sidebar, .fi-sub-navigation') ??
       target.parentElement;
     if (!container) return;
-    const active = container.querySelector(
-      '.fi-tabs-item.fi-active, .fi-sidebar-item.fi-active .fi-sidebar-item-main, .fi-sub-navigation-item.fi-active',
-    );
-    if (active && active !== target) {
-      pending = { from: active.getBoundingClientRect(), container };
-      requestAnimationFrame(() => {
-        if (!pending) return;
-        const { from } = pending;
-        pending = null;
-        const next = container.querySelector(
-          '.fi-tabs-item.fi-active, .fi-sidebar-item.fi-active .fi-sidebar-item-main, .fi-sub-navigation-item.fi-active',
-        );
-        if (!next || typeof next.animate !== 'function') return;
-        const to = next.getBoundingClientRect();
-        const dx = from.left - to.left;
-        const dy = from.top - to.top;
-        if (dx === 0 && dy === 0) return;
-        next.animate(
-          [
-            { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height})` },
-            { transform: 'translate(0, 0) scale(1, 1)' },
-          ],
-          { duration: 320, easing: 'cubic-bezier(0.22, 1.2, 0.36, 1)' },
-        );
-      });
-    }
+    const active = container.querySelector(ACTIVE);
+    if (!active || active === target) return;
+    // Capture per click, not in shared state: rapid clicks on
+    // two different navs used to cross-wire rect and container.
+    const containerRect = container.getBoundingClientRect();
+    const fromRect = active.getBoundingClientRect();
+    const from = {
+      left: fromRect.left - containerRect.left,
+      top: fromRect.top - containerRect.top,
+      width: fromRect.width,
+      height: fromRect.height,
+    };
+    if (from.width === 0 || from.height === 0) return;
+
+    let done = false;
+    let observer: MutationObserver | null = null;
+    let timer: number | null = null;
+    const dispose = () => {
+      if (done) return;
+      done = true;
+      observer?.disconnect();
+      if (timer !== null) window.clearTimeout(timer);
+      disposers.delete(dispose);
+    };
+    disposers.add(dispose);
+
+    const tryAnimate = (): boolean => {
+      if (!isSmoothActive()) {
+        dispose();
+        return true;
+      }
+      const next = container.querySelector(ACTIVE);
+      // Active class has not moved yet (React state, route
+      // change): keep waiting briefly instead of animating the
+      // old item onto itself and giving up after one frame.
+      if (!next || next === active) return false;
+      dispose();
+      if (typeof next.animate !== 'function') return true;
+      const rect = container.getBoundingClientRect();
+      const toRect = next.getBoundingClientRect();
+      const to = {
+        left: toRect.left - rect.left,
+        top: toRect.top - rect.top,
+        width: toRect.width,
+        height: toRect.height,
+      };
+      // Hidden/collapsed target: scale would be Infinity/NaN.
+      if (to.width === 0 || to.height === 0) return true;
+      const dx = from.left - to.left;
+      const dy = from.top - to.top;
+      if (dx === 0 && dy === 0 && from.width === to.width && from.height === to.height) {
+        return true;
+      }
+      next.getAnimations?.().forEach((animation) => animation.cancel());
+      next.animate(
+        [
+          {
+            transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+            transformOrigin: '0 0',
+          },
+          { transform: 'translate(0, 0) scale(1, 1)', transformOrigin: '0 0' },
+        ],
+        { duration: 320, easing: 'cubic-bezier(0.22, 1.2, 0.36, 1)' },
+      );
+      return true;
+    };
+
+    requestAnimationFrame(() => {
+      if (done || tryAnimate()) return;
+      if (typeof MutationObserver === 'function') {
+        observer = new MutationObserver(() => {
+          tryAnimate();
+        });
+        observer.observe(container, {
+          attributes: true,
+          attributeFilter: ['class'],
+          subtree: true,
+        });
+      }
+      timer = window.setTimeout(dispose, 350);
+    });
   };
 
   document.addEventListener('click', onClick, true);
-  return () => document.removeEventListener('click', onClick, true);
+  return () => {
+    document.removeEventListener('click', onClick, true);
+    disposers.forEach((dispose) => dispose());
+  };
 }

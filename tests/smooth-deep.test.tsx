@@ -1,13 +1,18 @@
 /** Smooth deepening: caret math, nav direction, KPI count-up parsing. */
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  applyTextTransform,
   inputCaretPosition,
   maskPasswordText,
+  SmoothCaret,
   textareaCaretPosition,
   wrapLineStarts,
   type CaretBoxMetrics,
 } from '../src/components/forms/SmoothCaret';
+import { Input } from '../src/components/primitives/Input';
 import {
   formatStatValue,
   parseStatValue,
@@ -140,5 +145,162 @@ describe('smooth CSS scoping', () => {
     ]) {
       expect(css).toContain(needle);
     }
+  });
+});
+
+describe('caret regressions', () => {
+  it('scrolled RTL input caret moves with the content, not off-field', () => {
+    // Negative scrollLeft model: revealing leftward overflow
+    // shifts content right, so the caret x grows.
+    const pos = inputCaretPosition(35, 400, {
+      ...metrics,
+      direction: 'rtl',
+      scrollLeft: -20,
+    });
+    expect(pos.x).toBe(212 - 12 - 35 + 20);
+    // Right-aligned LTR scrolled: content moves left.
+    const ltr = inputCaretPosition(35, 400, {
+      ...metrics,
+      textAlign: 'right',
+      scrollLeft: 20,
+    });
+    expect(ltr.x).toBe(212 - 12 - 35 - 20);
+  });
+
+  it('password mask counts code points; text-transform is measured', () => {
+    expect(maskPasswordText('a😀b')).toBe('•••');
+    expect(applyTextTransform('abc def', 'uppercase')).toBe('ABC DEF');
+    expect(applyTextTransform('abc def', 'capitalize')).toBe('Abc Def');
+    expect(applyTextTransform('AbC', 'lowercase')).toBe('abc');
+    expect(applyTextTransform('AbC', 'none')).toBe('AbC');
+  });
+
+  it('opaque record ids navigate forward; hashes are ignored', () => {
+    expect(
+      navDirection('/admin/shop/products', '/admin/shop/products/01ARZ3NDEKTSV4RRFFQ69G5FAV'),
+    ).toBe('forward');
+    expect(
+      navDirection('/admin/shop/products#top', '/admin/shop/products/create#form'),
+    ).toBe('forward');
+  });
+});
+
+describe('SmoothCaret component lifecycle', () => {
+  afterEach(() => {
+    document.documentElement.dataset.motion = 'classic';
+    vi.restoreAllMocks();
+  });
+
+  function mockCanvas() {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      measureText: (text: string) => ({ width: text.length * 7 }),
+      font: '',
+      fontKerning: 'auto',
+    } as unknown as CanvasRenderingContext2D);
+  }
+  const settle = () =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+
+  it('caret returns on refocus at the same position; selection hides it', async () => {
+    mockCanvas();
+    document.documentElement.dataset.motion = 'smooth';
+    render(
+      <SmoothCaret>
+        <input aria-label="Name" defaultValue="hello" />
+      </SmoothCaret>,
+    );
+    const input = screen.getByLabelText('Name') as HTMLInputElement;
+    act(() => {
+      input.focus();
+      input.setSelectionRange(5, 5);
+    });
+    await settle();
+    expect(screen.getByTestId('smooth-caret')).toBeTruthy();
+    expect(input.classList.contains('fi-smooth-caret-on')).toBe(true);
+
+    act(() => input.blur());
+    await settle();
+    expect(screen.queryByTestId('smooth-caret')).toBeNull();
+    expect(input.classList.contains('fi-smooth-caret-on')).toBe(false);
+
+    // Regression: same caret position as before the blur used to
+    // match a stale key and leave the field with no caret at all.
+    act(() => {
+      input.focus();
+      input.setSelectionRange(5, 5);
+    });
+    await settle();
+    expect(screen.getByTestId('smooth-caret')).toBeTruthy();
+
+    // A range selection shows the native selection, no overlay.
+    act(() => input.setSelectionRange(1, 4));
+    await settle();
+    expect(screen.queryByTestId('smooth-caret')).toBeNull();
+    expect(input.classList.contains('fi-smooth-caret-on')).toBe(false);
+  });
+
+  it('classic mode never overlays or hides the native caret', async () => {
+    mockCanvas();
+    document.documentElement.dataset.motion = 'classic';
+    render(
+      <SmoothCaret>
+        <input aria-label="Name" defaultValue="hello" />
+      </SmoothCaret>,
+    );
+    const input = screen.getByLabelText('Name') as HTMLInputElement;
+    act(() => {
+      input.focus();
+      input.setSelectionRange(5, 5);
+    });
+    await settle();
+    expect(screen.queryByTestId('smooth-caret')).toBeNull();
+    expect(input.classList.contains('fi-smooth-caret-on')).toBe(false);
+  });
+
+  it('forwards object and callback refs, including through Input', () => {
+    const objectRef = createRef<HTMLInputElement>();
+    const { rerender } = render(
+      <SmoothCaret>
+        <Input ref={objectRef} aria-label="Wrapped" />
+      </SmoothCaret>,
+    );
+    expect(objectRef.current).toBeInstanceOf(HTMLInputElement);
+    const callbackRef = vi.fn();
+    rerender(
+      <SmoothCaret>
+        <input ref={callbackRef} aria-label="Wrapped" />
+      </SmoothCaret>,
+    );
+    expect(callbackRef).toHaveBeenCalledWith(
+      expect.any(HTMLInputElement),
+    );
+    expect(objectRef.current).toBeNull();
+  });
+});
+
+describe('smooth CSS regressions', () => {
+  const css = readFileSync('src/layout/motion.css', 'utf8');
+  it('does not break table/search scrolling or modal leave', () => {
+    expect(css).not.toMatch(/\.fi-ta-content-ctn \{\s*overflow: hidden/);
+    expect(css).toContain('overflow-x: hidden');
+    expect(css).toContain('.fi-modal-slide-over .fi-modal-window');
+    expect(css).not.toContain('.fi-slide-over');
+    expect(css).toMatch(/fi-motion-pop[^;]*backwards/);
+  });
+  it('chart draw-in targets the line only; skeleton covers table bars', () => {
+    expect(css).toContain('.fi-wi-chart svg .fi-wi-chart-line');
+    expect(css).not.toContain('.fi-wi-chart svg path');
+    expect(css).toContain('transform-box: fill-box');
+    expect(css).toContain('.fi-ta-skeleton-bar::after');
+    expect(css).toContain('.fi-toggle .fi-toggle-knob');
+    expect(css).toContain('animation-play-state: paused');
+    expect(css).toContain("data-placement^='top'");
+  });
+  it('reduced motion kills delays and every VT pseudo', () => {
+    expect(css).toContain('animation-delay: 0ms !important');
+    expect(css).toContain('::view-transition-group(fi-main)');
+    expect(css).toContain('::view-transition-old(fi-shared-media)');
   });
 });

@@ -1,26 +1,111 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DOC_SECTIONS } from '../../../../src/docs/sections';
+import { CodeBlock } from '../../../../src/docs/CodeBlock';
+import { InstallSection, PrevNext } from '../../../../src/docs/page-parts';
+import { DocsToc } from '../../../../src/docs/ui-client';
 
 export const revalidate = 3600;
+
 export function generateStaticParams() {
   return DOC_SECTIONS.map((s) => ({ section: s.slug }));
 }
 
-export default async function SectionPage({ params }: { params: Promise<{ section: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ section: string }>;
+}): Promise<Metadata> {
+  const { section } = await params;
+  const doc = DOC_SECTIONS.find((s) => s.slug === section);
+  if (!doc) return {};
+  return { title: doc.title, description: doc.description };
+}
+
+export default async function SectionPage({
+  params,
+}: {
+  params: Promise<{ section: string }>;
+}) {
   const { section } = await params;
   const doc = DOC_SECTIONS.find((s) => s.slug === section);
   if (!doc) notFound();
+
+  const toc = [
+    { id: 'overview', label: 'Overview' },
+    ...(doc.slug === 'installation'
+      ? [
+          { id: 'install-package', label: 'Install the package' },
+          { id: 'styles', label: 'Import the styles' },
+          { id: 'theme', label: 'Theme & dark mode' },
+        ]
+      : []),
+    { id: 'explore', label: 'Explore' },
+  ];
+
   return (
-    <article>
-      <h1 style={{ fontSize: 32, fontWeight: 700 }}>{doc.title}</h1>
-      {doc.body.map((p, i) => <p key={i} style={{ marginTop: 16, lineHeight: 1.7 }}>{p}</p>)}
-      <h2 style={{ fontSize: 20, fontWeight: 600, marginTop: 32 }}>Live preview</h2>
-      <ul>
-        {doc.links.map(([label, href]) => (
-          <li key={href}><Link href={href}>{label}</Link></li>
+    <div className="docs-page">
+      <article className="docs-article">
+        <p className="docs-eyebrow">Getting Started</p>
+        <h1 className="docs-title">{doc.title}</h1>
+        <p className="docs-lede">{doc.description}</p>
+
+        <h2 id="overview">Overview</h2>
+        {doc.body.map((paragraph, index) => (
+          <p key={index}>{paragraph}</p>
         ))}
-      </ul>
-    </article>
+
+        {doc.slug === 'installation' ? (
+          <>
+            <h2 id="install-package">Install the package</h2>
+            <InstallSection
+              importLine={`import { Button } from 'filament-ui-react/components/primitives';
+import { TextInput } from 'filament-ui-react/components/forms';`}
+            />
+            <h2 id="styles">Import the styles</h2>
+            <p>
+              Tailwind CSS v4 loads first so the token theme can register
+              its utilities; then the design tokens and the component
+              sheets you use — or the whole bundle:
+            </p>
+            <CodeBlock
+              title="app/globals.css"
+              language="css"
+              code={`@import "tailwindcss";
+@import "filament-ui-react/tokens.css";
+@import "filament-ui-react/components/primitives/primitives.css";
+@import "filament-ui-react/components/forms/forms.css";
+/* or everything: @import "filament-ui-react/styles.css"; */`}
+            />
+            <h2 id="theme">Theme &amp; dark mode</h2>
+            <CodeBlock
+              title="theme.ts"
+              code={`import { applyThemeMode, applyThemeVariant }
+  from 'filament-ui-react/tokens';
+
+applyThemeVariant('demo'); // 'demo' = Blue/Albert Sans,
+                           // 'production' = Amber/Inter
+applyThemeMode('system');  // 'system' | 'light' | 'dark'`}
+            />
+          </>
+        ) : null}
+
+        <h2 id="explore">Explore</h2>
+        <div className="docs-card-grid">
+          {doc.links.map(([label, href]) => (
+            <Link key={href} className="docs-card" href={href}>
+              <h3>{label}</h3>
+              <p>
+                <code>{href}</code>
+              </p>
+            </Link>
+          ))}
+        </div>
+
+        <PrevNext href={`/docs/${doc.slug}`} />
+      </article>
+      <DocsToc items={toc} />
+    </div>
   );
 }
