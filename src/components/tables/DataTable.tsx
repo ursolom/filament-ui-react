@@ -339,6 +339,7 @@ export function DataTable<Row = Record<string, unknown>>(
     recordUrl,
     onRecordClick,
     onRecordUpdate,
+    recordClasses,
     selectedIds: controlledSelectedIds,
     onSelectionChange,
     pollIntervalMs,
@@ -584,8 +585,12 @@ export function DataTable<Row = Record<string, unknown>>(
       if (activeGroup) {
         const byGroup =
           compareValues(
-            getPathValue(a, activeGroup.name),
-            getPathValue(b, activeGroup.name)
+            activeGroup.getValue
+              ? activeGroup.getValue(a)
+              : getPathValue(a, activeGroup.name),
+            activeGroup.getValue
+              ? activeGroup.getValue(b)
+              : getPathValue(b, activeGroup.name)
           ) * groupDir;
         if (byGroup !== 0) return byGroup;
       }
@@ -680,7 +685,9 @@ export function DataTable<Row = Record<string, unknown>>(
     if (!activeGroup || reordering) return null;
     const buckets = new Map<string, GroupBucket>();
     for (const record of pageRecords) {
-      const value = getPathValue(record, activeGroup.name);
+      const value = activeGroup.getValue
+        ? activeGroup.getValue(record)
+        : getPathValue(record, activeGroup.name);
       const key = stringifyValue(value);
       const bucket = buckets.get(key);
       if (bucket) bucket.records.push(record);
@@ -1164,6 +1171,7 @@ export function DataTable<Row = Record<string, unknown>>(
       onRecordClick || recordUrl ? 'fi-clickable' : '',
       dragId === id ? 'fi-dragging' : '',
       dragOverId === id ? 'fi-drag-over' : '',
+      recordClasses?.(record) ?? '',
       extraClass,
     ]
       .filter(Boolean)
@@ -1644,7 +1652,9 @@ export function DataTable<Row = Record<string, unknown>>(
           selectedSet.has(id) ? ' fi-selected' : ''
         }${onRecordClick || recordUrl ? ' fi-clickable' : ''}${
           dragId === id ? ' fi-dragging' : ''
-        }${dragOverId === id ? ' fi-drag-over' : ''}`}
+        }${dragOverId === id ? ' fi-drag-over' : ''}${
+          recordClasses?.(record) ? ` ${recordClasses(record)}` : ''
+        }`}
         onClick={(event) => handleRecordClick(record, event)}
         {...rowDragProps(record)}
       >
@@ -1789,7 +1799,8 @@ export function DataTable<Row = Record<string, unknown>>(
     heading || description || (headerActions && headerActions.length > 0)
   );
 
-  const showGroupSelector = Boolean(groups && groups.length > 1);
+  // Even a single defined group (Orders "Order date") is user-selectable.
+  const showGroupSelector = Boolean(groups && groups.length > 0);
   // Above-content(-collapsible) renders its own panel/bar above the
   // toolbar (official demo), so no funnel trigger inside the toolbar.
   const showFiltersTrigger =

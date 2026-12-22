@@ -8,5 +8,14 @@ import (
 )
 
 func POST(w http.ResponseWriter, r *http.Request) {
+	if httpx.CORS(w, r) {
+		return
+	}
 	httpx.JSON(w, 200, store.Reset())
+}
+
+// OPTIONS answers CORS preflights for the split frontend/API
+// deployment (see internal/httpx.CORS).
+func OPTIONS(w http.ResponseWriter, r *http.Request) {
+	httpx.CORS(w, r)
 }

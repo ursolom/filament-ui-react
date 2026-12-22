@@ -12,10 +12,12 @@ import {
 import {
   type ColumnDef,
   type FilterDef,
+  type GroupDef,
 } from '../../../../../../components/tables/types';
 import {
   TASK_PRIORITY,
   TASK_STATUS,
+  enumLabel,
 } from '../../../../../../state/enums';
 
 /* ------------------------------------------------------------------ */
@@ -24,9 +26,7 @@ import {
 
 /**
  * Full Tasks table columns; `projectScoped` removes the project column
- * (project-tasks.md §4, projects.md §5.1). Grouping (project/status/
- * priority/assignee) and overdue row highlighting have no descriptor
- * fields — TODO-VERIFY engine support; not invented here.
+ * (project-tasks.md §4, projects.md §5.1).
  */
 export const taskColumns = (ctx: DemoCtx, projectScoped: boolean): ColumnDef<DemoRecord>[] => [
   {
@@ -91,5 +91,56 @@ export const taskFilters = (ctx: DemoCtx, projectScoped: boolean): FilterDef<Dem
     options: relationFilterOptions(ctx, 'employees'),
   },
 ];
+
+/**
+ * Grouping (project-tasks.md §4): project.name "Project" (omitted when
+ * scoped), status, priority, assignee.name "Assignee".
+ * User-selectable, none applied by default, not collapsible.
+ */
+export const taskGroups = (
+  ctx: DemoCtx,
+  projectScoped: boolean,
+): GroupDef<DemoRecord>[] => [
+  ...(projectScoped
+    ? []
+    : [
+        {
+          name: 'project.name',
+          label: 'Project',
+          getValue: (record: DemoRecord) =>
+            ctx.rel('projects', record.projectId, 'name') || null,
+        } satisfies GroupDef<DemoRecord>,
+      ]),
+  {
+    name: 'status',
+    label: 'Status',
+    getTitle: (value) => enumLabel(TASK_STATUS, String(value) as never),
+  },
+  {
+    name: 'priority',
+    label: 'Priority',
+    getTitle: (value) => enumLabel(TASK_PRIORITY, String(value) as never),
+  },
+  {
+    name: 'assignee.name',
+    label: 'Assignee',
+    getValue: (record) =>
+      ctx.rel('employees', record.assignedTo, 'name') || null,
+  },
+];
+
+/**
+ * Overdue highlighting (project-tasks.md §4): rows not completed with a
+ * past due_date get bg-danger-50 dark:bg-danger-950/50.
+ */
+export function taskRecordClasses(
+  record: DemoRecord,
+  today: string = new Date().toISOString().slice(0, 10),
+): string | undefined {
+  const due = record.dueDate ? String(record.dueDate).slice(0, 10) : null;
+  return record.status !== 'completed' && due !== null && due < today
+    ? 'fi-record-danger'
+    : undefined;
+}
 
 /** Workflow record actions (project-tasks.md §4), in documented order. */

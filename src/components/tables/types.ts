@@ -152,6 +152,9 @@ export interface GroupDef<Row = Record<string, unknown>> {
   label?: string;
   collapsible?: boolean;
   collapsedByDefault?: boolean;
+  /** Group value resolver for relation/date groups (e.g. project.name,
+   *  date-grouped created_at); defaults to the record path `name`. */
+  getValue?: (record: Row) => unknown;
   /** Group title resolver; defaults to the group value. */
   getTitle?: (value: unknown, records: Row[]) => ReactNode;
   getDescription?: (value: unknown, records: Row[]) => ReactNode;
@@ -273,6 +276,8 @@ export interface DataTableProps<Row = Record<string, unknown>> {
     actions?: ActionDef<Row>[];
   };
   recordUrl?: (record: Row) => string | undefined;
+  /** Extra row classes per record (Filament recordClasses()). */
+  recordClasses?: (record: Row) => string | undefined;
   onRecordClick?: (record: Row) => void;
   /** Inline cell update persistence. */
   onRecordUpdate?: (record: Row, column: string, value: unknown) => void;

@@ -1,5 +1,7 @@
 /** Renders one descriptor field kind via the Phase 3 forms components. */
 
+import { useState } from 'react';
+import { Button } from '../../../components/primitives';
 import {
   Builder,
   Checkbox,
@@ -28,14 +30,94 @@ import {
 } from '../../../components/forms';
 import {
   type DemoCtx,
+  type DemoRecord,
   type FieldDef,
 } from '../../types';
 import {
   type FormData,
   type FormErrors,
+  coerceData,
   defaultFor,
   optionsFor,
 } from './form-data';
+import { validateFields } from './validation';
+
+/**
+ * Inline create-option modal body (createOptionForm): descriptor
+ * fields + Cancel/submit footer. On success the created value is
+ * selected in the owning select and the modal closes.
+ */
+function CreateOptionForm({
+  field,
+  ctx,
+  close,
+  onCreated,
+}: {
+  field: FieldDef;
+  ctx: DemoCtx;
+  close: () => void;
+  onCreated: (value: string) => void;
+}) {
+  const createOption = field.createOption!;
+  const [data, setData] = useState<FormData>(() =>
+    Object.fromEntries(
+      createOption.fields.map((f) => [f.name, defaultFor(f)]),
+    ),
+  );
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const submit = async () => {
+    const validation = validateFields(createOption.fields, data, ctx, {
+      collection: createOption.collection,
+      operation: 'create',
+    });
+    setErrors(validation);
+    if (Object.keys(validation).length) return;
+    setSubmitting(true);
+    try {
+      const value = await createOption.create(
+        ctx,
+        coerceData(createOption.fields, data),
+      );
+      onCreated(value);
+      close();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+  return (
+    <div>
+      <div className="fi-demo-form-grid" style={{ ['--fi-demo-cols' as string]: 1 }}>
+        {createOption.fields.map((subField) => (
+          <div key={subField.name} className="fi-demo-form-cell">
+            <FieldRenderer
+              field={subField}
+              data={data}
+              errors={errors}
+              ctx={ctx}
+              operation="create"
+              onChange={(patch) => setData((prev) => ({ ...prev, ...patch }))}
+            />
+          </div>
+        ))}
+      </div>
+      <div
+        style={{
+          display: 'flex',
+          gap: '0.75rem',
+          marginTop: '1.5rem',
+        }}
+      >
+        <Button color="gray" disabled={submitting} onClick={close}>
+          Cancel
+        </Button>
+        <Button processing={submitting} onClick={() => void submit()}>
+          {createOption.submitLabel ?? createOption.heading}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export interface FieldRenderProps {
   field: FieldDef;
@@ -44,9 +126,11 @@ export interface FieldRenderProps {
   ctx: DemoCtx;
   operation: 'create' | 'edit';
   onChange: (patch: FormData) => void;
+  /** Relation-manager parent record, for scoped option resolvers. */
+  parent?: DemoRecord;
 }
 
-export function FieldRenderer({ field, data, errors, ctx, operation, onChange }: FieldRenderProps) {
+export function FieldRenderer({ field, data, errors, ctx, operation, onChange, parent }: FieldRenderProps) {
   if (field.visibleWhen && !field.visibleWhen(data, operation)) return null;
   const value = data[field.name];
   const set = (next: unknown) => {
@@ -67,7 +151,7 @@ export function FieldRenderer({ field, data, errors, ctx, operation, onChange }:
     placeholder: field.placeholder,
     error: errors[field.name],
   };
-  const options = optionsFor(field, ctx);
+  const options = optionsFor(field, ctx, data, parent);
 
   switch (field.kind) {
     case 'hidden':
@@ -134,6 +218,19 @@ export function FieldRenderer({ field, data, errors, ctx, operation, onChange }:
           options={options}
           multiple={field.multiple || field.kind === 'multiselect'}
           searchable={field.searchable}
+          createOptionModalHeading={field.createOption?.heading}
+          createOptionForm={
+            field.createOption
+              ? ({ close }) => (
+                  <CreateOptionForm
+                    field={field}
+                    ctx={ctx}
+                    close={close}
+                    onCreated={(created) => set(created)}
+                  />
+                )
+              : undefined
+          }
         />
       );
     case 'checkbox':
@@ -274,6 +371,7 @@ export function FieldRenderer({ field, data, errors, ctx, operation, onChange }:
                   errors={{}}
                   ctx={ctx}
                   operation={operation}
+                  parent={parent}
                   onChange={(patch) => updateItem(patch)}
                 />
               ))}
@@ -303,6 +401,7 @@ export function FieldRenderer({ field, data, errors, ctx, operation, onChange }:
                     errors={{}}
                     ctx={ctx}
                     operation={operation}
+                    parent={parent}
                     onChange={updateData}
                   />
                 ))}

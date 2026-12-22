@@ -79,3 +79,77 @@ official measurement wins over spec text ("Brand name").
 2. Browser recapture login/home/products/dashboard (Chart.js, portal).
 3. `DATABASE_URL` already in Vercel; run migrate + seed once.
 4. P1 descriptor gaps above, then responsive/a11y evidence.
+
+## Update — real auth (2026-12-22)
+
+Simulated login replaced with real credential auth (local commit,
+not pushed):
+
+- `internal/auth/`: PBKDF2-HMAC-SHA256 password hashes
+  (`pbkdf2$210000$saltB64$hashB64`, constant-time verify) and
+  HMAC-signed session tokens (`userId.expUnix.hmacSHA256hex`, keyed
+  by `AUTH_SECRET` with a documented public dev fallback) in the
+  `demo_session` cookie (HttpOnly, SameSite=Lax, Path=/, 7-day
+  MaxAge with remember-me, else browser-session + 12 h token).
+- Users in Postgres `auth_users` (created/seeded on init when
+  `DATABASE_URL` is a direct `postgres://` URL, via pgx), in-memory
+  fallback seeded identically. Seeded public demo user
+  `admin@filamentphp.com` / prefilled demo password (id `user_1`,
+  matching the demo store seed); credentials documented in README.
+- Routes: `POST /api/auth/login` (generic 401), `POST
+  /api/auth/register` (201 + session cookie, 409 on duplicate),
+  `GET /api/auth/session` (verifies signature + expiry, user
+  without hash), `POST /api/auth/logout` (clears cookie).
+- Client: LoginRoute/RegisterRoute POST to the API with loading +
+  error states; DemoApp reconciles the store session with
+  `/api/auth/session` on mount and mirrors every logout surface to
+  `POST /api/auth/logout`; `middleware.ts` guards `/admin/*` and
+  `/app/*` (auth pages public) by cookie presence, redirecting to
+  the panel login with `?next=` deep link.
+- Verified: `go test ./internal/...` PASS (hash/verify, token
+  tamper/expiry, seeded login, register, cookie attributes),
+  `tsc --noEmit` PASS, vitest `tests/auth.test.tsx` (7) +
+  `tests/demo.test.tsx` PASS. Not yet verified: live Postgres path
+  (no direct `postgres://` DATABASE_URL available locally) and
+  Vercel `route.go` runtime; set `AUTH_SECRET` before deploying.
+
+## Update — Go is the only backend (2026-12-22)
+
+User confirmed: Go stays, no TypeScript backend replacement. The
+Node API fallback added earlier that day (`app/api-node/**`,
+`src/server/**`, `API_RUNTIME=node`, `scripts/vercel-build.mjs`)
+was removed entirely; `next.config.ts` always enables `goRoutes`
+(docs/gallery cache headers kept) and `vercel.json` builds with
+`bun run build`. The Prisma `AuthUser` model/migration/seed stay.
+
+Evidence and deployment path:
+
+- `next build` requires a Go 1.24+ toolchain on PATH — verified:
+  without Go it fails with `Go not found on PATH; install Go 1.24
+  or newer`. Vercel `route.go` runtime support remains
+  **unverified**; a plain Vercel deploy must be treated as
+  frontend-only until `/api/health` is checked on the project.
+- Self-host standalone is the supported shape: `output:
+  'standalone'` verified locally (standalone output carries the
+  compiled `go-routes-*` executable; `node server.js` smoke:
+  health, login, search, docs cache headers). `Dockerfile`
+  (bun + Go builder, Node runtime, `DATABASE_URL`/`AUTH_SECRET`
+  runtime env, `/api/health` healthcheck) packages it — image
+  build itself unverified (no Docker in the authoring env).
+- Split option: frontend host (e.g. Vercel) with
+  `NEXT_PUBLIC_API_BASE` at a Go-capable host +
+  `CORS_ALLOWED_ORIGINS` allowlist on the API host (credentialed
+  CORS + preflight `OPTIONS` on every route, `SameSite=None;
+  Secure` session cookie cross-origin over HTTPS, middleware
+  cookie check skipped for a cross-origin API base).
+- Go performance: one shared bounded pgx pool (`internal/db`,
+  MaxConns 10, lifetimes/health checks) for store + auth; RWMutex
+  reads; field search instead of marshaling every record in
+  List/Search; diff-only record mirroring with coalesced
+  write-behind flush (250 ms window, synchronous on reset/seed);
+  benchmarks for List/Search/password-verify/token-verify.
+
+This supersedes the deploy/next-step notes above that mention
+verifying the Vercel route.go runtime as the path forward: verify
+it only if a Vercel-only deploy is wanted, otherwise self-host or
+split as described in docs/NEXTJS_GO_PRISMA_DESIGN.md § Deploy.

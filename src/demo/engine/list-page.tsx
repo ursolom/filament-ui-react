@@ -224,6 +224,12 @@ function ResourceListPageInner({
     columnManager: true,
     contentGrid: def.contentGrid,
     striped: def.striped,
+    groups: def.groups?.(ctx),
+    defaultGroup: def.defaultGroup,
+    stackedOnMobile: def.stackedOnMobile,
+    recordClasses: def.recordClasses
+      ? (record: DemoRecord) => def.recordClasses!(record, ctx)
+      : undefined,
     reorderable: Boolean(def.reorderableField),
     onReorder: def.reorderableField
       ? (rows: DemoRecord[]) => {

@@ -154,7 +154,8 @@ export const CustomerResource: ResourceDef = {
     },
   ],
   filters: () => [{ name: 'trashed', kind: 'trashed', label: 'Trashed' }],
-  // stackedOnMobile() in source; no ResourceDef field for it.
+  // stackedOnMobile(): rows stack into cards on small screens (§4).
+  stackedOnMobile: true,
   defaultSort: { column: 'name', direction: 'asc' },
   createDefaults: () => ({
     phone: '',

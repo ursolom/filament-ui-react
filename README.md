@@ -2,7 +2,8 @@
 
 Filament 5.x production UI system and the official Filament Demo, recreated
 in React 19 + TypeScript on Next.js 16.5, with a Go `route.go` API
-and Prisma Postgres (see docs/NEXTJS_GO_PRISMA_DESIGN.md). Production components
+as the only backend (no TypeScript/Node API fallback) and Prisma
+Postgres (see docs/NEXTJS_GO_PRISMA_DESIGN.md). Production components
 (`packages/*` @ `5a081a5`) themed with Demo overrides (Blue primary,
 Albert Sans, no admin topbar, SPA navigation, database notifications,
 global search Cmd+K/Ctrl+K). The experimental `ui/` package is reference
@@ -22,6 +23,44 @@ State is centralized in `src/state/`, hydrated from the Go API
 (`/api/state`) with LocalStorage as offline fallback. Docs live at
 `/docs` (static/ISR), gallery at `/gallery`, dashboard at `/admin`.
 
+## Authentication
+
+Real credential auth, served by the Go API (`internal/auth/`,
+`app/api/auth/*/route.go`):
+
+- `POST /api/auth/login` — verifies email + password, sets the
+  session cookie. Failures are a generic `401`.
+- `POST /api/auth/register` — creates an account and signs it in.
+- `GET /api/auth/session` — verifies the cookie and returns the
+  user (never the password hash), or `{"user": null}`.
+- `POST /api/auth/logout` — clears the cookie.
+
+Passwords are hashed with PBKDF2-HMAC-SHA256 (210,000 iterations,
+32-byte key, random salt; encoded `pbkdf2$210000$salt$hash`).
+Sessions are stateless signed tokens
+(`userId.expUnix.hmacSHA256hex`) in the `demo_session` cookie
+(HttpOnly, SameSite=Lax — `None; Secure` for allowlisted
+cross-origin frontends, see Deploy — Path=/; 7-day MaxAge with
+"remember me",
+otherwise a browser-session cookie with a 12-hour token). Tokens
+are signed with the `AUTH_SECRET` environment variable — set it in
+any real deployment; without it a documented public dev fallback
+secret is used. `middleware.ts` guards `/admin/*` and `/app/*`
+(login/register/password-reset/email-verification stay public) by
+cookie presence; signature and expiry are verified by the session
+endpoint.
+
+Users are stored in Postgres table `auth_users`
+(id, email unique, name, password_hash, created_at), created and
+seeded on first use when `DATABASE_URL` is a direct `postgres://`
+URL; otherwise an in-memory store seeded the same way is used.
+
+Seeded public demo account (also prefilled on the login page,
+mirroring the official Filament demo):
+
+- Email: `admin@filamentphp.com`
+- Password: `demo.Filament@2021!`
+
 ## Motion modes
 
 Classic (default, pixel-parity Filament) vs Smooth (وضع سلس —
@@ -39,16 +78,82 @@ Central config: `src/demo/lib/latency.ts` (`SIMULATED_LATENCY_MS`, default
 `setSimulatedLatencyMs(ms)`). Mutations are not delayed. Gallery demos
 are unaffected. Tests set latency to 0.
 
+## API runtime & deploy
+
+Go is the only backend: `app/api/**/route.go` (shared code in
+`internal/`) serves every `/api/*` route. There is no
+TypeScript/Node fallback, so `next build` always requires a Go
+1.24+ toolchain on PATH — verified: without one the build fails
+with `Go not found on PATH; install Go 1.24 or newer`. Whether
+Vercel's runtime can execute `route.go` handlers is **unverified**
+(no evidence either way from this repo); do not assume a plain
+Vercel deploy serves the API. Two supported shapes:
+
+- **Self-host standalone (recommended)** — `output: 'standalone'`
+  traces the server into `.next/standalone`; Next copies the
+  compiled Go route executable with it (verified locally:
+  `.next/standalone/.next/server/go-routes-*`, health/login/search
+  smoke-tested from `node server.js`), so the runtime needs Node
+  only. The `Dockerfile` packages exactly this: bun + Go 1.24
+  builder, Node 22 runtime, `DATABASE_URL`/`AUTH_SECRET` as runtime
+  env, healthcheck on `/api/health`.
+
+  ```bash
+  docker build -t filament-ui-react .
+  docker run --rm -p 3000:3000 \
+    -e DATABASE_URL="postgresql://user:password@host:5432/db?sslmode=require" \
+    -e AUTH_SECRET="<random secret>" \
+    filament-ui-react
+  ```
+
+  Without Docker: `bun run build` (Go on PATH), then
+  `node .next/standalone/server.js` with `.next/static` copied to
+  `.next/standalone/.next/static` — or plain `bun run start`.
+- **Frontend-only host (e.g. Vercel) + Go API elsewhere** — deploy
+  the pages with `NEXT_PUBLIC_API_BASE=https://your-go-host`
+  (build-time env; `vercel.json` builds with `bun run build`, which
+  still needs a Go toolchain at build time even though the API
+  runs elsewhere — if the host's build image has no Go, build
+  where Go exists and deploy prebuilt, e.g. `vercel build` locally
+  then `vercel deploy --prebuilt`), run the standalone/Docker
+  image on a Go-capable
+  host, and set `CORS_ALLOWED_ORIGINS=https://your-frontend` on the
+  API host. The Go handlers answer CORS preflights for allowlisted
+  origins with credentials (exact origins, no wildcards), the
+  session cookie becomes `SameSite=None; Secure` for those
+  cross-origin HTTPS calls (so the API host needs HTTPS), and the
+  frontend middleware skips its cookie-presence check since the
+  cookie lives on the API origin — the client session check is the
+  guard there.
+
+Persistence: with `DATABASE_URL` set to a direct `postgres://` URL
+the Go API persists to Postgres (`backend: "postgres"` on
+`GET /api/health`); otherwise it runs on the in-memory seed
+(`backend: "memory-seed"`, state and registered accounts reset on
+restart). Writes are write-behind: only changed records are
+mirrored and flushes coalesce over a 250 ms window (reset flushes
+synchronously), so a crash can lose the last sub-second of writes.
+
+Database (Go runtime / Prisma): `DATABASE_URL` must be a **direct**
+`postgres://`/`postgresql://` URL — a `prisma+postgres://` Accelerate
+URL does not work with pgx or with Prisma migrate/seed here. Then:
+
+```bash
+bunx prisma migrate deploy   # domain tables + records/app_state/auth_users
+bun run db:seed              # app_state + records + hashed demo auth user
+```
+
 ## Scripts (bun)
 
 ```bash
 bun install
-bun run dev        # vite dev server, port 3000
-bun run build      # production build (route + editor code-splitting)
-bun run preview    # preview production build
+bun run dev        # next dev, port 3000 (Go API; needs Go on PATH)
+bun run build      # next build (Go routes need a Go toolchain on PATH)
+bun run start      # next start (production)
 bun run test       # vitest + React Testing Library
 bun run smoke      # state smoke script
 bun run lint       # tsc --noEmit
+bun run db:seed    # seed app_state/records/auth_users (direct DATABASE_URL)
 ```
 
 ## Reusing the UI library in another dashboard
@@ -87,6 +192,7 @@ go" guide: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Docs
 
+- `docs/NEXTJS_GO_PRISMA_DESIGN.md` — Go API, Prisma, deploy
 - `docs/ARCHITECTURE.md` — layers, import direction, reuse guide
 - `IMPLEMENTATION_PROGRESS.md` — phase inventory, gate reports, TODO-VERIFY
 - `docs/visual-audit/` — pixel-parity audit vs demo.filamentphp.com

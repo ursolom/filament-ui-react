@@ -10,6 +10,9 @@ import (
 )
 
 func GET(w http.ResponseWriter, r *http.Request) {
+	if httpx.CORS(w, r) {
+		return
+	}
 	recs, ok := store.List(r.PathValue("collection"), r.URL.Query().Get("q"))
 	if !ok {
 		httpx.JSON(w, 404, map[string]string{"error": "unknown collection"})
@@ -19,6 +22,9 @@ func GET(w http.ResponseWriter, r *http.Request) {
 }
 
 func POST(w http.ResponseWriter, r *http.Request) {
+	if httpx.CORS(w, r) {
+		return
+	}
 	var rec map[string]any
 	if err := httpx.Decode(r, &rec); err != nil {
 		httpx.JSON(w, 400, map[string]string{"error": "invalid json"})
@@ -33,4 +39,10 @@ func POST(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, 201, rec)
+}
+
+// OPTIONS answers CORS preflights for the split frontend/API
+// deployment (see internal/httpx.CORS).
+func OPTIONS(w http.ResponseWriter, r *http.Request) {
+	httpx.CORS(w, r)
 }

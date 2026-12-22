@@ -46,18 +46,18 @@ export const customerPaymentsRelationManager: RelationManagerDef = {
         fields: [
           {
             // Restricted to this customer's orders and hidden on
-            // edit in source. TODO-VERIFY: the static form schema
-            // has no parent record, so options list every order;
-            // the engine must scope them to the customer.
+            // edit (shop-customers.md §5.2); `parent` is the
+            // customer record from the relation manager.
             name: 'orderId',
             kind: 'select',
             label: 'Order',
             required: true,
             searchable: true,
             visibleWhen: (_data, operation) => operation === 'create',
-            options: (ctx) =>
+            options: (ctx, _data, parent) =>
               ctx
                 .all('orders', true)
+                .filter((order) => !parent || order.customerId === parent.id)
                 .map((order) => ({
                   value: order.id,
                   label: str(order.number),

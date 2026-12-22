@@ -25,8 +25,6 @@ import {
  * so beforeSave strips them and afterSave upserts the address record.
  * TODO-VERIFY: edit-form hydration of the address fields needs engine
  * support (record has no address fields to fill from).
- * The customer select's inline create-option modal has no descriptor
- * equivalent (documented in DEMO-RESOURCE-002 §3.2).
  */
 export function orderDetailsFields(): FieldDef[] {
   return [
@@ -46,6 +44,44 @@ export function orderDetailsFields(): FieldDef[] {
       required: true,
       searchable: true,
       relation: { collection: 'customers', labelField: 'name' },
+      // Inline create-option modal (§3.2): heading + submit label
+      // "Create customer", width Large (Select modal default).
+      createOption: {
+        heading: 'Create customer',
+        submitLabel: 'Create customer',
+        collection: 'customers',
+        fields: [
+          {
+            name: 'name',
+            kind: 'text',
+            label: 'Name',
+            required: true,
+            maxLength: 255,
+          },
+          {
+            name: 'email',
+            kind: 'email',
+            label: 'Email address',
+            required: true,
+            email: true,
+            maxLength: 255,
+            unique: true,
+          },
+          { name: 'phone', kind: 'tel', label: 'Phone', maxLength: 255 },
+        ],
+        create: (ctx, data) => {
+          const customer = ctx.store.create('customers', {
+            name: str(data.name),
+            email: str(data.email),
+            phone: str(data.phone),
+            photo: null,
+            birthday: null,
+            addressIds: [],
+            deletedAt: null,
+          } as never) as unknown as { id: string };
+          return customer.id;
+        },
+      },
     },
     {
       name: 'status',

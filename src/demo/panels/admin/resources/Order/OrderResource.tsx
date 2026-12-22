@@ -31,6 +31,19 @@ import {
   enumOption,
 } from '../../../../../state/enums';
 
+/** Ship overwrites the order notes with the entered value (or null). */
+function shipOrder(
+  ctx: DemoCtx,
+  record: DemoRecord | undefined,
+  data: Record<string, unknown>,
+) {
+  if (!record) return;
+  updateRecord(ctx, 'orders', record.id, {
+    status: 'shipped',
+    notes: str(data.notes) === '' ? null : str(data.notes),
+  });
+}
+
 export const OrderResource: ResourceDef = {
   id: 'DEMO-RESOURCE-002',
   slug: 'shop/orders',
@@ -124,8 +137,17 @@ export const OrderResource: ResourceDef = {
       formatState: formatOrderDate,
     },
   ],
-  // Optional collapsible grouping by created_at ("Order date") has no
-  // ResourceDef field; grouping is user-selectable, not default.
+  // Optional collapsible grouping by created_at ("Order date"),
+  // date-grouped; user-selectable, not applied by default (§4).
+  groups: () => [
+    {
+      name: 'createdAt',
+      label: 'Order date',
+      collapsible: true,
+      getValue: (record) => str(record.createdAt).slice(0, 10),
+      getTitle: (value) => formatOrderDate(value),
+    },
+  ],
   filters: () => [
     { name: 'trashed', kind: 'trashed', label: 'Trashed' },
     {
@@ -299,17 +321,18 @@ export const OrderResource: ResourceDef = {
         },
       ],
       successTitle: 'Order shipped',
-      // Ship overwrites the order notes with the entered value (or null).
-      // TODO-VERIFY: the extra footer action `ship_and_notify`
-      // ("Ship & notify customer", toast "Order shipped & customer
-      // notified") has no descriptor equivalent.
-      run: (ctx, record, data) => {
-        if (!record) return;
-        updateRecord(ctx, 'orders', record.id, {
-          status: 'shipped',
-          notes: str(data.notes) === '' ? null : str(data.notes),
-        });
-      },
+      // Extra footer action ship_and_notify (§4): same mutation,
+      // toast "Order shipped & customer notified".
+      extraModalActions: [
+        {
+          name: 'ship_and_notify',
+          label: 'Ship & notify customer',
+          color: 'info',
+          successTitle: 'Order shipped & customer notified',
+          run: shipOrder,
+        },
+      ],
+      run: shipOrder,
     },
     {
       name: 'deliver',

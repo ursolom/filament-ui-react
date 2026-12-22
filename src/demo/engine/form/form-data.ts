@@ -3,6 +3,7 @@
 import { type UploadedFileItem } from '../../../components/forms';
 import {
   type DemoCtx,
+  type DemoRecord,
   type FieldDef,
   type FieldOptionDef,
   type FormSchemaDef,
@@ -11,7 +12,12 @@ import {
 export type FormData = Record<string, unknown>;
 export type FormErrors = Record<string, string>;
 
-export function optionsFor(field: FieldDef, ctx: DemoCtx): FieldOptionDef[] {
+export function optionsFor(
+  field: FieldDef,
+  ctx: DemoCtx,
+  data: FormData = {},
+  parent?: DemoRecord,
+): FieldOptionDef[] {
   if (field.relation) {
     const labelField = field.relation.labelField ?? 'name';
     return ctx
@@ -19,7 +25,7 @@ export function optionsFor(field: FieldDef, ctx: DemoCtx): FieldOptionDef[] {
       .map((r) => ({ value: r.id, label: String(r[labelField] ?? r.id) }))
       .sort((a, b) => a.label.localeCompare(b.label));
   }
-  if (typeof field.options === 'function') return field.options(ctx);
+  if (typeof field.options === 'function') return field.options(ctx, data, parent);
   return field.options ?? [];
 }
 

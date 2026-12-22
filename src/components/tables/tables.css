@@ -683,6 +683,18 @@
   background-color: color-mix(in oklch, var(--primary-500) 5%, transparent);
 }
 
+/* Record danger tint (recordClasses bg-danger-50 dark:bg-danger-950/50,
+   e.g. overdue tasks, over-headcount departments). */
+.fi-ta-row.fi-record-danger,
+.fi-ta-record-card.fi-record-danger {
+  background-color: var(--danger-50);
+}
+
+.dark .fi-ta-row.fi-record-danger,
+.dark .fi-ta-record-card.fi-record-danger {
+  background-color: color-mix(in oklab, var(--danger-950) 50%, transparent);
+}
+
 .fi-ta-row.fi-clickable {
   cursor: pointer;
 }

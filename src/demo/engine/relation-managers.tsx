@@ -44,13 +44,22 @@ export function RelationManagerNode({
   const rows = manager.rows(ctx, parent);
   const formFields = manager.form ? allFields(manager.form) : [];
   const modalForm = manager.form
-    ? (formCtx: { data: FormData; setData: (p: FormData) => void; errors: unknown }) => (
+    ? (formCtx: {
+        data: FormData;
+        setData: (p: FormData) => void;
+        errors: unknown;
+        record?: DemoRecord;
+      }) => (
         <FormRenderer
           schema={manager.form!}
           data={formCtx.data}
           errors={formCtx.errors as FormErrors}
           ctx={ctx}
-          operation="edit"
+          // Create vs edit drives visibleWhen (e.g. the Customer
+          // Payments order select is hidden on edit) and `parent`
+          // scopes option resolvers to this record.
+          operation={formCtx.record ? 'edit' : 'create'}
+          parent={parent}
           onChange={formCtx.setData}
         />
       )
@@ -160,6 +169,12 @@ export function RelationManagerNode({
         columns: manager.columns(ctx, parent),
         filters: manager.filters?.(ctx, parent),
         defaultSort: manager.defaultSort,
+        groups: manager.groups?.(ctx, parent),
+        defaultGroup: manager.defaultGroup,
+        stackedOnMobile: manager.stackedOnMobile,
+        recordClasses: manager.recordClasses
+          ? (record: DemoRecord) => manager.recordClasses!(record, ctx, parent)
+          : undefined,
         headerActions: (manager.headerActions ?? []).map((a) =>
           toActionDef(a, ctx),
         ),

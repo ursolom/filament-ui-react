@@ -2,6 +2,7 @@ import { type IconName } from '../../components/primitives/Icon';
 import {
   type ColumnDef,
   type FilterDef,
+  type GroupDef,
 } from '../../components/tables/types';
 import { type StatDef } from '../../components/widgets/types';
 import { type CollectionName } from '../../state/types';
@@ -57,6 +58,18 @@ export interface RelationManagerDef {
   headerActions?: DemoActionDef[];
   bulkActions?: DemoActionDef[];
   defaultSort?: { column: string; direction?: 'asc' | 'desc' };
+  /** User-selectable table grouping (groups()); none applied by default
+   *  unless defaultGroup is set. */
+  groups?: (ctx: DemoCtx, parent: DemoRecord) => GroupDef<DemoRecord>[];
+  defaultGroup?: string;
+  /** stackedOnMobile(): rows stack into cards on small screens. */
+  stackedOnMobile?: boolean;
+  /** recordClasses(): extra row classes per record (danger tints). */
+  recordClasses?: (
+    record: DemoRecord,
+    ctx: DemoCtx,
+    parent: DemoRecord,
+  ) => string | undefined;
   /** View-only manager (Departments → Employees). */
   readOnly?: boolean;
 }
@@ -145,6 +158,14 @@ export interface ResourceDef {
   reorderableField?: string;
   contentGrid?: number;
   striped?: boolean;
+  /** User-selectable table grouping (groups()); none applied by default
+   *  unless defaultGroup is set. */
+  groups?: (ctx: DemoCtx) => GroupDef<DemoRecord>[];
+  defaultGroup?: string;
+  /** stackedOnMobile(): rows stack into cards on small screens. */
+  stackedOnMobile?: boolean;
+  /** recordClasses(): extra row classes per record (danger tints). */
+  recordClasses?: (record: DemoRecord, ctx: DemoCtx) => string | undefined;
   /** Extra predicate limiting list rows (rare). */
   scope?: (record: DemoRecord, ctx: DemoCtx) => boolean;
 }

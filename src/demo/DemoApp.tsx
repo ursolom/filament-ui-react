@@ -15,12 +15,17 @@
  * tenants. Seed/reset is exposed in the user menu.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Navigate } from '../layout/router';
 import { usePersistenceStatus, useStore } from '../state/react';
+import { ensureDemoUser, type AuthUser } from './auth/LoginRoute';
 import { useDemoCtx } from './hooks/useDemoCtx';
 import { AdminPanel } from './panels/admin/AdminPanel';
 import { AppPanel } from './panels/app/AppPanel';
+
+/** Go API origin; empty = same origin (mirrors src/state/apiSync.ts). */
+const API_BASE =
+  (typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_API_BASE) || '';
 
 export function DemoApp({
   pathname,
@@ -32,6 +37,56 @@ export function DemoApp({
   const ctx = useDemoCtx(navigate);
   const persistence = usePersistenceStatus();
   const store = useStore();
+
+  // Real-auth reconciliation: the demo_session cookie (verified by
+  // the Go API) is the source of truth, the store session is its
+  // local mirror. On mount, adopt the server user or drop a stale
+  // local session; a network failure keeps the local state so an
+  // offline/static deploy is not locked out by this check alone.
+  const authChecked = useRef(false);
+  useEffect(() => {
+    if (authChecked.current) return;
+    authChecked.current = true;
+    let cancelled = false;
+    fetch(`${API_BASE}/api/auth/session`, { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { user: AuthUser | null } | null) => {
+        if (cancelled || !data) return;
+        if (data.user) {
+          const user = ensureDemoUser(ctx, data.user);
+          if (store.getState().session.userId !== user.id) {
+            store.setSession({
+              userId: user.id,
+              panel: pathname.startsWith('/app') ? 'app' : 'admin',
+            });
+          }
+        } else if (store.getState().session.userId) {
+          store.logout();
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+    // Mount-only: ctx/pathname are the values at first render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store]);
+
+  // Every logout surface (user menu, account widget, email
+  // verification) clears the store session; mirror that to the
+  // server so the demo_session cookie is cleared too.
+  const sessionUserId = ctx.state.session.userId;
+  const prevSessionUserId = useRef(sessionUserId);
+  useEffect(() => {
+    const prev = prevSessionUserId.current;
+    prevSessionUserId.current = sessionUserId;
+    if (prev && !sessionUserId) {
+      fetch(`${API_BASE}/api/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      }).catch(() => undefined);
+    }
+  }, [sessionUserId]);
 
   useEffect(() => {
     const onPageHide = () => store.flush();

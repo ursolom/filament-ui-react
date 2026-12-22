@@ -31,6 +31,22 @@ export interface DemoActionDef {
   slideOver?: boolean;
   submitLabel?: string;
   form?: FieldDef[];
+  /** Extra modal footer actions (extraModalFooterActions), e.g. the
+   *  Orders ship slide-over's ship_and_notify. Run with the modal's
+   *  current form data instead of the default submit. */
+  extraModalActions?: {
+    name: string;
+    label: string;
+    icon?: IconName;
+    color?: FilamentColor;
+    outlined?: boolean;
+    successTitle?: string;
+    run: (
+      ctx: DemoCtx,
+      record: DemoRecord | undefined,
+      data: Record<string, unknown>,
+    ) => void | Promise<void>;
+  }[];
   fillForm?: (record: DemoRecord | undefined, ctx: DemoCtx) => Record<string, unknown>;
   href?: string | ((record: DemoRecord | undefined, ctx: DemoCtx) => string);
   openInNewTab?: boolean;

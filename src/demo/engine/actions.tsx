@@ -75,6 +75,20 @@ export function toActionDef(
             width: def.modalWidth,
             slideOver: def.slideOver,
             submitLabel: def.submitLabel,
+            extraActions: def.extraModalActions?.map((extra) => ({
+              name: extra.name,
+              label: extra.label,
+              icon: extra.icon,
+              color: extra.color,
+              outlined: extra.outlined,
+              onClick: async ({ data, record, close }) => {
+                await extra.run(ctx, record as DemoRecord | undefined, data);
+                if (extra.successTitle) {
+                  ctx.toast({ title: extra.successTitle, status: 'success' });
+                }
+                close();
+              },
+            })),
           }
         : undefined,
     form: def.form

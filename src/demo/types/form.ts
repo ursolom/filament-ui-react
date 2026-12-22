@@ -2,7 +2,10 @@ import { type ReactNode } from 'react';
 import { type FilamentColor } from '../../components/primitives/colors';
 import { type IconName } from '../../components/primitives/Icon';
 import { type CollectionName } from '../../state/types';
-import { type DemoCtx } from './context';
+import {
+  type DemoCtx,
+  type DemoRecord,
+} from './context';
 
 /* ------------------------------------------------------------------ */
 /* Form schema descriptors                                             */
@@ -87,11 +90,35 @@ export interface FieldDef {
   /** Custom rule; return an error message or null. */
   validate?: (value: unknown, data: Record<string, unknown>, ctx: DemoCtx) => string | null;
   /* options */
-  options?: FieldOptionDef[] | ((ctx: DemoCtx) => FieldOptionDef[]);
+  /** Option resolver; `data` is the live form state (dependent
+   *  selects, e.g. Timesheet task by project) and `parent` the
+   *  relation-manager parent record when rendered inside one
+   *  (e.g. Customer Payments order scoping). */
+  options?:
+    | FieldOptionDef[]
+    | ((
+        ctx: DemoCtx,
+        data: Record<string, unknown>,
+        parent?: DemoRecord,
+      ) => FieldOptionDef[]);
   /** Relationship select: options from a collection. */
   relation?: { collection: CollectionName; labelField?: string };
   searchable?: boolean;
   multiple?: boolean;
+  /** Inline create-option modal (createOptionForm): the "+" suffix
+   *  action opens a modal with these fields; `create` persists the
+   *  record and returns the value to select. */
+  createOption?: {
+    heading: string;
+    submitLabel?: string;
+    /** Collection for unique-rule validation of the modal fields. */
+    collection?: CollectionName;
+    fields: FieldDef[];
+    create: (
+      ctx: DemoCtx,
+      data: Record<string, unknown>,
+    ) => string | Promise<string>;
+  };
   inline?: boolean;
   booleanOptions?: { trueLabel: string; falseLabel: string };
   /* file */

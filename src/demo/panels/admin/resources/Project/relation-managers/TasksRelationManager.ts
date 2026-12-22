@@ -7,6 +7,8 @@ import {
 import {
   taskColumns,
   taskFilters,
+  taskGroups,
+  taskRecordClasses,
 } from '../../Task/tables/TasksTable';
 import { enumOptions } from '../../shared/projects';
 import { type RelationManagerDef } from '../../../../../types';
@@ -23,6 +25,9 @@ export const projectTasksRelationManager: RelationManagerDef = {
   rows: (ctx, parent) => ctx.all('tasks').filter((t) => t.projectId === parent.id),
   columns: (ctx) => taskColumns(ctx, true),
   filters: (ctx) => taskFilters(ctx, true),
+  // Scoped table: project group omitted, overdue tint retained (§4).
+  groups: (ctx) => taskGroups(ctx, true),
+  recordClasses: (record) => taskRecordClasses(record),
   form: {
     sections: [
       {

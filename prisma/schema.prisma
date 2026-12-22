@@ -385,3 +385,17 @@ model AppState {
   data Json
   @@map("app_state")
 }
+
+// Auth accounts for the Go credential API (internal/auth).
+// Table/columns match the Go store exactly:
+// auth_users(id, email unique, name, password_hash, created_at).
+// passwordHash is `pbkdf2$210000$saltB64$hashB64` (PBKDF2-HMAC-SHA256).
+model AuthUser {
+  id           String   @id
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("auth_users")
+}

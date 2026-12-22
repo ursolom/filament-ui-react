@@ -121,7 +121,17 @@ export const DepartmentResource: ResourceDef = {
     { name: 'color', kind: 'color', label: 'Color', toggleable: true },
     { name: 'isActive', kind: 'icon', label: 'Active', boolean: true },
   ],
-  // No filters (§4). Over-headcount danger row tint: see header TODO.
+  // No filters (§4).
+  // Row highlighting (§4): employees_count > headcount_limit with a
+  // positive limit gets bg-danger-50 dark:bg-danger-950/50; limit 0
+  // means no limit and is never tinted.
+  recordClasses: (record, ctx) => {
+    const limit = num(record.headcountLimit);
+    const count = ctx
+      .all('employees')
+      .filter((employee) => employee.departmentId === record.id).length;
+    return limit > 0 && count > limit ? 'fi-record-danger' : undefined;
+  },
   defaultSort: { column: 'name', direction: 'asc' },
   recordActions: [
     {

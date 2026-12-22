@@ -1,7 +1,8 @@
 /**
  * Go API sync: hydrate the store from /api/state (route.go) on mount and
  * debounce-PUT envelope changes back. LocalStorage remains the offline
- * fallback; failures are silent (static/Vercel-without-Go deploys).
+ * fallback; failures are silent (e.g. frontend-only deploy whose
+ * NEXT_PUBLIC_API_BASE host is unreachable).
  */
 import type { Store } from './store';
 import type { AppState } from './types';
@@ -14,7 +15,7 @@ export function startApiSync(store: Store): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let hydrated = false;
 
-  fetch(`${API_BASE}/api/state`)
+  fetch(`${API_BASE}/api/state`, { credentials: 'include' })
     .then((r) => (r.ok ? r.json() : null))
     .then((envelope: AppState | null) => {
       if (stopped || !envelope?.entities) return;
@@ -35,6 +36,7 @@ export function startApiSync(store: Store): () => void {
     timer = setTimeout(() => {
       fetch(`${API_BASE}/api/state`, {
         method: 'PUT',
+        credentials: 'include',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(store.getState()),
       }).catch(() => undefined);

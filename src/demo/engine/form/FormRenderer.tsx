@@ -5,6 +5,7 @@ import { Section } from '../../../components/schemas/Section';
 import { Tabs } from '../../../components/schemas/Tabs';
 import {
   type DemoCtx,
+  type DemoRecord,
   type FormSchemaDef,
   type FormSectionDef,
 } from '../../types';
@@ -21,6 +22,7 @@ function SectionRenderer({
   ctx,
   operation,
   onChange,
+  parent,
 }: {
   section: FormSectionDef;
   data: FormData;
@@ -28,6 +30,7 @@ function SectionRenderer({
   ctx: DemoCtx;
   operation: 'create' | 'edit';
   onChange: (patch: FormData) => void;
+  parent?: DemoRecord;
 }) {
   if (section.visibleWhen && !section.visibleWhen(data, operation)) return null;
   const columns = section.columns ?? 1;
@@ -55,6 +58,7 @@ function SectionRenderer({
             ctx={ctx}
             operation={operation}
             onChange={onChange}
+            parent={parent}
           />
         </div>
       ))}
@@ -83,9 +87,11 @@ export interface FormRendererProps {
   ctx: DemoCtx;
   operation: 'create' | 'edit';
   onChange: (patch: FormData) => void;
+  /** Relation-manager parent record, for scoped option resolvers. */
+  parent?: DemoRecord;
 }
 
-export function FormRenderer({ schema, data, errors, ctx, operation, onChange }: FormRendererProps) {
+export function FormRenderer({ schema, data, errors, ctx, operation, onChange, parent }: FormRendererProps) {
   const renderSection = (index: number): ReactNode => {
     const section = schema.sections[index];
     if (!section) return null;
@@ -98,6 +104,7 @@ export function FormRenderer({ schema, data, errors, ctx, operation, onChange }:
         ctx={ctx}
         operation={operation}
         onChange={onChange}
+        parent={parent}
       />
     );
   };
@@ -150,6 +157,7 @@ export function FormRenderer({ schema, data, errors, ctx, operation, onChange }:
               ctx={ctx}
               operation={operation}
               onChange={onChange}
+              parent={parent}
             />
           </div>
         );

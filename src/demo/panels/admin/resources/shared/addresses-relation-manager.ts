@@ -52,6 +52,9 @@ export function addressesManager(owner: 'customers' | 'brands'): RelationManager
       },
     ],
     defaultSort: { column: 'city', direction: 'asc' },
+    // stackedOnMobile() is documented for the customer addresses
+    // manager (shop-customers.md §5.1), not the brand variant.
+    stackedOnMobile: owner === 'customers',
     form: {
       sections: [
         {

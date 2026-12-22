@@ -8,8 +8,6 @@
  * enum labels/colors/icons come from src/state/enums.ts, never redeclared.
  *
  * TODO-VERIFY (descriptor API gaps, not invented behaviour):
- * - Departments row highlighting (over headcount limit → danger tint,
- *   DEMO-RESOURCE-010 §4) has no row-class hook in ResourceDef.
  * - Phone mask `(999) 999-9999`, skills checkbox-list `columns(5)`,
  *   key-value Property/Value labels + reorderable rows, repeater table
  *   layout/column widths, and hiding the slide-over submit button

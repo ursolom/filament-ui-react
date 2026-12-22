@@ -7,6 +7,8 @@ import {
 import {
   taskColumns,
   taskFilters,
+  taskGroups,
+  taskRecordClasses,
 } from './tables/TasksTable';
 import {
   enumOptions,
@@ -113,6 +115,8 @@ export const TaskResource: ResourceDef = {
   },
   columns: (ctx) => taskColumns(ctx, false),
   filters: (ctx) => taskFilters(ctx, false),
+  groups: (ctx) => taskGroups(ctx, false),
+  recordClasses: (record) => taskRecordClasses(record),
   defaultSort: { column: 'createdAt', direction: 'desc' },
   recordActions: [editAction('tasks'), ...taskWorkflowActions(), blockedDeleteAction()],
   recordActionsGrouped: true,

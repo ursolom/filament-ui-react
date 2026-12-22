@@ -69,6 +69,7 @@
   "dependencies": {
     "@heroicons/react": "^2.2.0",
     "@prisma/client": "7.10.1",
+    "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/vite": "^4.3.3",
     "@tiptap/core": "3.31.4",
     "@tiptap/extension-blockquote": "3.31.4",

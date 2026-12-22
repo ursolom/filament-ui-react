@@ -24,7 +24,10 @@ import {
   type DemoRecord,
 } from '../../../types';
 import { DashboardLoading } from '../widgets/DashboardLoading';
-import { CustomerGrowthWidget } from '../widgets/shop/CustomerGrowthWidget';
+import {
+  CustomerGrowthWidget,
+  customersInDateRange,
+} from '../widgets/shop/CustomerGrowthWidget';
 import { CustomerSegmentsWidget } from '../widgets/shop/CustomerSegmentsWidget';
 import { FlaggedOrdersWidget } from '../widgets/shop/FlaggedOrdersWidget';
 import { OrderValueDistributionWidget } from '../widgets/shop/OrderValueDistributionWidget';
@@ -197,7 +200,13 @@ export function ShopDashboard({ ctx }: { ctx: DemoCtx }) {
           revenue={revenue}
         />
         <OrdersYearOverYearWidget orders={orders} ordersAll={data.ordersAll} />
-        <CustomerGrowthWidget customers={customers} />
+        <CustomerGrowthWidget
+          customers={customersInDateRange(
+            customers,
+            filters.startDate,
+            filters.endDate,
+          )}
+        />
         <FlaggedOrdersWidget ctx={ctx} flagged={flagged} />
         <TopProductsByRevenueWidget ctx={ctx} topProducts={topProducts} />
         <CustomerSegmentsWidget segments={segments} />

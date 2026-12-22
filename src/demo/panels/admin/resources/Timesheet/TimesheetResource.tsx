@@ -8,6 +8,7 @@ import {
   blockedDeleteAction,
   editAction,
 } from '../shared/projects';
+import { formatDateDisplay } from '../../../../lib/formatting';
 import {
   type DemoActionDef,
   type DemoCtx,
@@ -78,11 +79,19 @@ export const TimesheetResource: ResourceDef = {
             kind: 'select',
             label: 'Task',
             searchable: true,
-            // Options are filtered to the selected project's tasks in
-            // source; FieldDef options cannot see form data, so all tasks
-            // are offered and the pairing is validated instead.
-            // TODO-VERIFY: dependent select options in the descriptor API.
-            relation: { collection: 'tasks', labelField: 'title' },
+            // Filtered to the selected project's tasks; all tasks
+            // when no project is chosen (project-timesheets.md §3).
+            options: (ctx, data) =>
+              ctx
+                .all('tasks')
+                .filter(
+                  (task) => !data.projectId || task.projectId === data.projectId,
+                )
+                .map((task) => ({
+                  value: task.id,
+                  label: String(task.title ?? task.id),
+                }))
+                .sort((a, b) => a.label.localeCompare(b.label)),
             validate: (value, data, ctx) => {
               if (!value || !data.projectId) return null;
               const task = ctx.get('tasks', value);
@@ -260,6 +269,30 @@ export const TimesheetResource: ResourceDef = {
     },
   ],
   defaultSort: { column: 'date', direction: 'desc' },
+  // Grouping (project-timesheets.md §4): employee.name "Employee",
+  // project.name "Project", date "Date" (date-grouped); all
+  // collapsible, user-selectable, none applied by default.
+  groups: (ctx) => [
+    {
+      name: 'employee.name',
+      label: 'Employee',
+      collapsible: true,
+      getValue: (record) => ctx.rel('employees', record.employeeId, 'name') || null,
+    },
+    {
+      name: 'project.name',
+      label: 'Project',
+      collapsible: true,
+      getValue: (record) => ctx.rel('projects', record.projectId, 'name') || null,
+    },
+    {
+      name: 'date',
+      label: 'Date',
+      collapsible: true,
+      getValue: (record) => String(record.date ?? '').slice(0, 10),
+      getTitle: (value) => formatDateDisplay(value),
+    },
+  ],
   // TimesheetStats (project-timesheets.md §6), bound to the filtered
   // query. The computed-but-unshown avgHoursPerDay is not displayed.
 
