@@ -46,6 +46,7 @@ import {
 } from 'react';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
+import { FloatingPortal, isInsideFloatingPortal } from '../primitives/FloatingPortal';
 import { InputWrapper } from '../primitives/InputWrapper';
 import { resolveDisabled, useSchema } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
@@ -316,7 +317,8 @@ export function ColorPicker({
     const handleOutsideClick = (event: MouseEvent) => {
       if (
         containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
+        !containerRef.current.contains(event.target as Node) &&
+        !isInsideFloatingPortal(event.target)
       ) {
         setOpen(false);
       }
@@ -475,7 +477,8 @@ export function ColorPicker({
         onBlur={(event) => {
           if (
             open &&
-            !event.currentTarget.contains(event.relatedTarget as Node | null)
+            !event.currentTarget.contains(event.relatedTarget as Node | null) &&
+            !isInsideFloatingPortal(event.relatedTarget)
           ) {
             setOpen(false);
           }
@@ -548,6 +551,7 @@ export function ColorPicker({
         </InputWrapper>
 
         {open && isInteractive && (
+          <FloatingPortal anchorRef={containerRef} offset={8} className="fi-fo-color-picker">
           <div
             id={`${id}-panel`}
             role="dialog"
@@ -702,6 +706,7 @@ export function ColorPicker({
               )}
             </div>
           </div>
+          </FloatingPortal>
         )}
       </div>
     </FieldWrapper>

@@ -11,14 +11,13 @@
  * default; maxHeight caps frame; isCollapsible; filters select or
  * filtersForm; empty state (p-0) with heading/description/icon/actions;
  * filter change redraws; polling refresh; assistive content for SR.
- * Rendering is SVG until Chart.js version/defaults are verified
- * (see ChartSvg.tsx / types.ts TODO-VERIFY).
+ * Rendering is real Chart.js (ChartJs.tsx), SVG fallback only.
  */
 
 import { EmptyState } from '../primitives/EmptyState';
 import { InputSelect } from '../primitives/InputSelect';
 import { Section } from '../primitives/Section';
-import { ChartSvg } from './ChartSvg';
+import { ChartJs } from './ChartJs';
 import { Widget } from './Widget';
 import type { ChartWidgetProps, TypedChartWidgetProps } from './types';
 
@@ -139,7 +138,7 @@ export function ChartWidget(props: ChartWidgetProps) {
               className="fi-wi-chart-frame"
               style={maxHeight ? { maxHeight } : undefined}
             >
-              <ChartSvg
+              <ChartJs
                 type={type}
                 data={data}
                 options={options}

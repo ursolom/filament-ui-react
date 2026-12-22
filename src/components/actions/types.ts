@@ -19,7 +19,9 @@ import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
 import type { ModalWidth } from '../primitives/Modal';
 
-export type ActionColor = FilamentColor;
+export type ActionColor<Row = unknown> =
+  | FilamentColor
+  | ((record: Row | undefined) => FilamentColor | undefined);
 export type ActionSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type ActionVariant =
   | 'button'
@@ -57,7 +59,7 @@ export interface ExtraModalAction<Row = unknown> {
   name: string;
   label: string;
   icon?: IconName;
-  color?: ActionColor;
+  color?: FilamentColor;
   outlined?: boolean;
   /** Runs instead of the default submit; `submit`/`close` drive the host. */
   onClick: (ctx: {
@@ -73,7 +75,7 @@ export interface ActionModalConfig {
   description?: ReactNode;
   eyebrow?: ReactNode;
   icon?: IconName;
-  iconColor?: ActionColor;
+  iconColor?: FilamentColor;
   width?: ModalWidth;
   slideOver?: boolean;
   slideOverPosition?: 'start' | 'end';
@@ -102,13 +104,13 @@ export interface ActionDef<Row = unknown> {
   groupedIcon?: IconName;
   /** Icon used in table row placement (tableIcon()). */
   tableIcon?: IconName;
-  color?: ActionColor;
+  color?: ActionColor<Row>;
   size?: ActionSize;
   variant?: ActionVariant;
   outlined?: boolean;
   tooltip?: string;
   badge?: ReactNode;
-  badgeColor?: ActionColor;
+  badgeColor?: FilamentColor;
   /** e.g. 'mod+shift+p' (ACTION-000 §8 keyBindings). */
   keyBinding?: string;
   hidden?: boolean | ((record?: Row) => boolean);
@@ -143,7 +145,7 @@ export interface ActionDef<Row = unknown> {
 export interface ActionGroupDef<Row = unknown> {
   label?: string;
   icon?: IconName;
-  color?: ActionColor;
+  color?: ActionColor<Row>;
   size?: ActionSize;
   triggerVariant?: 'icon-button' | 'button' | 'link' | 'badge' | 'button-group';
   tooltip?: string;

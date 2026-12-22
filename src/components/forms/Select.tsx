@@ -37,6 +37,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { FloatingPortal, isInsideFloatingPortal } from '../primitives/FloatingPortal';
 import { Badge } from '../primitives/Badge';
 import type { FilamentColor } from '../primitives/colors';
 import { Icon, type IconName } from '../primitives/Icon';
@@ -371,7 +372,7 @@ export function Select({
   useEffect(() => {
     if (!open) return;
     const handlePointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      if (!rootRef.current?.contains(event.target as Node) && !isInsideFloatingPortal(event.target)) {
         setOpen(false);
         setHighlightedIndex(-1);
       }
@@ -854,6 +855,7 @@ export function Select({
         </InputWrapper>
 
         {open && !isDisabled && (
+          <FloatingPortal anchorRef={rootRef} matchWidth offset={4} placement={position === 'top' ? 'top-start' : 'bottom-start'}>
           <div
             id={listboxId}
             role="listbox"
@@ -906,6 +908,7 @@ export function Select({
               </div>
             )}
           </div>
+          </FloatingPortal>
         )}
       </div>
 

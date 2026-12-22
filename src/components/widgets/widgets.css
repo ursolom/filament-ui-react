@@ -417,7 +417,7 @@ button.fi-wi-chart-legend-item:focus-visible {
    (expressed with token mixes — no hard-coded hex) */
 .fi-wi-chart-tooltip {
   position: absolute;
-  z-index: var(--z-dropdown);
+  z-index: var(--z-floating);
   transform: translate(-50%, calc(-100% - 0.5rem));
   pointer-events: none;
   white-space: nowrap;
@@ -565,4 +565,12 @@ button.fi-wi-chart-legend-item:focus-visible {
 .fi-wi-filament-info-link:hover {
   color: var(--role-text);
   text-decoration: underline;
+}
+
+/* Chart tooltip inside floating portal: portal positions it; drop the
+   legacy absolute centering transform. */
+.fi-floating-portal > .fi-wi-chart-tooltip-portal {
+  position: static;
+  transform: none;
+  z-index: var(--z-tooltip);
 }

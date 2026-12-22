@@ -19,6 +19,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { FloatingPortal } from '../primitives/FloatingPortal';
 import type { FilamentColor } from '../primitives/colors';
 import { chartColorVars } from './StatsOverviewWidget';
 import type {
@@ -603,16 +604,19 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
         {isPieLike ? renderPieLike() : type === 'radar' ? renderRadar() : renderCartesian()}
       </svg>
       {tooltip ? (
-        <div
-          className="fi-wi-chart-tooltip"
-          style={{ left: tooltip.x, top: tooltip.y }}
-          role="tooltip"
+        <FloatingPortal
+          anchorRef={frameRef}
+          anchorPoint={{ x: tooltip.x, y: tooltip.y }}
+          placement="top"
+          offset={8}
         >
-          {tooltip.title ? <div className="fi-wi-chart-tooltip-title">{tooltip.title}</div> : null}
-          {tooltip.lines.map((line, i) => (
-            <div key={i}>{line}</div>
-          ))}
-        </div>
+          <div className="fi-wi-chart-tooltip fi-wi-chart-tooltip-portal" role="tooltip">
+            {tooltip.title ? <div className="fi-wi-chart-tooltip-title">{tooltip.title}</div> : null}
+            {tooltip.lines.map((line, i) => (
+              <div key={i}>{line}</div>
+            ))}
+          </div>
+        </FloatingPortal>
       ) : null}
       </div>
       {options?.legendPosition === 'top' ? null : legendNode}

@@ -1847,3 +1847,23 @@
   width: 100%;
   height: 100%;
 }
+
+/* Floating portal panels: portal root owns fixed position + top z-index;
+   legacy absolute/top-full/margin/z on the panel must not re-offset it. */
+.fi-floating-portal > .fi-select-input-dropdown,
+.fi-floating-portal.fi-fo-date-time-picker > .fi-fo-date-time-picker-panel,
+.fi-floating-portal.fi-fo-color-picker > .fi-fo-color-picker-panel,
+.fi-floating-portal > .fi-fo-builder-block-picker-panel,
+.fi-floating-portal > .fi-fo-rich-editor-dropdown-tool-panel {
+  position: static;
+  margin: 0;
+  z-index: auto;
+}
+.fi-floating-portal.fi-fo-tags-input > .fi-fo-tags-input-suggestions,
+.fi-floating-portal.fi-fo-rich-editor > .fi-fo-rich-editor-floating-toolbar,
+.fi-floating-portal.fi-fo-builder > .fi-fo-builder-block-picker-panel,
+.fi-floating-portal.fi-fo-rich-editor > .fi-fo-rich-editor-dropdown-tool-panel {
+  position: static;
+  margin: 0;
+  z-index: auto;
+}

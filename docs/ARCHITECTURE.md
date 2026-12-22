@@ -269,3 +269,19 @@ Implementation choice: pure CSS + WAAPI + View Transitions.
 framer-motion (~35–50 kB gzip) and GSAP (~25 kB gzip) were
 evaluated and rejected — the same effects cost ~0 kB JS here,
 keeping the code-split initial bundle unchanged.
+
+## Next.js + Go + Prisma layout (2026-12-21)
+
+Monorepo-style areas in one repo (no workspace tooling needed yet):
+
+| Area | Path | Notes |
+| --- | --- | --- |
+| Library | `src/components`, `src/tokens`, `src/layout`, `src/state` | reusable, never imports consumers |
+| Dashboard (standalone) | `src/demo` + `app/(demo)` | admin/app panels, separate from docs |
+| Docs | `app/(docs)/docs`, `src/docs`, `src/gallery` | Filament-style sections + shadcn-style component pages, SSG/ISR 1h + cache headers |
+| Go API | `app/api/**/route.go`, `internal/` | Next experimental goRoutes, net/http, pgx |
+| Prisma | `prisma/` | schema (23 models), migrations, seed |
+| Design/summary | `docs/NEXTJS_GO_PRISMA_DESIGN.md`, `docs/OVERNIGHT_SUMMARY.md` | decisions + per-page status |
+
+Both modes: Classic = pixel parity surface; Smooth = motion layer
+scoped under `html[data-motion='smooth']`, documented at /docs/modes.

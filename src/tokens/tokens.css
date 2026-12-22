@@ -90,6 +90,11 @@
   --z-topbar: 30; /* TOKEN-Z-TOPBAR — topbar.css#L6 (also mobile sidebar & overlay) */
   --z-modal: 40; /* TOKEN-Z-MODAL overlay/window — modal.css#L119 */
   --z-modal-content: 50; /* TOKEN-Z-MODAL content — modal.css#L119 */
+  /* Floating portal layer: every popup (select/date/color/dropdown/
+     tooltip) portals to body above modals/cards — user directive,
+     stacking-bug fix. Toasts/notifications stay below popups. */
+  --z-floating: 1000;
+  --z-tooltip: 1010;
 
   /* Gray Ramp — Zinc (all sets) — COLORS.md §2 — VERIFIED (Color.php#L78-88) */
   --gray-50: oklch(0.985 0 0); /* TOKEN-COLOR-GRAY-50 */

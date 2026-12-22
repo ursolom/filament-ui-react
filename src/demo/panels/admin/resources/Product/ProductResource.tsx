@@ -37,7 +37,7 @@ export const ProductResource: ResourceDef = {
   columns: productColumns,
   filters: productFilters,
   // Official layout is the toolbar filters dropdown (right, ~320px).
-  filtersLayout: 'dropdown',
+  filtersLayout: 'above-content-collapsible',
   deferFilters: true,
   defaultSort: { column: 'name', direction: 'asc' },
   createDefaults: productCreateDefaults,
@@ -110,7 +110,7 @@ export const ProductResource: ResourceDef = {
     {
       name: 'adjust_stock',
       label: 'Adjust stock',
-      icon: 'adjustments-horizontal',
+      icon: 'cube-transparent',
       color: 'info',
       modalIcon: 'adjustments-horizontal',
       modalDescription: 'Adjust the available stock quantity for this product.',

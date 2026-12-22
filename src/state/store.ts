@@ -115,6 +115,8 @@ export interface Store {
   flush(): void;
   /** Re-read storage (e.g. after a cross-tab `storage` event in the UI). */
   reloadFromStorage(): void;
+  /** Replace state with a server envelope (Go API hydration). */
+  hydrate(envelope: AppState): void;
 
   /* Generic typed CRUD */
   get<K extends CollectionName>(collection: K, id: string): EntityMap[K] | null;
@@ -459,6 +461,11 @@ export function createStore(options: StoreOptions = {}): Store {
       recovery = reloaded.recovery;
       notice = reloaded.notice;
       problems = reloaded.problems;
+      emit();
+    },
+
+    hydrate(envelope) {
+      state = envelope;
       emit();
     },
 

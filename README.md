@@ -1,7 +1,8 @@
 # filament-ui-react
 
 Filament 5.x production UI system and the official Filament Demo, recreated
-in React 19 + TypeScript (frontend-only). Production components
+in React 19 + TypeScript on Next.js 16.5, with a Go `route.go` API
+and Prisma Postgres (see docs/NEXTJS_GO_PRISMA_DESIGN.md). Production components
 (`packages/*` @ `5a081a5`) themed with Demo overrides (Blue primary,
 Albert Sans, no admin topbar, SPA navigation, database notifications,
 global search Cmd+K/Ctrl+K). The experimental `ui/` package is reference
@@ -17,9 +18,9 @@ only and its values are never substituted.
 - `/app` — tenancy panel (`/app/login`, `/app/register`, `/app/new`,
   `/app/{tenant}/settings`)
 
-State is centralized in `src/state/` with LocalStorage persistence
-(versioned envelope, backup/quarantine recovery, seed/reset/factory
-reset in the user menu). No backend; uploads are client-side only.
+State is centralized in `src/state/`, hydrated from the Go API
+(`/api/state`) with LocalStorage as offline fallback. Docs live at
+`/docs` (static/ISR), gallery at `/gallery`, dashboard at `/admin`.
 
 ## Motion modes
 

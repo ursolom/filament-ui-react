@@ -1330,8 +1330,27 @@
     @apply flex cursor-pointer;
   }
 
+  /* Shared floating portal layer (FloatingPortal): body-level, above
+     modals/cards, never clipped by ancestor overflow/stacking. */
+  .fi-floating-portal {
+    position: fixed;
+    z-index: var(--z-floating);
+  }
+
+  /* Panels inside the portal: portal owns position/z-index; the panel's
+     legacy absolute/top-full/margin/z utilities must not re-offset it. */
+  .fi-floating-portal > .fi-select-input-dropdown,
+  .fi-floating-portal > .fi-fo-date-time-picker-panel,
+  .fi-floating-portal > .fi-fo-color-picker-panel,
+  .fi-floating-portal > .fi-fo-builder-block-picker-panel,
+  .fi-floating-portal > .fi-fo-rich-editor-dropdown-tool-panel {
+    position: static;
+    margin: 0;
+    z-index: auto;
+  }
+
   .fi-dropdown-panel {
-    @apply z-20 w-screen max-w-[14rem]! rounded-lg bg-white shadow-lg ring-1 ring-gray-950/5 transition duration-75 dark:bg-gray-900 dark:ring-white/10;
+    @apply w-screen max-w-[14rem]! rounded-lg bg-white shadow-lg ring-1 ring-gray-950/5 transition duration-75 dark:bg-gray-900 dark:ring-white/10;
 
     &:not(:has(> .fi-dropdown-list:only-child)) {
       @apply divide-y divide-gray-100 dark:divide-white/5;

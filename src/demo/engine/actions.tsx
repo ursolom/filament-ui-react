@@ -52,7 +52,7 @@ export function toActionDef(
     icon: iconOf
       ? (record?: DemoRecord) => iconOf(record, ctx)
       : (def.icon as string | undefined),
-    color: def.color,
+    color: typeof def.color === 'function' ? (record?: DemoRecord) => (def.color as Function)(record, ctx) : def.color,
     variant: def.variant,
     outlined: def.outlined,
     tooltip: def.tooltip,

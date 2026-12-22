@@ -70,6 +70,7 @@ import {
 } from 'react';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
+import { FloatingPortal, isInsideFloatingPortal } from '../primitives/FloatingPortal';
 import { InputWrapper } from '../primitives/InputWrapper';
 import { resolveDisabled, useSchema } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
@@ -471,7 +472,8 @@ export function DateTimePicker({
     const handleOutsideClick = (event: MouseEvent) => {
       if (
         containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
+        !containerRef.current.contains(event.target as Node) &&
+        !isInsideFloatingPortal(event.target)
       ) {
         setOpen(false);
       }
@@ -884,7 +886,8 @@ export function DateTimePicker({
             open &&
             !event.currentTarget.contains(
               event.relatedTarget as Node | null
-            )
+            ) &&
+            !isInsideFloatingPortal(event.relatedTarget)
           ) {
             closePanel();
           }
@@ -960,6 +963,7 @@ export function DateTimePicker({
         </InputWrapper>
 
         {!native && open && isInteractive && (
+          <FloatingPortal anchorRef={containerRef} offset={8} className="fi-fo-date-time-picker">
           <div
             id={`${id}-panel`}
             role="dialog"
@@ -1127,6 +1131,7 @@ export function DateTimePicker({
               </div>
             )}
           </div>
+          </FloatingPortal>
         )}
       </div>
     </FieldWrapper>

@@ -87,6 +87,7 @@ import Text from '@tiptap/extension-text';
 import TextAlign from '@tiptap/extension-text-align';
 import Underline from '@tiptap/extension-underline';
 import { Dropcursor, Gapcursor, UndoRedo } from '@tiptap/extensions';
+import { FloatingPortal } from '../primitives/FloatingPortal';
 import { Icon, type IconName } from '../primitives/Icon';
 import { Modal } from '../primitives/Modal';
 import { resolveDisabled, useSchema } from '../schemas/schema';
@@ -868,6 +869,7 @@ export function RichEditor({
   const id = providedId ?? `fi-rich-${autoId}`;
   const schema = useSchema();
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const dropdownAnchorRef = useRef<HTMLElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
@@ -1350,7 +1352,7 @@ export function RichEditor({
           aria-expanded={isOpen}
           disabled={isBlocked}
           onMouseDown={(event) => event.preventDefault()}
-          onClick={() => setOpenDropdown(isOpen ? null : key)}
+          onClick={(event) => { dropdownAnchorRef.current = event.currentTarget; setOpenDropdown(isOpen ? null : key); }}
           className={`fi-fo-rich-editor-dropdown-tool-trigger ${activeTool ? 'fi-active' : ''}`.trim()}
         >
           {item.icon ? (
@@ -1363,13 +1365,15 @@ export function RichEditor({
           <Icon name="o-chevron-down" size="xs" className="fi-fo-rich-editor-dropdown-tool-chevron" />
         </button>
         {isOpen ? (
-          <div className="fi-fo-rich-editor-dropdown-tool-panel" role="menu" aria-label={item.label}>
-            <div className="fi-fo-rich-editor-dropdown-tool-menu">
-              {item.buttons.map((tool) =>
-                renderToolButton(tool, { textual: item.textualButtons, inDropdown: true }),
-              )}
+          <FloatingPortal anchorRef={dropdownAnchorRef} offset={4} className="fi-fo-rich-editor">
+            <div className="fi-fo-rich-editor-dropdown-tool-panel" role="menu" aria-label={item.label}>
+              <div className="fi-fo-rich-editor-dropdown-tool-menu">
+                {item.buttons.map((tool) =>
+                  renderToolButton(tool, { textual: item.textualButtons, inDropdown: true }),
+                )}
+              </div>
             </div>
-          </div>
+          </FloatingPortal>
         ) : null}
       </div>
     );
@@ -1841,17 +1845,24 @@ export function RichEditor({
           ) : null}
         </div>
         {floating && !isBlocked ? (
-          <div
-            role="toolbar"
-            aria-label="Rich text formatting"
-            data-rich-editor-toolbar={floating.node}
-            className="fi-fo-rich-editor-floating-toolbar fi-not-prose"
-            style={{ top: floating.top, left: floating.left }}
+          <FloatingPortal
+            anchorRef={wrapperRef}
+            anchorPoint={{ x: floating.left, y: floating.top }}
+            placement="bottom-start"
+            offset={0}
+            className="fi-fo-rich-editor"
           >
-            {(resolvedFloating[floating.node] ?? []).map((item, index) =>
-              renderToolbarItem(item, `floating-${floating.node}-${index}`),
-            )}
-          </div>
+            <div
+              role="toolbar"
+              aria-label="Rich text formatting"
+              data-rich-editor-toolbar={floating.node}
+              className="fi-fo-rich-editor-floating-toolbar fi-not-prose"
+            >
+              {(resolvedFloating[floating.node] ?? []).map((item, index) =>
+                renderToolbarItem(item, `floating-${floating.node}-${index}`),
+              )}
+            </div>
+          </FloatingPortal>
         ) : null}
         {actionModal}
       </div>

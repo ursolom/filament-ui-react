@@ -33,15 +33,13 @@ import {
   useContext,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
-  type CSSProperties,
   type ReactNode,
 } from 'react';
-import { createPortal } from 'react-dom';
+import { FloatingPortal, isInsideFloatingPortal, type FloatingPlacement } from './FloatingPortal';
 import { Badge } from './Badge';
 import { getSemanticColorStyle, type FilamentColor } from './colors';
 import { Icon, type IconName } from './Icon';
@@ -119,139 +117,13 @@ export interface DropdownProps {
   children: ReactNode;
 }
 
-function isRtlDocument(): boolean {
-  if (typeof document === 'undefined') {
-    return false;
-  }
-  return document.documentElement.getAttribute('dir') === 'rtl';
-}
-
-function computePosition(
-  triggerRect: DOMRect,
-  panelRect: DOMRect,
-  placement: DropdownPlacement,
-  offset: number,
-  flip: boolean,
-  shift: boolean,
-  sizePadding: number
-): CSSProperties {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const rtl = isRtlDocument();
-
-  // Resolve logical start/end for horizontal alignment
-  const resolveHorizAlign = (align: 'start' | 'end' | 'center') => {
-    if (align === 'center') {
-      return triggerRect.left + triggerRect.width / 2 - panelRect.width / 2;
-    }
-    const isLeft = rtl ? align === 'end' : align === 'start';
-    return isLeft ? triggerRect.left : triggerRect.right - panelRect.width;
-  };
-
-  let top = 0;
-  let left = 0;
-
-  const isTop = placement.startsWith('top');
-  const isBottom = placement.startsWith('bottom');
-  const isLeft = placement.startsWith('left');
-  const isRight = placement.startsWith('right');
-
-  const alignSuffix = placement.endsWith('-start')
-    ? 'start'
-    : placement.endsWith('-end')
-      ? 'end'
-      : 'center';
-
-  if (isBottom || isTop) {
-    let side: 'bottom' | 'top' = isBottom ? 'bottom' : 'top';
-    top =
-      side === 'bottom'
-        ? triggerRect.bottom + offset
-        : triggerRect.top - panelRect.height - offset;
-
-    if (flip) {
-      if (side === 'bottom' && top + panelRect.height > vh - sizePadding) {
-        const flippedTop = triggerRect.top - panelRect.height - offset;
-        if (flippedTop >= sizePadding) {
-          top = flippedTop;
-          side = 'top';
-        }
-      } else if (side === 'top' && top < sizePadding) {
-        const flippedTop = triggerRect.bottom + offset;
-        if (flippedTop + panelRect.height <= vh - sizePadding) {
-          top = flippedTop;
-          side = 'bottom';
-        }
-      }
-    }
-
-    left = resolveHorizAlign(alignSuffix);
-    if (shift || left + panelRect.width > vw - sizePadding || left < sizePadding) {
-      left = Math.max(
-        sizePadding,
-        Math.min(left, vw - panelRect.width - sizePadding)
-      );
-    }
-  } else if (isLeft || isRight) {
-    const startIsLeft = !rtl;
-    let side: 'left' | 'right' = isLeft
-      ? startIsLeft
-        ? 'left'
-        : 'right'
-      : startIsLeft
-        ? 'right'
-        : 'left';
-
-    left =
-      side === 'right'
-        ? triggerRect.right + offset
-        : triggerRect.left - panelRect.width - offset;
-
-    if (flip) {
-      if (side === 'right' && left + panelRect.width > vw - sizePadding) {
-        const flippedLeft = triggerRect.left - panelRect.width - offset;
-        if (flippedLeft >= sizePadding) {
-          left = flippedLeft;
-          side = 'left';
-        }
-      } else if (side === 'left' && left < sizePadding) {
-        const flippedLeft = triggerRect.right + offset;
-        if (flippedLeft + panelRect.width <= vw - sizePadding) {
-          left = flippedLeft;
-          side = 'right';
-        }
-      }
-    }
-
-    top =
-      alignSuffix === 'center'
-        ? triggerRect.top + triggerRect.height / 2 - panelRect.height / 2
-        : alignSuffix === 'start'
-          ? triggerRect.top
-          : triggerRect.bottom - panelRect.height;
-
-    if (shift || top + panelRect.height > vh - sizePadding || top < sizePadding) {
-      top = Math.max(
-        sizePadding,
-        Math.min(top, vh - panelRect.height - sizePadding)
-      );
-    }
-  }
-
-  return {
-    position: 'fixed',
-    top: `${Math.round(top)}px`,
-    left: `${Math.round(left)}px`,
-  };
-}
-
 export function Dropdown({
   trigger,
   placement = 'bottom-start',
   offset = 8,
-  flip = true,
-  shift = false,
-  sizePadding = 16,
+  flip: _flip = true,
+  shift: _shift = false,
+  sizePadding: _sizePadding = 16,
   width,
   maxHeight,
   menu = true,
@@ -268,10 +140,6 @@ export function Dropdown({
   const panelId = useId();
   const triggerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const [panelStyle, setPanelStyle] = useState<CSSProperties>({
-    position: 'fixed',
-    visibility: 'hidden',
-  });
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -300,43 +168,6 @@ export function Dropdown({
     [setOpen, restoreTriggerFocus]
   );
 
-  const updatePosition = useCallback(() => {
-    const triggerEl = triggerRef.current;
-    const panelEl = panelRef.current;
-    if (!triggerEl || !panelEl) {
-      return;
-    }
-    const triggerRect = triggerEl.getBoundingClientRect();
-    const panelRect = panelEl.getBoundingClientRect();
-    const computed = computePosition(
-      triggerRect,
-      panelRect,
-      placement,
-      offset,
-      flip,
-      shift,
-      sizePadding
-    );
-    setPanelStyle({
-      ...computed,
-      visibility: 'visible',
-      ...(maxHeight ? { maxHeight } : {}),
-    });
-  }, [placement, offset, flip, shift, sizePadding, maxHeight]);
-
-  useLayoutEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-    updatePosition();
-    const handleScrollOrResize = () => updatePosition();
-    window.addEventListener('resize', handleScrollOrResize);
-    window.addEventListener('scroll', handleScrollOrResize, true);
-    return () => {
-      window.removeEventListener('resize', handleScrollOrResize);
-      window.removeEventListener('scroll', handleScrollOrResize, true);
-    };
-  }, [isOpen, updatePosition]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -346,7 +177,8 @@ export function Dropdown({
       const target = event.target as Node;
       if (
         panelRef.current?.contains(target) ||
-        triggerRef.current?.contains(target)
+        triggerRef.current?.contains(target) ||
+        isInsideFloatingPortal(target)
       ) {
         return;
       }
@@ -383,7 +215,7 @@ export function Dropdown({
       ref={panelRef}
       id={panelId}
       role={menu ? 'menu' : undefined}
-      style={panelStyle}
+      style={maxHeight ? { maxHeight } : undefined}
       className={panelClasses}
     >
       <DropdownContext.Provider
@@ -408,9 +240,17 @@ export function Dropdown({
       </div>
 
       {panelNode &&
-        (teleport && typeof document !== 'undefined'
-          ? createPortal(panelNode, document.body)
-          : panelNode)}
+        (teleport ? (
+          <FloatingPortal
+            anchorRef={triggerRef}
+            placement={placement as FloatingPlacement}
+            offset={offset}
+          >
+            {panelNode}
+          </FloatingPortal>
+        ) : (
+          panelNode
+        ))}
     </div>
   );
 }

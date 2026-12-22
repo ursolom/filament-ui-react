@@ -323,12 +323,10 @@ export const EmployeeResource: ResourceDef = {
       name: 'toggle_active',
       label: (record) => (record?.isActive ? 'Deactivate' : 'Activate'),
       icon: (record) => (record?.isActive ? 'o-x-mark' : 'o-check'),
-      color: undefined,
+      color: (record) => (record?.isActive ? 'danger' : 'success'),
       requiresConfirmation: true,
       run: (ctx, record) => {
         if (!record) return;
-        // Color is danger/success by state; DemoActionDef color is static,
-        // so it is omitted rather than fixed to one state.
         ctx.store.update('employees', record.id, { isActive: !record.isActive });
       },
     },

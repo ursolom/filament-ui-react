@@ -272,9 +272,9 @@ export const TimesheetResource: ResourceDef = {
       // color is static, so the success/gray swap cannot be expressed —
       // TODO-VERIFY dynamic action color; icon still swaps.
       name: 'toggle_billable',
-      label: 'Toggle billable',
+      label: (record) => (record?.isBillable ? 'Mark non-billable' : 'Mark billable'),
       variant: 'icon-button',
-      color: 'success',
+      color: (record) => (record?.isBillable ? 'success' : 'gray'),
       icon: (record) => (record?.isBillable ? 'currency-dollar' : 'no-symbol'),
       disabled: (record) => {
         const cutoff = new Date();
@@ -294,7 +294,7 @@ export const TimesheetResource: ResourceDef = {
       name: 'mark_billable',
       label: 'Mark billable',
       icon: 'currency-dollar',
-      color: 'success',
+      color: (record) => (record?.isBillable ? 'success' : 'gray'),
       requiresConfirmation: true,
       run: (ctx, _record, _data, selected) => {
         // No 7-day guard on bulk, no toast (project-timesheets.md §4).

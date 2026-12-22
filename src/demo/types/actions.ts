@@ -15,7 +15,7 @@ export interface DemoActionDef {
   name: string;
   label: string | ((record: DemoRecord | undefined, ctx: DemoCtx) => string);
   icon?: IconName | ((record: DemoRecord | undefined, ctx: DemoCtx) => IconName | undefined);
-  color?: FilamentColor;
+  color?: FilamentColor | ((record: DemoRecord | undefined, ctx: DemoCtx) => FilamentColor | undefined);
   variant?: 'button' | 'icon-button' | 'link' | 'badge' | 'grouped';
   outlined?: boolean;
   tooltip?: string;

@@ -254,8 +254,10 @@ export function ActionRenderer<Row = unknown>({
     (def.requiresConfirmation
       ? 'Are you sure you would like to do this?'
       : undefined);
+  const resolvedColor =
+    typeof def.color === 'function' ? def.color(record) : def.color;
   const submitColor =
-    !def.color || def.color === 'gray' ? 'primary' : def.color;
+    !resolvedColor || resolvedColor === 'gray' ? 'primary' : resolvedColor;
 
   const trigger = (() => {
     switch (variant) {
@@ -268,7 +270,7 @@ export function ActionRenderer<Row = unknown>({
         return href ? (
           <DropdownListItem
             icon={icon}
-            color={def.color ?? 'gray'}
+            color={resolvedColor ?? 'gray'}
             disabled={disabled}
             badge={def.badge}
             badgeColor={def.badgeColor}
@@ -282,7 +284,7 @@ export function ActionRenderer<Row = unknown>({
         ) : (
           <DropdownListItem
             icon={icon}
-            color={def.color ?? 'gray'}
+            color={resolvedColor ?? 'gray'}
             disabled={disabled}
             badge={def.badge}
             badgeColor={def.badgeColor}
@@ -297,7 +299,7 @@ export function ActionRenderer<Row = unknown>({
           <IconButton
             icon={icon ?? 'o-bolt'}
             label={label}
-            color={def.color ?? 'gray'}
+            color={resolvedColor ?? 'gray'}
             size={def.size ?? 'md'}
             disabled={disabled}
             loading={processing}
@@ -314,7 +316,7 @@ export function ActionRenderer<Row = unknown>({
       case 'link':
         return (
           <Link
-            color={def.color ?? 'primary'}
+            color={resolvedColor ?? 'primary'}
             size={def.size ?? 'md'}
             icon={icon}
             disabled={disabled}
@@ -333,7 +335,7 @@ export function ActionRenderer<Row = unknown>({
         return (
           <Badge
             tag={href ? 'a' : 'button'}
-            color={def.color ?? 'primary'}
+            color={resolvedColor ?? 'primary'}
             size={
               def.size === 'xs' || def.size === 'sm' ? def.size : 'md'
             }
@@ -352,7 +354,7 @@ export function ActionRenderer<Row = unknown>({
       default:
         return (
           <Button
-            color={def.color ?? 'primary'}
+            color={resolvedColor ?? 'primary'}
             outlined={def.outlined}
             size={def.size ?? 'md'}
             icon={icon}
@@ -397,7 +399,7 @@ export function ActionRenderer<Row = unknown>({
           description={modalDescription}
           eyebrow={modal.eyebrow}
           icon={modalIcon}
-          iconColor={modal.iconColor ?? def.color ?? 'primary'}
+          iconColor={modal.iconColor ?? resolvedColor ?? 'primary'}
           alert={def.requiresConfirmation}
           closeByClickingAway={modal.closeByClickingAway ?? true}
           closeByEscaping={modal.closeByEscaping ?? true}

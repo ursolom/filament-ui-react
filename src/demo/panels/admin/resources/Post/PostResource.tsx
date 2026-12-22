@@ -272,8 +272,7 @@ export const PostResource: ResourceDef = {
       name: 'toggle_publish',
       label: (record) => (isPublished(record) ? 'Unpublish' : 'Publish'),
       icon: (record) => (isPublished(record) ? 'x-circle' : 'rocket-launch'),
-      // TODO-VERIFY: DemoActionDef.color is static, but the original
-      // flips success (Publish) / warning (Unpublish); left unset.
+      color: (record) => (isPublished(record) ? 'warning' : 'success'),
       run: (ctx: DemoCtx, record) => {
         if (!record) return;
         const published = isPublished(record);

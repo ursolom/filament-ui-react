@@ -27,6 +27,7 @@
  */
 
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { FloatingPortal, isInsideFloatingPortal } from '../primitives/FloatingPortal';
 import { Button } from '../primitives/Button';
 import { Icon, type IconName } from '../primitives/Icon';
 import { IconButton } from '../primitives/IconButton';
@@ -186,6 +187,7 @@ export function Builder({
   const id = providedId ?? `fi-builder-${autoId}`;
   const schema = useSchema();
   const pickerRef = useRef<HTMLDivElement>(null);
+  const pickerAnchorRef = useRef<HTMLElement | null>(null);
 
   const isDisabled = resolveDisabled({
     disabled,
@@ -202,7 +204,7 @@ export function Builder({
   useEffect(() => {
     if (pickerTargetIndex === null) return;
     const handleOutside = (event: MouseEvent) => {
-      if (pickerRef.current && !pickerRef.current.contains(event.target as Node)) {
+      if (pickerRef.current && !pickerRef.current.contains(event.target as Node) && !isInsideFloatingPortal(event.target)) {
         setPickerTargetIndex(null);
       }
     };
@@ -347,6 +349,7 @@ export function Builder({
         : '';
 
   const renderPickerPanel = () => (
+    <FloatingPortal anchorRef={pickerAnchorRef} offset={8} placement="bottom" className="fi-fo-builder">
     <div role="menu" aria-label="Select block type" className="fi-fo-builder-block-picker-panel">
       {searchablePicker && (
         <div className="mb-2">
@@ -391,6 +394,7 @@ export function Builder({
         </p>
       )}
     </div>
+    </FloatingPortal>
   );
 
   return (
@@ -616,7 +620,8 @@ export function Builder({
                         color="gray"
                         outlined
                         icon="o-plus"
-                        onClick={() => {
+                        onClick={(event) => {
+                          pickerAnchorRef.current = event.currentTarget;
                           setPickerQuery('');
                           setPickerTargetIndex((prev) => (prev === idx + 1 ? null : idx + 1));
                         }}
@@ -640,7 +645,8 @@ export function Builder({
               outlined
               icon="o-plus"
               aria-expanded={pickerTargetIndex === 'end'}
-              onClick={() => {
+              onClick={(event) => {
+                pickerAnchorRef.current = event.currentTarget;
                 setPickerQuery('');
                 setPickerTargetIndex((prev) => (prev === 'end' ? null : 'end'));
               }}

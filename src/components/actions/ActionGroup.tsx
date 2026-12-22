@@ -95,7 +95,7 @@ export function ActionGroup<Row = unknown>({
       case 'button':
         return (
           <Button
-            color={def.color ?? 'gray'}
+            color={(typeof def.color === 'function' ? def.color(record) : def.color) ?? 'gray'}
             outlined
             size={def.size ?? 'md'}
             icon={def.icon ?? 'o-chevron-down'}
@@ -107,7 +107,7 @@ export function ActionGroup<Row = unknown>({
       case 'link':
         return (
           <Link
-            color={def.color ?? 'primary'}
+            color={(typeof def.color === 'function' ? def.color(record) : def.color) ?? 'primary'}
             size={def.size ?? 'md'}
             icon={def.icon ?? 'o-chevron-down'}
             tooltip={def.tooltip}
@@ -119,7 +119,7 @@ export function ActionGroup<Row = unknown>({
         return (
           <Badge
             tag="button"
-            color={def.color ?? 'gray'}
+            color={(typeof def.color === 'function' ? def.color(record) : def.color) ?? 'gray'}
             icon={def.icon ?? 'o-chevron-down'}
             tooltip={def.tooltip}
           >
@@ -131,7 +131,7 @@ export function ActionGroup<Row = unknown>({
           <IconButton
             icon={def.icon ?? 'o-ellipsis-vertical'}
             label={label}
-            color={def.color ?? 'gray'}
+            color={(typeof def.color === 'function' ? def.color(record) : def.color) ?? 'gray'}
             size={def.size ?? 'md'}
             tooltip={def.tooltip ?? label}
           />
@@ -165,7 +165,7 @@ export function ActionGroup<Row = unknown>({
                 <DropdownListItem
                   key={key}
                   icon={entry.groupedIcon ?? resolveActionIcon(entry, record)}
-                  color={entry.color ?? 'gray'}
+                  color={(typeof entry.color === 'function' ? entry.color(record) : entry.color) ?? 'gray'}
                   disabled={resolveFlag(entry.disabled, record)}
                   badge={entry.badge}
                   badgeColor={entry.badgeColor}

@@ -446,7 +446,7 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    z-index: var(--z-dropdown);
+    z-index: var(--z-floating);
     box-shadow:
       0 0 0 1px var(--role-ring-surface),
       0 10px 15px -3px color-mix(in oklch, var(--gray-950) 10%, transparent);

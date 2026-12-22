@@ -19,6 +19,7 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -39,6 +40,11 @@ export interface StoreProviderProps extends StoreOptions {
 
 export function StoreProvider({ store: provided, children, ...options }: StoreProviderProps) {
   const [store] = useState<Store>(() => provided ?? createStore(options));
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    import('./apiSync').then((m) => { stop = m.startApiSync(store); }).catch(() => undefined);
+    return () => stop?.();
+  }, [store]);
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 

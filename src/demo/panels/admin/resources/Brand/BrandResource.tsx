@@ -25,7 +25,7 @@ function visitWebsiteAction(): DemoActionDef {
   return {
     name: 'visit_website',
     label: 'Visit website',
-    icon: 'globe-alt',
+    icon: 'arrow-top-right-on-square',
     color: 'gray',
     tooltip: 'Open brand website',
     hidden: (record) => str(record?.website) === '',
@@ -135,7 +135,18 @@ export const BrandResource: ResourceDef = {
   // delete) icon, then Edit as a text link.
   recordActions: [
     { ...visitWebsiteAction(), variant: 'icon-button' as const },
-    { ...blockedDeleteAction(), variant: 'icon-button' as const },
+    {
+      name: 'toggle_visibility',
+      label: (record) => (record?.isVisible ? 'Hide brand' : 'Show brand'),
+      tooltip: undefined,
+      variant: 'icon-button' as const,
+      icon: (record) => (record?.isVisible ? 'eye-slash' : 'eye'),
+      color: (record) => (record?.isVisible ? 'danger' : 'success'),
+      run: (ctx, record) => {
+        if (!record) return;
+        ctx.store.update('brands', record.id, { isVisible: !record.isVisible });
+      },
+    },
     editAction('shop/brands', 'link'),
   ],
   // Bulk delete is blocked with the warning toast.

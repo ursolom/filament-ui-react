@@ -108,3 +108,10 @@ gray-300 dark (source label classes; lighter per user). Search
 inset x12/w296 -> x10/w300. Dashboard loading spinner cards ->
 gray skeleton bars unified with table skeleton. Filters bar:
 label left, funnel+badge+chevron right end.
+
+## Overnight (2026-12-21/22)
+- Round-7 browser verify: login card/logo/focus ring/sidebar PASS; eye icon fixed (s- prefix parsing).
+- Popups portal to top floating layer (8b1d450): select/date/color/dropdown no longer clipped under cards.
+- Charts: real Chart.js renderer (ChartJs.tsx), SVG fallback only — closes Chart.js FAIL rows pending recapture.
+- Next.js 16.5 shell + Go route.go API + Prisma schema; classic/smooth preserved; docs SSG/ISR.
+Status: FIXED-PENDING-RECAPTURE for visual rows; never 100% claimed without browser evidence.

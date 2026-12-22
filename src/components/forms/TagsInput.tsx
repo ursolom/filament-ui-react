@@ -33,6 +33,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
+import { FloatingPortal } from '../primitives/FloatingPortal';
 import { Badge } from '../primitives/Badge';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
@@ -377,6 +378,7 @@ export function TagsInput({
         </InputWrapper>
 
         {showSuggestions && filteredSuggestions.length > 0 && !isDisabled && !readOnly && (
+          <FloatingPortal anchorRef={containerRef} matchWidth offset={4} className="fi-fo-tags-input">
           <div className="fi-fo-tags-input-suggestions" role="listbox">
             {filteredSuggestions.map((option) => (
               <button
@@ -395,6 +397,7 @@ export function TagsInput({
               </button>
             ))}
           </div>
+          </FloatingPortal>
         )}
       </div>
     </FieldWrapper>

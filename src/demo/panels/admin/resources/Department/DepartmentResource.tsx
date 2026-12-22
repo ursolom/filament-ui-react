@@ -174,6 +174,7 @@ export const DepartmentResource: ResourceDef = {
       name: 'toggle_active',
       label: (record) => (record?.isActive ? 'Deactivate' : 'Activate'),
       icon: (record) => (record?.isActive ? 'o-x-mark' : 'o-check'),
+      color: (record) => (record?.isActive ? 'danger' : 'success'),
       run: (ctx, record) => {
         if (!record) return;
         ctx.store.update('departments', record.id, { isActive: !record.isActive });

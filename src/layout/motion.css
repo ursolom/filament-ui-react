@@ -189,7 +189,12 @@ html[data-motion='smooth'][dir='rtl'] .fi-modal.fi-slide-over .fi-modal-window {
   from { opacity: 0.4; transform: translateX(-48px); }
 }
 
-html[data-motion='smooth'] .fi-dropdown-panel {
+html[data-motion='smooth'] .fi-dropdown-panel,
+html[data-motion='smooth'] .fi-floating-portal > .fi-select-input-dropdown,
+html[data-motion='smooth'] .fi-floating-portal > .fi-fo-date-time-picker-panel,
+html[data-motion='smooth'] .fi-floating-portal > .fi-fo-color-picker-panel,
+html[data-motion='smooth'] .fi-floating-portal > .fi-fo-tags-input-suggestions,
+html[data-motion='smooth'] .fi-floating-portal > .fi-fo-builder-block-picker-panel {
   transform-origin: top center;
   animation: fi-motion-dropdown var(--fi-motion-fast) var(--fi-motion-spring) both;
 }

@@ -73,6 +73,13 @@ export {
   type DropdownWidth,
 } from './Dropdown';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
+export {
+  FloatingPortal,
+  computeFloatingPosition,
+  isInsideFloatingPortal,
+  type FloatingPlacement,
+  type FloatingPortalProps,
+} from './FloatingPortal';
 export { Fieldset, type FieldsetProps } from './Fieldset';
 export { Icon, type IconName, type IconProps } from './Icon';
 export {
