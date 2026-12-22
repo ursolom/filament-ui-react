@@ -321,6 +321,8 @@ function buildExports(inventory) {
     exportsMap[`./components/${category}/${category}.css`] =
       `./dist/components/${category}.css`;
   }
+  exportsMap['./components/forms/easymde-upstream.css'] =
+    './dist/components/forms/easymde-upstream.css';
   exportsMap['./components/forms/filepond-upstream.css'] =
     './dist/components/forms/filepond-upstream.css';
   exportsMap['./components/forms/nouislider-upstream.css'] =

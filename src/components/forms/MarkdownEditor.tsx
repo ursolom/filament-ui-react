@@ -38,7 +38,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import EasyMDE from 'easymde';
-import 'easymde/dist/easymde.min.css';
+import './easymde-upstream.css';
 import { Icon, type IconName } from '../primitives/Icon';
 import { resolveDisabled, useSchema } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';

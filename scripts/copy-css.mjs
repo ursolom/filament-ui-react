@@ -50,12 +50,14 @@ const SHEETS = [
     `components/${category}/${category}.css`,
     `components/${category}.css`,
   ]),
+  ['components/forms/easymde-upstream.css', 'components/forms/easymde-upstream.css'],
   ['components/forms/filepond-upstream.css', 'components/forms/filepond-upstream.css'],
   ['components/forms/nouislider-upstream.css', 'components/forms/nouislider-upstream.css'],
   // Dist-root copies: the lazy FileUpload/Slider chunks keep
   // their relative `./filepond-upstream.css` /
   // `./nouislider-upstream.css` imports (see tsup.config.ts
   // external), and chunks live at the dist root.
+  ['components/forms/easymde-upstream.css', 'easymde-upstream.css'],
   ['components/forms/filepond-upstream.css', 'filepond-upstream.css'],
   ['components/forms/nouislider-upstream.css', 'nouislider-upstream.css'],
 ];

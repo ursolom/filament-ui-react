@@ -449,6 +449,10 @@ export function FileUpload({
         if (addedItemsRef.current.has(file.id)) emit(pond.getFiles());
       },
       onprocessfile: (_processError, file) => {
+        // Remeasure so the complete-state panel covers info + status.
+        window.requestAnimationFrame(() =>
+          window.dispatchEvent(new Event('resize'))
+        );
         const added = addedItemsRef.current.get(file.id);
         if (added) added.progress = 100;
         emit(pond.getFiles());
@@ -476,12 +480,22 @@ export function FileUpload({
     pondRef.current = pond;
     lastEmittedRef.current = signature(files);
 
+    // The upstream FilePond CSS ships in this lazy chunk and can apply
+    // after FilePond first measures item heights, locking in a panel
+    // too short for the file info. Nudge a relayout once styles/fonts
+    // settle (FilePond remeasures on window resize).
+    const relayout = () => window.dispatchEvent(new Event('resize'));
+    const raf = window.requestAnimationFrame(relayout);
+    const timer = window.setTimeout(relayout, 300);
+
     const browser = pond.element?.querySelector('.filepond--browser');
     browser?.setAttribute('aria-labelledby', `${id}-label`);
     if (describedBy) browser?.setAttribute('aria-describedby', describedBy);
     if (hasErrors) browser?.setAttribute('aria-invalid', 'true');
 
     return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
       pond.destroy();
       pondRef.current = null;
       ownedUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));

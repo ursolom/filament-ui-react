@@ -3979,6 +3979,7 @@
     "./components/tables/tables.css": "./dist/components/tables.css",
     "./components/widgets.css": "./dist/components/widgets.css",
     "./components/widgets/widgets.css": "./dist/components/widgets.css",
+    "./components/forms/easymde-upstream.css": "./dist/components/forms/easymde-upstream.css",
     "./components/forms/filepond-upstream.css": "./dist/components/forms/filepond-upstream.css",
     "./components/forms/nouislider-upstream.css": "./dist/components/forms/nouislider-upstream.css",
     "./package.json": "./package.json"

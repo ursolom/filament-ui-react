@@ -1,0 +1,5 @@
+/* Upstream EasyMDE/CodeMirror CSS, lazy-loaded with MarkdownEditor.
+   Layered under components so fi-* overrides in forms.css win —
+   unlayered, its white .CodeMirror background and oversized heading
+   scale beat the layered dark-mode styles. */
+@import "easymde/dist/easymde.min.css" layer(base);

@@ -835,6 +835,32 @@
       @apply opacity-100;
     }
 
+    /* File item height: FilePond measures the item before its lazily
+       loaded upstream CSS/font settles and can lock in a ~1.4em panel,
+       leaving the two-line file info/status overflowing the green
+       (complete) / red (error) panel. Pin the item to the height its
+       content needs (0.5625em padding ×2 + two text lines) so the
+       panel always covers filename, size and status. Grid/card mode
+       items are aspect-ratio driven and already taller. */
+    & .filepond--root:not([data-style-panel-layout='grid']) .filepond--item,
+    & .filepond--root:not([data-style-panel-layout='grid']) .filepond--file {
+      min-height: 3.5em;
+    }
+
+    & .filepond--file {
+      box-sizing: border-box;
+    }
+
+    /* Keep status clear of the remove button and let long names
+       ellipsize instead of pushing status off the panel. */
+    & .filepond--file-info {
+      min-width: 0;
+    }
+
+    & .filepond--file-status {
+      flex-shrink: 0;
+    }
+
     & .filepond--drop-label {
       @apply h-auto! p-3!;
     }
@@ -1252,6 +1278,18 @@
 
     & .EasyMDEContainer .CodeMirror-cursor {
       border-color: currentColor;
+    }
+
+    & .EasyMDEContainer .CodeMirror-selected {
+      @apply bg-primary-600/20 dark:bg-primary-400/25;
+    }
+
+    & .EasyMDEContainer .CodeMirror-gutters {
+      @apply border-none bg-transparent;
+    }
+
+    & .EasyMDEContainer .CodeMirror-activeline-background {
+      @apply bg-gray-950/5 dark:bg-white/5;
     }
 
     & .EasyMDEContainer .CodeMirror-placeholder {

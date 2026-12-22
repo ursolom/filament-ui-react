@@ -101,6 +101,7 @@ const external: Options['external'] = [
   // files at the dist root those chunks resolve them from.
   // (Bundling them would emit dead sibling .css files that no
   // JS references, duplicated per entry.)
+  './easymde-upstream.css',
   './filepond-upstream.css',
   './nouislider-upstream.css',
 ];
