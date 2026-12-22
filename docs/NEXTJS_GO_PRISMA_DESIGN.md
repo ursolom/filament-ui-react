@@ -15,8 +15,9 @@ Browser
        │    (demo)/app/*          tenancy panel
        │    Client shell = existing React app (classic pixel parity
        │    + smooth mode untouched; mounted as client components)
-       └─ app/api/**/route.go     Go net/http handlers (package route)
-            └─ internal/ shared Go packages (store, auth, db, httpx)
+       └─ app/api/[[...path]]/route.go  ONE catch-all Go handler
+            └─ internal/api.Dispatch routes /api/* internally;
+               internal/ shared Go packages (store, auth, db, httpx)
                  ├─ DATABASE_URL direct postgres:// -> pgx -> Postgres
                  └─ unset/other     -> in-memory seed (local fallback)
        Go is the only backend — no TypeScript/Node API fallback
@@ -125,11 +126,16 @@ Consequences, with evidence:
   `TURBOPACK_GO`): `experimental.goRoutes` is unconditionally on.
   Verified locally 2026-12-22: building without Go fails with
   `Go not found on PATH; install Go 1.24 or newer`.
-- Vercel `route.go` support is **unverified**: nothing in this repo
-  proves Vercel's runtime executes the compiled Go handlers, and
-  its build image providing a Go toolchain is likewise unproven.
-  Treat a plain Vercel deploy as frontend-only until someone
-  verifies `/api/health` on the actual project.
+- Vercel Hobby caps a deployment at 12 Serverless Functions. The
+  original twelve individual `app/api/**/route.go` files plus the
+  admin/app/gallery dynamic pages (15 functions) failed deploy
+  with that limit after a successful build (2026-12-22), so the
+  whole API is now ONE catch-all `app/api/[[...path]]/route.go`
+  dispatching in `internal/api` — 1 API function, ~4 dynamic
+  functions total. Paths/methods/status/JSON/cookies unchanged.
+- Vercel `route.go` runtime support is **unverified** until
+  `/api/health` returns JSON on the actual project; the build
+  installs its own Go toolchain via `scripts/vercel-build.sh`.
 
 Supported shapes:
 
