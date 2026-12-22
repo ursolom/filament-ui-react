@@ -9,3 +9,8 @@ coverage/
 
 .next
 .env
+
+# Go toolchain/caches installed by scripts/vercel-build.sh
+.go-toolchain/
+.go-path/
+.go-cache/
