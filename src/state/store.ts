@@ -44,8 +44,8 @@ export interface StoreOptions {
   appVersion?: string;
   /**
    * Injected seed builder for fresh/corrupt loads and resets.
-   * Defaults to an empty envelope; the demo passes its
-   * `buildSeedState` (src/demo/lib/seed.ts).
+   * Defaults to an empty envelope; hosts may pass
+   * their own `buildSeedState`.
    */
   buildSeed?: BuildSeed;
   /** Clock injection for tests; defaults to real time for mutations. */

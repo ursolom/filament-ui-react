@@ -15,8 +15,7 @@
  *   import 'filament-ui-react/components/primitives/primitives.css';
  * or the aggregate `filament-ui-react/styles.css`.
  *
- * The Vite app entry remains src/main.tsx; this file is only the
- * package `exports["."]` target.
+ * This file is the package `exports["."]` target.
  */
 
 export * from './components';

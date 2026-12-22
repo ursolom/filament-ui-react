@@ -30,7 +30,7 @@ export const STORAGE_KEYS = {
 /**
  * Seed injection: the generic state layer carries no demo data.
  * Hosts that want seeded content pass their own builder
- * (the demo passes `buildSeedState` from src/demo/lib/seed.ts);
+ * (hosts pass their own `buildSeedState`);
  * without one, fresh/corrupt/unavailable loads start from
  * `buildEmptyState` — a valid envelope with empty collections.
  */
