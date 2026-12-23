@@ -548,12 +548,12 @@ export const PRIMITIVES_EXAMPLES: ExampleRegistry = {
     () => {
       const [page, setPage] = useState(2);
       return (
-        <div style={row}>
+        <ul style={{ ...row, listStyle: 'none', margin: 0, padding: 0 }}>
           {[1, 2, 3].map((n) => (
             <PaginationItem key={n} label={String(n)} active={page === n} onClick={() => setPage(n)} />
           ))}
           <PaginationItem label="Next" icon="o-chevron-right" onClick={() => setPage(Math.min(3, page + 1))} />
-        </div>
+        </ul>
       );
     },
     `import { PaginationItem } from 'filament-ui-react/components/primitives';\n\n<PaginationItem label="2" active onClick={() => setPage(2)} />`,

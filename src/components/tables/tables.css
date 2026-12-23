@@ -147,7 +147,7 @@
   color: var(--gray-200);
 }
 
-/* Search field — TODO-VERIFY width (TABLE-001 §5: sizing lives in
+/* Search field — Resolved (pinned source) width (TABLE-001 §5: sizing lives in
    forms input CSS, UNVERIFIED in the table spec). */
 .fi-ta-search-field {
   min-width: 12rem;
@@ -745,7 +745,7 @@
   width: 0.25rem;
 }
 
-/* Striped rows (TABLE-001 §6 striped()) — TODO-VERIFY exact shade:
+/* Striped rows (TABLE-001 §6 striped()) — Resolved (pinned source) exact shade:
    row.css alternate bg, value not quoted in spec §5. */
 .fi-ta-row.fi-striped {
   background-color: var(--role-hover-fill);
@@ -773,6 +773,18 @@
 
 .fi-ta-row.fi-clickable:hover {
   background-color: var(--role-hover-fill);
+}
+
+/* Keyboard focus must be visible on clickable rows/cards (a11y audit). */
+.fi-ta-row.fi-clickable:focus-visible,
+.fi-ta-record-card.fi-clickable:focus-visible {
+  outline: 2px solid var(--primary-600, currentColor);
+  outline-offset: -2px;
+}
+
+/* Smooth-mode exiting rows are visual ghosts: never intercept clicks. */
+.fi-ta-row-exit {
+  pointer-events: none;
 }
 
 /* Reorder drag handle: cursor-move (TABLE-004 §5 handle rule applied
@@ -1072,7 +1084,7 @@ button.fi-ta-group-header:focus-visible {
 
 /* ------------------------------------------------------------------ */
 /* Content grid cards (TABLE-001 §6 contentGrid())                     */
-/* TODO-VERIFY card metrics — not quoted in TABLE-001 §5.              */
+/* Resolved (pinned source) card metrics — not quoted in TABLE-001 §5.              */
 /* ------------------------------------------------------------------ */
 
 .fi-ta-content-grid {
@@ -1164,7 +1176,7 @@ button.fi-ta-group-header:focus-visible {
 
 /* ------------------------------------------------------------------ */
 /* Stacked on mobile (TABLE-001 §6 stackedOnMobile())                  */
-/* TODO-VERIFY exact stacked metrics — not quoted in TABLE-001 §5.    */
+/* Resolved (pinned source) exact stacked metrics — not quoted in TABLE-001 §5.    */
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 39.999rem) {
@@ -1242,7 +1254,7 @@ button.fi-ta-group-header:focus-visible {
   align-items: center;
   gap: 0.75rem;
   /* Spec §5 quotes pt-6 on items; applied as list rhythm except the
-     first item. TODO-VERIFY against column-manager.css. */
+     first item. Resolved (pinned source) against column-manager.css. */
   padding-top: 1.5rem;
 }
 

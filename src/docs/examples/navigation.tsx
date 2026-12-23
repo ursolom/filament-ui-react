@@ -131,7 +131,7 @@ export const NAVIGATION_EXAMPLES: ExampleRegistry = {
   ),
   'sidebar-navigation-group': ex(
     () => (
-      <div style={{ width: '20rem', border: '1px solid var(--role-border)', borderRadius: '0.875rem', padding: '0.75rem' }}>
+      <ul style={{ width: '20rem', border: '1px solid var(--role-border)', borderRadius: '0.875rem', padding: '0.75rem', listStyle: 'none', margin: 0 }}>
         <SidebarNavigationGroup
           label="Shop"
           collapsible
@@ -142,7 +142,7 @@ export const NAVIGATION_EXAMPLES: ExampleRegistry = {
             { label: 'Customers', icon: 'o-users', href: '/admin/shop/customers' },
           ]}
         />
-      </div>
+      </ul>
     ),
     `import { SidebarNavigationGroup } from 'filament-ui-react/components/navigation';\n\n<SidebarNavigationGroup label="Shop" collapsible\n  currentUrl={pathname} items={shopItems} />`,
   ),
@@ -150,7 +150,7 @@ export const NAVIGATION_EXAMPLES: ExampleRegistry = {
     () => {
       const [active, setActive] = useState('orders');
       return (
-        <div style={{ width: '20rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+        <ul style={{ width: '20rem', display: 'flex', flexDirection: 'column', gap: '0.25rem', listStyle: 'none', margin: 0, padding: 0 }}>
           {[
             { id: 'dashboard', label: 'Dashboard', icon: 'o-home' },
             { id: 'orders', label: 'Orders', icon: 'o-shopping-cart', badge: 3 },
@@ -160,7 +160,7 @@ export const NAVIGATION_EXAMPLES: ExampleRegistry = {
               badge={item.badge} badgeColor="danger" active={active === item.id}
               onClick={() => setActive(item.id)} />
           ))}
-        </div>
+        </ul>
       );
     },
     `import { SidebarNavigationItem } from 'filament-ui-react/components/navigation';\n\n<SidebarNavigationItem label="Orders" icon="o-shopping-cart"\n  badge={3} badgeColor="danger" active href="/admin/shop/orders" />`,
@@ -228,7 +228,7 @@ export const NAVIGATION_EXAMPLES: ExampleRegistry = {
     () => {
       const [active, setActive] = useState('orders');
       return (
-        <div style={{ display: 'flex', gap: '0.25rem' }}>
+        <ul style={{ display: 'flex', gap: '0.25rem', listStyle: 'none', margin: 0, padding: 0 }}>
           {[
             { id: 'dashboard', label: 'Dashboard', icon: 'o-home' },
             { id: 'orders', label: 'Orders', icon: 'o-shopping-cart', badge: 3 },
@@ -238,7 +238,7 @@ export const NAVIGATION_EXAMPLES: ExampleRegistry = {
               badge={item.badge} badgeColor="danger" active={active === item.id}
               onClick={() => setActive(item.id)} />
           ))}
-        </div>
+        </ul>
       );
     },
     `import { TopbarItem } from 'filament-ui-react/components/navigation';\n\n<TopbarItem label="Orders" icon="o-shopping-cart" badge={3}\n  badgeColor="danger" active href="/app/orders" />`,
