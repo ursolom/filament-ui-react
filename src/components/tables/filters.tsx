@@ -27,20 +27,20 @@
  * - Filters container `grid gap-y-4` (16px); field metrics from forms package.
  * - Colors are semantic tokens only; dark: variants on every surface.
  *
- * INFERRED (see docs/todo-verify-resolution.md):
+ * INFERRED:
  * - QueryBuilder exact spacing: spec §5 row 2 marks pixel values
  *   UNVERIFIED — REQUIRES SOURCE INSPECTION (query-builder package CSS).
  *   Spacing below reuses forms metrics (gap-2/gap-3, p-3) until verified.
  * - Operators beyond spec §1's verified list are implemented because the
  *   React contract requires them, but their exact Filament names/labels are
- *   Resolved (pinned source, docs/todo-verify-resolution.md): text isEmpty/isNotEmpty, number !=/>/</>=/<= (spec verifies
+ *   Resolved (pinned source): text isEmpty/isNotEmpty, number !=/>/</>=/<= (spec verifies
  *   equals/min/max only), boolean isFalse (spec verifies is-true only),
  *   select isNot (spec verifies is only). Relationship constraints and
  *   number relationship aggregates are not in QueryConstraintDef — TODO.
  * - Exact lang wording Resolved (pinned source) (spec cites lang keys, not strings):
  *   ternary placeholder/Yes/No defaults, trashed option labels, query
  *   builder operator labels and and/or labels.
- * - Client-side predicate semantics where SQL differs Resolved (pinned source, docs/todo-verify-resolution.md): text
+ * - Client-side predicate semantics where SQL differs Resolved (pinned source): text
  *   matching is case-insensitive here; select isNot includes null records;
  *   incomplete query-builder rules (no value yet) pass through instead of
  *   excluding everything while the rule is being built.
@@ -335,7 +335,7 @@ function evaluateConstraint<Row>(
 
   if (type === 'select' || operator === 'is' || operator === 'isNot') {
     const equal = scalarEquals(recordValue, rule.value);
-    // Resolved (pinned source, docs/todo-verify-resolution.md): isNot includes null records here (SQL != would not).
+    // Resolved (pinned source): isNot includes null records here (SQL != would not).
     return operator === 'isNot' ? !equal : equal;
   }
 

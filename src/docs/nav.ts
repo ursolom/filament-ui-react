@@ -342,6 +342,7 @@ export const NAV_SECTIONS_BEFORE: NavSection[] = [
       { title: 'Introduction', href: '/docs' },
       sectionLink('installation'),
       sectionLink('cli'),
+      sectionLink('icons'),
     ],
   },
 ];

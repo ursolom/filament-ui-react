@@ -93,7 +93,7 @@ a.fi-wi-stats-overview-stat {
 }
 
 /* Keep description clear of the pinned sparkline.
-   Resolved (pinned source, docs/todo-verify-resolution.md): original content/sparkline overlap behaviour. */
+   Resolved (pinned source): original content/sparkline overlap behaviour. */
 .fi-wi-stats-overview-stat-has-chart {
   padding-bottom: 2.5rem;
 }

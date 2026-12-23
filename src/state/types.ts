@@ -16,7 +16,7 @@
  *   derived from `publishedAt`), Project has no `progress`, Address
  *   `fullAddress` is generated. See selectors.ts.
  * - Money is a decimal number in major units, mirroring the demo's decimal
- *   columns. Resolved (pinned source, docs/todo-verify-resolution.md): REACT_ARCHITECTURE.md §4 recommends integer minor
+ *   columns. Resolved (pinned source): REACT_ARCHITECTURE.md §4 recommends integer minor
  *   units or decimal strings; demo money handling is UNVERIFIED.
  * - Fields documented only as relations/media (images, tags, photo) are
  *   path/URL strings or string arrays, never base64 (MOCK §7).
@@ -87,7 +87,7 @@ export interface Brand extends BaseRecord {
   sort: number;
   /** morphToMany Address via `addressables`; owner side. */
   addressIds: string[];
-  // Resolved (pinned source, docs/todo-verify-resolution.md): media library images exist on Brand; shape UNVERIFIED.
+  // Resolved (pinned source): media library images exist on Brand; shape UNVERIFIED.
 }
 
 export interface ProductCategory extends BaseRecord {
@@ -99,7 +99,7 @@ export interface ProductCategory extends BaseRecord {
   isVisible: boolean;
   seoTitle: string | null;
   seoDescription: string | null;
-  // Resolved (pinned source, docs/todo-verify-resolution.md): media library image exists on ProductCategory; shape UNVERIFIED.
+  // Resolved (pinned source): media library image exists on ProductCategory; shape UNVERIFIED.
 }
 
 export interface Product extends BaseRecord {
@@ -124,15 +124,15 @@ export interface Product extends BaseRecord {
   seoDescription: string | null;
   /** weight/height/width/depth/volume value+unit pairs (documented). */
   weightValue: number | null;
-  weightUnit: string | null; // Resolved (pinned source, docs/todo-verify-resolution.md): unit vocabulary UNVERIFIED.
+  weightUnit: string | null; // Resolved (pinned source): unit vocabulary UNVERIFIED.
   heightValue: number | null;
-  heightUnit: string | null; // Resolved (pinned source, docs/todo-verify-resolution.md): unit vocabulary UNVERIFIED.
+  heightUnit: string | null; // Resolved (pinned source): unit vocabulary UNVERIFIED.
   widthValue: number | null;
-  widthUnit: string | null; // Resolved (pinned source, docs/todo-verify-resolution.md): unit vocabulary UNVERIFIED.
+  widthUnit: string | null; // Resolved (pinned source): unit vocabulary UNVERIFIED.
   depthValue: number | null;
-  depthUnit: string | null; // Resolved (pinned source, docs/todo-verify-resolution.md): unit vocabulary UNVERIFIED.
+  depthUnit: string | null; // Resolved (pinned source): unit vocabulary UNVERIFIED.
   volumeValue: number | null;
-  volumeUnit: string | null; // Resolved (pinned source, docs/todo-verify-resolution.md): unit vocabulary UNVERIFIED.
+  volumeUnit: string | null; // Resolved (pinned source): unit vocabulary UNVERIFIED.
   /** belongsToMany ProductCategory via `product_category_product`; owner side. */
   categoryIds: string[];
   /** Media-library images as bundled placeholder paths/URLs only (MOCK §7). */
@@ -230,7 +230,7 @@ export interface Post extends BaseRecord {
   seoTitle: string | null;
   seoDescription: string | null;
   /** Spatie tags (`tags`/`taggables` pivot) flattened to names. */
-  tags: string[]; // Resolved (pinned source, docs/todo-verify-resolution.md): tag record shape UNVERIFIED; names only.
+  tags: string[]; // Resolved (pinned source): tag record shape UNVERIFIED; names only.
   /** Media-library image as bundled placeholder path/URL only (MOCK §7). */
   image: string | null;
 }
@@ -306,7 +306,7 @@ export interface Project extends SoftDeletable {
   startDate: string;
   endDate: string;
   /** Builder blocks (json). Block shapes are form-schema concerns. */
-  plan: unknown[]; // Resolved (pinned source, docs/todo-verify-resolution.md): builder block types UNVERIFIED in state specs.
+  plan: unknown[]; // Resolved (pinned source): builder block types UNVERIFIED in state specs.
   // `progress` is derived, not a column — see selectors.ts.
 }
 
@@ -371,7 +371,7 @@ export interface ExpenseLine extends BaseRecord {
 /**
  * Laravel `notifications` table: uuid, type, notifiable morph, data json,
  * read_at. MOCK_DATA_STRATEGY.md §2 flattens this to the shape below;
- * `status`/`actions` come from that table. Resolved (pinned source, docs/todo-verify-resolution.md): exact `data` json
+ * `status`/`actions` come from that table. Resolved (pinned source): exact `data` json
  * shape UNVERIFIED — title/body/status/actions are the documented flattening.
  */
 export interface DatabaseNotification extends BaseRecord {

@@ -1,15 +1,14 @@
 /**
- * Visual harness primitives (existing deps only: tailwindcss compiler,
- * jsdom via Vitest, Testing Library). No Playwright / axe-core is in
- * package.json, so:
+ * Visual test primitives (tailwindcss compiler, jsdom via Vitest,
+ * Testing Library):
  *  - computed-style: REAL. src/index.css is compiled with Tailwind v4's
  *    own compiler and injected into jsdom; getComputedStyle resolves
  *    the cascade, var() and calc() to px (verified 2026-12-23).
  *  - geometry (getBoundingClientRect): jsdom has no layout engine and
  *    returns 0 — reported BLOCKED, never faked. Geometry is instead
  *    asserted through the computed lengths that determine it.
- *  - screenshots / PHP reference rendering: BLOCKED without a browser
- *    binary / PHP (probed by scripts/visual/run.mjs).
+ *  - screenshots / pixel diffing: out of scope here (no browser);
+ *    geometry is covered through computed lengths instead.
  *  - a11y: a hand-rolled axe-EQUIVALENT SUBSET (accessible names,
  *    labels, aria refs, duplicate ids, heading order, positive
  *    tabindex, img alt, token-pair contrast). It is NOT axe-core and
@@ -19,7 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { compile } from 'tailwindcss';
 
-/** Same viewports for React fixtures and any future PHP reference. */
+/** Desktop + mobile viewports for the fixtures. */
 export const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'mobile', width: 390, height: 844 },

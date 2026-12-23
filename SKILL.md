@@ -17,7 +17,7 @@ Machine-readable docs (fetch these instead of guessing APIs):
 - `/ai/<slug>.md` — one component (e.g. `/ai/file-upload.md`)
 - `/ai/<category>.md`, `/ai/index.md` — category/index
 - Human docs: `/docs`, `/docs/backend-adapters`, `/docs/hooks`,
-  `/docs/cli`, `/docs/components/<slug>` (live preview + code)
+  `/docs/cli`, `/docs/icons`, `/docs/components/<slug>` (live preview + code)
 
 Regenerate after changing components:
 `node scripts/generate-docs-meta.mjs && node scripts/generate-ai-docs.mjs`
@@ -130,10 +130,14 @@ const deleteAction: ActionDef<Product> = {
 - Never send `blob:` preview URLs to an API; persist upload
   `path`/`id`. Whitelist sort/filter columns server-side.
 - Icons: `<Icon name="o-check" />` (outline; bare = solid).
-  Components bundle only their own hard-coded glyphs; names you
-  pass in must be registered with
-  `registerIcons({ outline: { RocketLaunchIcon } })`, or opt into
-  every library glyph via `import 'filament-ui-react/icons'`.
+  Heroicons by default; components bundle only their own hard-coded
+  glyphs. Names you pass in must be registered with `registerIcons`
+  — the value can come from any icon package, mapped onto the
+  Filament name: `registerIcons({ outline: { RocketLaunchIcon,
+  BeakerIcon: FlaskConical /* lucide-react */, HomeIcon: IconHome
+  /* @tabler/icons-react, overrides the built-in */ } })`. Or opt
+  into every library glyph via `import 'filament-ui-react/icons'`.
+  Guide: `/docs/icons`.
 - Prefer per-component subpath imports or CLI copies over the
   package root in app code.
 - Re-validate and re-authorize on the server — adapters are UX,

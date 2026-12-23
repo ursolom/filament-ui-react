@@ -2,8 +2,8 @@
  * Library entry — the reusable surface of filament-ui-react.
  *
  * Re-exports the component categories, the layout shell and the
- * design tokens (values + types). The demo, gallery and app shell
- * are deliberately NOT part of this entry, and neither is the
+ * design tokens (values + types). The docs site is deliberately
+ * NOT part of this entry, and neither is the
  * domain state layer (`src/state/`): a consuming dashboard brings
  * its own data layer, or imports the store explicitly from
  * `filament-ui-react/state` and injects its own seed builder

@@ -100,7 +100,9 @@ export function ToastViewport({
   verticalAlignment: overrideVAlign,
 }: ToastViewportProps) {
   const ctx = useContext(NotificationContext);
-  if (!ctx || typeof document === 'undefined') return null;
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!ctx || !mounted) return null;
 
   const alignment = overrideAlign ?? ctx.alignment;
   const verticalAlignment = overrideVAlign ?? ctx.verticalAlignment;

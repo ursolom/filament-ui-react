@@ -1,6 +1,6 @@
 # Widgets components
 
-18 components. Install the category with
+17 components. Install the category with
 `npx filament-ui-react add widgets` or import from
 `filament-ui-react/components/widgets`.
 

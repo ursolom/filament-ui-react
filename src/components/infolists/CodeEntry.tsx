@@ -11,7 +11,7 @@
  * - Dark theme overrides via CSS vars / dark tokens (no re-highlight).
  * - Copyable wrapper variant (cursor-pointer + focus-visible ring).
  *
- * Documented limitation (docs/todo-verify-resolution.md):
+ * Documented limitation:
  * - Exact monospace font size from Phiki highlighter output (§5).
  * - Spec §10 suggests a client highlighter (e.g. Shiki) matching Phiki output; no unpinned
  *   package is installed. Lightweight safe React-element tokenizer used for JSON/JS/TS/SQL/etc.

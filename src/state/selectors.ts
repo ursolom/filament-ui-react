@@ -89,7 +89,7 @@ export function addressFullAddress(address: Address): string {
 
 /**
  * Order total from line items + shipping.
- * Resolved (pinned source, docs/todo-verify-resolution.md): exact demo formula UNVERIFIED (STATE_MANAGEMENT.md §4);
+ * Resolved (pinned source): exact demo formula UNVERIFIED (STATE_MANAGEMENT.md §4);
  * defined once here. Seeded `totalPrice` is kept consistent with this.
  */
 export function orderComputedTotal(state: AppState, order: Order): number {
