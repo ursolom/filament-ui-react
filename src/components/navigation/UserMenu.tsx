@@ -103,7 +103,7 @@ export function UserMenu({
   onProfile,
   profileLabel,
   onLogout,
-  logoutLabel = 'Log out',
+  logoutLabel = 'Sign out',
   themeSwitcher,
   variant = 'topbar',
   collapsed = false,

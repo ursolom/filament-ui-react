@@ -502,7 +502,7 @@ export function importAction<Row = unknown>(
       <div className="flex flex-col gap-4">
         <FileUpload
           name="file"
-          label="CSV file"
+          label="File"
           value={(data.file as never) ?? null}
           onChange={(value) => setData({ file: value })}
           accept={['.csv', 'text/csv']}
@@ -513,7 +513,11 @@ export function importAction<Row = unknown>(
           <CheckboxList
             name="columns"
             label="Columns to import"
-            value={(data.columns as string[] | undefined) ?? []}
+            bulkToggleable
+            value={
+              (data.columns as string[] | undefined) ??
+              options.columns.map((column) => column.value)
+            }
             onChange={(value) => setData({ columns: value })}
             options={options.columns}
           />
@@ -558,7 +562,7 @@ function exportForm<Row>(options: ExportPresetOptions<Row>): ActionDef<Row>['for
         onChange={(value) => setData({ format: value })}
         options={formats.map((format) => ({
           value: format,
-          label: format.toUpperCase(),
+          label: format === 'xlsx' ? 'Excel (.xlsx)' : 'CSV (.csv)',
         }))}
         error={errors.format}
         required
@@ -567,7 +571,11 @@ function exportForm<Row>(options: ExportPresetOptions<Row>): ActionDef<Row>['for
         <CheckboxList
           name="columns"
           label="Columns"
-          value={(data.columns as string[] | undefined) ?? []}
+          bulkToggleable
+          value={
+            (data.columns as string[] | undefined) ??
+            options.columns.map((column) => column.value)
+          }
           onChange={(value) => setData({ columns: value })}
           options={options.columns}
         />
@@ -589,9 +597,13 @@ export function exportAction<Row = unknown>(
     icon: 'o-arrow-down-tray',
     color: 'gray',
     form: exportForm(options),
-    fillForm: { format: (options.formats ?? ['csv'])[0] },
+    fillForm: {
+      format: (options.formats ?? ['csv', 'xlsx'])[0],
+      columns: (options.columns ?? []).map((column) => column.value),
+    },
     modal: {
       heading: `Export ${options.modelLabelPlural ?? 'records'}`,
+      width: 'lg',
       submitLabel: 'Export',
     },
     successNotificationTitle: 'Export started',
@@ -609,6 +621,7 @@ export function exportBulkAction<Row = unknown>(
     label: `Export selected ${options.modelLabelPlural ?? 'records'}`,
     modal: {
       heading: `Export selected ${options.modelLabelPlural ?? 'records'}`,
+      width: 'lg',
       submitLabel: 'Export',
     },
   });

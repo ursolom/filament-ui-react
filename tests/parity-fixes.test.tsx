@@ -215,7 +215,7 @@ describe('DataTable parity', () => {
     expect(screen.getByTestId('filters-panel-above')).toBeInTheDocument();
   });
 
-  it('sort chevron only on the sorted column; dates read Dec 22, 2026', () => {
+  it('sort chevron on every sortable column, sorted one marked; dates read Dec 22, 2026', () => {
     const { container } = render(
       <DataTable
         records={rows}
@@ -227,7 +227,8 @@ describe('DataTable parity', () => {
         paginated={false}
       />,
     );
-    expect(container.querySelectorAll('.fi-ta-sort-icon')).toHaveLength(1);
+    expect(container.querySelectorAll('.fi-ta-sort-icon')).toHaveLength(2);
+    expect(container.querySelectorAll('.fi-ta-sort-icon.fi-sorted')).toHaveLength(1);
     expect(screen.getByText('Dec 22, 2026')).toBeInTheDocument();
   });
 

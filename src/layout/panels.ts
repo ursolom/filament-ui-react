@@ -130,6 +130,7 @@ export const adminNavigation: NavigationGroupDef[] = [
   },
   {
     label: 'Blog',
+    defaultCollapsed: true,
     items: [
       { id: 'posts', label: 'Posts', icon: 'o-document-text', href: '/admin/blog/posts', sort: 0 },
       { id: 'blog-categories', label: 'Categories', icon: 'o-rectangle-stack', href: '/admin/blog/categories', sort: 1 },

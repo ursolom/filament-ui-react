@@ -280,6 +280,9 @@ interface NormalizedSignedUpload {
 
 const FLAT_SIGNED_FIELDS = [
   'folder',
+  'asset_folder',
+  'use_asset_folder_as_public_id_prefix',
+  'display_name',
   'public_id',
   'tags',
   'context',
@@ -479,8 +482,8 @@ function cloudinaryError(status: number, body: unknown): AdapterHttpError {
     status,
     body,
     typeof message === 'string' && message
-      ? `Cloudinary upload failed: ${message}`
-      : undefined,
+      ? `Cloudinary upload failed (${status}): ${message}`
+      : `Cloudinary upload failed (${status})`,
   );
 }
 
@@ -536,7 +539,12 @@ async function postToCloudinary(
           );
         xhr.onerror = () =>
           settle(() =>
-            reject(new TypeError('Cloudinary upload failed. Check your connection.')),
+            reject(
+              new TypeError(
+                'Cloudinary upload failed: network or CORS error reaching ' +
+                  'api.cloudinary.com. Check your connection and try again.',
+              ),
+            ),
           );
         xhr.onabort = () =>
           settle(() =>
@@ -835,9 +843,17 @@ export function createCloudinaryResumableAdapter(
         ctx.sessionId,
         ctx.signal,
       );
+      // A file that fits in one chunk is a plain single-shot
+      // upload: sending X-Unique-Upload-Id/Content-Range for a
+      // sub-5MB "chunk" puts Cloudinary in chunked mode, which
+      // rejects small first chunks. Chunk headers are only for
+      // genuinely multi-chunk files.
+      const singleShot = ctx.offset === 0 && isFinal;
       const body = await sender.send(
         ctx.chunk,
-        { start: ctx.offset, end: ctx.offset + ctx.chunk.size },
+        singleShot
+          ? null
+          : { start: ctx.offset, end: ctx.offset + ctx.chunk.size },
         ctx.onChunkProgress,
       );
       const done =

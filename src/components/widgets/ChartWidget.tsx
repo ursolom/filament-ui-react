@@ -128,7 +128,7 @@ export function ChartWidget(props: ChartWidgetProps) {
           {filtersForm}
           <div className="fi-wi-chart-filters-actions">
             <Button onClick={() => onFiltersApply?.()}>Apply</Button>
-            <Button color="danger" onClick={() => onFiltersReset?.()}>
+            <Button color="gray" outlined onClick={() => onFiltersReset?.()}>
               Reset
             </Button>
           </div>

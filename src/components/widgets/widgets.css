@@ -592,3 +592,9 @@ button.fi-wi-chart-legend-item:focus-visible {
   transform: none;
   z-index: var(--z-tooltip);
 }
+
+.fi-wi-stats-overview-empty { color: var(--role-muted); font-size: 0.875rem; }
+@media (max-width: 40rem) {
+  .fi-wi-chart-filters-actions { flex-wrap: wrap; }
+  .fi-wi-account-actions { flex-wrap: wrap; }
+}

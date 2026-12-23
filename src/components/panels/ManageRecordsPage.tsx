@@ -37,6 +37,8 @@ export interface ManageRecordsPageProps<Row = Record<string, unknown>>
   /** Singular model label for modal headings ("Create Author"). */
   modelLabel?: string;
   modelLabelPlural?: string;
+  /** List URL used as the default breadcrumb target. */
+  listUrl?: string;
   /** Modal form renderer shared by create/edit (resource schema). */
   form?: (ctx: ActionFormContext<Row>) => ReactNode;
   fillForm?: ActionDef<Row>['fillForm'];
@@ -55,6 +57,7 @@ export function ManageRecordsPage<Row = Record<string, unknown>>({
   table,
   modelLabel,
   modelLabelPlural,
+  listUrl,
   form,
   fillForm,
   validate,
@@ -128,7 +131,17 @@ export function ManageRecordsPage<Row = Record<string, unknown>>({
       : [...defaultRecordActions, ...supplied];
 
   return (
-    <PanelPage<Row> {...page} headerActions={pageHeaderActions}>
+    <PanelPage<Row>
+      {...page}
+      heading={page.heading ?? modelLabelPlural}
+      breadcrumbs={
+        page.breadcrumbs ??
+        (modelLabelPlural
+          ? [{ label: modelLabelPlural, href: listUrl }]
+          : undefined)
+      }
+      headerActions={pageHeaderActions}
+    >
       <DataTable<Row>
         {...table}
         recordActions={recordActions}

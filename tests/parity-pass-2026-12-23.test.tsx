@@ -44,10 +44,10 @@ describe('TabsItem parity', () => {
     expect(anchor).toHaveAttribute('aria-current', 'page');
   });
 
-  it('badge defaults to primary and carries badgeTooltip', () => {
+  it('badge defaults to primary when active (gray inactive) and carries badgeTooltip', () => {
     const { container } = render(
       <Tabs>
-        <TabsItem badge={3} badgeTooltip="Three pending">
+        <TabsItem active badge={3} badgeTooltip="Three pending">
           Inbox
         </TabsItem>
       </Tabs>,
@@ -64,13 +64,13 @@ describe('DropdownListItem parity', () => {
     const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
     const { container } = render(
       <DropdownListItem tag="form" action="/logout" method="post" onSubmit={onSubmit}>
-        Log out
+        Sign out
       </DropdownListItem>,
     );
     const form = container.querySelector('form');
     expect(form).toHaveAttribute('action', '/logout');
     expect(form).toHaveAttribute('method', 'post');
-    const button = screen.getByRole('menuitem', { name: 'Log out' });
+    const button = screen.getByRole('menuitem', { name: 'Sign out' });
     expect(button).toHaveAttribute('type', 'submit');
     expect(form?.contains(button)).toBe(true);
     await userEvent.click(button);

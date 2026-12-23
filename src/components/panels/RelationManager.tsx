@@ -76,6 +76,8 @@ export interface RelationManagerProps<Row = Record<string, unknown>> {
   canEdit?: boolean;
   canView?: boolean;
   canDelete?: boolean;
+  canAssociate?: boolean;
+  canDetach?: boolean;
 }
 
 /**
@@ -106,6 +108,8 @@ export function RelationManager<Row = Record<string, unknown>>({
   canEdit = true,
   canView = false,
   canDelete = true,
+  canAssociate = true,
+  canDetach = true,
 }: RelationManagerProps<Row>) {
   const headerActions: (ActionDef<Row> | ActionGroupDef<Row>)[] = [
     ...(canCreate && (form || onCreate)
@@ -120,7 +124,7 @@ export function RelationManager<Row = Record<string, unknown>>({
           }),
         ]
       : []),
-    ...(associateOptions || onAssociate
+    ...(canAssociate && (associateOptions || onAssociate)
       ? [
           associateLabel === 'Attach'
             ? attachAction<Row>({
@@ -155,7 +159,7 @@ export function RelationManager<Row = Record<string, unknown>>({
           }),
         ]
       : []),
-    ...(onDetach
+    ...(canDetach && onDetach
       ? [
           detachAction<Row>({
             modelLabel,

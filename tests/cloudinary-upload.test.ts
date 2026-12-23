@@ -367,3 +367,49 @@ describe('cloudinary signed upload adapter', () => {
     expect(await storage.list?.()).toEqual([]);
   });
 });
+
+describe('cloudinary small-file + error surfacing', () => {
+  it('resumable adapter sends a small PNG single-shot, no chunk headers', async () => {
+    const { calls, fetchMock } = mockCloudinary();
+    const adapter = createCloudinaryResumableAdapter({
+      fetch: fetchMock,
+      chunkSize: 6_000_000,
+      storage: createMemoryResumableUploadStorage(),
+      retryDelayMs: 1,
+    });
+    const file = new File(['png-bytes'], 'photo.png', {
+      type: 'image/png',
+      lastModified: 1700000000000,
+    });
+    const controller = createResumableUpload(file, adapter, {
+      fieldName: 'images',
+    });
+    const result = await controller.start();
+    expect(result.path).toContain('upload_0123456789abcdef');
+    const uploads = calls.filter((c) => c.url.includes('api.cloudinary.com'));
+    expect(uploads).toHaveLength(1);
+    // Chunked mode (X-Unique-Upload-Id + Content-Range) is only
+    // for multi-chunk files; a sub-5MB first chunk is rejected.
+    expect(uploads[0].headers['Content-Range']).toBeUndefined();
+    expect(uploads[0].headers['X-Unique-Upload-Id']).toBeUndefined();
+  });
+
+  it('surfaces Cloudinary error detail with status', async () => {
+    const { fetchMock } = mockCloudinary({
+      onUpload: () =>
+        Response.json(
+          { error: { message: 'Invalid Signature abc. String to sign - x' } },
+          { status: 401 },
+        ),
+    });
+    const upload = createCloudinaryUploadAdapter({
+      fetch: fetchMock,
+      retryDelayMs: 1,
+    });
+    await expect(
+      upload(ctx(new File(['x'], 'a.png', { type: 'image/png' }))),
+    ).rejects.toThrow(
+      'Cloudinary upload failed (401): Invalid Signature abc. String to sign - x',
+    );
+  });
+});

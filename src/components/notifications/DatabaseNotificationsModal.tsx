@@ -245,7 +245,7 @@ export function DatabaseNotificationsModal({
               )}
               {onClearAll && (
                 <Link color="danger" onClick={onClearAll}>
-                  Clear all
+                  Clear
                 </Link>
               )}
             </Actions>

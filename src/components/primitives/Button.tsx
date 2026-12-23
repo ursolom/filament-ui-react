@@ -178,18 +178,19 @@ export function Button({
           target.tagName === 'SELECT' ||
           target.isContentEditable);
       for (const binding of bindings) {
-        const modHeld = event.metaKey || event.ctrlKey;
+        const isMac =
+          typeof navigator !== 'undefined' &&
+          /mac|iphone|ipad/i.test(navigator.platform ?? navigator.userAgent);
         const matches =
           event.key.toLowerCase() === binding.key &&
-          (binding.mod ? modHeld : true) &&
-          (binding.ctrl ? event.ctrlKey : !binding.mod || true) &&
+          event.metaKey === (binding.mod && isMac) &&
+          event.ctrlKey === (binding.ctrl || (binding.mod && !isMac)) &&
           event.altKey === binding.alt &&
           event.shiftKey === binding.shift &&
-          // A bare key (no modifiers in the binding) must not fire with
-          // modifiers held, nor while the user is typing in a field.
+          // A bare key must not fire while typing in a field.
           (binding.mod || binding.ctrl || binding.alt || binding.shift
             ? true
-            : !event.metaKey && !event.ctrlKey && !typing);
+            : !typing);
         if (matches) {
           event.preventDefault();
           elementRef.current?.click();

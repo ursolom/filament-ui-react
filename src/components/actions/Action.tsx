@@ -23,6 +23,7 @@ import { IconButton } from '../primitives/IconButton';
 import { Link } from '../primitives/Link';
 import { Modal } from '../primitives/Modal';
 import { useNotifications } from '../notifications/NotificationProvider';
+import { suppressUnsavedChangesAlert } from '../panels/Page';
 import {
   isActionVisible,
   resolveActionIcon,
@@ -125,6 +126,11 @@ export function ActionRenderer<Row = unknown>({
   const [submitting, setSubmitting] = useState(false);
   const [processing, setProcessing] = useState(false);
   const triggerRef = useRef<HTMLSpanElement>(null);
+  const runningRef = useRef(false);
+  // Latched after a confirmed/modal action succeeds: the modal closes,
+  // but a queued second click on the (detaching) submit button must not
+  // re-run the handler/toast. Reopening the modal clears the latch.
+  const completedRef = useRef(false);
 
   const disabled = resolveFlag(def.disabled, record);
   const variant = grouped ? 'grouped' : (def.variant ?? 'button');
@@ -141,6 +147,10 @@ export function ActionRenderer<Row = unknown>({
       formData: ActionFormValues,
       options?: { keepOpen?: boolean }
     ): Promise<boolean> => {
+      // Re-entry guard: double click / Enter+click / extra-action
+      // races must not run the handler (or toast) twice.
+      if (runningRef.current || completedRef.current) return false;
+      runningRef.current = true;
       const ctx = {
         record,
         records,
@@ -162,6 +172,14 @@ export function ActionRenderer<Row = unknown>({
           });
         }
         if (def.deselectAfterCompletion) def.onDeselect?.();
+        // Delete/destructive success usually navigates away; the
+        // unsaved-changes guard must not misfire on that redirect.
+        if (
+          def.requiresConfirmation &&
+          (def.color === 'danger' || /delete/i.test(def.name))
+        ) {
+          suppressUnsavedChangesAlert();
+        }
         if (options?.keepOpen) {
           // Create/attach-another: fresh form for the next record
           // (preserve-data variant has no API yet — resolved against pinned source).
@@ -171,7 +189,10 @@ export function ActionRenderer<Row = unknown>({
               : (def.fillForm ?? {});
           setDataState(filled);
           setErrors({});
-        } else setModalOpen(false);
+        } else {
+          if (needsModal) completedRef.current = true;
+          setModalOpen(false);
+        }
         return true;
       } catch (error) {
         notifications?.toast({
@@ -183,10 +204,11 @@ export function ActionRenderer<Row = unknown>({
         });
         return false;
       } finally {
+        runningRef.current = false;
         setSubmitting(false);
       }
     },
-    [def, record, records, selectedIds, actionArguments, notifications]
+    [def, record, records, selectedIds, actionArguments, notifications, needsModal]
   );
 
   const submit = useCallback(
@@ -205,6 +227,7 @@ export function ActionRenderer<Row = unknown>({
   const activate = useCallback(async () => {
     if (disabled || processing) return;
     if (needsModal) {
+      completedRef.current = false;
       const filled =
         typeof def.fillForm === 'function'
           ? def.fillForm(record)
@@ -226,6 +249,7 @@ export function ActionRenderer<Row = unknown>({
   const wasModalOpen = useRef(false);
   useEffect(() => {
     if (modalOpen && !wasModalOpen.current) {
+      completedRef.current = false;
       const filled =
         typeof def.fillForm === 'function'
           ? def.fillForm(record)
@@ -453,47 +477,63 @@ export function ActionRenderer<Row = unknown>({
           alert={def.requiresConfirmation}
           closeByClickingAway={modal.closeByClickingAway ?? true}
           closeByEscaping={modal.closeByEscaping ?? true}
-          footer={
-            <>
-              {/* Source order: array_reverse([submit, ...extra, cancel])
-                  => cancel, extra (reversed), submit. */}
+          footer={(() => {
+            const cancelButton = (
               <Button
+                key="cancel"
                 color="gray"
                 disabled={submitting}
                 onClick={() => setModalOpen(false)}
               >
                 {cancelLabel}
               </Button>
-              {[...(modal.extraActions ?? [])].reverse().map((extra) => (
-                <Button
-                  key={extra.name}
-                  color={extra.color ?? 'gray'}
-                  outlined={extra.outlined}
-                  icon={extra.icon}
-                  disabled={submitting}
-                  onClick={() =>
-                    void extra.onClick({
-                      data,
-                      record,
-                      submit,
-                      close: () => setModalOpen(false),
-                    })
-                  }
-                >
-                  {extra.label}
-                </Button>
-              ))}
-              {!modal.hideSubmit && (
-                <Button
-                  color={submitColor}
-                  processing={submitting}
-                  onClick={() => void submit()}
-                >
-                  {submitLabel}
-                </Button>
-              )}
-            </>
-          }
+            );
+            const extraButtons = (modal.extraActions ?? []).map((extra) => (
+              <Button
+                key={extra.name}
+                color={extra.color ?? 'gray'}
+                outlined={extra.outlined}
+                icon={extra.icon}
+                disabled={submitting}
+                onClick={() =>
+                  void extra.onClick({
+                    data,
+                    record,
+                    submit,
+                    close: () => setModalOpen(false),
+                  })
+                }
+              >
+                {extra.label}
+              </Button>
+            ));
+            const submitButton = !modal.hideSubmit ? (
+              <Button
+                key="submit"
+                color={submitColor}
+                processing={submitting}
+                onClick={() => void submit()}
+              >
+                {submitLabel}
+              </Button>
+            ) : null;
+            // Confirmation (centered): Cancel, extra, Submit.
+            // Form modal (start): Submit, extra, Cancel — matching
+            // the record-form page footer order.
+            return modalFooterAlignment === 'center' ? (
+              <>
+                {cancelButton}
+                {[...extraButtons].reverse()}
+                {submitButton}
+              </>
+            ) : (
+              <>
+                {submitButton}
+                {extraButtons}
+                {cancelButton}
+              </>
+            );
+          })()}
         >
           {def.form?.({
             record,

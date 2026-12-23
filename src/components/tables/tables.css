@@ -1,3 +1,9 @@
+/* Class-based dark variant, registered in every sheet that uses
+   dark: so a sheet compiled on its own (per-component CSS imports)
+   does not fall back to Tailwind's prefers-color-scheme variant.
+   Same definition as tokens.css. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /**
  * Tables — TABLE-001 (overview), TABLE-002 (grouping),
  * TABLE-003 (summarizers), TABLE-004 (column manager)
@@ -1403,3 +1409,19 @@ button.fi-ta-group-header:focus-visible {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Official-parity walk: sort affordance, locked columns, mobile/RTL */
+.fi-ta-sort-icon { opacity: 0.55; }
+.fi-ta-sort-icon.fi-sorted { opacity: 1; color: var(--primary-600); }
+.dark .fi-ta-sort-icon.fi-sorted { color: var(--primary-400); }
+.fi-ta-col-manager-item.fi-locked { opacity: 0.65; }
+.fi-ta-col-manager-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+@media (max-width: 40rem) {
+  .fi-ta-header-toolbar, .fi-ta-toolbar-start, .fi-ta-toolbar-end,
+  .fi-ta-selection-indicator, .fi-ta-filter-indicators { flex-wrap: wrap; }
+  .fi-ta-search-field { min-width: 0; flex: 1 1 100%; }
+  .fi-ta-selection-actions { margin-inline-start: 0; }
+  .fi-ta-grouping-settings { flex-wrap: wrap; }
+}
+[dir='rtl'] .fi-ta-group-collapse-icon,
+[dir='rtl'] .fi-pagination-item-btn .fi-icon { transform: scaleX(-1); }

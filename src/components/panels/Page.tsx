@@ -61,10 +61,20 @@ export function useOptionalPanelNotifications() {
  * browser beforeunload prompt cannot carry custom copy, so the
  * native prompt is the surface; SPA navigation is the host's).
  */
+let unsavedAlertSuppressedUntil = 0;
+
+/** Suppress the unsaved-changes guard for an intentional transition
+ * (successful save/delete/cancel navigation). Without this the guard
+ * misfires on the redirect that follows a delete/save. */
+export function suppressUnsavedChangesAlert(durationMs = 5000): void {
+  unsavedAlertSuppressedUntil = Date.now() + durationMs;
+}
+
 export function useUnsavedChangesAlert(dirty: boolean, enabled = true) {
   useEffect(() => {
     if (!dirty || !enabled || typeof window === 'undefined') return;
     const handler = (event: BeforeUnloadEvent) => {
+      if (Date.now() < unsavedAlertSuppressedUntil) return;
       event.preventDefault();
     };
     window.addEventListener('beforeunload', handler);

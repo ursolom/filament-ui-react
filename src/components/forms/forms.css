@@ -2327,3 +2327,11 @@
     }
   }
 }
+
+/* Rich toolbar: scroll instead of crushing tools on mobile */
+@media (max-width: 40rem) {
+  .fi-fo-rich-editor-toolbar { flex-wrap: nowrap; overflow-x: auto; }
+  .fi-fo-rich-editor-toolbar-group { flex-shrink: 0; }
+  .fi-fo-key-value { overflow-x: auto; }
+}
+[dir='rtl'] .fi-fo-date-time-picker-time-inputs { direction: ltr; }

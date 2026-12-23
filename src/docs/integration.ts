@@ -738,7 +738,7 @@ export function ProductImageField() {
           uploadId, folder?, tags?, type? }
   ->    { cloudName, apiKey, timestamp, signature, resourceType,
           uploadUrl?, expiresAt?,
-          params: { folder, public_id, timestamp, type,
+          params: { asset_folder, public_id, timestamp, type,
                     allowed_formats, overwrite, … } }
 
 The client submits params verbatim + file + api_key + signature
@@ -746,9 +746,9 @@ to https://api.cloudinary.com/v1_1/<cloud>/<resource>/upload.
 Signature: SHA-256 hex of the sorted name=value pairs joined
 with &, API secret appended with no separator. Signatures are
 valid for one hour; re-signing the same uploadId must return
-the same folder/public_id (chunk retry + resume rely on it).
+the same asset_folder/public_id (chunk retry + resume rely on it).
 
-Server rules: authenticate + tenant-scope the folder/public_id,
+Server rules: authenticate + tenant-scope the asset_folder/public_id,
 validate size/mime/extension/folder/tags, reject unknown fields,
 sign allowed_formats, rate-limit issuance, read
 CLOUDINARY_CLOUD_NAME / CLOUDINARY_API_KEY /

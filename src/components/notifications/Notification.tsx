@@ -27,7 +27,6 @@ import type { ReactNode } from 'react';
 import { Button } from '../primitives/Button';
 import { getSemanticColorStyle, type FilamentColor } from '../primitives/colors';
 import { Icon, type IconName } from '../primitives/Icon';
-import { Link } from '../primitives/Link';
 import {
   resolveStatusColor,
   resolveStatusIcon,
@@ -46,6 +45,47 @@ registerIcons({
   },
 });
 /* </generated-icons> */
+
+/**
+ * Minimal safe markdown for notification title/body (Filament renders
+ * notification body as markdown): **bold**, *italic*, `code`,
+ * [label](url), line breaks. No raw HTML is ever injected.
+ */
+export function renderNotificationMarkdown(text: string): ReactNode {
+  const lines = text.split(/\n/);
+  return lines.map((line, lineIndex) => (
+    <span key={lineIndex}>
+      {lineIndex > 0 && <br />}
+      {line
+        .split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/g)
+        .map((part, partIndex) => {
+          const key = `${lineIndex}-${partIndex}`;
+          if (part.startsWith('**') && part.endsWith('**')) {
+            return <strong key={key}>{part.slice(2, -2)}</strong>;
+          }
+          if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+            return <em key={key}>{part.slice(1, -1)}</em>;
+          }
+          if (part.startsWith('`') && part.endsWith('`')) {
+            return <code key={key}>{part.slice(1, -1)}</code>;
+          }
+          const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+          if (link && /^(https?:|mailto:|\/|#)/.test(link[2])) {
+            return (
+              <a key={key} href={link[2]} className="fi-no-notification-body-link">
+                {link[1]}
+              </a>
+            );
+          }
+          return part;
+        })}
+    </span>
+  ));
+}
+
+function markdownNode(node: ReactNode): ReactNode {
+  return typeof node === 'string' ? renderNotificationMarkdown(node) : node;
+}
 
 export interface NotificationProps {
   /** Notification heading */
@@ -146,28 +186,29 @@ export function Notification({
 
       <div className="fi-no-notification-main">
         <div className="fi-no-notification-text">
-          {title && <h3 className="fi-no-notification-title">{title}</h3>}
+          {title && <h3 className="fi-no-notification-title">{markdownNode(title)}</h3>}
           {date && <p className="fi-no-notification-date">{date}</p>}
-          {body && <div className="fi-no-notification-body">{body}</div>}
+          {body && <div className="fi-no-notification-body">{markdownNode(body)}</div>}
         </div>
 
         {actions && actions.length > 0 && (
           <div className="fi-no-notification-actions">
             {actions.map((action) =>
               action.href ? (
-                <Link
+                <Button
                   key={action.id}
                   href={action.href}
                   target={action.openUrlInNewTab ? '_blank' : undefined}
-                  color={action.color ?? 'primary'}
-                  size="sm"
+                  color={action.color ?? 'gray'}
+                  outlined={action.outlined ?? true}
+                  size="xs"
                   onClick={() => {
                     action.onClick?.();
                     if (action.close !== false) onClose?.();
                   }}
                 >
                   {action.label}
-                </Link>
+                </Button>
               ) : (
                 <Button
                   key={action.id}

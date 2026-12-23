@@ -78,6 +78,8 @@ describe('GlobalSearch anchored dropdown', () => {
         showKeyBindingSuffix
       />,
     );
+    // Official demo renders the ⌘K glyph suffix even on Windows.
+    expect(screen.getByText('⌘K')).toBeInTheDocument();
     await userEvent.keyboard('{Control>}k{/Control}');
     await waitFor(() => expect(searchInput()).toHaveFocus());
   });

@@ -1,3 +1,9 @@
+/* Class-based dark variant, registered in every sheet that uses
+   dark: so a sheet compiled on its own (per-component CSS imports)
+   does not fall back to Tailwind's prefers-color-scheme variant.
+   Same definition as tokens.css. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /**
  * Phase 4 layout shell styles.
  *
@@ -275,7 +281,7 @@
 
 .fi-layout-brand-initial {
   display: none;
-  font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.5rem;
   line-height: 1.75rem;
   font-weight: 700;
@@ -770,8 +776,7 @@
    Albert Sans named explicitly (fallback metrics read narrower). */
 .fi-layout-header-heading {
   margin: 0;
-  font-family: 'Albert Sans', var(--font-family), ui-sans-serif, system-ui,
-    sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.5rem;
   line-height: 2rem;
   font-weight: 700;

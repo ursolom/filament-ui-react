@@ -38,8 +38,13 @@ describe('round-6 parity', () => {
     expect(css).toContain(
       "[data-theme='demo'] .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled), .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-600); }",
     );
+    // .dark and data-theme both sit on <html>, so the dark scope
+    // must match same-element as well as descendant placement.
     expect(css).toContain(
-      ".dark [data-theme='demo'] .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-500); }",
+      ":is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-500); }",
+    );
+    expect(css).toContain(
+      ":is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-auth-form .fi-fo-field-label { color: var(--gray-200); }",
     );
     // focus rule must come after the base auth box-shadow it overrides
     expect(css.indexOf(':focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-600)'))

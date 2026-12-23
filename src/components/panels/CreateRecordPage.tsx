@@ -27,10 +27,18 @@ export interface CreateRecordPageProps<Row = unknown>
   extends RecordFormPageProps<Row> {
   /** getRedirectUrl() intent: list/edit/view or a custom path. */
   redirectTo?: 'list' | 'edit' | 'view' | (string & {});
+  /** Singular model label for the default heading/breadcrumb. */
+  modelLabel?: string;
+  modelLabelPlural?: string;
+  listUrl?: string;
 }
 
 export function CreateRecordPage<Row = unknown>({
-  heading = 'Create',
+  heading,
+  breadcrumbs,
+  modelLabel,
+  modelLabelPlural,
+  listUrl,
   submitLabel = 'Create',
   createAnother = true,
   redirectTo = 'view',
@@ -38,7 +46,16 @@ export function CreateRecordPage<Row = unknown>({
 }: CreateRecordPageProps<Row>) {
   return (
     <RecordFormPage<Row>
-      heading={heading}
+      heading={heading ?? (modelLabel ? `Create ${modelLabel}` : 'Create')}
+      breadcrumbs={
+        breadcrumbs ??
+        (modelLabelPlural
+          ? [
+              { label: modelLabelPlural, href: listUrl },
+              { label: 'Create' },
+            ]
+          : undefined)
+      }
       submitLabel={submitLabel}
       createAnother={createAnother}
       redirectTo={redirectTo}

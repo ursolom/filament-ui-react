@@ -19,6 +19,7 @@ import { Wizard, type WizardStepDefinition } from '../schemas/Wizard';
 import {
   PageFormErrors,
   PanelPage,
+  suppressUnsavedChangesAlert,
   useOptionalPanelNotifications,
   useUnsavedChangesAlert,
 } from './Page';
@@ -102,6 +103,7 @@ export function RecordFormPage<Row = unknown>({
     setInternalSubmitting(true);
     try {
       await onSubmit({ createAnother: createAnotherUsed, redirectTo });
+      suppressUnsavedChangesAlert();
       if (!createAnotherUsed && redirectTo) {
         onRedirect?.(redirectTo);
       }
@@ -133,7 +135,14 @@ export function RecordFormPage<Row = unknown>({
         </Button>
       )}
       {onCancel && (
-        <Button color="gray" disabled={submitting} onClick={onCancel}>
+        <Button
+          color="gray"
+          disabled={submitting}
+          onClick={() => {
+            suppressUnsavedChangesAlert();
+            onCancel();
+          }}
+        >
           {cancelLabel}
         </Button>
       )}

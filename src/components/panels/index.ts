@@ -61,6 +61,7 @@ export {
   PanelPage,
   WidgetGrid,
   useOptionalPanelNotifications,
+  suppressUnsavedChangesAlert,
   useUnsavedChangesAlert,
 } from './Page';
 
@@ -104,10 +105,12 @@ export {
   type RecordFormPageProps,
 } from './RecordFormPage';
 
+export { ErrorPage, type ErrorPageProps } from './ErrorPage';
 export {
   CustomPage,
   SimpleLayout,
   SimplePage,
+  SimpleThemeSwitcher,
   type CustomPageProps,
   type SimpleLayoutProps,
 } from './CustomPage';
