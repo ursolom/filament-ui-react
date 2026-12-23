@@ -14,6 +14,7 @@ const backendAdapters: Guide = {
   toc: [
     { id: 'overview', label: 'Overview' },
     { id: 'file-upload', label: 'File upload' },
+    { id: 'file-upload-resumable', label: 'Resumable uploads' },
     { id: 'data-table', label: 'Tables' },
     { id: 'forms', label: 'Forms' },
     { id: 'select', label: 'Select options' },
@@ -59,8 +60,47 @@ export function AvatarField() {
       ],
       bullets: [
         'Default response mapping understands { id, path, url } at the top level or under data, plus file_url/storage_path/filename aliases.',
-        'Handler form: upload={async ({ file, onProgress, signal }) => …} for presigned S3, tus, or your API client.',
+        'Handler form: upload={async ({ file, onProgress, signal }) => …} for presigned S3 or your API client.',
         'No adapter = local simulation (blob: preview); send files with the form as FormData instead.',
+        'Large files: add resumable for chunked streaming with pause/resume/cancel/retry and a persisted session that survives reloads — see the resumable example below and the FileUpload page for the full init/chunk/status/complete/abort contract.',
+      ],
+    },
+    {
+      id: 'file-upload-resumable',
+      title: 'Resumable streaming uploads (chunked / tus)',
+      intro: [
+        'resumable sends the file in chunkSize chunks (default 5 MiB) against init/chunk/status/complete/abort endpoints derived from your upload URL — or explicit endpoints, a tus 1.0 server, or a custom adapter. The session persists in localStorage under a stable upload key, so re-selecting the same file after an interruption or reload resumes from the server-confirmed offset; per-item pause/resume/cancel/retry controls are built in.',
+      ],
+      code: [
+        {
+          title: 'resumable-upload.tsx',
+          code: `<FileUpload
+  name="video" label="Video" accept={['video/*']}
+  value={file} onChange={setFile}
+  resumable
+  upload={{
+    url: '/api/uploads',
+    // derives POST   /api/uploads/init
+    //         PUT    /api/uploads/{uploadId}/chunks/{index}
+    //         GET    /api/uploads/{uploadId}            (status)
+    //         POST   /api/uploads/{uploadId}/complete
+    //         DELETE /api/uploads/{uploadId}            (abort)
+    headers: () => ({ Authorization: 'Bearer ' + getToken() }),
+  }}
+  onResumableProgress={(p) => console.log(p.percent, p.chunkIndex)}
+  onResumableStatusChange={(status) => console.log(status)}
+/>
+
+// Options: resumable={{ chunkSize: 5 * 1024 * 1024, checksum: true,
+//   uploadKey: (file) => 'video:' + file.name, maxChunkRetries: 3 }}
+// Or tus:  upload={{ protocol: 'tus', endpoint: '/api/files',
+//   chunkSize: 5 * 1024 * 1024, completeUrl: '/api/files/finalize' }}`,
+        },
+      ],
+      bullets: [
+        'Init is idempotent by uploadKey and complete idempotent by uploadId; chunk re-sends for the same index overwrite; offset mismatch returns 409 and the client re-reads status.',
+        'Persisted upload key: session (key, session id, offset, fingerprint, checksum — never bytes) in localStorage under filament-ui-react:resumable-upload:<uploadKey>, 7-day TTL by default; persist: false keeps it in memory, resumable.storage injects IndexedDB/server storage.',
+        'Cancel aborts server-side and clears the persisted key; failure keeps the session so retry sends only missing chunks. Verify size/checksum/mime at complete and authenticate every request.',
       ],
     },
     {

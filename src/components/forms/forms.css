@@ -838,6 +838,36 @@
       @apply text-sm text-danger-600 dark:text-danger-400;
     }
 
+    /* Resumable upload controls (only rendered when the opt-in
+       resumable transport is active). */
+    & .fi-fo-file-upload-resumable-session {
+      @apply flex items-center justify-between gap-x-3 text-sm text-gray-600 dark:text-gray-400;
+    }
+
+    & .fi-fo-file-upload-resumable-controls {
+      @apply flex flex-col gap-y-1;
+    }
+
+    & .fi-fo-file-upload-resumable-item {
+      @apply flex items-center gap-x-3 text-sm text-gray-600 dark:text-gray-400;
+    }
+
+    & .fi-fo-file-upload-resumable-name {
+      @apply max-w-40 truncate font-medium text-gray-950 dark:text-white;
+    }
+
+    & .fi-fo-file-upload-resumable-progress {
+      @apply h-1.5 min-w-16 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10;
+
+      & > span {
+        @apply block h-full rounded-full bg-primary-600 transition-[width] dark:bg-primary-500;
+      }
+    }
+
+    & .fi-fo-file-upload-resumable-action {
+      @apply cursor-pointer font-medium text-primary-700 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300;
+    }
+
     &.fi-invalid {
       & .filepond--root {
         @apply ring-danger-600 dark:ring-danger-500;

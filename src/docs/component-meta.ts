@@ -3331,7 +3331,22 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "upload",
     "required": false,
-    "type": "FileUploadAdapter"
+    "type": "FileUploadAdapter | ResumableUploadSource"
+   },
+   {
+    "name": "resumable",
+    "required": false,
+    "type": "ResumableUploadProp"
+   },
+   {
+    "name": "onResumableProgress",
+    "required": false,
+    "type": "( progress: ResumableUploadProgress, file: File, ) => void"
+   },
+   {
+    "name": "onResumableStatusChange",
+    "required": false,
+    "type": "( status: ResumableUploadStatus, snapshot: ResumableUploadSnapshot, file: File, ) => void"
    },
    {
     "name": "onUpload",

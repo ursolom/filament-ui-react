@@ -2,7 +2,11 @@
 /**
  * Regenerates src/docs/examples/manifest.ts from the per-category
  * example registries, so server pages know which components have a
- * curated live example (and variants) without importing client code.
+ * curated live example, a variants block and curated extra examples
+ * (id + title for the table of contents) without importing client
+ * code. `usedProps` collects the identifiers appearing in each
+ * example's demo + code so the feature matrix can mark which props
+ * the live examples exercise.
  * Usage: node scripts/generate-docs-examples-manifest.mjs
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +17,8 @@ const dir = join(ROOT, 'src/docs/examples');
 const manifest = {};
 
 for (const entry of readdirSync(dir).sort()) {
-  if (!entry.endsWith('.tsx') || entry === 'index.tsx') continue;
+  if (!entry.endsWith('.tsx')) continue;
+  if (entry === 'index.tsx' || entry === 'generated.tsx' || entry === 'more.tsx') continue;
   const text = readFileSync(join(dir, entry), 'utf8');
   const keys = [...text.matchAll(/^ {2}'?([a-z0-9-]+)'?: ex\(/gm)];
   keys.forEach((match, index) => {
@@ -21,7 +26,55 @@ for (const entry of readdirSync(dir).sort()) {
       match.index,
       index + 1 < keys.length ? keys[index + 1].index : undefined,
     );
-    manifest[match[1]] = { variants: /\{\s*demo:/.test(chunk) };
+    const more = [...chunk.matchAll(/id:\s*'([^']+)',\s*\n\s*title:\s*'([^']+)'/g)].map(
+      (m) => ({ id: m[1], title: m[2] }),
+    );
+    const usedProps = [
+      ...new Set(
+        [...chunk.matchAll(/\b([a-z][a-zA-Z0-9]*)\b/g)].map((m) => m[1]),
+      ),
+    ]
+      .filter((name) => name.length >= 2)
+      .sort();
+    manifest[match[1]] = {
+      variants: /\{\s*demo:/.test(chunk),
+      more,
+      usedProps,
+    };
+  });
+}
+
+// Curated extra examples (more.tsx): merge id/title + used props
+// into the slug's manifest entry.
+{
+  const text = readFileSync(join(dir, 'more.tsx'), 'utf8');
+  const knownSlugs = new Set(
+    [...readFileSync(join(ROOT, 'src/docs/components-data.ts'), 'utf8').matchAll(
+      /"slug": "([^"]+)"/g,
+    )].map((m) => m[1]),
+  );
+  const keys = [...text.matchAll(/^ {2}'?([a-z0-9-]+)'?: \[$/gm)].filter(
+    (m) => knownSlugs.has(m[1]),
+  );
+  keys.forEach((match, index) => {
+    const chunk = text.slice(
+      match.index,
+      index + 1 < keys.length ? keys[index + 1].index : undefined,
+    );
+    const more = [...chunk.matchAll(/id:\s*'([^']+)',\s*\n\s*title:\s*'([^']+)'/g)].map(
+      (m) => ({ id: m[1], title: m[2] }),
+    );
+    const usedProps = [
+      ...new Set(
+        [...chunk.matchAll(/\b([a-z][a-zA-Z0-9]*)\b/g)].map((m) => m[1]),
+      ),
+    ].filter((name) => name.length >= 2);
+    const existing = manifest[match[1]] ?? { variants: false, more: [], usedProps: [] };
+    manifest[match[1]] = {
+      variants: existing.variants,
+      more: [...existing.more, ...more],
+      usedProps: [...new Set([...existing.usedProps, ...usedProps])].sort(),
+    };
   });
 }
 
@@ -30,14 +83,23 @@ const output = `/**
  * edit by hand. Slugs present here have a curated live example in
  * src/docs/examples/<category>.tsx; every other component page uses
  * the generic preview (actual component, sensible props, labelled).
+ * Every page additionally gets generated variants/states examples
+ * (src/docs/examples/generated.tsx), so no page has a single example.
  */
-export const EXAMPLE_MANIFEST: Record<string, { variants: boolean }> = ${JSON.stringify(manifest, null, 1)};
+export interface ExampleManifestEntry {
+  variants: boolean;
+  more: { id: string; title: string }[];
+  usedProps: string[];
+}
+
+export const EXAMPLE_MANIFEST: Record<string, ExampleManifestEntry> = ${JSON.stringify(manifest, null, 1)};
 
 export const CURATED_EXAMPLE_COUNT = ${Object.keys(manifest).length};
 export const VARIANTS_EXAMPLE_COUNT = ${Object.values(manifest).filter((m) => m.variants).length};
+export const CURATED_MORE_COUNT = ${Object.values(manifest).reduce((sum, m) => sum + m.more.length, 0)};
 `;
 
 writeFileSync(join(dir, 'manifest.ts'), output);
 console.log(
-  `curated=${Object.keys(manifest).length} variants=${Object.values(manifest).filter((m) => m.variants).length}`,
+  `curated=${Object.keys(manifest).length} variants=${Object.values(manifest).filter((m) => m.variants).length} more=${Object.values(manifest).reduce((sum, m) => sum + m.more.length, 0)}`,
 );

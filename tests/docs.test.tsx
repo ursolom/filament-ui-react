@@ -15,6 +15,45 @@ import { NAVIGATION_EXAMPLES } from '../src/docs/examples/navigation';
 import { NOTIFICATIONS_EXAMPLES } from '../src/docs/examples/notifications';
 import { PANELS_EXAMPLES } from '../src/docs/examples/panels';
 import type { ExampleRegistry } from '../src/docs/examples/types';
+import { MORE_EXAMPLES } from '../src/docs/examples/more';
+import {
+  GeneratedTiles,
+  generatedExamples,
+} from '../src/docs/examples/generated';
+import { featureMatrix, featureSummary } from '../src/docs/features';
+import {
+  CATEGORY_ORDER,
+  CATEGORY_SUBGROUPS,
+  DOC_ORDER,
+  NAV_SECTIONS_AFTER,
+  NAV_SECTIONS_BEFORE,
+  ORDERED_COMPONENTS,
+  subgroupsInCategory,
+} from '../src/docs/nav';
+import * as primitivesBarrel from '../src/components/primitives';
+import * as formsBarrel from '../src/components/forms';
+import * as schemasBarrel from '../src/components/schemas';
+import * as infolistsBarrel from '../src/components/infolists';
+import * as actionsBarrel from '../src/components/actions';
+import * as tablesBarrel from '../src/components/tables';
+import * as widgetsBarrel from '../src/components/widgets';
+import * as navigationBarrel from '../src/components/navigation';
+import * as notificationsBarrel from '../src/components/notifications';
+import * as panelsBarrel from '../src/components/panels';
+import type { ComponentType } from 'react';
+
+const BARRELS: Record<string, Record<string, unknown>> = {
+  primitives: primitivesBarrel,
+  forms: formsBarrel,
+  schemas: schemasBarrel,
+  infolists: infolistsBarrel,
+  actions: actionsBarrel,
+  tables: tablesBarrel,
+  widgets: widgetsBarrel,
+  navigation: navigationBarrel,
+  notifications: notificationsBarrel,
+  panels: panelsBarrel,
+} as Record<string, Record<string, unknown>>;
 
 const REGISTRIES: Record<string, ExampleRegistry> = {
   primitives: PRIMITIVES_EXAMPLES,
@@ -101,4 +140,158 @@ describe('docs coverage', () => {
     consoleError.mockRestore();
     expect(failures).toEqual([]);
   });
+
+  it('navigation hierarchy covers every component exactly once', () => {
+    const subgroupSlugs = CATEGORY_ORDER.flatMap((category) =>
+      (CATEGORY_SUBGROUPS[category] ?? []).flatMap((g) => g.slugs),
+    );
+    expect(subgroupSlugs.sort()).toEqual(
+      COMPONENT_DOCS.map((c) => c.slug).sort(),
+    );
+    expect(ORDERED_COMPONENTS).toHaveLength(187);
+    expect(new Set(ORDERED_COMPONENTS.map((c) => c.slug)).size).toBe(187);
+    for (const category of CATEGORY_ORDER) {
+      const grouped = subgroupsInCategory(category).flatMap((g) => g.items);
+      expect(grouped.length, category).toBe(
+        COMPONENT_DOCS.filter((c) => c.category === category).length,
+      );
+      // No flat dump: large categories are split into subgroups.
+      if (grouped.length > 12) {
+        expect(subgroupsInCategory(category).length, category).toBeGreaterThan(2);
+      }
+    }
+    // Sidebar order: getting started, components, backend, concepts.
+    expect(NAV_SECTIONS_BEFORE.map((s) => s.id)).toEqual(['getting-started']);
+    expect(NAV_SECTIONS_AFTER.map((s) => s.id)).toEqual([
+      'backend',
+      'concepts',
+      'resources',
+    ]);
+    const hrefs = DOC_ORDER.map((p) => p.href);
+    expect(hrefs.indexOf('/docs/components/button')).toBeLessThan(
+      hrefs.indexOf('/docs/backend-adapters'),
+    );
+    expect(hrefs).toContain('/docs/components/file-upload');
+  });
+
+  it('feature matrix lists every prop grouped, with variants', () => {
+    for (const doc of COMPONENT_DOCS) {
+      const meta = COMPONENT_META[doc.slug];
+      const groups = featureMatrix(doc, meta, '');
+      const rows = groups.flatMap((g) => g.rows);
+      const propRows = rows.filter((r) => r.kind !== 'contract');
+      expect(propRows.map((r) => r.name).sort(), doc.slug).toEqual(
+        meta.props.map((p) => p.name).sort(),
+      );
+      const summary = featureSummary(groups);
+      expect(summary.total, doc.slug).toBe(rows.length);
+      for (const row of rows) {
+        if (row.kind === 'variant') {
+          expect(row.variants.length, `${doc.slug}:${row.name}`).toBeGreaterThanOrEqual(2);
+        }
+      }
+    }
+    const upload = featureMatrix(
+      COMPONENT_DOCS.find((c) => c.slug === 'file-upload')!,
+      COMPONENT_META['file-upload'],
+      'resumable chunkSize',
+    );
+    const uploadNames = upload.flatMap((g) => g.rows.map((r) => r.name));
+    expect(uploadNames.join(' ')).toContain('resumable');
+    expect(uploadNames.join(' ')).toContain('chunkSize');
+    expect(uploadNames.join(' ')).toContain('pause / resume');
+    expect(uploadNames.join(' ')).toContain('init/chunk/status/complete/abort');
+  });
+
+  it('every component page has multiple examples', () => {
+    for (const doc of COMPONENT_DOCS) {
+      const generated = generatedExamples(doc, COMPONENT_META[doc.slug].props);
+      expect(generated, doc.slug).toHaveLength(2);
+      for (const example of generated) {
+        expect(example.tiles.length, `${doc.slug}:${example.id}`).toBeGreaterThanOrEqual(2);
+        expect(example.code).toContain(doc.name);
+        expect(example.code).not.toContain('${');
+      }
+      const total =
+        1 +
+        (EXAMPLE_MANIFEST[doc.slug]?.more.length ?? 0) +
+        (EXAMPLE_MANIFEST[doc.slug]?.variants ? 1 : 0) +
+        generated.length;
+      expect(total, doc.slug).toBeGreaterThanOrEqual(3);
+    }
+    // Manifest mirrors the curated extra examples registry.
+    for (const [slug, extras] of Object.entries(MORE_EXAMPLES)) {
+      expect(
+        EXAMPLE_MANIFEST[slug]?.more.map((m) => m.id),
+        slug,
+      ).toEqual(extras.map((e) => e.id));
+    }
+    expect(MORE_EXAMPLES['file-upload']).toHaveLength(3);
+  });
+
+  it('renders every curated extra example without crashing', () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    const failures: string[] = [];
+    for (const [slug, extras] of Object.entries(MORE_EXAMPLES)) {
+      for (const extra of extras) {
+        let error: Error | null = null;
+        const Demo = extra.demo;
+        const { unmount } = render(
+          <Boundary onError={(e) => (error = e)}>
+            <Demo />
+          </Boundary>,
+        );
+        if (error) {
+          failures.push(`${slug}/${extra.id}: ${(error as Error).message}`);
+        }
+        unmount();
+      }
+    }
+    consoleError.mockRestore();
+    expect(failures).toEqual([]);
+  });
+});
+
+describe('generated example tiles render the real component', () => {
+  for (const category of CATEGORY_ORDER) {
+    it(`renders variants + states tiles for ${category}`, () => {
+      const consoleError = vi
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+      const failures: string[] = [];
+      for (const doc of COMPONENT_DOCS.filter((c) => c.category === category)) {
+        const Component = BARRELS[category][doc.name] as ComponentType<
+          Record<string, unknown>
+        >;
+        expect(Component, doc.slug).toBeDefined();
+        for (const example of generatedExamples(
+          doc,
+          COMPONENT_META[doc.slug].props,
+        )) {
+          let error: Error | null = null;
+          const { unmount } = render(
+            <Boundary onError={(e) => (error = e)}>
+              <GeneratedTiles
+                component={Component}
+                doc={doc}
+                props={COMPONENT_META[doc.slug].props}
+                tiles={example.tiles}
+                wrapTile={(tile, node) => <div key={tile.label}>{node}</div>}
+              />
+            </Boundary>,
+          );
+          if (error) {
+            failures.push(
+              `${doc.slug}/${example.id}: ${(error as Error).message}`,
+            );
+          }
+          unmount();
+        }
+      }
+      consoleError.mockRestore();
+      expect(failures).toEqual([]);
+    });
+  }
 });

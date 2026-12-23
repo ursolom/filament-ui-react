@@ -10,9 +10,33 @@ import type {
   UploadedFileItem,
 } from '../../adapters';
 import type { ImageResizeMode } from './image-transform';
+import type {
+  ResumableUploadProp,
+  ResumableUploadSource,
+  ResumableUploadProgress,
+  ResumableUploadSnapshot,
+  ResumableUploadStatus,
+} from './resumable-upload';
 import type { BaseFieldProps } from './types';
 
 export type { ImageResizeMode };
+
+export type {
+  ResumableChunkedEndpoint,
+  ResumableTusEndpoint,
+  ResumableUploadAdapter,
+  ResumableUploadController,
+  ResumableUploadEndpoint,
+  ResumableUploadOptions,
+  ResumableUploadProgress,
+  ResumableUploadProp,
+  ResumableUploadResult,
+  ResumableUploadSession,
+  ResumableUploadSnapshot,
+  ResumableUploadSource,
+  ResumableUploadStatus,
+  ResumableUploadStorage,
+} from './resumable-upload';
 
 export type {
   FileDeleteHandler,
@@ -112,7 +136,30 @@ export interface FileUploadProps extends Omit<BaseFieldProps, 'placeholder'> {
    * UploadedFileItem in value/onChange, ready to persist. Omit for
    * the local simulated upload (files never leave the browser).
    */
-  upload?: FileUploadAdapter;
+  upload?: FileUploadAdapter | ResumableUploadSource;
+  /**
+   * Opt into resumable chunked upload: persisted session,
+   * resume after interruption/reload (re-select the same file),
+   * chunkSize config, pause/resume/cancel/retry controls and
+   * optional SHA-256 checksum. `true` derives init/chunk/status/
+   * complete/abort endpoints from a plain `{ url }` upload
+   * endpoint; pass an options object (optionally carrying its
+   * own `endpoint`/`adapter`, incl. `{ protocol: 'tus', … }`) for
+   * full control. A resumable source passed as `upload` opts in
+   * by itself. Omit/false keeps the existing single-shot upload.
+   */
+  resumable?: ResumableUploadProp;
+  /** Rich resumable progress (chunk index, percent, …) */
+  onResumableProgress?: (
+    progress: ResumableUploadProgress,
+    file: File,
+  ) => void;
+  /** Resumable status transitions (paused/failed/completed/…) */
+  onResumableStatusChange?: (
+    status: ResumableUploadStatus,
+    snapshot: ResumableUploadSnapshot,
+    file: File,
+  ) => void;
   /** Handler shorthand for `upload` (wins when both are set) */
   onUpload?: FileUploadHandler;
   /** Called when a stored file is removed; delete it server-side.

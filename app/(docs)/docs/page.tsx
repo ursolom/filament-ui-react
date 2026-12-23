@@ -30,9 +30,10 @@ export default function DocsIntroduction() {
         <h1 className="docs-title">Introduction</h1>
         <p className="docs-lede">
           The Filament UI system and official Demo, recreated in React +
-          TypeScript. {COMPONENT_DOCS.length} components with live previews,
-          real code, installation commands and props extracted from the
-          source — plus a working dashboard demo behind them.
+          TypeScript. {COMPONENT_DOCS.length} components, each with
+          multiple live examples, a full feature matrix generated from
+          the source, installation commands and state/API integration
+          guides — plus a working dashboard demo behind them.
         </p>
 
         <div className="docs-callout">

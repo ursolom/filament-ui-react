@@ -51,6 +51,46 @@ import type {
   FormSubmitEndpoint,
 } from './adapters';
 import {
+  ResumableUploadCancelledError,
+  createResumableUpload,
+  discardPersistedResumableUpload,
+  listPersistedResumableUploads,
+  resolveResumableUpload,
+  type ResumableUploadController,
+  type ResumableUploadOptions,
+  type ResumableUploadProgress,
+  type ResumableUploadProp,
+  type ResumableUploadResult,
+  type ResumableUploadSession,
+  type ResumableUploadSnapshot,
+  type ResumableUploadSource,
+  type ResumableUploadStatus,
+} from './components/forms/resumable-upload';
+
+export type {
+  ResumableChunkedEndpoint,
+  ResumableTusEndpoint,
+  ResumableUploadAdapter,
+  ResumableUploadController,
+  ResumableUploadEndpoint,
+  ResumableUploadOptions,
+  ResumableUploadProgress,
+  ResumableUploadProp,
+  ResumableUploadResult,
+  ResumableUploadSession,
+  ResumableUploadSnapshot,
+  ResumableUploadSource,
+  ResumableUploadStatus,
+  ResumableUploadStorage,
+} from './components/forms/resumable-upload';
+export {
+  ResumableUploadCancelledError,
+  createResumableUpload,
+  createResumableUploadHandler,
+  listPersistedResumableUploads,
+  uploadFileResumable,
+} from './components/forms/resumable-upload';
+import {
   createTableDataSource,
   type TableDataEndpoint,
   type TableDataResult,
@@ -563,8 +603,21 @@ export function useForm<TValues extends Record<string, unknown>>(
 /* ------------------------------------------------------------------ */
 
 export interface UseUploadOptions {
-  /** Endpoint object or handler — same contract as FileUpload */
-  upload?: FileUploadAdapter;
+  /** Endpoint object or handler — same contract as FileUpload.
+   *  A resumable source (chunked/tus endpoints or adapter) opts
+   *  into resumable upload by itself. */
+  upload?: FileUploadAdapter | ResumableUploadSource;
+  /** Resumable chunked upload config (see FileUpload `resumable`) */
+  resumable?: ResumableUploadProp;
+  onResumableProgress?: (
+    progress: ResumableUploadProgress,
+    file: File,
+  ) => void;
+  onResumableStatusChange?: (
+    status: ResumableUploadStatus,
+    snapshot: ResumableUploadSnapshot,
+    file: File,
+  ) => void;
   onUpload?: (ctx: {
     file: File;
     fieldName: string;
@@ -589,11 +642,20 @@ export interface UseUploadResult {
   uploadProps: {
     value: UploadedFileItem | UploadedFileItem[] | null;
     onChange: (value: UploadedFileItem | UploadedFileItem[] | null) => void;
-    upload?: FileUploadAdapter;
+    upload?: FileUploadAdapter | ResumableUploadSource;
+    resumable?: ResumableUploadProp;
+    onResumableProgress?: UseUploadOptions['onResumableProgress'];
+    onResumableStatusChange?: UseUploadOptions['onResumableStatusChange'];
     onDelete?: FileDeleteHandler<UploadedFileItem>;
     onUploadError: (error: Error, file: File | UploadedFileItem) => void;
     multiple: boolean;
   };
+  /** Pause an in-flight imperative resumable upload by item id */
+  pauseUpload: (id: string) => void;
+  /** Resume (paused) or retry (failed) an imperative upload */
+  resumeUpload: (id: string) => Promise<UploadedFileItem | undefined>;
+  /** Cancel an imperative resumable upload (server abort) */
+  cancelUpload: (id: string) => Promise<void>;
   /** Imperative upload without the FileUpload UI */
   uploadFile: (file: File) => Promise<UploadedFileItem>;
   /** Remove an item (deletes server-side when a delete adapter is set) */
@@ -622,6 +684,13 @@ export function useUpload(options: UseUploadOptions = {}): UseUploadResult {
   const optionsRef = useRef(options);
   optionsRef.current = options;
   const multiple = Boolean(options.multiple);
+  /** Imperative resumable controllers by placeholder item id. */
+  const resumableRef = useRef(
+    new Map<
+      string,
+      { controller: ResumableUploadController; file: File; placeholder: UploadedFileItem }
+    >(),
+  );
 
   const setFiles = useCallback((next: UploadedFileItem[]) => {
     setFilesState(next);
@@ -650,7 +719,12 @@ export function useUpload(options: UseUploadOptions = {}): UseUploadResult {
       return;
     }
     const adapter = opts.upload;
-    if (adapter && typeof adapter !== 'function' && adapter.deleteUrl) {
+    if (
+      adapter &&
+      typeof adapter !== 'function' &&
+      'deleteUrl' in adapter &&
+      adapter.deleteUrl
+    ) {
       const url =
         typeof adapter.deleteUrl === 'function'
           ? adapter.deleteUrl(item)
@@ -660,8 +734,11 @@ export function useUpload(options: UseUploadOptions = {}): UseUploadResult {
             });
       await adapterFetch(url, {
         method: adapter.deleteMethod ?? 'DELETE',
-        headers: await resolveAdapterHeaders(adapter.headers),
-        credentials: adapter.credentials,
+        headers: await resolveAdapterHeaders(
+          'headers' in adapter ? adapter.headers : undefined,
+        ),
+        credentials:
+          'credentials' in adapter ? adapter.credentials : undefined,
       });
     }
   }, []);
@@ -694,13 +771,54 @@ export function useUpload(options: UseUploadOptions = {}): UseUploadResult {
           },
           signal: new AbortController().signal,
         };
+        const resumableResolved = opts.onUpload
+          ? null
+          : resolveResumableUpload(opts.upload, opts.resumable);
         const result = opts.onUpload
           ? await opts.onUpload(ctx)
-          : opts.upload
-            ? typeof opts.upload === 'function'
-              ? await opts.upload(ctx)
-              : await uploadFileToEndpoint(opts.upload, ctx)
-            : undefined;
+          : resumableResolved
+            ? await (() => {
+                const controller = createResumableUpload(
+                  file,
+                  resumableResolved.source,
+                  {
+                    ...resumableResolved.options,
+                    fieldName:
+                      resumableResolved.options.fieldName ?? fieldName,
+                    onProgress: (resumableProgress) => {
+                      ctx.onProgress(
+                        resumableProgress.loaded,
+                        Math.max(resumableProgress.total, 1),
+                      );
+                      optionsRef.current.onResumableProgress?.(
+                        resumableProgress,
+                        file,
+                      );
+                    },
+                    onStatusChange: (status, snapshot) =>
+                      optionsRef.current.onResumableStatusChange?.(
+                        status,
+                        snapshot,
+                        file,
+                      ),
+                  },
+                );
+                placeholder.uploadKey = controller.uploadKey;
+                resumableRef.current.set(placeholder.id, {
+                  controller,
+                  file,
+                  placeholder,
+                });
+                return controller.start();
+              })()
+            : opts.upload
+              ? typeof opts.upload === 'function'
+                ? await opts.upload(ctx)
+                : await uploadFileToEndpoint(
+                    opts.upload as Parameters<typeof uploadFileToEndpoint>[0],
+                    ctx,
+                  )
+              : undefined;
         const mapped: FileUploadResult =
           typeof result === 'string' ? { path: result, id: result } : (result ?? {});
         const stored: UploadedFileItem = {
@@ -712,6 +830,9 @@ export function useUpload(options: UseUploadOptions = {}): UseUploadResult {
           ...(mapped.size !== undefined && { size: mapped.size }),
           ...(mapped.type && { type: mapped.type }),
           ...(mapped.meta && { meta: mapped.meta }),
+          ...(mapped.uploadKey && { uploadKey: mapped.uploadKey }),
+          ...(mapped.sessionId && { sessionId: mapped.sessionId }),
+          ...(mapped.checksum && { checksum: mapped.checksum }),
           progress: 100,
         };
         setFilesState((prev) => {
@@ -724,7 +845,35 @@ export function useUpload(options: UseUploadOptions = {}): UseUploadResult {
         return stored;
       } catch (err) {
         const failure = err instanceof Error ? err : new Error(String(err));
-        setFilesState((prev) => prev.filter((item) => item.id !== placeholder.id));
+        const resumableEntry = resumableRef.current.get(placeholder.id);
+        if (failure instanceof ResumableUploadCancelledError) {
+          resumableRef.current.delete(placeholder.id);
+          setFilesState((prev) =>
+            prev.filter((item) => item.id !== placeholder.id),
+          );
+          throw failure;
+        }
+        if (resumableEntry) {
+          // Keep the item so resumeUpload() can retry from the
+          // persisted server offset.
+          setFilesState((prev) =>
+            prev.map((item) =>
+              item.id === placeholder.id
+                ? {
+                    ...item,
+                    progress: Math.round(
+                      resumableEntry.controller.progress.percent,
+                    ),
+                    sessionId: resumableEntry.controller.sessionId,
+                  }
+                : item,
+            ),
+          );
+        } else {
+          setFilesState((prev) =>
+            prev.filter((item) => item.id !== placeholder.id),
+          );
+        }
         onUploadError(failure, file);
         throw failure;
       } finally {
@@ -733,6 +882,71 @@ export function useUpload(options: UseUploadOptions = {}): UseUploadResult {
     },
     [multiple, onUploadError],
   );
+
+  const pauseUpload = useCallback((id: string) => {
+    resumableRef.current.get(id)?.controller.pause();
+  }, []);
+
+  const resumeUpload = useCallback(
+    async (id: string): Promise<UploadedFileItem | undefined> => {
+      const entry = resumableRef.current.get(id);
+      if (!entry) return undefined;
+      if (entry.controller.status === 'paused') {
+        // The original uploadFile() promise is still pending and
+        // will settle the item; just unpause.
+        void entry.controller.resume().catch(() => undefined);
+        return undefined;
+      }
+      setImperativeUploading((count) => count + 1);
+      setError(null);
+      try {
+        const mapped = await entry.controller.retry();
+        const stored: UploadedFileItem = {
+          ...entry.placeholder,
+          ...(mapped.id !== undefined && { id: String(mapped.id) }),
+          ...(mapped.path && { path: mapped.path }),
+          ...(mapped.url && { url: mapped.url }),
+          ...(mapped.name && { name: mapped.name }),
+          ...(mapped.size !== undefined && { size: mapped.size }),
+          ...(mapped.type && { type: mapped.type }),
+          ...(mapped.meta && { meta: mapped.meta }),
+          uploadKey: mapped.uploadKey,
+          sessionId: mapped.sessionId,
+          checksum: mapped.checksum,
+          progress: 100,
+        };
+        setFilesState((prev) => {
+          const next = prev.map((item) =>
+            item.id === entry.placeholder.id ? stored : item,
+          );
+          optionsRef.current.onChange?.(next);
+          return next;
+        });
+        return stored;
+      } catch (err) {
+        const failure = err instanceof Error ? err : new Error(String(err));
+        if (!(failure instanceof ResumableUploadCancelledError)) {
+          onUploadError(failure, entry.file);
+        }
+        throw failure;
+      } finally {
+        setImperativeUploading((count) => Math.max(0, count - 1));
+      }
+    },
+    [onUploadError],
+  );
+
+  const cancelUpload = useCallback(async (id: string) => {
+    const entry = resumableRef.current.get(id);
+    if (!entry) return;
+    await entry.controller.cancel();
+    resumableRef.current.delete(id);
+    setFilesState((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      optionsRef.current.onChange?.(next);
+      return next;
+    });
+  }, []);
 
   const remove = useCallback(
     async (item: UploadedFileItem) => {
@@ -767,14 +981,348 @@ export function useUpload(options: UseUploadOptions = {}): UseUploadResult {
       value: multiple ? files : (files[0] ?? null),
       onChange,
       upload: options.onUpload ?? options.upload,
+      resumable: options.resumable,
+      onResumableProgress: options.onResumableProgress,
+      onResumableStatusChange: options.onResumableStatusChange,
       onDelete: options.onDelete,
       onUploadError,
       multiple,
     },
     uploadFile,
+    pauseUpload,
+    resumeUpload,
+    cancelUpload,
     remove,
     clear,
     setFiles,
+  };
+}
+
+
+/* ------------------------------------------------------------------ */
+/* useResumableUpload                                                  */
+/* ------------------------------------------------------------------ */
+
+export interface UseResumableUploadOptions extends ResumableUploadOptions {
+  /** Chunked/tus endpoint or custom adapter (init/chunk/status/
+   *  complete/abort). A plain `{ url }` endpoint derives the
+   *  chunked endpoints under it. */
+  source?: ResumableUploadSource | FileUploadAdapter;
+  endpoint?: ResumableUploadSource | FileUploadAdapter;
+  adapter?: ResumableUploadSource;
+  upload?: ResumableUploadSource | FileUploadAdapter;
+  onComplete?: (result: ResumableUploadResult, file: File) => void;
+  onError?: (error: Error, file: File) => void;
+}
+
+export interface ResumableUploadEntry {
+  /** Local entry id (stable across pause/retry of this entry) */
+  id: string;
+  file: File;
+  snapshot: ResumableUploadSnapshot;
+  result?: ResumableUploadResult;
+  error?: Error;
+}
+
+export interface UseResumableUploadResult {
+  uploads: ResumableUploadEntry[];
+  uploading: boolean;
+  /** Sessions persisted by interrupted uploads (previous load) */
+  persistedSessions: ResumableUploadSession[];
+  refreshPersistedSessions: () => Promise<void>;
+  discardPersistedSession: (uploadKey: string) => Promise<void>;
+  /** Start a resumable upload; resolves with the stored result.
+   *  The entry stays in `uploads` on failure for retry(id). */
+  upload: (file: File) => Promise<ResumableUploadResult>;
+  pause: (id: string) => void;
+  resume: (id: string) => Promise<ResumableUploadResult | undefined>;
+  retry: (id: string) => Promise<ResumableUploadResult | undefined>;
+  cancel: (id: string) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+  clearCompleted: () => void;
+  /** Spread into <FileUpload {...resumable.uploadProps} /> to use
+   *  the same backend through the component (its own controls
+   *  render there; this hook's entries track imperative uploads). */
+  uploadProps: {
+    upload?: ResumableUploadSource | FileUploadAdapter;
+    resumable: ResumableUploadProp;
+  };
+}
+
+/**
+ * Headless resumable chunked upload: persisted sessions, resume
+ * after interruption/reload, progress, pause/resume/cancel/retry
+ * and optional SHA-256 checksum, over chunked endpoints, tus, or
+ * a custom init/chunk/status/complete/abort adapter.
+ *
+ *   const uploads = useResumableUpload({
+ *     endpoint: { protocol: 'tus', endpoint: '/api/files' },
+ *     chunkSize: 5 * 1024 * 1024, checksum: true,
+ *   });
+ *   await uploads.upload(file);
+ *   uploads.uploads.map(u => u.snapshot.progress.percent)
+ */
+export function useResumableUpload(
+  options: UseResumableUploadOptions = {},
+): UseResumableUploadResult {
+  const [uploads, setUploads] = useState<ResumableUploadEntry[]>([]);
+  const [persistedSessions, setPersistedSessions] = useState<
+    ResumableUploadSession[]
+  >([]);
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+  const controllersRef = useRef(new Map<string, ResumableUploadController>());
+  const counterRef = useRef(0);
+
+  const resolveSource = useCallback(() => {
+    const opts = optionsRef.current;
+    const candidate = opts.source ?? opts.adapter ?? opts.endpoint ?? opts.upload;
+    const resolved = resolveResumableUpload(candidate, true);
+    if (!resolved) {
+      throw new Error(
+        'useResumableUpload needs a source/endpoint/adapter (chunked, tus, or custom).',
+      );
+    }
+    const {
+      source: _source,
+      endpoint: _endpoint,
+      adapter: _adapter,
+      upload: _upload,
+      onComplete: _onComplete,
+      onError: _onError,
+      ...rest
+    } = opts;
+    return { source: resolved.source, options: { ...resolved.options, ...rest } };
+  }, []);
+
+  const refreshPersistedSessions = useCallback(async () => {
+    try {
+      const { source, options: resolvedOptions } = resolveSource();
+      const sourceOptions = source as ResumableUploadOptions;
+      setPersistedSessions(
+        await listPersistedResumableUploads(
+          resolvedOptions.storage ?? sourceOptions.storage,
+          resolvedOptions.storageKeyPrefix ??
+            sourceOptions.storageKeyPrefix,
+        ),
+      );
+    } catch {
+      setPersistedSessions([]);
+    }
+  }, [resolveSource]);
+
+  useEffect(() => {
+    void refreshPersistedSessions();
+  }, [refreshPersistedSessions]);
+
+  // Unmount detaches controllers; persisted sessions resume on
+  // the next mount when the same file is selected again.
+  useEffect(
+    () => () => {
+      controllersRef.current.forEach((controller) => controller.detach());
+    },
+    [],
+  );
+
+  const upsert = useCallback(
+    (id: string, patch: Partial<ResumableUploadEntry>) => {
+      setUploads((prev) =>
+        prev.map((entry) =>
+          entry.id === id ? { ...entry, ...patch } : entry,
+        ),
+      );
+    },
+    [],
+  );
+
+  const settle = useCallback(
+    async (
+      id: string,
+      file: File,
+      promise: Promise<ResumableUploadResult>,
+    ): Promise<ResumableUploadResult> => {
+      try {
+        const result = await promise;
+        const controller = controllersRef.current.get(id);
+        upsert(id, {
+          result,
+          error: undefined,
+          snapshot: controller?.snapshot() as ResumableUploadSnapshot,
+        });
+        optionsRef.current.onComplete?.(result, file);
+        void refreshPersistedSessions();
+        return result;
+      } catch (err) {
+        const failure = err instanceof Error ? err : new Error(String(err));
+        const controller = controllersRef.current.get(id);
+        upsert(id, {
+          error: failure,
+          snapshot: controller?.snapshot() as ResumableUploadSnapshot,
+        });
+        if (!(failure instanceof ResumableUploadCancelledError)) {
+          optionsRef.current.onError?.(failure, file);
+        }
+        void refreshPersistedSessions();
+        throw failure;
+      }
+    },
+    [refreshPersistedSessions, upsert],
+  );
+
+  const upload = useCallback(
+    async (file: File): Promise<ResumableUploadResult> => {
+      const { source, options: resolvedOptions } = resolveSource();
+      counterRef.current += 1;
+      const id = `resumable-${counterRef.current}`;
+      const controller = createResumableUpload(file, source, {
+        ...resolvedOptions,
+        onProgress: (progress) => {
+          resolvedOptions.onProgress?.(progress);
+          upsert(id, { snapshot: controller.snapshot() });
+        },
+        onStatusChange: (status, snapshot) => {
+          resolvedOptions.onStatusChange?.(status, snapshot);
+          upsert(id, { snapshot });
+        },
+      });
+      controllersRef.current.set(id, controller);
+      setUploads((prev) => [
+        ...prev,
+        { id, file, snapshot: controller.snapshot() },
+      ]);
+      return settle(id, file, controller.start());
+    },
+    [resolveSource, settle, upsert],
+  );
+
+  const entryFile = useCallback(
+    (id: string) => uploads.find((entry) => entry.id === id)?.file,
+    [uploads],
+  );
+
+  const pause = useCallback((id: string) => {
+    controllersRef.current.get(id)?.pause();
+  }, []);
+
+  const resume = useCallback(
+    async (id: string) => {
+      const controller = controllersRef.current.get(id);
+      const file = entryFile(id);
+      if (!controller || !file) return undefined;
+      if (controller.status === 'paused') {
+        void controller.resume().catch(() => undefined);
+        return undefined;
+      }
+      return settle(id, file, controller.resume());
+    },
+    [entryFile, settle],
+  );
+
+  const retry = useCallback(
+    async (id: string) => {
+      const controller = controllersRef.current.get(id);
+      const file = entryFile(id);
+      if (!controller || !file) return undefined;
+      if (controller.status === 'paused') {
+        void controller.resume().catch(() => undefined);
+        return undefined;
+      }
+      return settle(id, file, controller.retry());
+    },
+    [entryFile, settle],
+  );
+
+  const cancel = useCallback(
+    async (id: string) => {
+      const controller = controllersRef.current.get(id);
+      if (!controller) return;
+      await controller.cancel();
+      upsert(id, { snapshot: controller.snapshot() });
+      void refreshPersistedSessions();
+    },
+    [refreshPersistedSessions, upsert],
+  );
+
+  const remove = useCallback(
+    async (id: string) => {
+      const controller = controllersRef.current.get(id);
+      if (
+        controller &&
+        controller.status !== 'completed' &&
+        controller.status !== 'cancelled'
+      ) {
+        await controller.cancel();
+      }
+      controllersRef.current.delete(id);
+      setUploads((prev) => prev.filter((entry) => entry.id !== id));
+      void refreshPersistedSessions();
+    },
+    [refreshPersistedSessions],
+  );
+
+  const clearCompleted = useCallback(() => {
+    setUploads((prev) =>
+      prev.filter((entry) => {
+        const done =
+          entry.snapshot.status === 'completed' ||
+          entry.snapshot.status === 'cancelled';
+        if (done) controllersRef.current.delete(entry.id);
+        return !done;
+      }),
+    );
+  }, []);
+
+  const discardPersistedSession = useCallback(
+    async (uploadKey: string) => {
+      const { source, options: resolvedOptions } = resolveSource();
+      const sourceOptions = source as ResumableUploadOptions;
+      await discardPersistedResumableUpload(
+        uploadKey,
+        resolvedOptions.storage ?? sourceOptions.storage,
+        resolvedOptions.storageKeyPrefix ??
+          sourceOptions.storageKeyPrefix,
+      );
+      await refreshPersistedSessions();
+    },
+    [refreshPersistedSessions, resolveSource],
+  );
+
+  const candidate =
+    options.source ?? options.adapter ?? options.endpoint ?? options.upload;
+
+  return {
+    uploads,
+    uploading: uploads.some((entry) =>
+      ['initializing', 'uploading', 'completing'].includes(
+        entry.snapshot.status,
+      ),
+    ),
+    persistedSessions,
+    refreshPersistedSessions,
+    discardPersistedSession,
+    upload,
+    pause,
+    resume,
+    retry,
+    cancel,
+    remove,
+    clearCompleted,
+    uploadProps: {
+      upload: candidate,
+      resumable: {
+        chunkSize: options.chunkSize,
+        checksum: options.checksum,
+        persist: options.persist,
+        storage: options.storage,
+        storageKeyPrefix: options.storageKeyPrefix,
+        uploadKey: options.uploadKey,
+        maxChunkRetries: options.maxChunkRetries,
+        retryDelayMs: options.retryDelayMs,
+        transport: options.transport,
+        fetch: options.fetch,
+        fieldName: options.fieldName,
+      },
+    },
   };
 }
 

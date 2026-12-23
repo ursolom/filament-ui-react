@@ -108,6 +108,16 @@ import { Button } from '../primitives/Button';
 import { Icon } from '../primitives/Icon';
 import { Modal } from '../primitives/Modal';
 import { transformImageFile } from './image-transform';
+import {
+  ResumableUploadCancelledError,
+  createResumableUpload,
+  discardPersistedResumableUpload,
+  listPersistedResumableUploads,
+  resolveResumableUpload,
+  type ResumableUploadController,
+  type ResumableUploadSession,
+  type ResumableUploadSnapshot,
+} from './resumable-upload';
 import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
 import { buildDescribedBy, useFieldErrors } from './types';
@@ -120,7 +130,28 @@ export type {
   FileUploadAlignment,
   FileUploadPanelLayout,
   FileUploadProps,
+  ResumableChunkedEndpoint,
+  ResumableTusEndpoint,
+  ResumableUploadAdapter,
+  ResumableUploadController,
+  ResumableUploadEndpoint,
+  ResumableUploadOptions,
+  ResumableUploadProgress,
+  ResumableUploadProp,
+  ResumableUploadResult,
+  ResumableUploadSession,
+  ResumableUploadSnapshot,
+  ResumableUploadSource,
+  ResumableUploadStatus,
+  ResumableUploadStorage,
 } from './file-upload-types';
+export {
+  ResumableUploadCancelledError,
+  createResumableUpload,
+  createResumableUploadHandler,
+  listPersistedResumableUploads,
+  uploadFileResumable,
+} from './resumable-upload';
 
 FilePond.registerPlugin(
   FilePondPluginFileValidateSize,
@@ -222,6 +253,9 @@ export function FileUpload({
   panelAspectRatio,
   upload,
   onUpload,
+  resumable,
+  onResumableProgress,
+  onResumableStatusChange,
   onDelete,
   onUploadError,
   label,
@@ -299,6 +333,53 @@ export function FileUpload({
   const [editorBusy, setEditorBusy] = useState(false);
   /** Files already transformed by the editor; skip the auto pipeline. */
   const editedFilesRef = useRef<WeakSet<File>>(new WeakSet());
+  /** Resumable controllers by pond file id (pause/resume/cancel). */
+  const resumableControllersRef = useRef(
+    new Map<string, ResumableUploadController>(),
+  );
+  const [resumableUploads, setResumableUploads] = useState<
+    Array<{ pondId: string; snapshot: ResumableUploadSnapshot }>
+  >([]);
+  const [persistedSessions, setPersistedSessions] = useState<
+    ResumableUploadSession[]
+  >([]);
+  const refreshPersistedSessionsRef = useRef<() => void>(() => {});
+  const refreshPersistedSessions = () => {
+    const resolved = resolveResumableUpload(upload, resumable);
+    if (!resolved) {
+      setPersistedSessions([]);
+      return;
+    }
+    const sourceOptions = resolved.source as {
+      storage?: import('./resumable-upload').ResumableUploadStorage;
+      storageKeyPrefix?: string;
+    };
+    void listPersistedResumableUploads(
+      resolved.options.storage ?? sourceOptions.storage,
+      resolved.options.storageKeyPrefix ?? sourceOptions.storageKeyPrefix,
+    )
+      .then((sessions) =>
+        setPersistedSessions(
+          sessions.filter(
+            (session) => !name || !session.fieldName || session.fieldName === name,
+          ),
+        ),
+      )
+      .catch(() => setPersistedSessions([]));
+  };
+  refreshPersistedSessionsRef.current = refreshPersistedSessions;
+  const discardPersistedSession = (session: ResumableUploadSession) => {
+    const resolved = resolveResumableUpload(upload, resumable);
+    const sourceOptions = (resolved?.source ?? {}) as {
+      storage?: import('./resumable-upload').ResumableUploadStorage;
+      storageKeyPrefix?: string;
+    };
+    void discardPersistedResumableUpload(
+      session.uploadKey,
+      resolved?.options.storage ?? sourceOptions.storage,
+      resolved?.options.storageKeyPrefix ?? sourceOptions.storageKeyPrefix,
+    ).then(() => refreshPersistedSessionsRef.current());
+  };
 
   const isDisabled = resolveDisabled({
     disabled,
@@ -343,13 +424,15 @@ export function FileUpload({
   };
   const latestRef = useRef({
     onChange, multiple, openable, downloadable, avatar,
-    upload, onUpload, onDelete, onUploadError, name, transformOptions,
-    imageEditor, circleCropper,
+    upload, onUpload, resumable, onResumableProgress,
+    onResumableStatusChange, onDelete, onUploadError, name,
+    transformOptions, imageEditor, circleCropper,
   });
   latestRef.current = {
     onChange, multiple, openable, downloadable, avatar,
-    upload, onUpload, onDelete, onUploadError, name, transformOptions,
-    imageEditor, circleCropper,
+    upload, onUpload, resumable, onResumableProgress,
+    onResumableStatusChange, onDelete, onUploadError, name,
+    transformOptions, imageEditor, circleCropper,
   };
 
   const signature = (items: UploadedFileItem[]) =>
@@ -492,7 +575,7 @@ export function FileUpload({
           await handler(item);
           return;
         }
-        if (adapter && typeof adapter !== 'function' && adapter.deleteUrl) {
+        if (adapter && typeof adapter !== 'function' && 'deleteUrl' in adapter && adapter.deleteUrl) {
           const url =
             typeof adapter.deleteUrl === 'function'
               ? adapter.deleteUrl(item)
@@ -502,8 +585,11 @@ export function FileUpload({
                 });
           const response = await fetch(url, {
             method: adapter.deleteMethod ?? 'DELETE',
-            headers: await resolveAdapterHeaders(adapter.headers),
-            credentials: adapter.credentials,
+            headers: await resolveAdapterHeaders(
+              'headers' in adapter ? adapter.headers : undefined,
+            ),
+            credentials:
+              'credentials' in adapter ? adapter.credentials : undefined,
           });
           if (!response.ok) {
             const body = await response.text().catch(() => '');
@@ -590,13 +676,76 @@ export function FileUpload({
             }
             return transformed;
           };
+          // Resumable transport (opt-in): a resumable source as
+          // `upload`, or `resumable` + a plain endpoint. A handler
+          // (`onUpload`) still wins, as before.
+          const resumableResolved = handler
+            ? null
+            : resolveResumableUpload(
+                adapter,
+                latestRef.current.resumable,
+              );
+          let resumableController: ResumableUploadController | null =
+            null;
+          const runResumable = async (ctx: FileUploadContext) => {
+            const pondFile = pondRef.current
+              ?.getFiles()
+              .find((candidate) => candidate.file === file);
+            const pondId = pondFile?.id ?? ctx.file.name;
+            const upsert = (snapshot: ResumableUploadSnapshot) =>
+              setResumableUploads((prev) => {
+                const rest = prev.filter((entry) => entry.pondId !== pondId);
+                return snapshot.status === 'completed' ||
+                  snapshot.status === 'cancelled'
+                  ? rest
+                  : [...rest, { pondId, snapshot }];
+              });
+            const controller = createResumableUpload(
+              ctx.file,
+              resumableResolved!.source,
+              {
+                ...resumableResolved!.options,
+                fieldName:
+                  resumableResolved!.options.fieldName ?? ctx.fieldName,
+                onProgress: (resumableProgress) => {
+                  ctx.onProgress(
+                    resumableProgress.loaded,
+                    Math.max(resumableProgress.total, 1),
+                  );
+                  latestRef.current.onResumableProgress?.(
+                    resumableProgress,
+                    ctx.file,
+                  );
+                  upsert(controller.snapshot());
+                },
+                onStatusChange: (status, snapshot) => {
+                  latestRef.current.onResumableStatusChange?.(
+                    status,
+                    snapshot,
+                    ctx.file,
+                  );
+                  upsert(snapshot);
+                  if (status === 'completed' || status === 'cancelled') {
+                    refreshPersistedSessionsRef.current();
+                  }
+                },
+              },
+            );
+            resumableController = controller;
+            resumableControllersRef.current.set(pondId, controller);
+            upsert(controller.snapshot());
+            return controller.start();
+          };
           const run = handler
             ? (ctx: FileUploadContext) => handler(ctx)
-            : adapter
-              ? typeof adapter === 'function'
-                ? adapter
-                : (ctx: FileUploadContext) => uploadFileToEndpoint(adapter, ctx)
-              : null;
+            : resumableResolved
+              ? runResumable
+              : adapter
+                ? typeof adapter === 'function'
+                  ? adapter
+                  : (ctx: FileUploadContext) =>
+                      uploadFileToEndpoint(adapter as Parameters<typeof uploadFileToEndpoint>[0], ctx)
+                : null;
 
           if (!run) {
             // No adapter: simulate the upload so FilePond's progress
@@ -663,6 +812,9 @@ export function FileUpload({
                 if (mapped.size !== undefined) added.size = mapped.size;
                 if (mapped.type) added.type = mapped.type;
                 if (mapped.meta) added.meta = mapped.meta;
+                if (mapped.uploadKey) added.uploadKey = mapped.uploadKey;
+                if (mapped.sessionId) added.sessionId = mapped.sessionId;
+                if (mapped.checksum) added.checksum = mapped.checksum;
                 added.progress = 100;
               }
               load(
@@ -673,6 +825,10 @@ export function FileUpload({
             })
             .catch((err: unknown) => {
               if (controller.signal.aborted) return;
+              if (err instanceof ResumableUploadCancelledError) {
+                abort();
+                return;
+              }
               const failure =
                 err instanceof Error ? err : new Error(String(err));
               latestRef.current.onUploadError?.(failure, file as File);
@@ -681,7 +837,15 @@ export function FileUpload({
             });
           return {
             abort: () => {
-              controller.abort();
+              if (resumableController) {
+                // Removing the item detaches a resumable upload;
+                // its persisted session resumes when the same
+                // file is re-selected. The Cancel control is the
+                // explicit server-side abort.
+                resumableController.detach();
+              } else {
+                controller.abort();
+              }
               abort();
             },
           };
@@ -791,6 +955,10 @@ export function FileUpload({
           ownedUrlsRef.current.delete(added.url);
         }
         addedItemsRef.current.delete(file.id);
+        resumableControllersRef.current.delete(file.id);
+        setResumableUploads((prev) =>
+          prev.filter((entry) => entry.pondId !== file.id),
+        );
         invalidIdsRef.current.delete(file.id);
         setLocalError(null);
         emit(pond.getFiles());
@@ -890,6 +1058,17 @@ export function FileUpload({
     pond.files = toPondFiles(files);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valueSignature]);
+
+  // Interrupted resumable sessions from a previous page load:
+  // re-selecting the same file resumes from the server offset.
+  const resumableConfigured = Boolean(
+    resolveResumableUpload(upload, resumable),
+  );
+  useEffect(() => {
+    if (resumableConfigured) refreshPersistedSessionsRef.current();
+    else setPersistedSessions([]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumableConfigured, name]);
 
   const aspectOptions: readonly (string | null)[] =
     imageEditorAspectRatioOptions ??
@@ -1026,6 +1205,130 @@ export function FileUpload({
           <p role="alert" className="fi-fo-file-upload-error-message">
             {localError ?? minFilesError}
           </p>
+        )}
+
+        {persistedSessions
+          .filter(
+            (session) =>
+              !resumableUploads.some(
+                (entry) => entry.snapshot.uploadKey === session.uploadKey,
+              ),
+          )
+          .map((session) => (
+            <div
+              key={session.uploadKey}
+              className="fi-fo-file-upload-resumable-session"
+            >
+              <span>
+                Interrupted upload: {session.fileName} (
+                {session.size > 0
+                  ? Math.round((session.uploadedBytes / session.size) * 100)
+                  : 0}
+                %). Select the same file to resume.
+              </span>
+              <button
+                type="button"
+                className="fi-fo-file-upload-resumable-action"
+                onClick={() => discardPersistedSession(session)}
+              >
+                Discard
+              </button>
+            </div>
+          ))}
+
+        {resumableUploads.length > 0 && (
+          <ul
+            className="fi-fo-file-upload-resumable-controls"
+            aria-label="Resumable uploads"
+          >
+            {resumableUploads.map(({ pondId, snapshot }) => {
+              const controller =
+                resumableControllersRef.current.get(pondId);
+              return (
+                <li
+                  key={pondId}
+                  className="fi-fo-file-upload-resumable-item"
+                >
+                  <span className="fi-fo-file-upload-resumable-name">
+                    {snapshot.fileName}
+                  </span>
+                  <span
+                    role="progressbar"
+                    aria-label={`Upload progress for ${snapshot.fileName}`}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(snapshot.progress.percent)}
+                    className="fi-fo-file-upload-resumable-progress"
+                  >
+                    <span
+                      style={{
+                        width: `${snapshot.progress.percent}%`,
+                      }}
+                    />
+                  </span>
+                  <span className="fi-fo-file-upload-resumable-status">
+                    {snapshot.status} · {snapshot.progress.percent}%
+                  </span>
+                  {(snapshot.status === 'uploading' ||
+                    snapshot.status === 'initializing' ||
+                    snapshot.status === 'completing') && (
+                    <button
+                      type="button"
+                      className="fi-fo-file-upload-resumable-action"
+                      onClick={() => controller?.pause()}
+                    >
+                      Pause
+                    </button>
+                  )}
+                  {snapshot.status === 'paused' && (
+                    <button
+                      type="button"
+                      className="fi-fo-file-upload-resumable-action"
+                      onClick={() =>
+                        void controller?.resume().catch(() => undefined)
+                      }
+                    >
+                      Resume
+                    </button>
+                  )}
+                  {snapshot.status === 'failed' && (
+                    <button
+                      type="button"
+                      className="fi-fo-file-upload-resumable-action"
+                      onClick={() => {
+                        const pond = pondRef.current;
+                        if (pond?.getFile(pondId)) {
+                          void pond
+                            .processFile(pondId)
+                            .catch(() => undefined);
+                        } else {
+                          void controller?.retry().catch(() => undefined);
+                        }
+                      }}
+                    >
+                      Retry
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="fi-fo-file-upload-resumable-action"
+                    onClick={() => {
+                      void (async () => {
+                        await controller?.cancel();
+                        pondRef.current?.removeFile(pondId);
+                        setResumableUploads((prev) =>
+                          prev.filter((entry) => entry.pondId !== pondId),
+                        );
+                        refreshPersistedSessionsRef.current();
+                      })();
+                    }}
+                  >
+                    Cancel
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         )}
 
         {(imageEditor || circleCropper) && (
