@@ -56,13 +56,13 @@ registerIcons({
  * light on reload/open. */
 export function SimpleThemeSwitcher() {
   const [mode, setMode] = useState<ThemeMode>(() =>
-    typeof window !== 'undefined' ? readStoredThemeMode('light') : 'light',
+    typeof window !== 'undefined' ? readStoredThemeMode('system') : 'system',
   );
   useEffect(() => {
     applyThemeMode(mode, false); // mount/sync only; persist on click
   }, [mode]);
   // Follow choices made by another switcher or another tab.
-  useEffect(() => subscribeThemeMode(setMode, 'light'), []);
+  useEffect(() => subscribeThemeMode(setMode, 'system'), []);
   // System mode follows the OS preference live, like ThemeControls.
   useEffect(() => {
     if (mode !== 'system' || typeof window === 'undefined') {

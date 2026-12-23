@@ -260,9 +260,9 @@ describe('actions, guard, toasts', () => {
 });
 
 describe('auth, navigation, headings', () => {
-  it('login has theme switcher defaulting to light', () => {
+  it('login has theme switcher defaulting to system', () => {
     render(<LoginPage />);
-    expect(screen.getByRole('button', { name: 'Light theme' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'System theme' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );

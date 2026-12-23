@@ -2,7 +2,7 @@
  * Theme & Dark Mode Helpers — DARK_MODE.md §1 & §4
  *
  * Parity key: localStorage['filament:theme:mode']
- * Default mode: 'light' (official demo walk; stored choice wins)
+ * Default mode: 'system' (respect OS before first paint; stored explicit choice wins)
  * Default theme variant: 'production' (Amber primary, Zinc gray,
  * Inter). 'demo' (Blue primary, Albert Sans) is the Demo admin
  * panel's explicit override — a consumer importing defaults gets
@@ -33,7 +33,7 @@ export function isThemeMode(value: unknown): value is ThemeMode {
   return value === 'light' || value === 'dark' || value === 'system';
 }
 
-export function readStoredThemeMode(fallback: ThemeMode = 'light'): ThemeMode {
+export function readStoredThemeMode(fallback: ThemeMode = 'system'): ThemeMode {
   try {
     const raw = window.localStorage.getItem(THEME_MODE_STORAGE_KEY);
     if (isThemeMode(raw)) {
@@ -54,7 +54,7 @@ export function readStoredThemeMode(fallback: ThemeMode = 'light'): ThemeMode {
  */
 export function subscribeThemeMode(
   listener: (mode: ThemeMode) => void,
-  fallback: ThemeMode = 'light',
+  fallback: ThemeMode = 'system',
 ): () => void {
   if (typeof window === 'undefined') {
     return () => {};
@@ -127,21 +127,20 @@ export function applyThemeVariant(
 
 /**
  * Pre-paint theme init: inline this in <head> (before CSS paint /
- * hydration) so the stored mode — or the official light default —
- * is applied on first paint. 'system' is honoured only when the
- * user explicitly chose it; opening the user menu must never be
- * what flips the page dark. Sets data-theme-mode for React to
+ * hydration) so the stored mode — or the system default —
+ * is applied on first paint. No stored choice means follow the OS from first paint;
+ * opening the user menu must never change the theme. Sets data-theme-mode for React to
  * read back without a mismatch. Read-only: the default is never
  * written to storage, so it can never overwrite (or masquerade
  * as) an explicit choice on a later load. The host <html> needs
  * suppressHydrationWarning so hydration keeps the class/style
  * this script set before paint.
  */
-export function themeInitScript(defaultMode: ThemeMode = 'light'): string {
+export function themeInitScript(defaultMode: ThemeMode = 'system'): string {
   return `(function(){try{var m=localStorage.getItem('${THEME_MODE_STORAGE_KEY}');if(m!=='light'&&m!=='dark'&&m!=='system')m='${defaultMode}';var d=m==='dark'||(m==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light';e.dataset.themeMode=m;}catch(_){}})();`;
 }
 
-export const THEME_INIT_SCRIPT = themeInitScript('light');
+export const THEME_INIT_SCRIPT = themeInitScript('system');
 
 export function applyTextDirection(dir: TextDirection): void {
   if (typeof document !== 'undefined') {

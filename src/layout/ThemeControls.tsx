@@ -83,7 +83,7 @@ export function ThemeControls({
   collapsed = false,
   labeled = false,
   showDirectionToggle = false,
-  defaultMode = 'light',
+  defaultMode = 'system',
   className = '',
 }: ThemeControlsProps) {
   const [mode, setMode] = useState<ThemeMode>(() =>

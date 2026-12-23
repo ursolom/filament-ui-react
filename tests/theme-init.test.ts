@@ -1,5 +1,4 @@
-/** Pre-paint theme init: official light default, stored choice
- *  wins, system only when explicitly chosen. */
+/** Pre-paint theme init: system default respects OS, stored explicit choice wins. */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { THEME_INIT_SCRIPT, themeInitScript } from '../src/tokens/theme';
 
@@ -17,20 +16,20 @@ function run(stored: string | null, systemDark: boolean) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('theme init script', () => {
-  it('defaults light even when OS is dark (no menu-open flip)', () => {
+  it('defaults system: OS dark before paint (no menu-open flip)', () => {
     const el = run(null, true);
-    expect(el.classList.contains('dark')).toBe(false);
-    expect(el.dataset.themeMode).toBe('light');
+    expect(el.classList.contains('dark')).toBe(true);
+    expect(el.dataset.themeMode).toBe('system');
   });
   it('honours stored dark before paint', () => {
     expect(run('dark', false).classList.contains('dark')).toBe(true);
   });
-  it('system follows OS only when explicitly stored', () => {
+  it('system follows OS', () => {
     expect(run('system', true).classList.contains('dark')).toBe(true);
     expect(run('system', false).classList.contains('dark')).toBe(false);
   });
   it('invalid stored value falls back to default', () => {
-    expect(run('bogus', true).dataset.themeMode).toBe('light');
+    expect(run('bogus', true).dataset.themeMode).toBe('system');
     expect(themeInitScript('system')).toContain("m='system'");
   });
 });
