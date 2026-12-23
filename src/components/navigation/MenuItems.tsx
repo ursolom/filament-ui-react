@@ -7,7 +7,8 @@
  * NAV-005 §5 marks that composition INFERRED.
  */
 
-import { DropdownList, DropdownListItem } from '../primitives';
+import { DropdownList } from '../primitives/Dropdown';
+import { DropdownListItem } from '../primitives/Dropdown';
 import {
   resolveBadge,
   resolveVisibility,

@@ -10,7 +10,7 @@
  */
 
 import type { CSSProperties, MouseEvent, ReactNode } from 'react';
-import { Breadcrumbs, type BreadcrumbItem } from '../components/primitives';
+import { Breadcrumbs, type BreadcrumbItem } from '../components/primitives/Breadcrumbs';
 import type { ContentWidth, RenderHookSlots } from './types';
 import type { Navigate } from './router';
 

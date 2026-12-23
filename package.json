@@ -8,7 +8,8 @@
   "types": "./dist/index.d.ts",
   "sideEffects": [
     "**/*.css",
-    "**/icon-registry.*"
+    "./dist/icons.js",
+    "./dist/icons.cjs"
   ],
   "files": [
     "dist",
@@ -3970,6 +3971,16 @@
         "default": "./dist/hooks.cjs"
       }
     },
+    "./icons": {
+      "import": {
+        "types": "./dist/icons.d.ts",
+        "default": "./dist/icons.js"
+      },
+      "require": {
+        "types": "./dist/icons.d.cts",
+        "default": "./dist/icons.cjs"
+      }
+    },
     "./state/react": {
       "import": {
         "types": "./dist/state/react.d.ts",
@@ -4024,7 +4035,10 @@
     "generate:registry": "node scripts/generate-registry.mjs",
     "generate:icons": "node scripts/generate-icon-registry.mjs",
     "generate:ai-docs": "node scripts/generate-ai-docs.mjs",
-    "generate:docs-meta": "node scripts/generate-docs-meta.mjs"
+    "generate:docs-meta": "node scripts/generate-docs-meta.mjs",
+    "measure:bundle": "node scripts/measure-bundle.mjs",
+    "visual:pixel-diff": "node scripts/visual/pixel-diff.mjs",
+    "visual:component-matrix": "node scripts/visual/component-matrix.mjs"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
@@ -4037,6 +4051,27 @@
     }
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.8.1",
+    "@codemirror/lang-cpp": "^6.0.3",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-go": "^6.0.1",
+    "@codemirror/lang-html": "^6.4.9",
+    "@codemirror/lang-java": "^6.0.2",
+    "@codemirror/lang-javascript": "^6.2.3",
+    "@codemirror/lang-json": "^6.0.1",
+    "@codemirror/lang-markdown": "^6.3.3",
+    "@codemirror/lang-php": "^6.0.1",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/lang-xml": "^6.1.0",
+    "@codemirror/lang-yaml": "^6.1.2",
+    "@codemirror/language": "^6.12.3",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/theme-one-dark": "^6.1.2",
+    "@codemirror/view": "^6.36.6",
     "@heroicons/react": "^2.2.0",
     "@tiptap/core": "3.31.4",
     "@tiptap/extension-blockquote": "3.31.4",
@@ -4084,9 +4119,13 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",
     "autoprefixer": "^10.4.21",
+    "axe-core": "^4.14.1",
     "esbuild": "^0.25.0",
     "jsdom": "^31.3.0",
     "next": "16.5.1",
+    "pixelmatch": "^8.0.0",
+    "playwright": "^1.66.1",
+    "pngjs": "^7.0.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "tailwindcss": "^4.3.3",

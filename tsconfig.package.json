@@ -24,6 +24,7 @@
   },
   "include": [
     "src/index.ts",
+    "src/icons.ts",
     "src/components/**/*.ts",
     "src/components/**/*.tsx",
     "src/layout/**/*.ts",

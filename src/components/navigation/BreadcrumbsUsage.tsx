@@ -15,13 +15,17 @@
  * Variants: panel breadcrumbs(false) disables (`enabled={false}`), per-page
  * getBreadcrumbs() override (`items`) (NAV-008 §6).
  *
- * TODO-VERIFY: exact trail construction (which crumbs link where, panel
- * home crumb presence) against HasBreadcrumbs at the pinned SHA; the
- * primitive spec path in NAV-008 §5 is itself UNVERIFIED.
+ * Trail construction verified at the pinned SHA: resource pages
+ * render [resource breadcrumb (links to the resource index),
+ * current page breadcrumb (non-link)] (Resources/Pages/Page.php
+ * getBreadcrumbs()/getResourceBreadcrumbs()); parent-resource crumbs
+ * prepend record-title crumbs. There is no panel-home crumb by
+ * default — panel/cluster crumbs below are opt-in inputs for hosts
+ * whose getBreadcrumbs() override adds them.
  */
 
 import type { MouseEvent } from 'react';
-import { Breadcrumbs, type BreadcrumbItem } from '../primitives';
+import { Breadcrumbs, type BreadcrumbItem } from '../primitives/Breadcrumbs';
 
 export interface BreadcrumbTrailInput {
   panelLabel?: string;

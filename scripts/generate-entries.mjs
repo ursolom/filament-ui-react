@@ -29,8 +29,8 @@
  *
  * Source-module resolution, in order:
  *   1. the category barrel (src/components/<category>/index.ts) —
- *      this preserves deliberate indirection such as the lazy
- *      editor wrappers in forms/lazyEditors.tsx;
+ *      this preserves deliberate indirection such as the per-editor
+ *      lazy wrappers in forms/lazy-*.tsx;
  *   2. a scan of the category's modules for a direct
  *      `export function/const/class <Name>` (covers components
  *      the barrel does not re-export, e.g. SmoothCaret).
@@ -172,8 +172,8 @@ function resolveComponent(entry, barrel) {
   // variant (SchemaActionsProps). Candidates,
   // in priority order: types the source module itself exports,
   // barrel type exports (the lazy-editor values come from
-  // lazyEditors.tsx while their props types live in the real
-  // editor modules), and the category types.ts (DataTableProps,
+  // lazy-*.tsx while their props types live in *-types.ts), and
+  // the category types.ts (DataTableProps,
   // WidgetProps, PanelPageProps, …). Sub-component props from
   // the same file (DropdownHeaderProps) belong to their own
   // entry, not this one, unless they also match the rule above.
@@ -219,11 +219,6 @@ function entryContent(entry, resolved) {
     `// filament-ui-react/components/${entry.category}/${entry.slug}`,
     `export { ${entry.name} } from '${importPath(resolved.source)}';`,
   ];
-  if (entry.category !== 'primitives') {
-    lines.push(
-      `import '../../../components/${entry.category}/icon-registry';`,
-    );
-  }
   // Group props types by the module they are imported from.
   const bySource = new Map();
   for (const t of resolved.propsTypes) {
@@ -273,6 +268,7 @@ function buildManifest(inventory) {
     state: 'src/state/index.ts',
     adapters: 'src/adapters.ts',
     hooks: 'src/hooks.ts',
+    icons: 'src/icons.ts',
     'state/react': 'src/state/react.tsx',
   };
   for (const category of CATEGORIES) {
@@ -316,6 +312,8 @@ function buildExports(inventory) {
   exportsMap['./state'] = jsExport('state', 'state/index');
   exportsMap['./adapters'] = jsExport('adapters');
   exportsMap['./hooks'] = jsExport('hooks');
+  // Opt-in union icon registry (side-effect registration).
+  exportsMap['./icons'] = jsExport('icons');
   exportsMap['./state/react'] = jsExport('state/react', 'state/react');
   // Stylesheets. Component CSS uses Tailwind v4 @apply, so these
   // are source sheets for the consumer's Tailwind pipeline (see

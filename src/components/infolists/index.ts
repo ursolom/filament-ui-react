@@ -13,10 +13,6 @@
  * - INFO-009 ViewEntry             (view-entry.md)
  */
 
-// Register this category's Heroicons (tree-shakeable named imports).
-import './icon-registry';
-
-
 export {
   EntryPlaceholder,
   EntryShell,

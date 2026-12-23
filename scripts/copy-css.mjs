@@ -20,6 +20,13 @@
  * of the source aggregate. An unrecognised @import fails the
  * build instead of silently shipping a broken sheet.
  *
+ * Sheets are shrunk conservatively (comments + indentation only,
+ * ~349 kB -> ~241 kB for the aggregate): a real CSS minifier
+ * mangles Tailwind @apply preludes such as
+ * max-h-[calc(100dvh-2rem)], so token-level minification is not
+ * safe until the sheets no longer use @apply. Verified: Tailwind
+ * compiles the shrunk aggregate to byte-identical output.
+ *
  * Run as the last step of `build:package`, after tsup.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -73,6 +80,40 @@ const AGGREGATE_REWRITES = new Map([
   ]),
 ]);
 
+/** Strip comments (string-aware) and indentation; see header. */
+function shrinkSheet(css) {
+  let out = '';
+  let i = 0;
+  while (i < css.length) {
+    const ch = css[i];
+    const next = css[i + 1];
+    if (ch === '/' && next === '*') {
+      const end = css.indexOf('*/', i + 2);
+      i = end === -1 ? css.length : end + 2;
+      out += ' ';
+    } else if (ch === "'" || ch === '"') {
+      let j = i + 1;
+      while (j < css.length && css[j] !== ch) {
+        if (css[j] === '\\') j += 1;
+        j += 1;
+      }
+      out += css.slice(i, j + 1);
+      i = j + 1;
+    } else {
+      out += ch;
+      i += 1;
+    }
+  }
+  return (
+    out
+      .split('\n')
+      .map((line) => line.trim())
+      .join('\n')
+      .replace(/\n{2,}/g, '\n')
+      .trim() + '\n'
+  );
+}
+
 function copySheets() {
   for (const [from, to] of SHEETS) {
     const source = join(root, 'src', from);
@@ -96,7 +137,7 @@ function copySheets() {
         `@reference "${tokensRef.startsWith('.') ? tokensRef : './' + tokensRef}";\n` +
         content;
     }
-    writeFileSync(destination, content);
+    writeFileSync(destination, shrinkSheet(content));
   }
 }
 

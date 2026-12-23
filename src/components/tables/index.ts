@@ -3,9 +3,6 @@
  * Engine (DataTable), column cell renderers, filter form/predicates/indicators.
  */
 
-// Register this category's Heroicons (tree-shakeable named imports).
-import './icon-registry';
-
 export { DataTable } from './DataTable';
 export {
   columnLabel,

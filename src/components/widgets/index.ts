@@ -16,15 +16,11 @@
  * WIDGET-014 AccountWidget
  * WIDGET-015 FilamentInfoWidget
  *
- * Charts render as client-side SVG (no chart library): the spec names
- * Chart.js but its version/option defaults are UNVERIFIED — see types.ts.
+ * Charts render with real Chart.js (^4.4.7 pinned upstream) via ChartJs,
+ * SVG fallback when canvas is unavailable.
  * Parent integration: import './components/widgets/widgets.css' in
  * src/index.css and route /gallery/widgets → WidgetsGalleryPage.
  */
-
-// Register this category's Heroicons (tree-shakeable named imports).
-import './icon-registry';
-
 
 export { AccountWidget, type AccountWidgetProps, type AccountWidgetUser } from './AccountWidget';
 export {
@@ -44,7 +40,8 @@ export {
   type FilamentInfoLink,
   type FilamentInfoWidgetProps,
 } from './FilamentInfoWidget';
-export { Stat, StatsOverviewWidget, AnimatedStatValue, chartColorVars } from './StatsOverviewWidget';
+export { Stat, StatsOverviewWidget, AnimatedStatValue, chartColorVars, statsDefaultColumns } from './StatsOverviewWidget';
+export { ChartJs, mergeChartOptions, withAlpha } from './ChartJs';
 export { TableWidget, type TableWidgetProps } from './TableWidget';
 export { Widget, WidgetGrid, sortWidgets, useWidgetPolling } from './Widget';
 export * from './types';
