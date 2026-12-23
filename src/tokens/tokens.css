@@ -258,7 +258,11 @@
    3. Dark Mode Role Overrides (.dark on <html>)
       COLORS.md §7 & DARK_MODE.md §2 — VERIFIED — SOURCE CONFIRMED
    ========================================================================== */
-.dark {
+.dark,
+.dark[data-theme='production'],
+.dark[data-theme='demo'],
+.dark [data-theme='production'],
+.dark [data-theme='demo'] {
   --role-body-bg: var(--gray-950); /* TOKEN-COLOR-BODY-BG */
   --role-surface-bg: var(--gray-900); /* TOKEN-COLOR-SURFACE-BG */
   --role-topbar-bg: var(--gray-900); /* TOKEN-COLOR-TOPBAR-BG */

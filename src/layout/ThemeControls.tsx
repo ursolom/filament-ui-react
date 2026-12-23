@@ -96,7 +96,7 @@ export function ThemeControls({
   );
 
   useEffect(() => {
-    applyThemeMode(mode, true);
+    applyThemeMode(mode, false); // mount sync only; persist on explicit click
   }, [mode]);
 
   // System mode follows the OS preference live (DARK_MODE behaviour
