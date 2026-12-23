@@ -149,3 +149,21 @@ as documented limitations below instead of code TODOs.
    outlined) and in non-parity docs chrome. Remaining axe
    color-contrast nodes are enumerated in
    `docs/visual-audit/component-matrix.md`.
+
+## Parity pass 2026-12-23 (pinned 5a081a5)
+
+- TabsItem: `tag` decides element; `aria-current="true"` for button,
+  `"page"` for anchor (`tabs/item.blade.php:51`); badge default color
+  primary (`badge.blade.php:2`); `iconColor`/`badgeTooltip` honoured.
+- DropdownListItem: `tag="form"` (form + submit button) and
+  `tag="div"|"span"|"li"` (`dropdown/list/item.blade.php`);
+  `keyBindings` click the item; `tooltip`/`badgeTooltip`/`iconColor`;
+  badge default primary.
+- Infolist `record` was inert: now context (`useInfolistRecord`,
+  `useEntryState`); Text/Color/Icon entries default to `record[name]`
+  (dot paths), explicit `value` wins.
+- InputSelect `inlineSuffix` is declared-but-unused upstream
+  (`input/select.blade.php`) — parity, not a gap.
+- Evidence: `tests/parity-pass-2026-12-23.test.tsx` (8 tests).
+  100% parity is NOT claimed: no per-component PHP reference render
+  exists; visual cells stay BLOCKED/FAIL in the audit matrix.

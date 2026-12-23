@@ -41,6 +41,8 @@ import {
   useState,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
+  type FormEventHandler,
+  type HTMLAttributes,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactElement,
   type ReactNode,
@@ -382,12 +384,21 @@ interface DropdownListItemBaseProps {
   color?: FilamentColor;
   /** Optional Heroicon name or alias */
   icon?: IconName;
+  /** Semantic icon color (upstream $iconColor, defaults to $color) */
+  iconColor?: FilamentColor;
   /** Optional circular avatar/image URL (size-5) */
   image?: string;
   /** Optional trailing badge (scalar renders forced sm Badge) */
   badge?: ReactNode;
-  /** Semantic color when badge is scalar */
+  /** Semantic color when badge is scalar (upstream default 'primary') */
   badgeColor?: FilamentColor;
+  /** Badge tooltip (upstream $badgeTooltip, rendered as title) */
+  badgeTooltip?: string;
+  /** Item tooltip (upstream $tooltip, rendered as title) */
+  tooltip?: string;
+  /** Global key bindings that click the item (upstream $keyBindings,
+   *  Mousetrap syntax e.g. 'mod+k', 'ctrl+shift+p') */
+  keyBindings?: string[];
   /** Selected highlight state */
   selected?: boolean;
   /** Disabled state */
@@ -404,20 +415,40 @@ interface DropdownListItemBaseProps {
 
 export type DropdownListItemProps =
   | (DropdownListItemBaseProps & {
+      href?: string;
+      tag: 'a';
+    } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'href'>)
+  | (DropdownListItemBaseProps & {
       href: string;
       tag?: 'a';
     } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'href'>)
   | (DropdownListItemBaseProps & {
       href?: undefined;
       tag?: 'button';
-    } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>);
+    } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>)
+  | (DropdownListItemBaseProps & {
+      /** Upstream tag='form': a <form> wrapping a submit button;
+       *  action/method/class go on the form, the rest on the button. */
+      tag: 'form';
+      action?: string;
+      method?: string;
+      onSubmit?: FormEventHandler<HTMLFormElement>;
+    } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'type'>)
+  | (DropdownListItemBaseProps & {
+      /** Non-interactive item (upstream any other $tag, e.g. 'div') */
+      tag: 'div' | 'span' | 'li';
+    } & Omit<HTMLAttributes<HTMLElement>, 'children' | 'color'>);
 
 export function DropdownListItem({
   color = 'gray',
   icon,
+  iconColor,
   image,
   badge,
   badgeColor,
+  badgeTooltip,
+  tooltip,
+  keyBindings,
   selected = false,
   disabled = false,
   loading = false,
@@ -429,6 +460,49 @@ export function DropdownListItem({
   const { menu, close } = useContext(DropdownContext);
   const isColored = color !== 'gray';
   const style = isColored ? getSemanticColorStyle(color, 'text') : undefined;
+  const resolvedIconColor = iconColor ?? color;
+  const elementRef = useRef<HTMLElement | null>(null);
+
+  // Upstream $keyBindings: Mousetrap global binding clicks the item.
+  useEffect(() => {
+    if (!keyBindings?.length || disabled || loading) return;
+    const bindings = keyBindings.map((binding) => {
+      const parts = binding.toLowerCase().split('+').map((part) => part.trim());
+      return {
+        key: parts[parts.length - 1],
+        mod: parts.some((part) => ['mod', 'command', 'cmd'].includes(part)),
+        ctrl: parts.some((part) => ['ctrl', 'control'].includes(part)),
+        alt: parts.some((part) => ['alt', 'option'].includes(part)),
+        shift: parts.includes('shift'),
+      };
+    });
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target !== null &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      for (const binding of bindings) {
+        const hasModifier = binding.mod || binding.ctrl || binding.alt || binding.shift;
+        const matches =
+          event.key.toLowerCase() === binding.key &&
+          (!binding.mod || event.metaKey || event.ctrlKey) &&
+          (!binding.ctrl || event.ctrlKey) &&
+          event.altKey === binding.alt &&
+          event.shiftKey === binding.shift &&
+          (hasModifier || (!event.metaKey && !event.ctrlKey && !typing));
+        if (matches) {
+          event.preventDefault();
+          elementRef.current?.click();
+          return;
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [keyBindings, disabled, loading]);
 
   const classes = [
     'fi-dropdown-list-item',
@@ -444,7 +518,7 @@ export function DropdownListItem({
   const badgeNode =
     badge === null || badge === undefined || badge === false ? null : typeof badge ===
         'string' || typeof badge === 'number' ? (
-      <Badge color={badgeColor ?? (isColored ? color : 'gray')} size="sm">
+      <Badge color={badgeColor ?? 'primary'} size="sm" tooltip={badgeTooltip}>
         {badge}
       </Badge>
     ) : (
@@ -462,14 +536,27 @@ export function DropdownListItem({
           className="fi-dropdown-list-item-image"
         />
       ) : icon ? (
-        <Icon name={icon} size="md" />
+        <span
+          className={resolvedIconColor !== 'gray' ? 'fi-color' : undefined}
+          style={
+            resolvedIconColor !== 'gray'
+              ? getSemanticColorStyle(resolvedIconColor, 'text')
+              : undefined
+          }
+        >
+          <Icon name={icon} size="md" />
+        </span>
       ) : null}
       <span className="fi-dropdown-list-item-label">{children}</span>
       {badgeNode}
     </>
   );
 
-  if ('href' in rest && rest.href) {
+  const tag =
+    (rest as { tag?: string }).tag ??
+    ('href' in rest && rest.href ? 'a' : 'button');
+
+  if (tag === 'a') {
     const {
       tag: _tag,
       onClick,
@@ -480,9 +567,14 @@ export function DropdownListItem({
     const { href: itemHref, ...restAnchorProps } = anchorProps;
     return (
       <a
+        ref={(node) => {
+          elementRef.current = node;
+        }}
         role={menu ? 'menuitem' : undefined}
         aria-disabled={disabled || undefined}
         aria-busy={loading || undefined}
+        aria-keyshortcuts={keyBindings?.join(' ') || undefined}
+        title={tooltip}
         tabIndex={disabled ? -1 : undefined}
         className={classes}
         style={style}
@@ -504,20 +596,54 @@ export function DropdownListItem({
     );
   }
 
+  if (tag === 'div' || tag === 'span' || tag === 'li') {
+    const { tag: _tag, ...elementProps } = rest as {
+      tag: 'div' | 'span' | 'li';
+    } & HTMLAttributes<HTMLElement>;
+    const Element = tag;
+    return (
+      <Element
+        ref={(node: HTMLElement | null) => {
+          elementRef.current = node;
+        }}
+        role={menu ? 'menuitem' : undefined}
+        aria-disabled={disabled || undefined}
+        aria-busy={loading || undefined}
+        title={tooltip}
+        className={classes}
+        style={style}
+        {...elementProps}
+      >
+        {inner}
+      </Element>
+    );
+  }
+
   const {
     tag: _tag,
-    type = 'button',
+    type = tag === 'form' ? 'submit' : 'button',
     onClick,
+    action,
+    method,
+    onSubmit,
     ...buttonProps
   } = rest as {
-    tag?: 'button';
+    tag?: 'button' | 'form';
+    action?: string;
+    method?: string;
+    onSubmit?: FormEventHandler<HTMLFormElement>;
   } & ButtonHTMLAttributes<HTMLButtonElement>;
 
-  return (
+  const button = (
     <button
+      ref={(node) => {
+        elementRef.current = node;
+      }}
       type={type}
       role={menu ? 'menuitem' : undefined}
       aria-busy={loading || undefined}
+      aria-keyshortcuts={keyBindings?.join(' ') || undefined}
+      title={tooltip}
       disabled={disabled}
       className={classes}
       style={style}
@@ -536,4 +662,14 @@ export function DropdownListItem({
       {inner}
     </button>
   );
+
+  if (tag === 'form') {
+    return (
+      <form action={action} method={method} onSubmit={onSubmit}>
+        {button}
+      </form>
+    );
+  }
+
+  return button;
 }

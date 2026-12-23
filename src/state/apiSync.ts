@@ -764,3 +764,13 @@ export function loadNotifications(
     ? activeClient.loadNotifications(options)
     : Promise.resolve([]);
 }
+
+/**
+ * Flush pending record mutations now instead of waiting for the
+ * debounce. Callers that navigate right after a save (create ->
+ * edit page) must await this, or the destination route fetches the
+ * record before its POST lands and 404s.
+ */
+export function flushMutations(): Promise<void> {
+  return activeClient ? activeClient.flushMutations() : Promise.resolve();
+}

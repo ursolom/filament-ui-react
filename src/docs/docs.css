@@ -76,7 +76,9 @@
   align-items: center;
   gap: 0.125rem;
 }
-@media (min-width: 900px) {
+/* 1180px: below this logo + search + theme/motion controls need
+   the room; the sidebar carries the same links. */
+@media (min-width: 1180px) {
   .docs-topnav { display: flex; }
 }
 .docs-topnav a {
@@ -117,8 +119,12 @@
   background: var(--role-hover-fill);
 }
 .docs-search-button .docs-search-label { display: none; }
+@media (max-width: 639px) {
+  /* No keyboard shortcut to advertise on touch widths. */
+  .docs-search-button .docs-kbd { display: none; }
+}
 @media (min-width: 640px) {
-  .docs-search-button { width: 15rem; }
+  .docs-search-button { width: 13rem; }
   .docs-search-button .docs-search-label { display: inline; }
 }
 .docs-kbd {
@@ -160,6 +166,30 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
+}
+/* ThemeControls `collapsed` is the icon-only rail variant: it stacks
+   vertically for the 72px sidebar rail. In the docs topbar the same
+   icon-only controls must sit in one row, or they overflow the
+   3.75rem header and float over the page. */
+.docs-controls .fi-layout-theme-controls.fi-collapsed,
+.docs-controls .fi-layout-theme-controls.fi-collapsed .fi-layout-theme-modes {
+  flex-direction: row;
+}
+.docs-controls .fi-layout-theme-modes {
+  flex: none;
+  border-radius: 999px;
+  padding: 0.1875rem;
+}
+.docs-controls .fi-layout-theme-btn {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 999px;
+}
+@media (max-width: 1099px) {
+  /* Motion toggle yields first when the header gets tight. */
+  .docs-controls .fi-layout-motion-controls { display: none; }
 }
 
 /* ---------- Layout grid ---------- */
@@ -327,7 +357,7 @@
 .dark .docs-toc a[aria-current='true'] { color: var(--primary-400); }
 
 /* ---------- Article typography ---------- */
-.docs-eyebrow {
+.docs-article .docs-eyebrow {
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--primary-600);
@@ -344,7 +374,7 @@
   margin: 0;
   scroll-margin-top: 5.5rem;
 }
-.docs-lede {
+.docs-article .docs-lede {
   margin: 1rem 0 0;
   font-size: 1.125rem;
   line-height: 1.65;
@@ -357,8 +387,8 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.25;
-  margin: 3.25rem 0 1rem;
-  padding-top: 2rem;
+  margin: 2.75rem 0 1rem;
+  padding-top: 1.75rem;
   border-top: 1px solid color-mix(in oklch, var(--role-border) 65%, transparent);
   scroll-margin-top: 5.5rem;
 }
@@ -693,9 +723,9 @@ button.docs-badge-button:hover {
 }
 .docs-component-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: 0.25rem 1.5rem;
-  margin: 0.875rem 0 0;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.125rem 1rem;
+  margin: 0.625rem 0 0;
   padding: 0;
   list-style: none;
   max-width: none;
@@ -784,8 +814,8 @@ button.docs-badge-button:hover {
   max-height: 70dvh;
   display: flex;
   flex-direction: column;
-  background: color-mix(in oklch, var(--role-surface-bg) 92%, transparent);
-  backdrop-filter: blur(18px) saturate(1.5);
+  /* Opaque: page text must not show through the dialog. */
+  background: var(--role-surface-bg);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   border: 1px solid color-mix(in oklch, var(--role-border) 80%, transparent);
   border-radius: 1.125rem;
@@ -815,7 +845,7 @@ button.docs-badge-button:hover {
   font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  color: var(--role-placeholder);
+  color: var(--role-muted); /* contrast: see .docs-sidebar-group-title */
   padding: 0.75rem 0.6875rem 0.375rem;
 }
 .docs-search-result {
@@ -902,6 +932,26 @@ button.docs-badge-button:hover {
   box-shadow: 0 8px 24px color-mix(in oklch, var(--gray-950) 7%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(1.4);
   color: var(--role-muted);
+}
+/* Opaque cover strip: nav links scroll under the sticky filter pill,
+   and without this they show through around its rounded corners. */
+.docs-nav-filter::before {
+  content: '';
+  position: absolute;
+  inset: -1.85rem -1.5rem -0.8rem;
+  z-index: -1;
+  background: var(--role-surface-bg);
+}
+/* The cover strip paints over the pill's own border/background
+   (negative z-index child vs. element background), so redraw the
+   pill outline above it. */
+.docs-nav-filter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in oklch, var(--role-border) 85%, transparent);
+  border-radius: 999px;
+  pointer-events: none;
 }
 .docs-nav-filter input {
   flex: 1;
@@ -1031,7 +1081,7 @@ button.docs-badge-button:hover {
   font-weight: 650;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--role-placeholder);
+  color: var(--role-muted); /* contrast: see .docs-sidebar-group-title */
 }
 .docs-nav-links-nested a {
   padding-block: 0.32rem;
@@ -1121,6 +1171,11 @@ button.docs-badge-button:hover {
   .docs-glance { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 .docs-glance-item {
+  /* Number on top, label below: numbers align across the row even
+     when a label wraps to two lines. DOM keeps dt before dd. */
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
   border: 1px solid color-mix(in oklch, var(--role-border) 80%, transparent);
   border-radius: 0.875rem;
   padding: 0.8rem 0.9rem;
@@ -1135,7 +1190,7 @@ button.docs-badge-button:hover {
   font-variant-numeric: tabular-nums;
 }
 .docs-glance-item dt {
-  margin-top: 0.2rem;
+  margin-top: 0.35rem;
   font-size: 0.75rem;
   font-weight: 550;
   color: var(--role-muted);
@@ -1239,7 +1294,7 @@ button.docs-badge-button:hover {
   -webkit-backdrop-filter: blur(14px) saturate(1.45);
 }
 .docs-matrix-search {
-  flex: 1 1 12rem;
+  flex: 1 1 11rem;
   min-width: 0;
   height: 2.5rem;
   border: 1px solid color-mix(in oklch, var(--role-border) 88%, transparent);
@@ -1258,6 +1313,11 @@ button.docs-badge-button:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
+}
+@media (min-width: 900px) {
+  .docs-matrix-toolbar { flex-wrap: nowrap; }
+  .docs-matrix-filters { flex-wrap: nowrap; }
+  .docs-matrix-filter { white-space: nowrap; }
 }
 .docs-matrix-filter {
   border: 1px solid color-mix(in oklch, var(--role-border) 88%, transparent);
@@ -1309,6 +1369,14 @@ button.docs-badge-button:hover {
 }
 .docs-matrix .docs-table-wrap { margin-top: 0.85rem; }
 .docs-matrix-table { min-width: 34rem; }
+/* Feature names are short; give the type column the room so types
+   like `readonly string[]` stay on one line. */
+.docs-matrix-table th:nth-child(1) { width: 30%; }
+.docs-matrix-table th:nth-child(3) { width: 17%; }
+.docs-matrix-table th:nth-child(4) { width: 12%; }
+.docs-matrix-table { table-layout: fixed; }
+.docs-matrix-table td { overflow-wrap: anywhere; }
+.docs-matrix-table td code { overflow-wrap: anywhere; }
 .docs-matrix-kind {
   display: inline-block;
   margin-inline-start: 0.55rem;
@@ -1363,7 +1431,23 @@ button.docs-badge-button:hover {
 .docs-component-slug {
   font-family: var(--font-family-mono), ui-monospace, monospace;
   font-size: 0.75rem;
-  color: var(--role-placeholder);
+  color: var(--role-muted);
+}
+/* The slug is a quiet suffix, not an inline-code chip: the article
+   code style (border, padding, overflow-wrap:anywhere) made long
+   slugs wrap into two-line boxes and blew up the row height. */
+.docs-article .docs-component-list code.docs-component-slug {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.docs-component-list a { align-items: center; min-width: 0; }
+.docs-component-list a > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .docs-glance-groups a {
@@ -1375,3 +1459,35 @@ button.docs-badge-button:hover {
 .docs-article .docs-component-list a { color: var(--role-text); }
 .docs-article .docs-component-list a:hover { color: var(--primary-700); }
 .dark .docs-article .docs-component-list a:hover { color: var(--primary-400); }
+
+/* Article link colour must not repaint chrome links (badges, cards,
+   feature-area anchors) — in dark mode `.dark .docs-article a`
+   out-specifies their own rules and turned them amber. */
+.dark .docs-article a.docs-badge-link,
+.dark .docs-article a.docs-card,
+.dark .docs-article .docs-glance-groups a {
+  color: var(--role-text);
+}
+.dark .docs-article .docs-glance-groups a { color: var(--role-muted); }
+.dark .docs-article .docs-glance-groups a:hover { color: var(--role-text); }
+
+/* Prev/next stacks on narrow screens instead of squeezing. */
+@media (max-width: 560px) {
+  .docs-prevnext { grid-template-columns: 1fr; }
+  .docs-prevnext-next { grid-column: 1; text-align: start; }
+  .docs-search-footer { flex-wrap: wrap; gap: 0.375rem 1rem; }
+  .docs-search-result-group { display: none; }
+}
+
+/* Examples load client-side; reserve space so the sections below
+   do not jump when the cards mount. The loading frame is the only
+   preview that is a direct child of the article. */
+.docs-article > .docs-preview { min-height: 22rem; }
+
+/* Index rows inherit article list rhythm (1.78 line-height + li
+   margins), which made each component row ~70px tall. */
+.docs-article .docs-component-list li { margin: 0; }
+.docs-article .docs-component-list a {
+  line-height: 1.4;
+  padding-block: 0.5rem;
+}

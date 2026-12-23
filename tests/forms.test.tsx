@@ -104,3 +104,33 @@ describe('DateTimePicker', () => {
     await waitFor(() => expect((hour as HTMLInputElement).value).toContain('14'));
   });
 });
+
+describe('Select multiple badges', () => {
+  it('does not nest the badge delete button inside a button trigger', async () => {
+    const { Select } = await import('../src/components/forms/Select');
+    const { container } = render(
+      <Select
+        name="categories"
+        label="Categories"
+        multiple
+        searchable
+        value={['a']}
+        onChange={() => {}}
+        options={[
+          { value: 'a', label: 'Alpha' },
+          { value: 'b', label: 'Beta' },
+        ]}
+      />,
+    );
+    // Regression: trigger was a <button> containing each badge's
+    // delete <button> — invalid HTML, hydration error in Next.
+    expect(container.querySelector('button button')).toBeNull();
+    const trigger = screen.getByRole('combobox');
+    expect(trigger.tagName).toBe('DIV');
+    expect(screen.getByRole('button', { name: 'Remove Alpha' })).toBeTruthy();
+    // Keyboard: Enter on the focused trigger opens the listbox.
+    trigger.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(await screen.findByRole('listbox')).toBeTruthy();
+  });
+});

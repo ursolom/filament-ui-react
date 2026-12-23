@@ -386,7 +386,7 @@ export function Select({
   const useNative = native && !searchable && !multiple && !allowHtml && !isAsync;
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [open, setOpen] = useState(false);
@@ -417,11 +417,18 @@ export function Select({
 
   // Load async options with debounce when open or query changes;
   // preload() loads once on mount and searches client-side after.
+  // A closed async select with a value must also load once on mount,
+  // otherwise the trigger can only show the raw value (e.g. an id)
+  // instead of the selected option's label — Filament resolves the
+  // selected label server-side (getOptionLabelUsing).
   const [preloaded, setPreloaded] = useState(false);
+  const hasValue = Array.isArray(value)
+    ? value.length > 0
+    : value !== null && value !== undefined && value !== '';
   useEffect(() => {
     if (!isAsync) return;
     if (preload && preloaded) return;
-    if (!preload && !open) return;
+    if (!preload && !open && !hasValue) return;
     let cancelled = false;
     setAsyncLoading(true);
     const timer = window.setTimeout(() => {
@@ -450,7 +457,7 @@ export function Select({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [isAsync, open, options, searchDebounce, searchQuery, preload, preloaded]);
+  }, [isAsync, open, options, searchDebounce, searchQuery, preload, preloaded, hasValue]);
 
   // Cache static option metadata for label lookup
   const sourceEntries: readonly FieldOptionsEntry[] = isAsync ? asyncEntries : options;
@@ -657,6 +664,20 @@ export function Select({
           prev <= 0 ? navigableOptions.length - 1 : prev - 1
         );
       }
+      return;
+    }
+
+    // The trigger is a div[role=combobox] (a <button> cannot
+    // contain the multiple-badge delete buttons), so Enter/Space
+    // no longer fire a native click to open it.
+    if (
+      (event.key === 'Enter' || event.key === ' ') &&
+      !open &&
+      (event.target as HTMLElement).tagName !== 'INPUT' &&
+      (event.target as HTMLElement).tagName !== 'BUTTON'
+    ) {
+      event.preventDefault();
+      setOpen(true);
       return;
     }
 
@@ -1058,11 +1079,16 @@ export function Select({
           loading={loading || (isAsync && asyncLoading && !open)}
         >
           <div className="relative">
-            <button
+            {/* div, not <button>: multiple badges carry their own
+                delete <button>, and nested buttons are invalid
+                HTML (hydration error). Keyboard handling lives
+                on the root container. */}
+            <div
               ref={triggerRef}
               id={id}
-              type="button"
               role="combobox"
+              tabIndex={isDisabled ? -1 : 0}
+              aria-disabled={isDisabled || undefined}
               aria-expanded={open}
               aria-controls={open ? listboxId : undefined}
               aria-haspopup="listbox"
@@ -1074,7 +1100,6 @@ export function Select({
                   : undefined
               }
               aria-readonly={readOnly || undefined}
-              disabled={isDisabled}
               autoFocus={autofocus}
               className={triggerClasses}
               onClick={() => {
@@ -1151,7 +1176,7 @@ export function Select({
               ) : (
                 <span className="fi-select-input-placeholder">{placeholder}</span>
               )}
-            </button>
+            </div>
 
             {showClearBtn && (
               <button

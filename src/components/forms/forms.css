@@ -826,6 +826,15 @@
 
     & .fi-fo-file-upload-input-ctn {
       @apply h-full w-full;
+
+      /* The original input FilePond was created from stays in the
+         DOM beside the pond root (FilePond inserts the root next
+         to it and carries its own .filepond--browser input).
+         Left visible it renders as a native "Choose File"
+         control above the pond. */
+      & > input[type='file'] {
+        display: none;
+      }
     }
 
     &.fi-fo-file-upload-avatar {
@@ -995,6 +1004,75 @@
     & .filepond--item:has(> .fi-fo-file-upload-preview-img) .filepond--file {
       position: relative;
       z-index: 4;
+    }
+
+    /* Media preview (video/audio/PDF, see insertFileUploadMediaPreview):
+       same panel-covering treatment as the image preview, but the
+       player/viewer stays interactive and the item grows to a
+       preview height instead of the compact name-card row. */
+    & .filepond--item:has(> .fi-fo-file-upload-preview-media) {
+      min-height: 16rem;
+    }
+
+    & .fi-fo-file-upload-preview-media {
+      /* In normal flow (not absolute) so FilePond measures the item
+         at preview height instead of the compact 56px row. */
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 16rem;
+      object-fit: cover;
+      border: 0;
+      border-radius: 0.45em;
+      display: block;
+      background: #000;
+    }
+
+    & audio.fi-fo-file-upload-preview-media {
+      height: 3rem;
+      margin-top: 3.5rem;
+      background: transparent;
+    }
+
+    & iframe.fi-fo-file-upload-preview-media {
+      background: #fff;
+    }
+
+    & .filepond--item:has(> .fi-fo-file-upload-preview-media)
+      .filepond--file-wrapper {
+      /* Overlay the player/viewer like the image-preview wrapper;
+         in flow it would start below the 256px media. */
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    & .filepond--item:has(> .fi-fo-file-upload-preview-media)
+      .filepond--file-wrapper
+      button {
+      pointer-events: auto;
+    }
+
+    & .filepond--item:has(> .fi-fo-file-upload-preview-media) .filepond--file {
+      position: relative;
+      z-index: 4;
+      pointer-events: none;
+      text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+      /* Idle gradient like the image-preview overlay, so white file
+         info stays readable over a white PDF page. */
+      background: linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0.55),
+        transparent 45%
+      );
+      border-radius: 0.45em;
+    }
+
+    & .filepond--item:has(> .fi-fo-file-upload-preview-media)
+      .filepond--file
+      button {
+      pointer-events: auto;
     }
 
     /* Keep status clear of the remove button and let long names

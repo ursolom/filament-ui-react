@@ -16,6 +16,9 @@
 export {
   EntryPlaceholder,
   EntryShell,
+  InfolistRecordContext,
+  useEntryState,
+  useInfolistRecord,
   Infolist,
   type EntryPlaceholderProps,
   type EntryShellProps,

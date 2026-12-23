@@ -21,7 +21,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Badge } from '../primitives/Badge';
 import { getSemanticColorStyle, type FilamentColor } from '../primitives/colors';
 import { Icon, type IconName } from '../primitives/Icon';
-import { EntryPlaceholder, EntryShell } from './EntryShell';
+import { EntryPlaceholder, EntryShell, useEntryState } from './EntryShell';
 import {
   copyEntryText,
   isEmptyEntryValue,
@@ -59,7 +59,8 @@ export type TextEntryValue = string | number | boolean | null | undefined | read
 
 export interface TextEntryProps extends BaseEntryProps {
   /** Scalar or array text value */
-  value: TextEntryValue;
+  /** Explicit state; defaults to record[name] from <Infolist record> */
+  value?: TextEntryValue;
   /** Render each value as a Badge (PRIM-003-001) */
   badge?: boolean;
   /** Render array values as bulleted list (list-disc list-inside) */
@@ -145,7 +146,7 @@ function renderSafeProse(source: string): ReactNode[] {
 }
 
 export function TextEntry({
-  value,
+  value: valueProp,
   badge = false,
   bulleted = false,
   listWithLineBreaks = false,
@@ -172,6 +173,7 @@ export function TextEntry({
   placeholder = '—',
   ...shellProps
 }: TextEntryProps) {
+  const value = useEntryState(shellProps.name, valueProp);
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
