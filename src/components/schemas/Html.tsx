@@ -9,8 +9,8 @@
  * - Uses React dangerouslySetInnerHTML verbatim with zero sanitization, mirroring
  *   Filament's Htmlable escape hatch. Prefer <View> or ReactNode children in new code.
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact wrapper element, if any, emitted by PHP renderer (§13).
+ * Verified against pinned 5a081a5:
+ * - Verified (Html.php toEmbeddedHtml): NO wrapper — content/Htmlable returned as-is.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.

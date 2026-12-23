@@ -73,8 +73,11 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string) => void` | — |
+| defaultValue | `string \| null` | — |
 | language | `CodeEditorLanguage` | — |
 | wrap | `boolean` | false |
+| theme | `CodeEditorTheme` | 'auto' |
+| lineNumbers | `boolean` | true |
 | tabSize | `number` | 2 |

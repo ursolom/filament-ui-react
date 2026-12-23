@@ -1,0 +1,851 @@
+{
+  "generatedAt": "2026-12-23T13:43:47.800Z",
+  "chromium": "161.0.8219.4",
+  "versions": {
+    "playwright": "1.66.1",
+    "axe-core": "4.14.1",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0"
+  },
+  "fixtures": [
+    {
+      "id": "primitives-button-badge-callout",
+      "file": "fixture-primitives-button-badge-callout-desktop.png",
+      "bytes": 19701
+    },
+    {
+      "id": "actions-action",
+      "file": "fixture-actions-action-desktop.png",
+      "bytes": 4972
+    },
+    {
+      "id": "forms-text-checkbox-select",
+      "file": "fixture-forms-text-checkbox-select-desktop.png",
+      "bytes": 16229
+    },
+    {
+      "id": "infolists-text-entry",
+      "file": "fixture-infolists-text-entry-desktop.png",
+      "bytes": 12607
+    },
+    {
+      "id": "navigation-sidebar-breadcrumbs",
+      "file": "fixture-navigation-sidebar-breadcrumbs-desktop.png",
+      "bytes": 18301
+    },
+    {
+      "id": "notifications-notification",
+      "file": "fixture-notifications-notification-desktop.png",
+      "bytes": 13614
+    },
+    {
+      "id": "panels-dashboard-page",
+      "file": "fixture-panels-dashboard-page-desktop.png",
+      "bytes": 18393
+    },
+    {
+      "id": "schemas-section-tabs",
+      "file": "fixture-schemas-section-tabs-desktop.png",
+      "bytes": 18034
+    },
+    {
+      "id": "tables-data-table",
+      "file": "fixture-tables-data-table-desktop.png",
+      "bytes": 24468
+    },
+    {
+      "id": "widgets-stats-overview",
+      "file": "fixture-widgets-stats-overview-desktop.png",
+      "bytes": 21077
+    }
+  ],
+  "pairs": [
+    {
+      "id": "login",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "oursUrl": "http://127.0.0.1:3101/admin/login",
+      "oursTitle": "Login - Filament Demo",
+      "officialUrl": "https://demo.filamentphp.com/login",
+      "officialTitle": "Login - Filament Demo",
+      "officialStatus": 200,
+      "oursSize": "1440x900",
+      "officialSize": "1440x900",
+      "differingPixels": 29112,
+      "totalPixels": 1296000,
+      "differingPct": 2.25,
+      "files": {
+        "ours": "ours-login-desktop.png",
+        "official": "official-login-desktop.png",
+        "diff": "diff-login-desktop.png",
+        "oursBytes": 22737,
+        "officialBytes": 24507,
+        "diffBytes": 18908
+      }
+    },
+    {
+      "id": "login",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "oursUrl": "http://127.0.0.1:3101/admin/login",
+      "oursTitle": "Login - Filament Demo",
+      "officialUrl": "https://demo.filamentphp.com/login",
+      "officialTitle": "Login - Filament Demo",
+      "officialStatus": 200,
+      "oursSize": "390x844",
+      "officialSize": "390x844",
+      "differingPixels": 25058,
+      "totalPixels": 329160,
+      "differingPct": 7.61,
+      "files": {
+        "ours": "ours-login-mobile.png",
+        "official": "official-login-mobile.png",
+        "diff": "diff-login-mobile.png",
+        "oursBytes": 17551,
+        "officialBytes": 19335,
+        "diffBytes": 13531
+      }
+    },
+    {
+      "id": "dashboard",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "oursUrl": "http://127.0.0.1:3101/admin",
+      "oursTitle": "Admin - Filament Demo",
+      "officialUrl": "https://demo.filamentphp.com/",
+      "officialTitle": "Welcome - Filament Demo",
+      "officialStatus": 200,
+      "oursSize": "1440x900",
+      "officialSize": "1440x900",
+      "differingPixels": 86428,
+      "totalPixels": 1296000,
+      "differingPct": 6.67,
+      "files": {
+        "ours": "ours-dashboard-desktop.png",
+        "official": "official-dashboard-desktop.png",
+        "diff": "diff-dashboard-desktop.png",
+        "oursBytes": 206909,
+        "officialBytes": 169791,
+        "diffBytes": 154945
+      }
+    },
+    {
+      "id": "dashboard",
+      "viewport": "mobile",
+      "width": 390,
+      "height": 844,
+      "oursUrl": "http://127.0.0.1:3101/admin",
+      "oursTitle": "Admin - Filament Demo",
+      "officialUrl": "https://demo.filamentphp.com/",
+      "officialTitle": "Welcome - Filament Demo",
+      "officialStatus": 200,
+      "oursSize": "390x844",
+      "officialSize": "390x844",
+      "differingPixels": 34375,
+      "totalPixels": 329160,
+      "differingPct": 10.44,
+      "files": {
+        "ours": "ours-dashboard-mobile.png",
+        "official": "official-dashboard-mobile.png",
+        "diff": "diff-dashboard-mobile.png",
+        "oursBytes": 55432,
+        "officialBytes": 54716,
+        "diffBytes": 44461
+      }
+    },
+    {
+      "id": "products",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "oursUrl": "http://127.0.0.1:3101/admin/shop/products",
+      "oursTitle": "Products - Filament Demo",
+      "officialUrl": "https://demo.filamentphp.com/shop/products",
+      "officialTitle": "Products - Filament Demo",
+      "officialStatus": 200,
+      "oursSize": "1440x900",
+      "officialSize": "1440x900",
+      "differingPixels": 46061,
+      "totalPixels": 1296000,
+      "differingPct": 3.55,
+      "files": {
+        "ours": "ours-products-desktop.png",
+        "official": "official-products-desktop.png",
+        "diff": "diff-products-desktop.png",
+        "oursBytes": 102459,
+        "officialBytes": 127372,
+        "diffBytes": 79467
+      }
+    },
+    {
+      "id": "orders",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "oursUrl": "http://127.0.0.1:3101/admin/shop/orders",
+      "oursTitle": "Orders - Filament Demo",
+      "officialUrl": "https://demo.filamentphp.com/shop/orders",
+      "officialTitle": "Orders - Filament Demo",
+      "officialStatus": 200,
+      "oursSize": "1440x900",
+      "officialSize": "1440x900",
+      "differingPixels": 43714,
+      "totalPixels": 1296000,
+      "differingPct": 3.37,
+      "files": {
+        "ours": "ours-orders-desktop.png",
+        "official": "official-orders-desktop.png",
+        "diff": "diff-orders-desktop.png",
+        "oursBytes": 103510,
+        "officialBytes": 130790,
+        "diffBytes": 91254
+      }
+    },
+    {
+      "id": "customers",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "oursUrl": "http://127.0.0.1:3101/admin/shop/customers",
+      "oursTitle": "Customers - Filament Demo",
+      "officialUrl": "https://demo.filamentphp.com/shop/customers",
+      "officialTitle": "Customers - Filament Demo",
+      "officialStatus": 200,
+      "oursSize": "1440x900",
+      "officialSize": "1440x900",
+      "differingPixels": 55956,
+      "totalPixels": 1296000,
+      "differingPct": 4.32,
+      "files": {
+        "ours": "ours-customers-desktop.png",
+        "official": "official-customers-desktop.png",
+        "diff": "diff-customers-desktop.png",
+        "oursBytes": 153882,
+        "officialBytes": 136325,
+        "diffBytes": 110392
+      }
+    },
+    {
+      "id": "product-create",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "oursUrl": "http://127.0.0.1:3101/admin/shop/products/create",
+      "oursTitle": "Create - Filament Demo",
+      "officialUrl": "https://demo.filamentphp.com/shop/products/create",
+      "officialTitle": "Create Product - Filament Demo",
+      "officialStatus": 200,
+      "oursSize": "1440x900",
+      "officialSize": "1440x900",
+      "differingPixels": 29365,
+      "totalPixels": 1296000,
+      "differingPct": 2.27,
+      "files": {
+        "ours": "ours-product-create-desktop.png",
+        "official": "official-product-create-desktop.png",
+        "diff": "diff-product-create-desktop.png",
+        "oursBytes": 53063,
+        "officialBytes": 89952,
+        "diffBytes": 53755
+      }
+    }
+  ],
+  "axe": [
+    {
+      "target": "fixture:primitives-button-badge-callout",
+      "url": "http://127.0.0.1:3102/fixtures.html?fixture=primitives-button-badge-callout",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "button:nth-child(1) > span:nth-child(2)",
+              "html": "<span>Save changes</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.19 (foreground color: #ffffff, background color: #e17100, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".fi-badge.fi-color > .fi-badge-label-ctn > .fi-badge-label",
+              "html": "<span class=\"fi-badge-label\">Shipped</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.07 (foreground color: #00a63e, background color: #f0fdf4, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "nodeCount": 2
+        }
+      ],
+      "incomplete": [],
+      "passes": 15
+    },
+    {
+      "target": "fixture:actions-action",
+      "url": "http://127.0.0.1:3102/fixtures.html?fixture=actions-action",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "button > span:nth-child(3)",
+              "html": "<span>Publish</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #ffffff, background color: #00a63e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "incomplete": [],
+      "passes": 18
+    },
+    {
+      "target": "fixture:forms-text-checkbox-select",
+      "url": "http://127.0.0.1:3102/fixtures.html?fixture=forms-text-checkbox-select",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": ".fi-select-input-value-label",
+              "html": "<span class=\"fi-select-input-value-label\">Editor</span>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "passes": 21
+    },
+    {
+      "target": "fixture:infolists-text-entry",
+      "url": "http://127.0.0.1:3102/fixtures.html?fixture=infolists-text-entry",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": ".fi-badge-label",
+              "html": "<span class=\"fi-badge-label\">Processing</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.08 (foreground color: #e17100, background color: #fffbeb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".fi-in-placeholder",
+              "html": "<div class=\"fi-in-placeholder\">No notes recorded</div>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.51 (foreground color: #9f9fa9, background color: #fafafa, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "nodeCount": 2
+        }
+      ],
+      "incomplete": [],
+      "passes": 15
+    },
+    {
+      "target": "fixture:navigation-sidebar-breadcrumbs",
+      "url": "http://127.0.0.1:3102/fixtures.html?fixture=navigation-sidebar-breadcrumbs",
+      "violations": [],
+      "incomplete": [],
+      "passes": 20
+    },
+    {
+      "target": "fixture:notifications-notification",
+      "url": "http://127.0.0.1:3102/fixtures.html?fixture=notifications-notification",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": ".fi-no-notification-body",
+              "html": "<div class=\"fi-no-notification-body\">Carrier scanned the package at the Amsterdam hub.</div>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.49 (foreground color: #71717b, background color: #e6fcf1, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "incomplete": [],
+      "passes": 18
+    },
+    {
+      "target": "fixture:panels-dashboard-page",
+      "url": "http://127.0.0.1:3102/fixtures.html?fixture=panels-dashboard-page",
+      "violations": [],
+      "incomplete": [],
+      "passes": 7
+    },
+    {
+      "target": "fixture:schemas-section-tabs",
+      "url": "http://127.0.0.1:3102/fixtures.html?fixture=schemas-section-tabs",
+      "violations": [],
+      "incomplete": [],
+      "passes": 22
+    },
+    {
+      "target": "fixture:tables-data-table",
+      "url": "http://127.0.0.1:3102/fixtures.html?fixture=tables-data-table",
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": ".fi-pagination-records-per-page-select:nth-child(3) > .fi-input-wrp > .fi-input-wrp-content-ctn > select",
+              "html": "<select class=\"fi-select-input\" aria-label=\"Per page\"><option value=\"10\">10</option><option value=\"25\">25</option><option value=\"50\">50</option></select>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "target": "fixture:widgets-stats-overview",
+      "url": "http://127.0.0.1:3102/fixtures.html?fixture=widgets-stats-overview",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": ".fi-wi-stats-overview-stat-description > span",
+              "html": "<span>+12.5% vs last month</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #00a63e, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "incomplete": [],
+      "passes": 8
+    },
+    {
+      "target": "demo:login",
+      "url": "http://127.0.0.1:3101/admin/login",
+      "violations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "nodes": [
+            {
+              "target": ".fi-no",
+              "html": "<div class=\"fi-no fi-no-align-right fi-no-valign-start\" aria-label=\"Notifications\"></div>",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            }
+          ],
+          "nodeCount": 1
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": ".fi-btn > span:nth-child(2)",
+              "html": "<span>Sign in</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.19 (foreground color: #ffffff, background color: #e17100, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": ".fi-demo-auth-logo",
+              "html": "<span class=\"fi-demo-auth-logo\">filament</span>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "passes": 22
+    },
+    {
+      "target": "demo:dashboard",
+      "url": "http://127.0.0.1:3101/admin",
+      "violations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "nodes": [
+            {
+              "target": ".fi-no.fi-no-align-right.fi-no-valign-start:nth-child(8)",
+              "html": "<div class=\"fi-no fi-no-align-right fi-no-valign-start\" aria-label=\"Notifications\"></div>",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            },
+            {
+              "target": ".fi-no.fi-no-align-right.fi-no-valign-start:nth-child(9)",
+              "html": "<div class=\"fi-no fi-no-align-right fi-no-valign-start\" aria-label=\"Notifications\"></div>",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            },
+            {
+              "target": ".fi-no.fi-no-align-right.fi-no-valign-start:nth-child(10)",
+              "html": "<div class=\"fi-no fi-no-align-right fi-no-valign-start\" aria-label=\"Notifications\"></div>",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            }
+          ],
+          "nodeCount": 3
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": ".fi-layout-brand",
+              "html": "<button type=\"button\" class=\"fi-layout-brand\" aria-label=\"Filament Demo home\">",
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": ".fi-layout-db-notifications-btn",
+              "html": "<button type=\"button\" class=\"fi-layout-db-notifications-btn\" aria-label=\"Open notifications\">",
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": ".fi-user-menu-trigger",
+              "html": "<button type=\"button\" class=\"fi-user-menu-trigger fi-variant-sidebar\" aria-label=\"Demo User\" aria-haspopup=\"menu\" aria-expanded=\"false\">",
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ],
+          "nodeCount": 3
+        }
+      ],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "text",
+              "html": "<text x=\"0\" y=\"23\" textLength=\"117\" lengthAdjust=\"spacingAndGlyphs\" font-size=\"27\" font-weight=\"700\" letter-spacing=\"0\" fill=\"url(#fi-brand-gradient-r9)\" font-family=\"'Albert Sans', ui-sans-serif, system-ui, sans-serif\">",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "target": "demo:products",
+      "url": "http://127.0.0.1:3101/admin/shop/products",
+      "violations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "nodes": [
+            {
+              "target": ".fi-no.fi-no-align-right.fi-no-valign-start:nth-child(8)",
+              "html": "<div class=\"fi-no fi-no-align-right fi-no-valign-start\" aria-label=\"Notifications\"></div>",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            },
+            {
+              "target": ".fi-no.fi-no-align-right.fi-no-valign-start:nth-child(9)",
+              "html": "<div class=\"fi-no fi-no-align-right fi-no-valign-start\" aria-label=\"Notifications\"></div>",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            },
+            {
+              "target": ".fi-no.fi-no-align-right.fi-no-valign-start:nth-child(10)",
+              "html": "<div class=\"fi-no fi-no-align-right fi-no-valign-start\" aria-label=\"Notifications\"></div>",
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            }
+          ],
+          "nodeCount": 3
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": ".fi-layout-brand",
+              "html": "<button type=\"button\" class=\"fi-layout-brand\" aria-label=\"Filament Demo home\">",
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": ".fi-layout-db-notifications-btn",
+              "html": "<button type=\"button\" class=\"fi-layout-db-notifications-btn\" aria-label=\"Open notifications\">",
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": ".fi-user-menu-trigger",
+              "html": "<button type=\"button\" class=\"fi-user-menu-trigger fi-variant-sidebar\" aria-label=\"Demo User\" aria-haspopup=\"menu\" aria-expanded=\"false\">",
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ],
+          "nodeCount": 3
+        }
+      ],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "text",
+              "html": "<text x=\"0\" y=\"23\" textLength=\"117\" lengthAdjust=\"spacingAndGlyphs\" font-size=\"27\" font-weight=\"700\" letter-spacing=\"0\" fill=\"url(#fi-brand-gradient-r9)\" font-family=\"'Albert Sans', ui-sans-serif, system-ui, sans-serif\">",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because element contains an image node"
+            },
+            {
+              "target": ".fi-pagination-records-per-page-select:nth-child(3) > .fi-input-wrp > .fi-input-wrp-content-ctn > select",
+              "html": "<select class=\"fi-select-input\" aria-label=\"Per page\"><option value=\"10\">10</option><option value=\"25\">25</option><option value=\"50\">50</option></select>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+            }
+          ],
+          "nodeCount": 2
+        }
+      ],
+      "passes": 33
+    },
+    {
+      "target": "docs:/docs",
+      "url": "http://127.0.0.1:3100/docs",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "a[href$=\"#introduction\"]",
+              "html": "<a href=\"#introduction\" aria-current=\"true\">Introduction</a>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.19 (foreground color: #e17100, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "nodeCount": 1
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": ".docs-search-button",
+              "html": "<button type=\"button\" class=\"docs-search-button\" aria-label=\"Search documentation\">",
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": ".docs-kbd > kbd:nth-child(1)",
+              "html": "<kbd>⌘</kbd>",
+              "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+            },
+            {
+              "target": "a[href$=\"schemas-tabs\"]",
+              "html": "<a href=\"/docs/components/schemas-tabs\">Tabs</a>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": "a[href$=\"text\"]:nth-child(29)",
+              "html": "<a href=\"/docs/components/text\">Text</a>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": ".docs-sidebar-group:nth-child(5) > a:nth-child(30)",
+              "html": "<a href=\"/docs/components/unordered-list\">UnorderedList</a>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": "a[href$=\"view\"]",
+              "html": "<a href=\"/docs/components/view\">View</a>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ],
+          "nodeCount": 107
+        }
+      ],
+      "passes": 25
+    },
+    {
+      "target": "docs:/docs/components",
+      "url": "http://127.0.0.1:3100/docs/components",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "a[href$=\"#primitives\"]",
+              "html": "<a href=\"#primitives\" aria-current=\"true\">Primitives</a>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.19 (foreground color: #e17100, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "nodeCount": 1
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": ".docs-search-button",
+              "html": "<button type=\"button\" class=\"docs-search-button\" aria-label=\"Search documentation\">",
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "kbd:nth-child(1)",
+              "html": "<kbd>⌘</kbd>",
+              "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+            },
+            {
+              "target": ".docs-sidebar-group:nth-child(1) > .docs-sidebar-group-title",
+              "html": "<p class=\"docs-sidebar-group-title\">Getting Started</p>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": ".docs-sidebar-group:nth-child(1) > a[href$=\"docs\"]",
+              "html": "<a href=\"/docs\">Introduction</a>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": ".docs-sidebar-group:nth-child(10) > a[href$=\"user-menu\"]",
+              "html": "<a href=\"/docs/components/user-menu\">UserMenu</a>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": ".docs-sidebar-group:nth-child(11) > .docs-sidebar-group-title",
+              "html": "<p class=\"docs-sidebar-group-title\">Notifications</p>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ],
+          "nodeCount": 50
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "target": "docs:/docs/components/button",
+      "url": "http://127.0.0.1:3100/docs/components/button",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": ".docs-preview-inner > div > .fi-color.fi-btn[type=\"button\"] > span:nth-child(3)",
+              "html": "<span>Create record</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.19 (foreground color: #ffffff, background color: #e17100, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".docs-preview-inner > div > div:nth-child(1) > .fi-color.fi-btn[type=\"button\"]:nth-child(1) > span:nth-child(2)",
+              "html": "<span>Primary</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.19 (foreground color: #ffffff, background color: #e17100, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".fi-color.fi-btn[type=\"button\"]:nth-child(2) > span:nth-child(3)",
+              "html": "<span>Success</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.21 (foreground color: #ffffff, background color: #00a63e, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "div:nth-child(1) > .fi-color.fi-btn[type=\"button\"]:nth-child(3) > span:nth-child(2)",
+              "html": "<span>Warning</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.19 (foreground color: #ffffff, background color: #e17100, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".fi-size-xs.fi-color.fi-btn > span:nth-child(2)",
+              "html": "<span>Extra small</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.19 (foreground color: #ffffff, background color: #e17100, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ],
+          "nodeCount": 10
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": ".docs-search-button",
+              "html": "<button type=\"button\" class=\"docs-search-button\" aria-label=\"Search documentation\">",
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ],
+          "nodeCount": 1
+        }
+      ],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": "kbd:nth-child(1)",
+              "html": "<kbd>⌘</kbd>",
+              "failureSummary": "Fix any of the following:\n  Element content contains only non-text characters"
+            },
+            {
+              "target": ".docs-sidebar-group:nth-child(1) > .docs-sidebar-group-title",
+              "html": "<p class=\"docs-sidebar-group-title\">Getting Started</p>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": ".docs-sidebar-group:nth-child(1) > a[href$=\"docs\"]",
+              "html": "<a href=\"/docs\">Introduction</a>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": ".docs-sidebar-group:nth-child(1) > a[href$=\"installation\"]",
+              "html": "<a href=\"/docs/installation\">Installation</a>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            },
+            {
+              "target": "a[href$=\"panels\"]",
+              "html": "<a href=\"/docs/panels\">Panels</a>",
+              "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ],
+          "nodeCount": 55
+        }
+      ],
+      "passes": 27
+    }
+  ],
+  "errors": [],
+  "proxiedOfficialCapture": true
+}
