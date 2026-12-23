@@ -50,6 +50,7 @@ export function applyThemeMode(mode: ThemeMode, persist = true): boolean {
   if (typeof document !== 'undefined') {
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+    document.documentElement.dataset.themeMode = mode;
   }
   if (persist) {
     try {
@@ -68,6 +69,20 @@ export function applyThemeVariant(
     document.documentElement.setAttribute('data-theme', variant);
   }
 }
+
+/**
+ * Pre-paint theme init: inline this in <head> (before CSS paint /
+ * hydration) so the stored mode — or the official light default —
+ * is applied on first paint. 'system' is honoured only when the
+ * user explicitly chose it; opening the user menu must never be
+ * what flips the page dark. Sets data-theme-mode for React to
+ * read back without a mismatch.
+ */
+export function themeInitScript(defaultMode: ThemeMode = 'light'): string {
+  return `(function(){try{var m=localStorage.getItem('${THEME_MODE_STORAGE_KEY}');if(m!=='light'&&m!=='dark'&&m!=='system')m='${defaultMode}';var d=m==='dark'||(m==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light';e.dataset.themeMode=m;}catch(_){}})();`;
+}
+
+export const THEME_INIT_SCRIPT = themeInitScript('light');
 
 export function applyTextDirection(dir: TextDirection): void {
   if (typeof document !== 'undefined') {

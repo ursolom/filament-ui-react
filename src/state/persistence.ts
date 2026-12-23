@@ -50,7 +50,7 @@ export function buildEmptyState(
     seedProfile: profile,
     appVersion,
     session: { userId: null, panel: 'admin', tenantId: null },
-    preferences: { theme: 'system', sidebarCollapsed: false, tables: {} },
+    preferences: { theme: 'light', sidebarCollapsed: false, tables: {} },
     entities,
     databaseNotifications: {},
   };
@@ -201,7 +201,7 @@ function repairEnvelope(envelope: StorageEnvelope): StorageEnvelope {
       tenantId: envelope.session?.tenantId ?? null,
     },
     preferences: {
-      theme: envelope.preferences?.theme ?? 'system',
+      theme: envelope.preferences?.theme ?? 'light',
       sidebarCollapsed: envelope.preferences?.sidebarCollapsed ?? false,
       tables: envelope.preferences?.tables ?? {},
     },

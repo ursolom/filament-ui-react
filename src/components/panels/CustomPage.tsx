@@ -54,7 +54,7 @@ export function SimpleThemeSwitcher() {
     typeof window !== 'undefined' ? readStoredThemeMode('light') : 'light',
   );
   useEffect(() => {
-    applyThemeMode(mode, true);
+    applyThemeMode(mode, false);
   }, [mode]);
   const modes: { mode: ThemeMode; label: string; icon: string }[] = [
     { mode: 'light', label: 'Light', icon: 'o-sun' },
