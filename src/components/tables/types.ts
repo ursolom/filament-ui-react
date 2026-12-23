@@ -40,6 +40,8 @@ export function getPathValue(record: unknown, path: string): unknown {
 export interface ColumnContext<Row> {
   record: Row;
   value: unknown;
+  /** Zero-based index within the displayed page (rowIndex() columns). */
+  rowIndex?: number;
   /** Persist an inline-editable cell change (checkbox/select/text-input/toggle). */
   onUpdate?: (value: unknown) => void;
   disabled?: boolean;
@@ -77,6 +79,8 @@ export interface ColumnDef<Row = Record<string, unknown>> {
   /** Per-column search input row (TABLE-001 §8 individual search). */
   individuallySearchable?: boolean;
   toggleable?: boolean;
+  /** hidden()/visible(): removed from the table entirely (shared API). */
+  hidden?: boolean | ((record?: Row) => boolean);
   /** Initially hidden when toggleable (column manager). */
   toggledHiddenByDefault?: boolean;
   alignment?: Alignment;
@@ -96,6 +100,32 @@ export interface ColumnDef<Row = Record<string, unknown>> {
   /** TextColumn weight() — e.g. Authors name is medium. */
   weight?: 'thin' | 'extralight' | 'light' | 'normal' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black';
   badge?: boolean;
+  /** TextColumn size(): xs=12 sm=14/24 base=16 lg=18 (spec §5). */
+  textSize?: 'xs' | 'sm' | 'base' | 'lg';
+  /** TextColumn bulleted() / listWithLineBreaks() list rendering. */
+  bulleted?: boolean;
+  listWithLineBreaks?: boolean;
+  /** TextColumn limitList(n) + expandableLimitedList(). */
+  limitList?: number;
+  expandableLimitedList?: boolean;
+  /** TextColumn rowIndex(): synthetic 1-based row number state. */
+  rowIndex?: boolean;
+  /** IconColumn size() (default medium) + listWithLineBreaks above. */
+  iconSize?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+  /** ImageColumn alt(). */
+  alt?: string | ((record: Row) => string);
+  /** TextInputColumn prefix/suffix labels + icons. */
+  prefix?: string;
+  suffix?: string;
+  prefixIcon?: IconName;
+  suffixIcon?: IconName;
+  /** ToggleColumn on/off colors + icons. */
+  onColor?: FilamentColor;
+  offColor?: FilamentColor;
+  onIcon?: IconName;
+  offIcon?: IconName;
+  /** LayoutStack space(): space-y-1|2|3. */
+  space?: 1 | 2 | 3;
   /** text: numeric/money/date formatting shortcuts per spec. */
   numeric?: boolean;
   money?: string; // currency code
@@ -153,6 +183,9 @@ export interface SummarizerDef<Row = Record<string, unknown>> {
   prefix?: string;
   suffix?: string;
   calculate?: (records: Row[]) => ReactNode;
+  /** Values summarizer bulleted() + limit(). */
+  bulleted?: boolean;
+  limit?: number;
 }
 
 export interface GroupDef<Row = Record<string, unknown>> {
@@ -166,6 +199,8 @@ export interface GroupDef<Row = Record<string, unknown>> {
   /** Group title resolver; defaults to the group value. */
   getTitle?: (value: unknown, records: Row[]) => ReactNode;
   getDescription?: (value: unknown, records: Row[]) => ReactNode;
+  /** titlePrefixedWithLabel(): "{label}: {title}" group heading. */
+  titlePrefixedWithLabel?: boolean;
 }
 
 export type FilterValue = unknown;
@@ -208,6 +243,14 @@ export interface FilterDef<Row = Record<string, unknown>> {
   /** Indicator labels for active value (TABLE-FILTER-007). */
   indicators?: (value: FilterValue) => string[];
   defaultValue?: FilterValue;
+  /** hidden()/visible(): filter not rendered (shared BaseFilter API). */
+  hidden?: boolean;
+  /** Filter::toggle() / checkbox() shortcuts (kind 'filter'). */
+  toggle?: boolean;
+  checkbox?: boolean;
+  /** QueryBuilder maxRules() / maxNestingDepth(). */
+  maxRules?: number;
+  maxNestingDepth?: number;
 }
 
 export interface QueryConstraintDef {
@@ -229,6 +272,8 @@ export type FiltersLayout =
   | 'below-content'
   | 'before-content'
   | 'after-content'
+  | 'before-content-collapsible'
+  | 'after-content-collapsible'
   | 'hidden';
 
 export interface TableQueryState {
@@ -240,6 +285,8 @@ export interface TableQueryState {
   page: number;
   perPage: number | 'all';
   group?: string;
+  /** Direction of the active group; only sent when `group` is set. */
+  groupDirection?: SortDirection;
 }
 
 /**
@@ -253,10 +300,33 @@ export type TableDataSource<Row = Record<string, unknown>> = (
   query: TableQueryState & { signal: AbortSignal },
 ) => Promise<TableDataResult<Row> | Row[]>;
 
+/** One server-computed all-records summary value for a column. */
+export interface TableSummaryValue {
+  /** Matches SummarizerDef.kind (preferred) or label; positional fallback. */
+  kind?: SummarizerDef['kind'];
+  label?: string;
+  /** Raw aggregate: numbers are formatted with the summarizer's
+   *  money/prefix/suffix rules; strings/nodes render as-is. */
+  value: number | string | ReactNode;
+}
+
+/**
+ * Server summary contract (audit: all-scope totals were hidden in
+ * server mode). Keyed by column name; each entry list aligns with the
+ * column's scope:'all' summarizers (matched by kind/label, else order).
+ * Return it from dataSource, embed `summaries` in the endpoint JSON
+ * (top-level or meta.summaries), or pass serverSummaries when the host
+ * fetches pages itself (serverSide). Aggregates must cover the whole
+ * filtered set, not the current page.
+ */
+export type TableSummaries = Record<string, TableSummaryValue[]>;
+
 export interface TableDataResult<Row = Record<string, unknown>> {
   records: Row[];
   /** Total matching records across all pages (drives pagination) */
   total?: number;
+  /** All-records summarizer aggregates for the filtered set. */
+  summaries?: TableSummaries;
 }
 
 /** Declarative endpoint for createTableDataSource. */
@@ -268,14 +338,127 @@ export interface TableDataEndpoint<Row = Record<string, unknown>> {
   params?: Record<string, unknown>;
   /** Rename query params for your API, e.g. { perPage: 'per_page' }.
    *  Defaults: search, page, per_page, sort, direction, group,
-   *  filter[name], column_search[name]. */
+   *  group_direction, filter[name], column_search[name]. */
   paramNames?: Partial<
-    Record<'search' | 'page' | 'perPage' | 'sort' | 'direction' | 'group', string>
+    Record<
+      | 'search'
+      | 'page'
+      | 'perPage'
+      | 'sort'
+      | 'direction'
+      | 'group'
+      | 'groupDirection',
+      string
+    >
   >;
   /** Map your JSON to { records, total }. Default understands a bare
    *  array, { data, total }, { data, meta: { total } } (Laravel),
    *  { results, count } (DRF), { items, totalCount }. */
   mapResponse?: (body: unknown) => TableDataResult<Row>;
+}
+
+/** Empty filter values never reach the wire; `false`/`0` are real. */
+function isEmptyFilterValue(value: unknown): boolean {
+  if (value === undefined || value === null || value === '') return true;
+  if (Array.isArray(value)) return value.length === 0;
+  if (value instanceof Date) return Number.isNaN(value.getTime());
+  if (typeof value === 'object') {
+    return Object.keys(value as Record<string, unknown>).length === 0;
+  }
+  return false;
+}
+
+function isQueryRule(value: unknown): value is QueryRule {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const rule = value as Record<string, unknown>;
+  return (
+    (rule.type === 'group' && Array.isArray(rule.rules)) ||
+    (rule.type === 'constraint' &&
+      typeof rule.field === 'string' &&
+      typeof rule.operator === 'string')
+  );
+}
+
+/** Query-builder value: a group, one constraint, or a bare rule list. */
+function isRuleTreeValue(value: unknown): boolean {
+  if (isQueryRule(value)) return true;
+  return (
+    Array.isArray(value) && value.length > 0 && value.every(isQueryRule)
+  );
+}
+
+const VALUELESS_RULE_OPERATORS = new Set([
+  'isEmpty',
+  'isNotEmpty',
+  'isTrue',
+  'isFalse',
+  'is-empty',
+  'is-not-empty',
+  'is-true',
+  'is-false',
+]);
+
+/** An untouched query-builder (no complete constraint) is inactive. */
+function ruleTreeHasConstraint(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(ruleTreeHasConstraint);
+  if (!isQueryRule(value)) return false;
+  if (value.type === 'group') return value.rules.some(ruleTreeHasConstraint);
+  return (
+    VALUELESS_RULE_OPERATORS.has(value.operator) ||
+    !isEmptyFilterValue(value.value)
+  );
+}
+
+/**
+ * One filter value → bracket-notation params, recursively:
+ *   scalar            filter[status]=active        (false/0 kept)
+ *   multi-select      filter[tags][]=x&filter[tags][]=y
+ *   date range/object filter[created][from]=2026-01-01&filter[created][to]=…
+ *   nested object     filter[price][min][amount]=5
+ *   array of objects  filter[items][0][id]=1
+ *   Date              ISO string
+ *   query-builder     filter[rules]={"type":"group","boolean":"and",…}
+ *                     (the whole rule tree as one JSON param — bracket
+ *                     notation cannot express nested and/or groups)
+ */
+function appendFilterValue(
+  params: URLSearchParams,
+  key: string,
+  value: unknown,
+): void {
+  if (isEmptyFilterValue(value)) return;
+  if (value instanceof Date) {
+    params.set(key, value.toISOString());
+    return;
+  }
+  if (isRuleTreeValue(value)) {
+    if (ruleTreeHasConstraint(value)) params.set(key, JSON.stringify(value));
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => {
+      if (isEmptyFilterValue(item)) return;
+      if (item !== null && typeof item === 'object' && !(item instanceof Date)) {
+        appendFilterValue(params, `${key}[${index}]`, item);
+      } else if (item instanceof Date) {
+        if (!Number.isNaN(item.getTime())) {
+          params.append(`${key}[]`, item.toISOString());
+        }
+      } else {
+        params.append(`${key}[]`, String(item));
+      }
+    });
+    return;
+  }
+  if (typeof value === 'object') {
+    for (const [sub, subValue] of Object.entries(
+      value as Record<string, unknown>,
+    )) {
+      appendFilterValue(params, `${key}[${sub}]`, subValue);
+    }
+    return;
+  }
+  params.set(key, String(value));
 }
 
 /** Serialize table query state to URLSearchParams (exported so a
@@ -291,6 +474,7 @@ export function tableQueryToSearchParams(
     sort: 'sort',
     direction: 'direction',
     group: 'group',
+    groupDirection: 'group_direction',
     ...paramNames,
   };
   const params = new URLSearchParams();
@@ -301,22 +485,14 @@ export function tableQueryToSearchParams(
     params.set(names.sort, query.sortColumn);
     params.set(names.direction, query.sortDirection);
   }
-  if (query.group) params.set(names.group, query.group);
-  for (const [key, value] of Object.entries(query.filters)) {
-    if (value === undefined || value === null || value === '') continue;
-    if (Array.isArray(value)) {
-      for (const item of value) params.append(`filter[${key}][]`, String(item));
-    } else if (typeof value === 'object') {
-      for (const [sub, subValue] of Object.entries(
-        value as Record<string, unknown>,
-      )) {
-        if (subValue !== undefined && subValue !== null && subValue !== '') {
-          params.set(`filter[${key}][${sub}]`, String(subValue));
-        }
-      }
-    } else {
-      params.set(`filter[${key}]`, String(value));
+  if (query.group) {
+    params.set(names.group, query.group);
+    if (query.groupDirection) {
+      params.set(names.groupDirection, query.groupDirection);
     }
+  }
+  for (const [key, value] of Object.entries(query.filters)) {
+    appendFilterValue(params, `filter[${key}]`, value);
   }
   for (const [column, term] of Object.entries(query.columnSearch)) {
     if (term) params.set(`column_search[${column}]`, term);
@@ -341,7 +517,11 @@ export function mapTableResponse<Row = Record<string, unknown>>(
   const total = [root.total, root.count, root.totalCount, meta.total].find(
     (value): value is number => typeof value === 'number',
   );
-  return { records: rows ?? [], total: total ?? rows?.length ?? 0 };
+  const summaries = [root.summaries, meta.summaries].find(
+    (value): value is TableSummaries =>
+      typeof value === 'object' && value !== null && !Array.isArray(value),
+  );
+  return { records: rows ?? [], total: total ?? rows?.length ?? 0, summaries };
 }
 
 /** Build a dataSource from an endpoint object:
@@ -375,6 +555,13 @@ export interface DataTableProps<Row = Record<string, unknown>> {
    * stale requests. Use createTableDataSource({ url }) for a plain
    * REST endpoint, or write the function for any other transport.
    * While set, the table does not re-filter/sort/paginate locally.
+   * Pagination is internal: return `total` and leave `paginated` on
+   * (the default) — no external Pagination wrapper is needed.
+   * Changing search/filters/sort/group/per-page resets to page 1;
+   * if `total` shrinks below the current page, the page clamps to
+   * the last page and refetches. Refetches keep the previous rows
+   * visible (loading indicator + pulse); only the first load shows
+   * the skeleton.
    */
   dataSource?: TableDataSource<Row>;
   /** Total across pages when records are server-paginated by the
@@ -382,10 +569,33 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   totalRecords?: number;
   /** dataSource failure hook (an inline error + Retry also renders) */
   onDataSourceError?: (error: Error) => void;
+  /** dataSource success hook: the normalized page + the query that
+   *  produced it (bare-array results report total = row count). */
+  onDataSourceSuccess?: (
+    result: TableDataResult<Row>,
+    query: TableQueryState,
+  ) => void;
+  /**
+   * Seed the query state (search, columnSearch, filters, sort, page,
+   * perPage, group) — e.g. restored from the URL. Read once on mount;
+   * later changes are ignored (pair with onQueryChange to persist).
+   * Wins over defaultSort/defaultPerPage/defaultGroup; filter values
+   * merge over each filter's defaultValue.
+   */
+  initialQuery?: Partial<TableQueryState>;
+  /**
+   * Bump (counter/timestamp/id) to refetch the current query without
+   * changing it — e.g. after a create/edit/delete elsewhere. Server
+   * mode only; the previous page stays visible while refetching.
+   */
+  reloadKey?: string | number;
   /** Records already are one server page (host fetched them, e.g.
    *  via useTableQuery): skip client filter/sort/pagination and use
    *  totalRecords for pagination. Implied by dataSource. */
   serverSide?: boolean;
+  /** All-records summaries when the host fetches pages itself
+   *  (serverSide); with dataSource, return summaries in the result. */
+  serverSummaries?: TableSummaries;
   columns: ColumnDef<Row>[];
   getRecordId?: (record: Row) => RowId;
   heading?: ReactNode;
@@ -426,6 +636,10 @@ export interface DataTableProps<Row = Record<string, unknown>> {
     actions?: ActionDef<Row>[];
   };
   recordUrl?: (record: Row) => string | undefined;
+  /** recordUrl open in a new tab. */
+  recordUrlNewTab?: boolean;
+  /** Column manager: apply visibility on Apply, not live. */
+  deferColumnManager?: boolean;
   /** Extra row classes per record (Filament recordClasses()). */
   recordClasses?: (record: Row) => string | undefined;
   onRecordClick?: (record: Row) => void;

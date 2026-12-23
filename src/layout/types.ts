@@ -22,25 +22,19 @@
  */
 
 import type { ReactNode } from 'react';
-import type {
-  GlobalSearchGroupDef,
-  MenuItemDef,
-  NavigationGroupDef,
-  NavigationItemDef,
-  NavigationUserDef,
-  TenantDef,
-} from '../components/navigation';
-import type { DatabaseNotificationRecord } from '../components/notifications';
+import type { GlobalSearchGroupDef, GlobalSearchHandler, GlobalSearchResultDef, MenuItemDef, NavigationGroupDef, NavigationItemDef, NavigationUserDef, TenantDef } from '../components/navigation/types';
+import type { DatabaseNotificationRecord } from '../components/notifications/types';
 import type { ThemeVariant } from '../tokens/theme';
 
 /**
  * Named render-hook slots (PANEL_ARCHITECTURE §3: render hooks at
  * every shell boundary, PanelsRenderHook::*).
  *
- * TODO-VERIFY: the exact PanelsRenderHook constant names/values were
- * not transcribed in the layout specs, so these keys are descriptive
- * React slot names, not claimed Filament hook names. Rename 1:1 once
- * PanelsRenderHook.php is inspected at the pinned SHA.
+ * Verified against PanelsRenderHook.php at pinned 5a081a5: values
+ * are 'panels::body.start', 'panels::body.end',
+ * 'panels::content.start/end', 'panels::page.footer' etc. These
+ * React slot keys stay descriptive; the string values live in
+ * PANELS_RENDER_HOOKS (components/panels/types.ts).
  */
 export interface RenderHookSlots {
   /** Before the skip link / shell tree (body start). */
@@ -105,7 +99,8 @@ export type LayoutPanelId = 'admin' | 'app';
 /**
  * One panel's layout configuration (PANEL_ARCHITECTURE §1/§2).
  * The two Demo panels differ deliberately: admin is Demo-themed
- * (Blue / Albert Sans, no topbar, database notifications, Cmd+K);
+ * (Blue / Albert Sans, no topbar, database notifications,
+ * config-opted Cmd+K);
  * app keeps production defaults (Amber / Inter, topbar shown) plus
  * tenancy. Do not apply Demo admin theming to the app panel.
  */
@@ -125,8 +120,21 @@ export interface PanelLayoutConfig {
   topbar: boolean;
   /** Sidebar navigation groups in render order (DEMO-NAV-001). */
   navigation: NavigationGroupDef[];
-  /** Global search enabled (admin: Cmd+K; app: not configured). */
+  /** Global search enabled (admin demo: on; app: not configured). */
   globalSearch: boolean;
+  /**
+   * globalSearchKeyBindings([...]) — production default is none
+   * (HasGlobalSearch::$globalSearchKeyBindings = [] at pinned
+   * 5a081a5). Only a panel config may opt in; the Demo admin
+   * config passes ['command+k', 'ctrl+k']. The shell itself
+   * hard-codes no binding.
+   */
+  globalSearchKeyBindings?: readonly string[];
+  /**
+   * globalSearchFieldKeyBindingSuffix() — production default off;
+   * shows the first binding as the field suffix when enabled.
+   */
+  globalSearchFieldKeyBindingSuffix?: boolean;
   /** Database notifications enabled (admin only in the Demo). */
   databaseNotifications: boolean;
   /** Tenancy enabled -> tenant menu (app panel only). */
@@ -144,8 +152,28 @@ export interface ShellChromeData {
   /** Current tenant + switchable tenants (tenancy panels). */
   currentTenant?: TenantDef;
   tenants?: TenantDef[];
-  /** Grouped global-search results (static until Phase 5/6 data). */
+  /**
+   * Static grouped global-search results, filtered client-side.
+   * Ignored when `onSearch` is supplied.
+   */
   searchGroups?: GlobalSearchGroupDef[];
+  /**
+   * Async global search: debounced handler receiving the query and
+   * an AbortSignal, returning grouped results from your API.
+   * Called with '' on open (suggestions/recents). Without it, the
+   * shell falls back to filtering `searchGroups` client-side.
+   */
+  onSearch?: GlobalSearchHandler;
+  /** Debounce for `onSearch` in ms (GlobalSearch default 300). */
+  searchDebounceMs?: number;
+  /**
+   * Custom result selection. When supplied it owns navigation;
+   * otherwise the shell navigates to the result's internal href.
+   */
+  onSearchSelect?: (
+    result: GlobalSearchResultDef,
+    group: GlobalSearchGroupDef,
+  ) => void;
   /** Database notification records (empty until Phase 5/6 data). */
   notifications?: readonly DatabaseNotificationRecord[];
   /**

@@ -314,7 +314,72 @@ export function Example() {
   }
 
   if (doc.slug === 'file-upload') sections.push(fileUploadSection(doc));
+  if (doc.slug === 'livewire-field') sections.push(livewireFieldSection(doc));
   return sections;
+}
+
+function livewireFieldSection(doc: ComponentDoc): IntegrationSection {
+  return {
+    id: 'host-component-bridge',
+    title: 'Host Livewire mount + React adapter bridge',
+    intro: [
+      'Upstream LivewireField mounts a PHP Livewire component with { record, wire:model[.modifiers]: statePath, lazy?, ...data }. There is no PHP/Livewire runtime in the browser and this package does not bundle one — but on a host Laravel/Livewire page that already loaded window.Livewire + window.Alpine, pass livewireHtml (the server-rendered component HTML with wire:id/wire:snapshot) and the real component mounts: Alpine.initTree binds it, statePath entangles via $wire.$watch/$set, livewireEvents forward to onHostEvent, and unmount runs Alpine.destroyTree. Without a host runtime, hostMount(el, ctx) is the adapter fallback, then the React equivalent via component/render/children with the same property bag — record, statePath (= name), data — plus value/onChange.',
+      'stateBinding mirrors the wire:model modifiers: "live" (default) commits every onChange immediately, "debounce" waits debounceMs (default 500), and "blur"/"deferred" buffer edits locally — the host still sees its own value — until the host calls commit() or onBlur(). Validation errors arrive as error/errors (and render under the field via the wrapper), disabled/readOnly are passed through and enforced by the bridge (onChange commits are dropped while locked), and emit(event, payload) dispatches to onHostEvent, the analogue of Livewire dispatch. lazyLoaded renders the loading placeholder instead of mounting the host.',
+    ],
+    code: [
+      {
+        title: 'host-component.tsx',
+        code: `'use client';
+
+import { useState } from 'react';
+${imp(doc)}
+import type { LivewireFieldMountProps } from 'filament-ui-react/components/forms';
+
+function AddressPicker({ value, onChange, onBlur, emit, record, data, disabled, readOnly, errors, describedBy }: LivewireFieldMountProps<string, Order>) {
+  return (
+    <div aria-describedby={describedBy}>
+      <input
+        value={value}
+        disabled={disabled}
+        readOnly={readOnly}
+        aria-invalid={errors.length > 0 || undefined}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={onBlur}
+      />
+      <button type="button" onClick={() => emit('address-verified', { orderId: record?.id })}>
+        Verify
+      </button>
+      <span>{String(data.country ?? '')}</span>
+    </div>
+  );
+}
+
+export function Example({ order }: { order: Order }) {
+  const [address, setAddress] = useState(order.address ?? '');
+  return (
+    <LivewireField<string, Order>
+      name="address"
+      label="Address"
+      componentName="address-picker"
+      component={AddressPicker}
+      record={order}
+      data={{ country: 'EG' }}
+      value={address}
+      onChange={setAddress}
+      stateBinding="blur"
+      error={undefined}
+      onHostEvent={(event, payload) => console.log(event, payload)}
+    />
+  );
+}`,
+      },
+    ],
+    bullets: [
+      'Honest limit: a PHP Livewire component cannot mount on a page with no Livewire runtime — livewireHtml only works where the host server rendered it and loaded Livewire/Alpine JS. Elsewhere port the component to React (or iframe/embed it yourself) and keep state in value/onChange. Host HTML is trusted markup containing a server-issued snapshot; never pass unsanitised user HTML.',
+      'Typed props win over data keys; upstream spreads data last so it could override record/lazy, but here data stays a separate bag for type safety.',
+      'Inside a Schema, omit value/onChange and the bridge binds to schema state by name, like other fields.',
+    ],
+  };
 }
 
 function fileUploadSection(doc: ComponentDoc): IntegrationSection {
@@ -703,7 +768,7 @@ export function Example() {
       id: 'state-management',
       title: 'State management',
       intro: [
-        'Two modes. Client mode: pass records + columns and the table runs the pipeline (filters → search → grouping → sort → pagination) locally. Server mode: pass dataSource (a fetch function or createTableDataSource({ url })) and the table fetches one page per query change — search, filters, sort and pagination become your backend\'s job, with abort of stale requests, loading state and an error banner with retry built in. Selection is controlled with selectedIds + onSelectionChange; onQueryChange reports every query change for URL persistence.',
+        'Two modes. Client mode: pass records + columns and the table runs the pipeline (filters, search, grouping, sort, pagination) locally. Server mode is official and complete: pass dataSource (a fetch function or createTableDataSource({ url })) and the table fetches one page per query change (search, column search, filters, sort, group, page/per-page), aborts stale requests, and paginates internally from the returned total (leave paginated on; no external Pagination wrapper). Changing search/filters/sort/group/per-page resets to page 1; if total shrinks below the current page, the page clamps and refetches. First load shows the skeleton; refetches keep previous rows visible, and a failed refetch keeps them under an error banner with Retry. Seed from the URL with initialQuery, refetch by bumping reloadKey, observe with onDataSourceSuccess/onDataSourceError. Selection is controlled with selectedIds + onSelectionChange; onQueryChange reports every query change for URL persistence.',
       ],
       code: [
         {
@@ -801,6 +866,17 @@ export function ProductsTable() {
   );
 }
 
+// Restore state from the URL and refetch after mutations elsewhere:
+//   <DataTable dataSource={productsSource} reloadKey={refreshCount}
+//     initialQuery={{ page, perPage: 25, search, sortColumn: 'price',
+//       sortDirection: 'desc', filters: { status: 'active' } }}
+//     onDataSourceSuccess={(result, query) => syncUrl(query)}
+//     onQueryChange={(query) => syncUrl(query)} ... />
+// Filter serialization (tableQueryToSearchParams): multi-select
+// filter[tags][]=x, date range filter[created][from]=..&[to]=..,
+// nested objects bracketed recursively, query-builder rule trees
+// as one JSON param. false/0 are kept; empty values are omitted.
+//
 // Any other transport: dataSource is just a function —
 //   dataSource={async (query) => {
 //     const page = await api.products.list({
@@ -881,7 +957,7 @@ export function ProductsPage() {
       id: 'filtering-search',
       title: 'Filtering, searching, sorting & pagination',
       intro: [
-        'Declare filters as data (select, multi-select, ternary, trashed, query-builder, or a custom form) and mark columns searchable/sortable. Client-side, the table applies them to records for you. Server-side, onQueryChange hands you the full query state — serialize it into the request and pass back the returned page; keep isLoading on while fetching so the table does not flash empty.',
+        'Declare filters as data (select, multi-select, ternary, trashed, query-builder, or a custom form) and mark columns searchable/sortable. Client-side, the table applies them to records for you. Server-side, prefer dataSource (previous section) and let the table own fetching and pagination. If the host must fetch itself, onQueryChange hands you the full query state: serialize it with tableQueryToSearchParams, pass the page back with serverSide + totalRecords so internal pagination stays correct, and keep isLoading on while fetching.',
       ],
       code: [
         {
@@ -891,32 +967,21 @@ export function ProductsPage() {
 import { useRef, useState } from 'react';
 import {
   DataTable,
+  tableQueryToSearchParams,
   type TableQueryState,
-} from 'filament-ui-react/components/tables/data-table';
+} from 'filament-ui-react/components/tables';
 
 export function ServerProductsTable() {
   const [records, setRecords] = useState<Product[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const requestId = useRef(0);
 
   async function handleQueryChange(query: TableQueryState) {
-    const params = new URLSearchParams({
-      search: query.search,
-      page: String(query.page),
-      per_page: String(query.perPage),
-    });
-    if (query.sortColumn) {
-      params.set('sort', query.sortColumn);
-      params.set('direction', query.sortDirection);
-    }
-    for (const [key, value] of Object.entries(query.filters)) {
-      if (value !== null && value !== undefined && value !== '') {
-        params.set('filter[' + key + ']', String(value));
-      }
-    }
-    for (const [column, term] of Object.entries(query.columnSearch)) {
-      if (term) params.set('column_search[' + column + ']', term);
-    }
+    // Shared serializer: search/page/per_page/sort/direction/group,
+    // filter[name] (arrays, ranges, query-builder JSON),
+    // column_search[name].
+    const params = tableQueryToSearchParams(query);
 
     // Ignore stale responses when the user types faster than the API.
     const id = ++requestId.current;
@@ -925,6 +990,7 @@ export function ServerProductsTable() {
     const body = await res.json();
     if (id === requestId.current) {
       setRecords(body.data);
+      setTotal(body.total);
       setLoading(false);
     }
   }
@@ -932,6 +998,10 @@ export function ServerProductsTable() {
   return (
     <DataTable
       records={records}
+      // Host-fetched page: serverSide + totalRecords keep the
+      // internal pagination driven by the server total.
+      serverSide
+      totalRecords={total}
       getRecordId={(record) => record.id}
       isLoading={loading}
       searchable
@@ -959,9 +1029,10 @@ export function ServerProductsTable() {
         },
       ],
       bullets: [
-        'Search input is debounced (searchDebounceMs, default 500) before onQueryChange fires.',
+        'Search input is debounced (searchDebounceMs, default 500); search/filter/sort/group/per-page changes reset to page 1.',
         'Whitelist sort/filter columns on the server; never pass raw column names into SQL.',
-        'Persist the query in the URL search params if back/refresh should restore the table state.',
+        'Persist the query in the URL and restore it with initialQuery if back/refresh should restore the table state.',
+        'Return total from dataSource (or pass totalRecords with serverSide); without it the table cannot know how many pages exist.',
       ],
     },
   ];
@@ -1442,7 +1513,7 @@ function navigationSections(doc: ComponentDoc): IntegrationSection[] {
       title: 'State management',
       intro: [
         search
-          ? 'GlobalSearch owns its open/query state and the Cmd+K binding; you supply results. Pass static groups for client-side filtering, or onSearch for a debounced async lookup against your API — onSelect navigates to the chosen record.'
+          ? 'GlobalSearch owns its open/query state and the Cmd+K binding; you supply results. Pass static groups for client-side filtering, or onSearch for a debounced (300ms default) async lookup: it receives (query, signal), drives the loading state, stale queries abort, and a rejection shows an error (onSearchError observes it). It is called with an empty query on open, so it can return suggestions. In the app shell, wire the same handler through ShellChromeData (chrome.onSearch); chrome.searchGroups is the static fallback. onSelect navigates to the chosen record.'
           : `${doc.name} renders navigation data you build: items/groups with labels, icons, hrefs and badges, plus currentUrl so the active item highlights. Collapsed/mobile-open state is controlled by the layout (collapsed + onCollapsedChange), and badge counts come from your API. This is the navigation category pattern.`,
       ],
       code: [
@@ -1460,9 +1531,10 @@ export function AppSearch() {
   return (
     <GlobalSearch
       placeholder="Search products, orders, customers…"
-      onSearch={async (query) => {
+      onSearch={async (query, signal) => {
         const res = await fetch(
           '/api/search?q=' + encodeURIComponent(query),
+          { signal },
         );
         const body = await res.json();
         // Map API rows into grouped results.
@@ -1519,7 +1591,7 @@ export function AppNavigation({ badges }: { badges: Record<string, number> }) {
       title: 'With API data & backend integration',
       intro: [
         search
-          ? 'The search endpoint should query each resource with a LIMIT per group, return only records the user may see, and rank exact/prefix matches first. Debounce is built in; cancel stale responses by ignoring results for outdated queries.'
+          ? 'The search endpoint should query each resource with a LIMIT per group, return only records the user may see, and rank exact/prefix matches first. Debounce is built in (debounceMs, default 300); pass the supplied AbortSignal to fetch so stale queries cancel. Results from superseded calls are ignored even if the handler ignores the signal.'
           : 'Fetch badge counts (pending orders, unread notifications) from one lightweight endpoint and refresh them on navigation or a slow poll. Build the item list from the user permissions returned by your session endpoint so unauthorized sections never render — and still enforce authorization on the server.',
       ],
       code: [
@@ -1572,7 +1644,7 @@ export function useNavBadges() {
             id: 'filtering-search',
             title: 'Filtering & searching',
             intro: [
-              'Typing filters through onSearch (async) or the static groups (client-side by title/details/group). Keyboard: Cmd/Ctrl+K opens, arrows move, Enter selects, Esc closes.',
+              'Typing filters through onSearch (async, debounced, loading + error states) or the static groups (client-side by title/details/group) when no handler is supplied. The shell mirrors the choice: chrome.onSearch for async, chrome.searchGroups as static fallback, chrome.searchDebounceMs to tune it, chrome.onSearchSelect to own navigation. Keyboard: Cmd/Ctrl+K opens, arrows move, Enter selects, Esc closes.',
             ],
             code: [
               {
@@ -1589,6 +1661,29 @@ export function useNavBadges() {
   ]}
   onSelect={(result) => result.href && router.push(result.href)}
 />`,
+              },
+              {
+                title: 'shell-chrome.tsx',
+                code: `// Async search in the app shell (static searchGroups is the
+// fallback when onSearch is omitted):
+const chrome: ShellChromeData = {
+  user,
+  onSearch: async (query, signal) => {
+    const res = await fetch('/api/search?q=' + encodeURIComponent(query), {
+      signal,
+    });
+    const body = await res.json();
+    return body.groups; // [{ label, results: [{ id, title, href }] }]
+  },
+  searchDebounceMs: 250,
+  // Optional: own navigation instead of the default href routing.
+  onSearchSelect: (result) => result.href && router.push(result.href),
+};
+
+<AppShell panel={panel} pathname={pathname} onNavigate={navigate}
+  chrome={chrome}>
+  {children}
+</AppShell>`,
               },
             ],
           } satisfies IntegrationSection,

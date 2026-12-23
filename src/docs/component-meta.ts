@@ -285,6 +285,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "required": false,
     "type": "string",
     "default": "''"
+   },
+   {
+    "name": "showLabel",
+    "required": false,
+    "type": "boolean"
    }
   ],
   "propsSource": "extracted"
@@ -513,13 +518,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "BuilderBlockItem[]"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: BuilderBlockItem[]) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "BuilderBlockItem[]"
    },
    {
     "name": "blocks",
@@ -605,6 +615,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "default": "false"
    },
    {
+    "name": "searchPrompt",
+    "required": false,
+    "type": "string",
+    "default": "'Search blocks...'"
+   },
+   {
+    "name": "noSearchResultsMessage",
+    "required": false,
+    "type": "string",
+    "default": "'No blocks match your search.'"
+   },
+   {
     "name": "pickerColumns",
     "required": false,
     "type": "1 | 2 | 3",
@@ -643,6 +665,28 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "required": false,
     "type": "boolean",
     "default": "false"
+   },
+   {
+    "name": "blockPickerWidth",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "searchDebounce",
+    "required": false,
+    "type": "number",
+    "default": "0"
+   },
+   {
+    "name": "extraItemActions",
+    "required": false,
+    "type": "readonly BuilderItemAction[]"
+   },
+   {
+    "name": "editAction",
+    "required": false,
+    "type": "boolean | { label?: string; modalHeading?: string }",
+    "default": "true"
    }
   ],
   "propsSource": "extracted"
@@ -870,13 +914,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "checked",
-    "required": true,
+    "required": false,
     "type": "boolean"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(checked: boolean) => void"
+   },
+   {
+    "name": "defaultChecked",
+    "required": false,
+    "type": "boolean"
    },
    {
     "name": "indeterminate",
@@ -900,8 +949,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "checkbox-list": {
-  "description": "Checkbox List form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.",
-  "descriptionSource": "category",
+  "description": "(checkbox-list.js matchesSearch + normalize-search-string.js). CheckboxList renders flat options only, grouping is a React extension sharing the FieldOptionGroup shape Select already uses.",
+  "descriptionSource": "source",
   "source": "src/components/forms/CheckboxList.tsx",
   "props": [
    {
@@ -1122,18 +1171,23 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "FieldKey[]"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: FieldKey[]) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "FieldKey[]"
    },
    {
     "name": "options",
     "required": true,
-    "type": "readonly FieldOption[]"
+    "type": "readonly FieldOptionsEntry[]"
    },
    {
     "name": "descriptions",
@@ -1180,6 +1234,23 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "maxItems",
     "required": false,
     "type": "number"
+   },
+   {
+    "name": "minItems",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "allowHtml",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "searchDebounce",
+    "required": false,
+    "type": "number",
+    "default": "0"
    },
    {
     "name": "disableOptionWhen",
@@ -1425,13 +1496,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: string) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string | null"
    },
    {
     "name": "language",
@@ -1443,6 +1519,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "required": false,
     "type": "boolean",
     "default": "false"
+   },
+   {
+    "name": "theme",
+    "required": false,
+    "type": "CodeEditorTheme",
+    "default": "'auto'"
+   },
+   {
+    "name": "lineNumbers",
+    "required": false,
+    "type": "boolean",
+    "default": "true"
    },
    {
     "name": "tabSize",
@@ -1689,13 +1777,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: string | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string | null"
    },
    {
     "name": "format",
@@ -1996,13 +2089,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: string | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string | null"
    },
    {
     "name": "minDate",
@@ -2055,6 +2153,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "string"
    },
    {
+    "name": "format",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "locale",
     "required": false,
     "type": "string"
@@ -2063,6 +2166,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "timezone",
     "required": false,
     "type": "string"
+   },
+   {
+    "name": "datalist",
+    "required": false,
+    "type": "readonly string[]"
    },
    {
     "name": "native",
@@ -2368,13 +2476,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: string | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string | null"
    },
    {
     "name": "mode",
@@ -2444,6 +2557,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "string"
    },
    {
+    "name": "format",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "locale",
     "required": false,
     "type": "string"
@@ -2452,6 +2570,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "timezone",
     "required": false,
     "type": "string"
+   },
+   {
+    "name": "datalist",
+    "required": false,
+    "type": "readonly string[]"
    },
    {
     "name": "native",
@@ -3012,13 +3135,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "UploadedFileItem | UploadedFileItem[] | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: UploadedFileItem | UploadedFileItem[] | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "UploadedFileItem | UploadedFileItem[] | null"
    },
    {
     "name": "multiple",
@@ -3045,6 +3173,81 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "maxFiles",
     "required": false,
     "type": "number"
+   },
+   {
+    "name": "minFiles",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "appendFiles",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "maxParallelUploads",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "imageEditor",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "circleCropper",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "imageEditorAspectRatioOptions",
+    "required": false,
+    "type": "readonly (string | null)[]"
+   },
+   {
+    "name": "imageEditorViewportWidth",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "imageEditorViewportHeight",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "imageAspectRatio",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "automaticallyCropImagesToAspectRatio",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "automaticallyResizeImagesToWidth",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "automaticallyResizeImagesToHeight",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "automaticallyResizeImagesMode",
+    "required": false,
+    "type": "ImageResizeMode"
+   },
+   {
+    "name": "automaticallyUpscaleImagesWhenResizing",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
    },
    {
     "name": "image",
@@ -3165,8 +3368,13 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string | number | boolean | null | undefined"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string | number | boolean | null"
    }
   ],
   "propsSource": "extracted"
@@ -3398,13 +3606,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "T"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: T) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "T"
    },
    {
     "name": "configuration",
@@ -3425,8 +3638,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "key-value": {
-  "description": "Key Value form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.",
-  "descriptionSource": "category",
+  "description": "Cursor contract: both rows in state and the last wins when read as an object.",
+  "descriptionSource": "source",
   "source": "src/components/forms/KeyValue.tsx",
   "props": [
    {
@@ -3654,13 +3867,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "Record<string, string>"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: Record<string, string>) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "Record<string, string>"
    },
    {
     "name": "keyLabel",
@@ -3964,13 +4182,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "T"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: T) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "T"
    },
    {
     "name": "componentName",
@@ -4231,19 +4454,34 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: string) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string | null"
    },
    {
     "name": "toolbarButtons",
     "required": false,
     "type": "readonly (readonly MarkdownToolbarButton[])[]",
     "default": "DEFAULT_TOOLBAR"
+   },
+   {
+    "name": "disableToolbarButtons",
+    "required": false,
+    "type": "readonly MarkdownToolbarButton[]"
+   },
+   {
+    "name": "enableToolbarButtons",
+    "required": false,
+    "type": "readonly MarkdownToolbarButton[]"
    },
    {
     "name": "onUploadAttachment",
@@ -4276,13 +4514,33 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "maxLength",
     "required": false,
     "type": "number"
+   },
+   {
+    "name": "renderingConfig",
+    "required": false,
+    "type": "{ singleLineBreaks?: boolean; codeSyntaxHighlighting?: boolean; sanitizerFunction?: (html: string) => string"
+   },
+   {
+    "name": "markedOptions",
+    "required": false,
+    "type": "Record<string, unknown>"
+   },
+   {
+    "name": "previewRender",
+    "required": false,
+    "type": "(plainText: string) => string"
+   },
+   {
+    "name": "onSetup",
+    "required": false,
+    "type": "(editor: unknown) => void | (() => void)"
    }
   ],
   "propsSource": "extracted"
  },
  "modal-table-select": {
-  "description": "PLACEHOLDER CONTRACT (aligns with EmbeddedTable: documented Callout placeholder contract when omitted (no invented table behavior).",
-  "descriptionSource": "source",
+  "description": "Modal Table Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.",
+  "descriptionSource": "category",
   "source": "src/components/forms/ModalTableSelect.tsx",
   "props": [
    {
@@ -4509,14 +4767,74 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "default": "'None selected'"
    },
    {
+    "name": "columns",
+    "required": false,
+    "type": "readonly TableSelectColumn<Row>[]"
+   },
+   {
+    "name": "rows",
+    "required": false,
+    "type": "readonly Row[]"
+   },
+   {
+    "name": "loadRows",
+    "required": false,
+    "type": "TableSelectLoader<Row>"
+   },
+   {
+    "name": "getRowKey",
+    "required": false,
+    "type": "(row: Row) => FieldKey"
+   },
+   {
+    "name": "getRowLabel",
+    "required": false,
+    "type": "(row: Row) => string"
+   },
+   {
+    "name": "perPage",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "searchable",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "searchPrompt",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "emptyMessage",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "excludeKeys",
+    "required": false,
+    "type": "readonly FieldKey[]"
+   },
+   {
+    "name": "isRowDisabled",
+    "required": false,
+    "type": "(row: Row) => boolean"
+   },
+   {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "FieldKey | FieldKey[] | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: FieldKey | FieldKey[] | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "FieldKey | FieldKey[] | null"
    },
    {
     "name": "multiple",
@@ -4526,6 +4844,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "maxItems",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "minItems",
     "required": false,
     "type": "number"
    },
@@ -4555,8 +4878,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "modalHeading",
     "required": false,
-    "type": "string",
-    "default": "'Select record'"
+    "type": "string"
    },
    {
     "name": "renderTable",
@@ -4795,13 +5117,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "MorphToSelectValue | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: MorphToSelectValue | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "MorphToSelectValue | null"
    },
    {
     "name": "types",
@@ -4825,6 +5152,17 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "required": false,
     "type": "boolean",
     "default": "true"
+   },
+   {
+    "name": "optionsLimit",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "allowHtml",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
    },
    {
     "name": "clearable",
@@ -5125,6 +5463,21 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "number"
    },
    {
+    "name": "boolean",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "trueLabel",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "falseLabel",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "clearable",
     "required": false,
     "type": "boolean"
@@ -5253,6 +5606,31 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "createOptionForm",
     "required": false,
     "type": "(helpers: { close: () => void }) => ReactNode"
+   },
+   {
+    "name": "preload",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "onEditOption",
+    "required": false,
+    "type": "(option: FieldOption) => void"
+   },
+   {
+    "name": "editOptionModalHeading",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "editOptionForm",
+    "required": false,
+    "type": "(helpers: { close: () => void; option: FieldOption; }) => ReactNode"
+   },
+   {
+    "name": "manageOptionForm",
+    "required": false,
+    "type": "(helpers: { close: () => void; option: FieldOption | null; }) => ReactNode"
    }
   ],
   "propsSource": "extracted"
@@ -5487,14 +5865,24 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "default": "false"
    },
    {
+    "name": "placeholder",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: string) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string"
    },
    {
     "name": "length",
@@ -5506,6 +5894,12 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "onComplete",
     "required": false,
     "type": "(code: string) => void"
+   },
+   {
+    "name": "submitOnCompletion",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
    }
   ],
   "propsSource": "extracted"
@@ -5942,13 +6336,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "FieldKey | boolean | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: FieldKey | boolean) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "FieldKey | boolean | null"
    },
    {
     "name": "options",
@@ -6018,8 +6417,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "repeater": {
-  "description": "Repeater form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.",
-  "descriptionSource": "category",
+  "description": "Cursor contract: rows: content flex-1 + inline actions, no card/header (repeater.css:121).",
+  "descriptionSource": "source",
   "source": "src/components/forms/Repeater.tsx",
   "props": [
    {
@@ -6029,13 +6428,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "T[]"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: T[]) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "T[]"
    },
    {
     "name": "createItem",
@@ -6133,6 +6537,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "number"
    },
    {
+    "name": "defaultItems",
+    "required": false,
+    "type": "number"
+   },
+   {
     "name": "maxItems",
     "required": false,
     "type": "number"
@@ -6153,7 +6562,27 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "1 | 2"
    },
    {
+    "name": "simple",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "extraItemActions",
+    "required": false,
+    "type": "readonly RepeaterItemAction<T>[]"
+   },
+   {
     "name": "relationship",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "onSaveRelationship",
+    "required": false,
+    "type": "(items: T[]) => void"
+   },
+   {
+    "name": "orderColumn",
     "required": false,
     "type": "string"
    }
@@ -6395,13 +6824,34 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
-    "type": "string | null"
+    "required": false,
+    "type": "string | RichEditorDocument | null"
    },
    {
     "name": "onChange",
-    "required": true,
-    "type": "(value: string) => void"
+    "required": false,
+    "type": "(value: string | RichEditorDocument) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string | RichEditorDocument | null"
+   },
+   {
+    "name": "json",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "mentions",
+    "required": false,
+    "type": "readonly RichEditorMentionProvider[]"
+   },
+   {
+    "name": "plugins",
+    "required": false,
+    "type": "readonly RichEditorPlugin[]"
    },
    {
     "name": "toolbarButtons",
@@ -6727,7 +7177,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "readOnly",
     "required": false,
-    "type": "boolean"
+    "type": "boolean",
+    "default": "false"
    },
    {
     "name": "error",
@@ -6752,13 +7203,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
-    "type": "FieldKey | FieldKey[] | null"
+    "required": false,
+    "type": "FieldKey | FieldKey[] | boolean | null"
    },
    {
     "name": "onChange",
-    "required": true,
-    "type": "(value: FieldKey | FieldKey[] | null) => void"
+    "required": false,
+    "type": "(value: FieldKey | FieldKey[] | boolean | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "FieldKey | FieldKey[] | boolean | null"
    },
    {
     "name": "options",
@@ -6803,13 +7259,31 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "searchDebounce",
     "required": false,
     "type": "number",
-    "default": "500"
+    "default": "1000"
    },
    {
     "name": "native",
     "required": false,
     "type": "boolean",
     "default": "false"
+   },
+   {
+    "name": "boolean",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "trueLabel",
+    "required": false,
+    "type": "string",
+    "default": "'Yes'"
+   },
+   {
+    "name": "falseLabel",
+    "required": false,
+    "type": "string",
+    "default": "'No'"
    },
    {
     "name": "clearable",
@@ -6951,6 +7425,33 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "createOptionForm",
     "required": false,
     "type": "(helpers: { close: () => void }) => ReactNode"
+   },
+   {
+    "name": "preload",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "onEditOption",
+    "required": false,
+    "type": "(option: FieldOption) => void"
+   },
+   {
+    "name": "editOptionModalHeading",
+    "required": false,
+    "type": "string",
+    "default": "'Edit option'"
+   },
+   {
+    "name": "editOptionForm",
+    "required": false,
+    "type": "(helpers: { close: () => void; option: FieldOption; }) => ReactNode"
+   },
+   {
+    "name": "manageOptionForm",
+    "required": false,
+    "type": "(helpers: { close: () => void; option: FieldOption | null; }) => ReactNode"
    }
   ],
   "propsSource": "extracted"
@@ -7186,13 +7687,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "number | number[]"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: number | number[]) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "number | number[]"
    },
    {
     "name": "min",
@@ -7262,6 +7768,16 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "rtl",
     "required": false,
     "type": "boolean"
+   },
+   {
+    "name": "nonLinearPoints",
+    "required": false,
+    "type": "Record<string, number | [number, number?]>"
+   },
+   {
+    "name": "rangePadding",
+    "required": false,
+    "type": "number | [number, number]"
    }
   ],
   "propsSource": "extracted"
@@ -7280,8 +7796,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "table-select": {
-  "description": "PLACEHOLDER CONTRACT (aligns with EmbeddedTable: inventing table filtering/sorting/pagination behavior.",
-  "descriptionSource": "source",
+  "description": "Table Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.",
+  "descriptionSource": "category",
   "source": "src/components/forms/TableSelect.tsx",
   "props": [
    {
@@ -7502,14 +8018,74 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "boolean"
    },
    {
+    "name": "columns",
+    "required": false,
+    "type": "readonly TableSelectColumn<Row>[]"
+   },
+   {
+    "name": "rows",
+    "required": false,
+    "type": "readonly Row[]"
+   },
+   {
+    "name": "loadRows",
+    "required": false,
+    "type": "TableSelectLoader<Row>"
+   },
+   {
+    "name": "getRowKey",
+    "required": false,
+    "type": "(row: Row) => FieldKey"
+   },
+   {
+    "name": "getRowLabel",
+    "required": false,
+    "type": "(row: Row) => string"
+   },
+   {
+    "name": "perPage",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "searchable",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "searchPrompt",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "emptyMessage",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "excludeKeys",
+    "required": false,
+    "type": "readonly FieldKey[]"
+   },
+   {
+    "name": "isRowDisabled",
+    "required": false,
+    "type": "(row: Row) => boolean"
+   },
+   {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "FieldKey | FieldKey[] | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: FieldKey | FieldKey[] | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "FieldKey | FieldKey[] | null"
    },
    {
     "name": "multiple",
@@ -7519,6 +8095,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "maxItems",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "minItems",
     "required": false,
     "type": "number"
    },
@@ -7777,13 +8358,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string[]"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: string[]) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string[]"
    },
    {
     "name": "separator",
@@ -7886,8 +8472,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "text-input": {
-  "description": "Text Input form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.",
-  "descriptionSource": "category",
+  "description": "Alpine x-mask formatter: 9/# digit, a alpha, * alphanumeric.",
+  "descriptionSource": "source",
   "source": "src/components/forms/TextInput.tsx",
   "props": [
    {
@@ -8274,6 +8860,17 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "string"
    },
    {
+    "name": "trim",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "stripCharacters",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "onBlur",
     "required": false,
     "type": "() => void"
@@ -8531,8 +9128,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "rows",
     "required": false,
-    "type": "number",
-    "default": "3"
+    "type": "number"
    },
    {
     "name": "cols",
@@ -8571,6 +9167,17 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "required": false,
     "type": "boolean",
     "default": "false"
+   },
+   {
+    "name": "trim",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "stripCharacters",
+    "required": false,
+    "type": "string"
    },
    {
     "name": "onBlur",
@@ -8812,13 +9419,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "string | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: string | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "string | null"
    },
    {
     "name": "seconds",
@@ -8876,6 +9488,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "string"
    },
    {
+    "name": "format",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "locale",
     "required": false,
     "type": "string"
@@ -8884,6 +9501,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "timezone",
     "required": false,
     "type": "string"
+   },
+   {
+    "name": "datalist",
+    "required": false,
+    "type": "readonly string[]"
    },
    {
     "name": "native",
@@ -9176,13 +9798,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "checked",
-    "required": true,
+    "required": false,
     "type": "boolean"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(checked: boolean) => void"
+   },
+   {
+    "name": "defaultChecked",
+    "required": false,
+    "type": "boolean"
    },
    {
     "name": "onColor",
@@ -9444,13 +10071,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "FieldKey | FieldKey[] | boolean | null"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: FieldKey | FieldKey[] | boolean | null) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "FieldKey | FieldKey[] | boolean | null"
    },
    {
     "name": "options",
@@ -9515,6 +10147,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "disableOptionWhen",
     "required": false,
     "type": "(option: FieldOption) => boolean"
+   },
+   {
+    "name": "columns",
+    "required": false,
+    "type": "number"
    }
   ],
   "propsSource": "extracted"
@@ -9746,13 +10383,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "value",
-    "required": true,
+    "required": false,
     "type": "T"
    },
    {
     "name": "onChange",
-    "required": true,
+    "required": false,
     "type": "(value: T) => void"
+   },
+   {
+    "name": "defaultValue",
+    "required": false,
+    "type": "T"
    },
    {
     "name": "render",
@@ -9914,6 +10556,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "string"
    },
    {
+    "name": "grammar",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "jsonSpaces",
     "required": false,
     "type": "number",
@@ -9935,7 +10582,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "showLanguageBadge",
     "required": false,
     "type": "boolean",
-    "default": "true"
+    "default": "false"
    }
   ],
   "propsSource": "extracted"
@@ -10420,13 +11067,13 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "trueIcon",
     "required": false,
-    "type": "IconName",
+    "type": "IconName | false",
     "default": "'o-check-circle'"
    },
    {
     "name": "falseIcon",
     "required": false,
-    "type": "IconName",
+    "type": "IconName | false",
     "default": "'o-x-circle'"
    },
    {
@@ -10639,17 +11286,17 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "size",
     "required": false,
-    "type": "string"
+    "type": "string | number"
    },
    {
     "name": "width",
     "required": false,
-    "type": "string"
+    "type": "string | number"
    },
    {
     "name": "height",
     "required": false,
-    "type": "string"
+    "type": "string | number"
    },
    {
     "name": "stacked",
@@ -10885,8 +11532,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "emptyMessage",
     "required": false,
-    "type": "string",
-    "default": "'No entries'"
+    "type": "string"
    }
   ],
   "propsSource": "extracted"
@@ -11576,7 +12222,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "global-search": {
-  "description": "Field suffix hint: \"⌘K\" (spec + live official), plain text rather than a kbd chip. The command+k / ctrl+k bindings themselves still both open search.",
+  "description": "Field suffix from the first key binding, mirroring globalSearchFieldKeyBindingSuffix: Mac glyphs (⌘ ⌃ ⌥ ⇧), otherwise meta/alt words, uppercased.",
   "descriptionSource": "source",
   "source": "src/components/navigation/GlobalSearch.tsx",
   "props": [
@@ -11588,7 +12234,18 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "onSearch",
     "required": false,
-    "type": "( query: string, ) => GlobalSearchGroupDef[] | Promise<GlobalSearchGroupDef[]>"
+    "type": "GlobalSearchHandler"
+   },
+   {
+    "name": "onSearchError",
+    "required": false,
+    "type": "(error: Error) => void"
+   },
+   {
+    "name": "errorMessage",
+    "required": false,
+    "type": "string",
+    "default": "'Search has not completed. Reload the page to try again.'"
    },
    {
     "name": "onSelect",
@@ -11605,30 +12262,47 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "emptyMessage",
     "required": false,
     "type": "string",
-    "default": "'No results found.'"
+    "default": "'No search results found.'"
+   },
+   {
+    "name": "label",
+    "required": false,
+    "type": "string",
+    "default": "'Global search'"
    },
    {
     "name": "keyBindings",
     "required": false,
     "type": "readonly string[]",
-    "default": "DEFAULT_KEY_BINDINGS"
+    "default": "[]"
    },
    {
     "name": "showKeyBindingSuffix",
     "required": false,
     "type": "boolean",
-    "default": "true"
+    "default": "false"
+   },
+   {
+    "name": "suffix",
+    "required": false,
+    "type": "string"
    },
    {
     "name": "limitPerGroup",
     "required": false,
-    "type": "number"
+    "type": "number",
+    "default": "50"
    },
    {
     "name": "debounceMs",
     "required": false,
     "type": "number",
-    "default": "0"
+    "default": "500"
+   },
+   {
+    "name": "position",
+    "required": false,
+    "type": "'topbar' | 'sidebar'"
    },
    {
     "name": "trigger",
@@ -11815,6 +12489,17 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "hasTopbar",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "collapsibleNavigationGroups",
+    "required": false,
+    "type": "boolean"
+   },
+   {
     "name": "header",
     "required": false,
     "type": "ReactNode"
@@ -11828,7 +12513,12 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "ariaLabel",
     "required": false,
     "type": "string",
-    "default": "'Sidebar'"
+    "default": "'Navigation'"
+   },
+   {
+    "name": "id",
+    "required": false,
+    "type": "string"
    },
    {
     "name": "className",
@@ -11845,7 +12535,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "sidebar-navigation-group": {
-  "description": "Labelled, optionally collapsible section with optional group icon/badge/); collapsed hides items and rotates the chevron . Collapsed state is remembered per group — says persistence is",
+  "description": "Persisted collapsed groups: localStorage ['filament:sidebar:collapsed_groups'] holds a JSON array of group default; the Alpine sidebar store toggles labels in the array). Sub-navigation groups persist under a `sub_navigation_` label",
   "descriptionSource": "source",
   "source": "src/components/navigation/SidebarNavigationGroup.tsx",
   "props": [
@@ -11911,6 +12601,16 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "sidebarCollapsed",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "collapsibleNavigationGroups",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "subNavigation",
     "required": false,
     "type": "boolean"
    },
@@ -11983,6 +12683,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "NavigationColor"
    },
    {
+    "name": "badgeTooltip",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "childItems",
     "required": false,
     "type": "NavigationItemDef[]"
@@ -12043,6 +12748,31 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "number"
    },
    {
+    "name": "grouped",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "subGrouped",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "first",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "last",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "hideIcon",
+    "required": false,
+    "type": "boolean"
+   },
+   {
     "name": "onNavigate",
     "required": false,
     "type": "(item: NavigationItemDef, event: MouseEvent) => void"
@@ -12056,8 +12786,13 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "source": "src/components/navigation/SubNavigation.tsx",
   "props": [
    {
+    "name": "groups",
+    "required": false,
+    "type": "NavigationGroupDef[]"
+   },
+   {
     "name": "items",
-    "required": true,
+    "required": false,
     "type": "NavigationItemDef[]"
    },
    {
@@ -12082,6 +12817,12 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "required": false,
     "type": "string",
     "default": "''"
+   },
+   {
+    "name": "variant",
+    "required": false,
+    "type": "'auto' | 'desktop' | 'mobile'",
+    "default": "'auto'"
    },
    {
     "name": "onNavigate",
@@ -12276,6 +13017,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "NavigationItemDef[]"
    },
    {
+    "name": "groups",
+    "required": false,
+    "type": "NavigationGroupDef[]"
+   },
+   {
     "name": "currentUrl",
     "required": false,
     "type": "string"
@@ -12381,6 +13127,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "NavigationColor"
    },
    {
+    "name": "badgeTooltip",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "childItems",
     "required": false,
     "type": "NavigationItemDef[]"
@@ -12422,6 +13173,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "currentUrl",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "activeHref",
     "required": false,
     "type": "string"
    },
@@ -12748,6 +13504,22 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "() => void"
    },
    {
+    "name": "onFocus",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "onBlur",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "closeLabel",
+    "required": false,
+    "type": "string",
+    "default": "'Close notification'"
+   },
+   {
     "name": "transitionClassName",
     "required": false,
     "type": "string",
@@ -12776,7 +13548,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "defaultAlignment",
     "required": false,
     "type": "NotificationAlignment",
-    "default": "'end'"
+    "default": "'right'"
    },
    {
     "name": "defaultVerticalAlignment",
@@ -12845,6 +13617,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "subNavigation",
     "required": false,
     "type": "ReactNode"
+   },
+   {
+    "name": "subNavigationPosition",
+    "required": false,
+    "type": "'start' | 'end' | 'top'"
    }
   ],
   "propsSource": "extracted",
@@ -12878,7 +13655,12 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "onSubmit",
     "required": false,
-    "type": "(options: { createAnother: boolean }) => void | Promise<void>"
+    "type": "(options: { createAnother: boolean; redirectTo?: string; }) => void | Promise<void>"
+   },
+   {
+    "name": "onRedirect",
+    "required": false,
+    "type": "(redirectTo: string) => void"
    },
    {
     "name": "submitLabel",
@@ -12994,6 +13776,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "subNavigationMobile",
+    "required": false,
+    "type": "ReactNode"
+   },
+   {
     "name": "subNavigationPosition",
     "required": false,
     "type": "SubNavigationPosition"
@@ -13083,6 +13870,16 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "columns",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "headerWidgetsColumns",
+    "required": false,
+    "type": "number"
+   },
+   {
+    "name": "footerWidgetsColumns",
     "required": false,
     "type": "number"
    },
@@ -13192,7 +13989,17 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "onSubmit",
     "required": false,
-    "type": "(options: { createAnother: boolean }) => void | Promise<void>"
+    "type": "(options: { createAnother: boolean; redirectTo?: string; }) => void | Promise<void>"
+   },
+   {
+    "name": "onRedirect",
+    "required": false,
+    "type": "(redirectTo: string) => void"
+   },
+   {
+    "name": "redirectTo",
+    "required": false,
+    "type": "string"
    },
    {
     "name": "submitLabel",
@@ -13636,7 +14443,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsNote": "Also accepts Omit<PanelPageProps<Row>, 'children'>."
  },
  "manage-related-records-page": {
-  "description": "(alternative to relation manager tab). template only, no Demo screens (Phase 6). Composes the same modal-CRUD table as ManageRecords, scoped by the host to the parent record's relationship; associate /",
+  "description": "(alternative to relation manager tab). The parent record is handed to header actions as `record`, the relationship names the page (heading fallback) and the table, and both are stamped as data attributes for host scoping/tests.",
   "descriptionSource": "source",
   "source": "src/components/panels/ManageRelatedRecordsPage.tsx",
   "props": [
@@ -13678,7 +14485,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "heading",
     "required": false,
     "type": "ReactNode",
-    "default": "'Two-factor authentication'"
+    "default": "'Verify your identity'"
    },
    {
     "name": "subheading",
@@ -13731,7 +14538,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "mfa-setup-page": {
-  "description": "SetUpRequiredMultiFactorAuthentication surface : enroll a provider, confirm with a one-time code, store recovery codes.",
+  "description": "EmailVerification/Profile/MFA) Register, RequestPasswordReset + ResetPassword, EmailVerificationPrompt, EditProfile (profile page), MFA setup/challenge (app TOTP + email providers). (register/login/password-reset cross-links).",
   "descriptionSource": "source",
   "source": "src/components/panels/AuthPages.tsx",
   "props": [
@@ -13820,7 +14627,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "page-header": {
-  "description": "Breadcrumbs + heading/subheading + header actions .",
+  "description": "Breadcrumbs + heading/subheading + header actions subheading) +.fi-header-actions-ctn.",
   "descriptionSource": "source",
   "source": "src/components/panels/Page.tsx",
   "props": [
@@ -13858,7 +14665,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "panel-page": {
-  "description": "Full page template frame: header → header widgets → sub-navigation + content → footer widgets, with unauthorized / loading states.",
+  "description": ".fi-page-header-main-ctn > [mobile sub-nav, header,.fi-page-main > (sub-nav start/top,.fi-page-content, sub-nav end)]. Header/footer widgets render inside.fi-page-content around the children, like the source render hooks.",
   "descriptionSource": "source",
   "source": "src/components/panels/Page.tsx",
   "props": [
@@ -13899,6 +14706,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    },
    {
     "name": "subNavigation",
+    "required": false,
+    "type": "ReactNode"
+   },
+   {
+    "name": "subNavigationMobile",
     "required": false,
     "type": "ReactNode"
    },
@@ -14068,7 +14880,17 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "onSubmit",
     "required": false,
-    "type": "(options: { createAnother: boolean }) => void | Promise<void>"
+    "type": "(options: { createAnother: boolean; redirectTo?: string; }) => void | Promise<void>"
+   },
+   {
+    "name": "onRedirect",
+    "required": false,
+    "type": "(redirectTo: string) => void"
+   },
+   {
+    "name": "redirectTo",
+    "required": false,
+    "type": "string"
    },
    {
     "name": "submitLabel",
@@ -14219,6 +15041,16 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "badgeColor",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "badgeTooltip",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "table",
     "required": true,
     "type": "DataTableProps<Row>"
@@ -14364,7 +15196,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "heading",
     "required": false,
     "type": "ReactNode",
-    "default": "'Reset your password'"
+    "default": "'Forgot password?'"
    },
    {
     "name": "subheading",
@@ -14434,7 +15266,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "heading",
     "required": false,
     "type": "ReactNode",
-    "default": "'Reset your password'"
+    "default": "'Forgot password?'"
    },
    {
     "name": "subheading",
@@ -14491,6 +15323,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "header",
+    "required": false,
+    "type": "ReactNode"
+   },
+   {
     "name": "heading",
     "required": false,
     "type": "ReactNode"
@@ -14504,6 +15341,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "footer",
     "required": false,
     "type": "ReactNode"
+   },
+   {
+    "name": "maxContentWidth",
+    "required": false,
+    "type": "string"
    },
    {
     "name": "className",
@@ -14530,6 +15372,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "header",
+    "required": false,
+    "type": "ReactNode"
+   },
+   {
     "name": "heading",
     "required": false,
     "type": "ReactNode"
@@ -14543,6 +15390,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "footer",
     "required": false,
     "type": "ReactNode"
+   },
+   {
+    "name": "maxContentWidth",
+    "required": false,
+    "type": "string"
    },
    {
     "name": "className",
@@ -14806,7 +15658,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "ariaLabel",
     "required": false,
     "type": "string",
-    "default": "'Breadcrumbs'"
+    "default": "'Breadcrumb'"
    },
    {
     "name": "className",
@@ -14931,6 +15783,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "tooltip",
     "required": false,
     "type": "string"
+   },
+   {
+    "name": "keyBindings",
+    "required": false,
+    "type": "string[]"
    },
    {
     "name": "labeledFrom",
@@ -15392,6 +16249,24 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "default": "8"
    },
    {
+    "name": "flip",
+    "required": false,
+    "type": "boolean",
+    "default": "true"
+   },
+   {
+    "name": "shift",
+    "required": false,
+    "type": "boolean",
+    "default": "true"
+   },
+   {
+    "name": "padding",
+    "required": false,
+    "type": "number",
+    "default": "8"
+   },
+   {
     "name": "matchWidth",
     "required": false,
     "type": "boolean",
@@ -15442,7 +16317,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "primitives-icon": {
-  "description": "Icons resolve through the generated registry (only referenced glyphs are imported, so bundlers tree-shake the rest); consumers add their own with registerIcons.",
+  "description": "Icons resolve through a runtime registry that starts (almost) empty: every library module registers exactly the glyphs it hard-codes (generated blocks, scripts/generate-icon-registry.mjs), so importing Button no longer bundles ~100 Heroicons. Names a",
   "descriptionSource": "source",
   "source": "src/components/primitives/Icon.tsx",
   "props": [
@@ -15683,6 +16558,32 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "required": false,
     "type": "string",
     "default": "''"
+   },
+   {
+    "name": "readOnly",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "placeholder",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "ariaDescribedBy",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "ariaInvalid",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "ariaLabelledBy",
+    "required": false,
+    "type": "string"
    }
   ],
   "propsSource": "extracted"
@@ -16159,6 +17060,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "string"
    },
    {
+    "name": "ariaLabel",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "contentClassName",
     "required": false,
     "type": "string",
@@ -16232,7 +17138,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "pagination": {
-  "description": "Pagination & PaginationItem — (@container; @4xl overview + numbered strip; @md full vs compact per-page select). aria-current=\"page\", disabled ellipsis items.",
+  "description": "Laravel UrlWindow with onEachSide (Filament tables use 0): all pages when total <= onEachSide*2 + 8, else first/last plus current ± onEachSide with ellipses over gaps.",
   "descriptionSource": "source",
   "source": "src/components/primitives/Pagination.tsx",
   "props": [
@@ -16306,7 +17212,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "pagination-item": {
-  "description": "Pagination & PaginationItem — (@container; @4xl overview + numbered strip; @md full vs compact per-page select). aria-current=\"page\", disabled ellipsis items.",
+  "description": "Laravel UrlWindow with onEachSide (Filament tables use 0): all pages when total <= onEachSide*2 + 8, else first/last plus current ± onEachSide with ellipses over gaps.",
   "descriptionSource": "source",
   "source": "src/components/primitives/Pagination.tsx",
   "props": [
@@ -16346,7 +17252,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "primitives-section": {
-  "description": "Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md. using namespaced `filament:section:${persistId}:collapsed`.",
+  "description": "Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md.",
   "descriptionSource": "source",
   "source": "src/components/primitives/Section.tsx",
   "props": [
@@ -16471,7 +17377,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "section-description": {
-  "description": "Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md. using namespaced `filament:section:${persistId}:collapsed`.",
+  "description": "Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md.",
   "descriptionSource": "source",
   "source": "src/components/primitives/Section.tsx",
   "props": [
@@ -16490,7 +17396,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "section-heading": {
-  "description": "Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md. using namespaced `filament:section:${persistId}:collapsed`.",
+  "description": "Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md.",
   "descriptionSource": "source",
   "source": "src/components/primitives/Section.tsx",
   "props": [
@@ -16661,9 +17567,35 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "string"
    },
    {
+    "name": "ariaLabelledBy",
+    "required": false,
+    "type": "string"
+   },
+   {
     "name": "id",
     "required": false,
     "type": "string"
+   },
+   {
+    "name": "name",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "autoFocus",
+    "required": false,
+    "type": "boolean",
+    "default": "false"
+   },
+   {
+    "name": "ariaDescribedBy",
+    "required": false,
+    "type": "string"
+   },
+   {
+    "name": "ariaInvalid",
+    "required": false,
+    "type": "boolean"
    },
    {
     "name": "className",
@@ -16852,8 +17784,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "embedded-table": {
-  "description": "Embedded Table schema layout component for composing forms, infolists and page content.",
-  "descriptionSource": "category",
+  "description": "(mount DataTable via component/TableRegistryProvider).",
+  "descriptionSource": "source",
   "source": "src/components/schemas/EmbeddedTable.tsx",
   "props": [
    {
@@ -17337,8 +18269,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "dense",
     "required": false,
-    "type": "boolean",
-    "default": "false"
+    "type": "boolean"
    },
    {
     "name": "columns",
@@ -18316,7 +19247,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "schema": {
-  "description": "Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).",
+  "description": "Derives a child schema context, rebasing get/set/utilities onto the child's statePath. Without this, fields inside a statePath/relationship container (Group, Section, Grid…) read and write at the root path",
   "descriptionSource": "source",
   "source": "src/components/schemas/schema.tsx",
   "props": [
@@ -18422,7 +19353,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "schema-col": {
-  "description": "Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).",
+  "description": "Derives a child schema context, rebasing get/set/utilities onto the child's statePath. Without this, fields inside a statePath/relationship container (Group, Section, Grid…) read and write at the root path",
   "descriptionSource": "source",
   "source": "src/components/schemas/schema.tsx",
   "props": [
@@ -18486,7 +19417,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "schema-context": {
-  "description": "Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).",
+  "description": "Derives a child schema context, rebasing get/set/utilities onto the child's statePath. Without this, fields inside a statePath/relationship container (Group, Section, Grid…) read and write at the root path",
   "descriptionSource": "source",
   "source": "src/components/schemas/schema.tsx",
   "props": [],
@@ -18630,8 +19561,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "table-registry-provider": {
-  "description": "Table Registry Provider schema layout component for composing forms, infolists and page content.",
-  "descriptionSource": "category",
+  "description": "(mount DataTable via component/TableRegistryProvider).",
+  "descriptionSource": "source",
   "source": "src/components/schemas/EmbeddedTable.tsx",
   "props": [
    {
@@ -19249,9 +20180,29 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "(error: Error) => void"
    },
    {
+    "name": "onDataSourceSuccess",
+    "required": false,
+    "type": "( result: TableDataResult<Row>, query: TableQueryState, ) => void"
+   },
+   {
+    "name": "initialQuery",
+    "required": false,
+    "type": "Partial<TableQueryState>"
+   },
+   {
+    "name": "reloadKey",
+    "required": false,
+    "type": "string | number"
+   },
+   {
     "name": "serverSide",
     "required": false,
     "type": "boolean"
+   },
+   {
+    "name": "serverSummaries",
+    "required": false,
+    "type": "TableSummaries"
    },
    {
     "name": "columns",
@@ -19422,6 +20373,16 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "recordUrl",
     "required": false,
     "type": "(record: Row) => string | undefined"
+   },
+   {
+    "name": "recordUrlNewTab",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "deferColumnManager",
+    "required": false,
+    "type": "boolean"
    },
    {
     "name": "recordClasses",
@@ -19725,6 +20686,21 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "hasDeferredFilters",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "onFiltersApply",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "onFiltersReset",
+    "required": false,
+    "type": "() => void"
+   },
+   {
     "name": "emptyState",
     "required": false,
     "type": "ChartEmptyState"
@@ -19871,6 +20847,21 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "filtersForm",
     "required": false,
     "type": "ReactNode"
+   },
+   {
+    "name": "hasDeferredFilters",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "onFiltersApply",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "onFiltersReset",
+    "required": false,
+    "type": "() => void"
    },
    {
     "name": "emptyState",
@@ -20060,6 +21051,21 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "hasDeferredFilters",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "onFiltersApply",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "onFiltersReset",
+    "required": false,
+    "type": "() => void"
+   },
+   {
     "name": "emptyState",
     "required": false,
     "type": "ChartEmptyState"
@@ -20208,6 +21214,21 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "hasDeferredFilters",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "onFiltersApply",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "onFiltersReset",
+    "required": false,
+    "type": "() => void"
+   },
+   {
     "name": "emptyState",
     "required": false,
     "type": "ChartEmptyState"
@@ -20226,7 +21247,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "filament-info-widget": {
-  "description": "Filament version + links (docs/GitHub), panels package, $sort=-2, kept for demo parity . placeholders pending that read; version is host-supplied (original reads the installed package version,).",
+  "description": "Filament version + links (docs/GitHub), panels package, $sort=-2, kept for demo parity . https://filamentphp.com, version line under it, links Documentation (filamentphp.com/docs, Heroicon::BookOpen) and GitHub",
   "descriptionSource": "source",
   "source": "src/components/widgets/FilamentInfoWidget.tsx",
   "props": [
@@ -20429,6 +21450,21 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "hasDeferredFilters",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "onFiltersApply",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "onFiltersReset",
+    "required": false,
+    "type": "() => void"
+   },
+   {
     "name": "emptyState",
     "required": false,
     "type": "ChartEmptyState"
@@ -20575,6 +21611,21 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "filtersForm",
     "required": false,
     "type": "ReactNode"
+   },
+   {
+    "name": "hasDeferredFilters",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "onFiltersApply",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "onFiltersReset",
+    "required": false,
+    "type": "() => void"
    },
    {
     "name": "emptyState",
@@ -20725,6 +21776,21 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "hasDeferredFilters",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "onFiltersApply",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "onFiltersReset",
+    "required": false,
+    "type": "() => void"
+   },
+   {
     "name": "emptyState",
     "required": false,
     "type": "ChartEmptyState"
@@ -20873,6 +21939,21 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "ReactNode"
    },
    {
+    "name": "hasDeferredFilters",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "onFiltersApply",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "onFiltersReset",
+    "required": false,
+    "type": "() => void"
+   },
+   {
     "name": "emptyState",
     "required": false,
     "type": "ChartEmptyState"
@@ -21019,6 +22100,21 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "filtersForm",
     "required": false,
     "type": "ReactNode"
+   },
+   {
+    "name": "hasDeferredFilters",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "onFiltersApply",
+    "required": false,
+    "type": "() => void"
+   },
+   {
+    "name": "onFiltersReset",
+    "required": false,
+    "type": "() => void"
    },
    {
     "name": "emptyState",
@@ -21270,9 +22366,29 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "(error: Error) => void"
    },
    {
+    "name": "onDataSourceSuccess",
+    "required": false,
+    "type": "( result: TableDataResult<Row>, query: TableQueryState, ) => void"
+   },
+   {
+    "name": "initialQuery",
+    "required": false,
+    "type": "Partial<TableQueryState>"
+   },
+   {
+    "name": "reloadKey",
+    "required": false,
+    "type": "string | number"
+   },
+   {
     "name": "serverSide",
     "required": false,
     "type": "boolean"
+   },
+   {
+    "name": "serverSummaries",
+    "required": false,
+    "type": "TableSummaries"
    },
    {
     "name": "columns",
@@ -21443,6 +22559,16 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "recordUrl",
     "required": false,
     "type": "(record: Row) => string | undefined"
+   },
+   {
+    "name": "recordUrlNewTab",
+    "required": false,
+    "type": "boolean"
+   },
+   {
+    "name": "deferColumnManager",
+    "required": false,
+    "type": "boolean"
    },
    {
     "name": "recordClasses",
