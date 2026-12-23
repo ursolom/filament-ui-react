@@ -39,7 +39,7 @@ const ThemeControls = dynamic(
 
 export function DocsControls() {
   return (
-    <div className="docs-controls" aria-label="Theme and motion">
+    <div className="docs-controls" role="group" aria-label="Theme and motion">
       <ThemeControls collapsed />
     </div>
   );
@@ -338,7 +338,7 @@ export function DocsSearch() {
         type="button"
         className="docs-search-button"
         onClick={() => setOpen(true)}
-        aria-label="Search documentation"
+        aria-label="Search docs…"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />

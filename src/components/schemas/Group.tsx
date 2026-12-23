@@ -10,8 +10,8 @@
  * - Schema container classes: .fi-sc, gap-6 when fi-sc-has-gap, dense gap-3.
  * - Propagates disabled, columns, and statePath prefix (singular relationship entanglement).
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact rendered wrapper classes emitted by PHP renderer.
+ * Verified against pinned 5a081a5:
+ * - Verified (Group.php toEmbeddedHtml): plain <div id extraAttributes> around child schema, no own classes.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.
@@ -21,6 +21,7 @@ import { useMemo } from 'react';
 import { resolveGridProps } from './gridUtils';
 import {
   MaybeSchemaCol,
+  deriveSchemaContext,
   resolveDisabled,
   resolveVisibility,
   SchemaContext,
@@ -89,14 +90,14 @@ export function Group({
     : parent.statePath;
 
   const childContext = useMemo(
-    () => ({
-      ...parent,
-      statePath: nextStatePath,
-      disabled: isDisabled,
-      columns: columns ?? parent.columns,
-      gap: effectiveGap,
-      dense: effectiveDense,
-    }),
+    () =>
+      deriveSchemaContext(parent, {
+        statePath: nextStatePath,
+        disabled: isDisabled,
+        columns: columns ?? parent.columns,
+        gap: effectiveGap,
+        dense: effectiveDense,
+      }),
     [parent, nextStatePath, isDisabled, columns, effectiveGap, effectiveDense]
   );
 

@@ -12,8 +12,8 @@
  * - State is a single nested object addressed by path; utilities provide get/set/record/operation.
  * - Errors map by statePath -> string[].
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact relative-path syntax (../) in HasState::resolveRelativeStatePath.
+ * - Relative paths: '/' absolute, '../' pops one segment
+ *   (HasState.php:1018-1048).
  */
 
 import type { ReactNode } from 'react';
@@ -85,6 +85,8 @@ export interface SchemaGet {
   float(path: string): number;
   boolean(path: string): boolean;
   array<T = unknown>(path: string): T[];
+  date(path: string): Date | null;
+  enum<T = unknown>(path: string): T | null;
   filled(path: string): boolean;
   blank(path: string): boolean;
 }

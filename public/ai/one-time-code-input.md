@@ -72,7 +72,10 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
-| value * | `string` | — |
-| onChange * | `(value: string) => void` | — |
+| placeholder | `string` | — |
+| value | `string` | — |
+| onChange | `(value: string) => void` | — |
+| defaultValue | `string` | — |
 | length | `number` | 6 |
 | onComplete | `(code: string) => void` | — |
+| submitOnCompletion | `boolean` | false |

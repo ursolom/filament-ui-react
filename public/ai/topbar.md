@@ -40,6 +40,7 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | logo | `ReactNode` | — |
 | breadcrumbs | `ReactNode` | — |
 | items | `NavigationItemDef[]` | — |
+| groups | `NavigationGroupDef[]` | — |
 | currentUrl | `string` | — |
 | search | `ReactNode` | — |
 | notifications | `ReactNode` | — |

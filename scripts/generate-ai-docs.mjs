@@ -127,10 +127,10 @@ bodies (Laravel/Rails/DRF/FastAPI shapes) map onto fields.
 ## Icons
 
 Heroicons by name: <Icon name="o-check" /> (outline), bare names
-are solid. Only referenced glyphs are bundled (generated named-
-import registries). Add your own:
-registerIcons({ outline: { RocketLaunchIcon } }) from
-'filament-ui-react/components/primitives'.
+are solid. Components bundle only their own hard-coded glyphs;
+names you pass in must be registered: registerIcons({ outline:
+{ RocketLaunchIcon } }) from 'filament-ui-react/components/primitives',
+or opt into every library glyph with import 'filament-ui-react/icons'.
 
 ## Rules for agents
 

@@ -16,8 +16,8 @@
  * - Direction 'col' switches to CSS multi-column (columns-(--cols-*)).
  * - Zero visual chrome (no bg/border/padding).
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact wrapper markup emitted by Filament PHP schema renderer for each child.
+ * Verified against pinned 5a081a5:
+ * - Verified (Grid.php toEmbeddedHtml): plain <div id extraAttributes> around child schema; grid classes come from the child schema renderer.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.
@@ -27,6 +27,7 @@ import { useMemo } from 'react';
 import { resolveDirectionColProps, resolveGridProps } from './gridUtils';
 import {
   MaybeSchemaCol,
+  deriveSchemaContext,
   resolveDisabled,
   resolveVisibility,
   SchemaCol,
@@ -96,14 +97,14 @@ export function Grid({
   const effectiveDense = dense ?? parent.dense;
 
   const childContext = useMemo(
-    () => ({
-      ...parent,
-      statePath: nextStatePath,
-      disabled: isDisabled,
-      columns,
-      gap: effectiveGap,
-      dense: effectiveDense,
-    }),
+    () =>
+      deriveSchemaContext(parent, {
+        statePath: nextStatePath,
+        disabled: isDisabled,
+        columns,
+        gap: effectiveGap,
+        dense: effectiveDense,
+      }),
     [parent, nextStatePath, isDisabled, columns, effectiveGap, effectiveDense]
   );
 

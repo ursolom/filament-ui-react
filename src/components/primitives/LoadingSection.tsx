@@ -11,15 +11,16 @@
  * - Accepts caller-supplied height, grid columnSpan/columnStart, and custom children/label.
  * - Centers LoadingPlaceholder via .fi-loading-placeholder-content.
  *
- * INFERRED / TODO-VERIFY:
- * - Section card chrome applied via .fi-section.fi-section-contained (spec §13 notes
- *   whether chrome applies without header/content children as UNVERIFIED).
+ * - Responsive columnSpan/columnStart breakpoint maps honoured via the
+ *   schema grid resolver (CSS vars + container/media classes).
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.
  */
 
 import type { CSSProperties, ReactNode } from 'react';
+import { resolveGridColProps } from '../schemas/gridUtils';
+import type { ColumnSpan, ColumnStart } from '../schemas/types';
 import { LoadingPlaceholder } from './LoadingPlaceholder';
 
 export type GridColumnSpan = number | 'full' | Record<string, number | 'full'>;
@@ -40,69 +41,21 @@ export interface LoadingSectionProps {
   children?: ReactNode;
 }
 
-const COL_SPAN_MAP: Record<string, string> = {
-  full: 'col-span-full',
-  '1': 'col-span-1',
-  '2': 'col-span-2',
-  '3': 'col-span-3',
-  '4': 'col-span-4',
-  '5': 'col-span-5',
-  '6': 'col-span-6',
-  '7': 'col-span-7',
-  '8': 'col-span-8',
-  '9': 'col-span-9',
-  '10': 'col-span-10',
-  '11': 'col-span-11',
-  '12': 'col-span-12',
-};
-
-const COL_START_MAP: Record<string, string> = {
-  '1': 'col-start-1',
-  '2': 'col-start-2',
-  '3': 'col-start-3',
-  '4': 'col-start-4',
-  '5': 'col-start-5',
-  '6': 'col-start-6',
-  '7': 'col-start-7',
-  '8': 'col-start-8',
-  '9': 'col-start-9',
-  '10': 'col-start-10',
-  '11': 'col-start-11',
-  '12': 'col-start-12',
-};
-
 function resolveGridStyle(
   columnSpan?: GridColumnSpan,
   columnStart?: GridColumnStart
 ): { classNames: string[]; inlineVars: CSSProperties } {
-  const classNames: string[] = [];
-  const inlineVars: CSSProperties = {};
-
-  if (typeof columnSpan === 'number' || columnSpan === 'full') {
-    const mapped = COL_SPAN_MAP[String(columnSpan)];
-    if (mapped) {
-      classNames.push(mapped);
-    }
-  } else if (columnSpan && typeof columnSpan === 'object') {
-    const defaultVal = columnSpan.default;
-    if (defaultVal !== undefined && COL_SPAN_MAP[String(defaultVal)]) {
-      classNames.push(COL_SPAN_MAP[String(defaultVal)]);
-    }
-  }
-
-  if (typeof columnStart === 'number') {
-    const mapped = COL_START_MAP[String(columnStart)];
-    if (mapped) {
-      classNames.push(mapped);
-    }
-  } else if (columnStart && typeof columnStart === 'object') {
-    const defaultVal = columnStart.default;
-    if (defaultVal !== undefined && COL_START_MAP[String(defaultVal)]) {
-      classNames.push(COL_START_MAP[String(defaultVal)]);
-    }
-  }
-
-  return { classNames, inlineVars };
+  // Responsive breakpoint entries (sm/md/lg/@xl…) go through the schema
+  // grid resolver so they emit --col-span-*/--col-start-* vars + classes
+  // instead of being dropped (audit: breakpoint entries dropped).
+  const col = resolveGridColProps({
+    columnSpan: columnSpan as ColumnSpan | undefined,
+    columnStart: columnStart as ColumnStart | undefined,
+  });
+  return {
+    classNames: col.className ? col.className.split(' ').filter(Boolean) : [],
+    inlineVars: col.style ?? {},
+  };
 }
 
 export function LoadingSection({

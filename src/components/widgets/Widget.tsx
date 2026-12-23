@@ -62,7 +62,8 @@ export function Widget({
   className = '',
   children,
 }: WidgetProps) {
-  useWidgetPolling(pollingInterval, onPoll);
+  // canView=false widgets are omitted, so they must not poll either.
+  useWidgetPolling(canView ? pollingInterval : undefined, onPoll);
 
   if (!canView) return null;
 
@@ -113,8 +114,9 @@ export function WidgetGrid({
   children,
   className = '',
 }: WidgetGridProps) {
-  // TODO-VERIFY: dashboard default columns not in spec (getColumns per page).
-  const grid = resolveGridProps(columns ?? { default: 1, lg: 2 });
+  // Dashboard::getColumns() returns 2 (panels Pages/Dashboard.php:72-75);
+  // an int column config means 1 below lg, 2 at/above (gridUtils).
+  const grid = resolveGridProps(columns ?? 2);
   const classes = ['fi-wi', 'fi-grid', grid.className, className]
     .filter(Boolean)
     .join(' ');

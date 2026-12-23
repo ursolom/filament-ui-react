@@ -73,8 +73,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string \| null) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string \| null) => void` | — |
+| defaultValue | `string \| null` | — |
 | minDate | `string` | — |
 | maxDate | `string` | — |
 | disabledDates | `readonly string[]` | — |
@@ -85,8 +86,10 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | secondsStep | `number` | — |
 | closeOnDateSelection | `boolean` | — |
 | displayFormat | `string` | — |
+| format | `string` | — |
 | locale | `string` | — |
 | timezone | `string` | — |
+| datalist | `readonly string[]` | — |
 | native | `boolean` | — |
 | icon | `IconName \| false` | — |
 | prefix | `ReactNode` | — |

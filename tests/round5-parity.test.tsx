@@ -48,7 +48,19 @@ describe('round-5 parity', () => {
     expect(nav).toMatch(
       /\.dark \.fi-sidebar-group-btn,\s*\.dark \.fi-sidebar-group-header \{ color: var\(--gray-400\); \}/,
     );
-    const label = nav.match(/\.fi-sidebar-item-label \{([^}]*)}/)?.[1] ?? '';
+    // Anchor to the base label rule: the active-item rule
+    // (.fi-active .fi-sidebar-item-label, source sidebar.css
+    // text-primary-700 dark:text-primary-400) appears earlier.
+    expect(nav).toMatch(
+      /\.fi-sidebar-item\.fi-active \.fi-sidebar-item-label \{\s*color: var\(--primary-700\);/,
+    );
+    expect(nav).toMatch(
+      /\.dark \.fi-sidebar-item\.fi-active \.fi-sidebar-item-label \{\s*color: var\(--primary-400\);/,
+    );
+    const label =
+      nav.match(/^\.fi-sidebar-item-label \{([^}]*)}/m)?.[1] ?? '';
+    // Source label is text-sm font-medium; ours carries that scale on
+    // .fi-sidebar-item and the label inherits it.
     expect(label).toContain('font-size: inherit');
     expect(label).toContain('font-weight: inherit');
   });

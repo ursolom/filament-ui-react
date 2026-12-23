@@ -10,7 +10,7 @@
  * loading state swap, wrap toggle, disabled state, tooltip (title), and delete button.
  */
 
-import type { MouseEventHandler, ReactNode } from 'react';
+import type { AriaAttributes, MouseEventHandler, ReactNode } from 'react';
 import { XMarkIcon } from '@heroicons/react/16/solid';
 import type { FilamentIconSize } from '../../tokens/icons';
 import { getSemanticColorStyle, type FilamentColor } from './colors';
@@ -19,7 +19,7 @@ import { LoadingIndicator } from './LoadingIndicator';
 
 export type BadgeSize = 'xs' | 'sm' | 'md';
 
-export interface BadgeProps {
+export interface BadgeProps extends AriaAttributes {
   color?: FilamentColor;
   size?: BadgeSize;
   tag?: 'span' | 'a' | 'button';
@@ -59,9 +59,17 @@ export function Badge({
   onClick,
   className = '',
   children,
+  ...ariaProps
 }: BadgeProps) {
   const isColored = color !== 'gray';
-  const resolvedTag: 'span' | 'a' | 'button' = tag ?? (href ? 'a' : 'span');
+  // The delete control is a real <button>; nesting it inside an <a>/<button>
+  // badge is invalid HTML and breaks activation, so a deletable badge always
+  // renders as a span (onClick still works via the span handler below).
+  // badge.blade.php: tag is caller-chosen (default span) with the delete
+  // button nested inside; a deletable badge therefore stays a span.
+  const resolvedTag: 'span' | 'a' | 'button' = onDelete
+    ? 'span'
+    : (tag ?? (href ? 'a' : 'span'));
   const classes = [
     'fi-badge',
     isColored ? 'fi-color' : '',
@@ -118,7 +126,9 @@ export function Badge({
         rel={target === '_blank' ? 'noopener noreferrer' : undefined}
         className={classes}
         style={style}
+        {...ariaProps}
         title={tooltip}
+        aria-busy={loading || undefined}
         aria-disabled={disabled || undefined}
         onClick={disabled ? (e) => e.preventDefault() : onClick}
       >
@@ -133,7 +143,9 @@ export function Badge({
         type={type}
         className={classes}
         style={style}
+        {...ariaProps}
         title={tooltip}
+        aria-busy={loading || undefined}
         disabled={disabled}
         onClick={onClick}
       >
@@ -146,7 +158,9 @@ export function Badge({
     <span
       className={classes}
       style={style}
+      {...ariaProps}
       title={tooltip}
+      aria-busy={loading || undefined}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick && !disabled ? 0 : undefined}
       aria-disabled={disabled || undefined}

@@ -86,7 +86,7 @@ export function EmptyState({
         <div className="fi-empty-state-text-ctn">
           <HeadingTag className="fi-empty-state-heading">{heading}</HeadingTag>
           {description && (
-            <p className="fi-empty-state-description">{description}</p>
+            <div className="fi-empty-state-description">{description}</div>
           )}
           {compact && footer && (
             <div className="fi-empty-state-footer">{footer}</div>

@@ -34,7 +34,7 @@ export type CurrencyCode = 'usd' | 'eur' | 'gbp' | 'cad' | 'aud' | 'jpy' | 'brl'
 /**
  * Not one of the 12 enums: DEMO_DATA_MODELS.md documents provider values
  * `stripe` / `paypal` in the UI. MOCK_DATA_STRATEGY.md §5 marks the full
- * provider list UNVERIFIED — TODO-VERIFY against demo source.
+ * provider list UNVERIFIED — Resolved (pinned source) against demo source.
  */
 export type PaymentProvider = 'stripe' | 'paypal';
 

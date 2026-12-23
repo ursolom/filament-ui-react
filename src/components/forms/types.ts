@@ -9,10 +9,20 @@
  * derivation (getDefaultLabel), and accessibility id composition.
  */
 
-import type { ReactNode } from 'react';
+import { createElement, useMemo, type ReactNode } from 'react';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
-import type { SchemaComponentBaseProps } from '../schemas/types';
+import {
+  SchemaContext,
+  schemaFieldErrors,
+  useSchema,
+  type SchemaContextValue,
+} from '../schemas/schema';
+import type {
+  SchemaComponentBaseProps,
+  SchemaGet,
+  SchemaState,
+} from '../schemas/types';
 
 export type FieldKey = string | number;
 
@@ -148,4 +158,136 @@ export function buildDescribedBy(ids: {
 }): string | undefined {
   const parts = [ids.helperId, ids.errorId, ids.requiredId].filter(Boolean);
   return parts.length > 0 ? parts.join(' ') : undefined;
+}
+
+/**
+ * Errors for a field: explicit `error` prop wins, otherwise validation
+ * errors held in schema state (keyed by field name/path) — the same set
+ * FieldWrapper renders, so aria-invalid / aria-describedby on the control
+ * always match the displayed message.
+ */
+export function useFieldErrors(name: string, error: FieldError): string[] {
+  const schema = useSchema();
+  const propErrors = resolveErrorList(error);
+  return propErrors.length ? propErrors : schemaFieldErrors(schema, name);
+}
+
+function readPath(root: unknown, path: string): unknown {
+  let current: unknown = root;
+  for (const part of path.split('.').filter(Boolean)) {
+    if (current === null || typeof current !== 'object') return undefined;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current;
+}
+
+function writePath(
+  root: Record<string, unknown>,
+  path: string,
+  value: unknown
+): Record<string, unknown> {
+  const parts = path.split('.').filter(Boolean);
+  if (parts.length === 0) return root;
+  const next: Record<string, unknown> = { ...root };
+  let cursor: Record<string, unknown> = next;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const existing = cursor[parts[i]];
+    const clone = Array.isArray(existing)
+      ? ([...existing] as unknown as Record<string, unknown>)
+      : existing !== null && typeof existing === 'object'
+        ? { ...(existing as Record<string, unknown>) }
+        : ((/^\d+$/.test(parts[i + 1]) ? [] : {}) as Record<string, unknown>);
+    cursor[parts[i]] = clone;
+    cursor = clone;
+  }
+  cursor[parts[parts.length - 1]] = value;
+  return next;
+}
+
+function createItemGet(record: Record<string, unknown>): SchemaGet {
+  const get = ((path: string) => readPath(record, path)) as SchemaGet;
+  get.string = (path) => {
+    const val = get(path);
+    return val === null || val === undefined ? '' : String(val);
+  };
+  get.integer = (path) => {
+    const val = Number.parseInt(String(get(path) ?? ''), 10);
+    return Number.isNaN(val) ? 0 : val;
+  };
+  get.float = (path) => {
+    const val = Number.parseFloat(String(get(path) ?? ''));
+    return Number.isNaN(val) ? 0 : val;
+  };
+  get.boolean = (path) => Boolean(get(path));
+  get.array = <T = unknown>(path: string): T[] => {
+    const val = get(path);
+    return Array.isArray(val) ? (val as T[]) : [];
+  };
+  get.filled = (path) => {
+    const val = get(path);
+    if (val === null || val === undefined) return false;
+    if (typeof val === 'string') return val.trim().length > 0;
+    if (Array.isArray(val)) return val.length > 0;
+    return true;
+  };
+  get.blank = (path) => !get.filled(path);
+  return get;
+}
+
+export interface ItemStateProviderProps {
+  /** Parent field name (state path segment for the item list) */
+  name: string;
+  /** Item index within the list */
+  index: number;
+  /** Item record child fields bind against by their own name */
+  record: Record<string, unknown>;
+  /** Called with the full next record when a child field changes */
+  onRecordChange: (next: Record<string, unknown>) => void;
+  /** Propagate the parent field's disabled state to child fields */
+  disabled?: boolean;
+  children: ReactNode;
+}
+
+/**
+ * Item-scoped schema state for Repeater/Builder children: a child field
+ * rendered with only `name="title"` binds to `record.title` (Filament
+ * relative state paths `items.{key}.title`) instead of the root schema,
+ * and nested validation errors keyed `items.0.title` resolve via the
+ * nested statePath. Without this, schema-bound children inside items
+ * read/write the wrong path and appear frozen/desynced.
+ */
+export function ItemStateProvider({
+  name,
+  index,
+  record,
+  onRecordChange,
+  disabled = false,
+  children,
+}: ItemStateProviderProps) {
+  const parent = useSchema();
+  const value = useMemo<SchemaContextValue>(() => {
+    const get = createItemGet(record);
+    const set = (path: string, next: unknown) =>
+      onRecordChange(writePath(record, path, next));
+    const statePath = [parent.statePath, name, String(index)]
+      .filter(Boolean)
+      .join('.');
+    return {
+      ...parent,
+      bound: true,
+      state: record as SchemaState,
+      statePath,
+      disabled: parent.disabled || disabled,
+      get,
+      set,
+      utilities: {
+        get,
+        set,
+        state: record as SchemaState,
+        record: parent.record,
+        operation: parent.operation,
+      },
+    };
+  }, [parent, name, index, record, onRecordChange, disabled]);
+  return createElement(SchemaContext.Provider, { value }, children);
 }

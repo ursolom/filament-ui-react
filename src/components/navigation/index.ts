@@ -21,10 +21,6 @@
  * app shell (src/index.css) or by the consuming page.
  */
 
-// Register this category's Heroicons (tree-shakeable named imports).
-import './icon-registry';
-
-
 export { Sidebar, type SidebarProps } from './Sidebar';
 export {
   SidebarNavigationItem,

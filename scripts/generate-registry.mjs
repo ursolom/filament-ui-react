@@ -15,8 +15,9 @@
  *     peers, reported separately),
  *   - stylesheet files (tokens + touched category sheets).
  *
- * The CLI (bin/cli.mjs) copies only the listed files, applies the
- * rewrites, and prunes the icon registries to referenced glyphs.
+ * The CLI (bin/cli.mjs) copies only the listed files and applies
+ * the rewrites. Each module registers only its own hard-coded
+ * Heroicons, so copied components stay scoped automatically.
  *
  * Usage: node scripts/generate-registry.mjs
  */
@@ -53,7 +54,13 @@ const inventory = [...dataText.matchAll(
 const fileCache = new Map();
 function read(rel) {
   if (!fileCache.has(rel)) {
-    fileCache.set(rel, readFileSync(join(srcRoot, rel), 'utf8'));
+    // Strip block comments so doc examples such as
+    // `import 'filament-ui-react/icons'` are not parsed as deps.
+    // (Payload copies below read the original files from disk.)
+    fileCache.set(
+      rel,
+      readFileSync(join(srcRoot, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''),
+    );
   }
   return fileCache.get(rel);
 }
@@ -234,7 +241,7 @@ function closure(entryRel) {
 function componentEntry({ name, category }) {
   const barrel = `components/${category}/index.ts`;
   const entry = barrelExports(barrel).get(name);
-  if (entry && !entry.module.endsWith('lazyEditors.tsx')) return entry.module;
+  if (entry && !/lazy-[a-z-]+\.tsx$/.test(entry.module)) return entry.module;
   // Scan the category for a direct export (also covers lazy editors).
   const dir = join(srcRoot, 'components', category);
   for (const file of readdirSync(dir)) {
@@ -271,11 +278,6 @@ for (const component of inventory) {
   const entry = componentEntry(component);
   if (!entry) throw new Error(`No entry module for ${component.name}`);
   const { files, deps, rewrites } = closure(entry);
-  // Category icon registry (registration side effect) when present.
-  const iconRegistry = `components/${component.category}/icon-registry.ts`;
-  if (component.category !== 'primitives' && existsSync(join(srcRoot, iconRegistry))) {
-    files.add(iconRegistry);
-  }
   const css = cssFor(files);
   for (const file of [...files, ...css]) payloadFiles.add(file);
   registry.components[component.slug] = {

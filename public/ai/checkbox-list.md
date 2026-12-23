@@ -1,6 +1,6 @@
 # CheckboxList (Forms)
 
-Checkbox List form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
+(checkbox-list.js matchesSearch + normalize-search-string.js). CheckboxList renders flat options only, grouping is a React extension sharing the FieldOptionGroup shape Select already uses.
 
 - Docs: /docs/components/checkbox-list
 - Markdown: /ai/checkbox-list.md
@@ -71,9 +71,10 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `FieldKey[]` | — |
-| onChange * | `(value: FieldKey[]) => void` | — |
-| options * | `readonly FieldOption[]` | — |
+| value | `FieldKey[]` | — |
+| onChange | `(value: FieldKey[]) => void` | — |
+| defaultValue | `FieldKey[]` | — |
+| options * | `readonly FieldOptionsEntry[]` | — |
 | descriptions | `Record<string, string>` | — |
 | columns | `ColumnsConfig` | 1 |
 | gridDirection | `'row' \| 'column'` | 'row' |
@@ -82,4 +83,7 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | noSearchResultsMessage | `string` | 'No options match your search.' |
 | bulkToggleable | `boolean` | false |
 | maxItems | `number` | — |
+| minItems | `number` | — |
+| allowHtml | `boolean` | false |
+| searchDebounce | `number` | 0 |
 | disableOptionWhen | `(option: FieldOption) => boolean` | — |

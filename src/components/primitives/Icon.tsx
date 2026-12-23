@@ -8,28 +8,53 @@
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Strategy: Official @heroicons/react v2 per ICONOGRAPHY.md §1 & §5 (no silent lucide substitution).
- * Icons resolve through the generated registry (only referenced
- * glyphs are imported, so bundlers tree-shake the rest); consumers
- * add their own with registerIcons().
+ * Icons resolve through a runtime registry that starts (almost)
+ * empty: every library module registers exactly the glyphs it
+ * hard-codes (generated blocks, scripts/generate-icon-registry.mjs),
+ * so importing Button no longer bundles ~100 Heroicons. Names a
+ * consumer passes in (icon="o-bolt") are theirs to register with
+ * registerIcons(), or opt into every library glyph at once via
+ * `import 'filament-ui-react/icons'`.
  * - Outlined ('o-*' or outlined style) -> 24/outline at any size
  * - Solid -> xs/sm: 16/solid (micro), md: 20/solid (mini), lg/xl/2xl: 24/solid (solid)
  */
 
+import type { ComponentType, SVGProps } from 'react';
 import {
-  ICON_REGISTRY,
-  type HeroiconComponent,
-} from './icon-registry';
+  ChevronLeftIcon as OutlineChevronLeftIcon,
+  ChevronRightIcon as OutlineChevronRightIcon,
+  HomeIcon as OutlineHomeIcon,
+  MagnifyingGlassIcon as OutlineMagnifyingGlassIcon,
+} from '@heroicons/react/24/outline';
 import {
   resolveHeroiconSet,
   type FilamentIconSize,
   type HeroiconStyle,
 } from '../../tokens/icons';
 
-export type { HeroiconComponent };
+export type HeroiconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
 /**
- * Register additional Heroicons (the built-in registry only ships
- * the icons this library itself uses, so bundles stay small):
+ * Runtime glyph registry, keyed by set then component name.
+ * Seeded only with the alias-map glyphs below; library modules
+ * add their own hard-coded glyphs via registerIcons() as they are
+ * imported, and consumers add theirs the same way.
+ */
+const ICON_REGISTRY: Record<string, Record<string, HeroiconComponent>> = {
+  outline: {
+    ChevronLeftIcon: OutlineChevronLeftIcon,
+    ChevronRightIcon: OutlineChevronRightIcon,
+    HomeIcon: OutlineHomeIcon,
+    MagnifyingGlassIcon: OutlineMagnifyingGlassIcon,
+  },
+};
+
+/**
+ * Register additional Heroicons. Library components register the
+ * glyphs they hard-code themselves; any other name you pass to
+ * Icon/Button/… must be registered here (or import the opt-in
+ * 'filament-ui-react/icons' entry, which registers every glyph
+ * the library references):
  *
  *   import { RocketLaunchIcon } from '@heroicons/react/24/outline';
  *   registerIcons({ outline: { RocketLaunchIcon } });
@@ -53,7 +78,7 @@ export type IconName = string;
 export interface IconProps {
   /** Heroicon kebab name (e.g. 'check', 'o-bolt', 'heroicon-m-pencil') or alias key */
   name?: IconName;
-  /** Alias lookup key (TODO-VERIFY full registry mapping in Phases 2–4) */
+  /** Alias lookup key (example map below; hosts register the rest) */
   alias?: string;
   /** Override outline/solid style when bare name is supplied */
   iconStyle?: HeroiconStyle;
@@ -65,7 +90,7 @@ export interface IconProps {
 }
 
 const ICON_ALIAS_MAP: Record<string, { name: string; style: HeroiconStyle }> = {
-  // Example keys verified in ICONOGRAPHY.md §4 (PanelsIconAlias.php) — default glyphs TODO-VERIFY
+  // Default glyphs verified at pinned call sites (sidebar/global-search/Dashboard).
   'panels::sidebar.collapse-button': { name: 'chevron-left', style: 'outlined' },
   'panels::sidebar.expand-button': { name: 'chevron-right', style: 'outlined' },
   'panels::sidebar.collapse-button.rtl': { name: 'chevron-right', style: 'outlined' },
@@ -132,13 +157,32 @@ function getHeroiconComponent(
   size: FilamentIconSize
 ): HeroiconComponent | null {
   const set = resolveHeroiconSet(style, size);
+  const lookup = (entries: Record<string, HeroiconComponent> | undefined) => {
+    if (!entries) return undefined;
+    if (entries[componentName]) return entries[componentName];
+    // Kebab names with digits do not round-trip through PascalCase
+    // ('squares-2x2' -> Squares2x2Icon, registered as Squares2X2Icon).
+    const lower = componentName.toLowerCase();
+    const key = Object.keys(entries).find((k) => k.toLowerCase() === lower);
+    return key ? entries[key] : undefined;
+  };
   return (
-    ICON_REGISTRY[set]?.[componentName] ??
+    lookup(ICON_REGISTRY[set]) ??
     // A solid name registered only in outline (or vice versa) still
     // renders instead of disappearing.
-    ICON_REGISTRY.outline?.[componentName] ??
-    ICON_REGISTRY.solid?.[componentName] ??
+    lookup(ICON_REGISTRY.outline) ??
+    lookup(ICON_REGISTRY.solid) ??
     null
+  );
+}
+
+const warnedUnknownIcons = new Set<string>();
+function warnUnknownIcon(name: string): void {
+  if (warnedUnknownIcons.has(name)) return;
+  warnedUnknownIcons.add(name);
+  console.warn(
+    `[filament-ui-react] Icon "${name}" is not registered; rendering a sized placeholder. ` +
+      'Import filament-ui-react/icons or call registerIcons().',
   );
 }
 
@@ -158,7 +202,22 @@ export function Icon({
     : null;
 
   if (!IconComponent) {
-    return null;
+    // Unknown/unregistered name: keep the icon's layout box instead of
+    // collapsing to nothing (audit: unknown alias layout collapse).
+    // Register it via registerIcons / the icons entry to render the glyph.
+    if (import.meta.env.DEV && name) {
+      warnUnknownIcon(name);
+    }
+    return (
+      <span
+        className={`fi-icon fi-icon-unknown ${sizeClass} ${className}`.trim()}
+        aria-hidden={ariaLabel ? undefined : ariaHidden}
+        aria-label={ariaLabel}
+        role={ariaLabel ? 'img' : undefined}
+        data-icon-alias={alias}
+        data-icon-unknown={name}
+      />
+    );
   }
 
   return (

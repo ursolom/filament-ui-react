@@ -145,11 +145,12 @@ export const FORMS_EXAMPLES: ExampleRegistry = {
       return (
         <div style={wide}>
           <CodeEditor name="config" label="Configuration JSON" value={value}
-            onChange={setValue} language="json" />
+            onChange={setValue} language="json" wrap
+            placeholder="{ … }" />
         </div>
       );
     },
-    `import { CodeEditor } from 'filament-ui-react/components/forms';\n\n<CodeEditor name="config" label="Configuration JSON"\n  value={json} onChange={setJson} language="json" />`,
+    `import { CodeEditor } from 'filament-ui-react/components/forms';\n\n<CodeEditor name="config" label="Configuration JSON"\n  value={json} onChange={setJson} language="json" wrap />`,
   ),
   'color-picker': ex(
     () => {
@@ -267,10 +268,11 @@ export const FORMS_EXAMPLES: ExampleRegistry = {
           <LivewireField<string> name="note" label="Mounted widget"
             componentName="app.forms.note-widget"
             value={value} onChange={setValue}
-            component={({ id, value: current, onChange }) => (
-              <div id={id} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            component={({ value: current, onChange, disabled, readOnly, errors }) => (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 <Badge color="info" size="sm">React translation mount</Badge>
-                <TextInput name="note_inner" disableLabel value={current}
+                <TextInput name="note_inner" label="Note" hiddenLabel value={current}
+                  disabled={disabled} readOnly={readOnly} error={errors[0]}
                   onChange={(v) => onChange(String(v ?? ''))} />
               </div>
             )} />
@@ -424,7 +426,7 @@ export const FORMS_EXAMPLES: ExampleRegistry = {
       const [value, setValue] = useState('<p>Production <strong>Filament 5.x</strong> components, recreated in React.</p>');
       return (
         <div style={wide}>
-          <RichEditor name="body" label="Body" value={value} onChange={setValue} />
+          <RichEditor name="body" label="Body" value={value} onChange={(next) => setValue(String(next))} />
         </div>
       );
     },
@@ -435,7 +437,7 @@ export const FORMS_EXAMPLES: ExampleRegistry = {
       const [value, setValue] = useState<FieldKey | FieldKey[] | null>('editor');
       return (
         <div style={wrap}>
-          <Select name="role" label="Role" value={value} onChange={setValue}
+          <Select name="role" label="Role" value={value} onChange={(v) => setValue(v as FieldKey | FieldKey[] | null)}
             options={ROLE_OPTIONS} searchable clearable />
         </div>
       );
@@ -448,9 +450,9 @@ export const FORMS_EXAMPLES: ExampleRegistry = {
         return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', ...wrap }}>
             <Select name="role_native" label="Native select" value={single}
-              onChange={setSingle} options={ROLE_OPTIONS} native />
+              onChange={(v) => setSingle(v as FieldKey | FieldKey[] | null)} options={ROLE_OPTIONS} native />
             <Select name="roles_multi" label="Multiple, searchable" value={multi}
-              onChange={setMulti} options={ROLE_OPTIONS} multiple searchable />
+              onChange={(v) => setMulti(v as FieldKey | FieldKey[] | null)} options={ROLE_OPTIONS} multiple searchable />
           </div>
         );
       },

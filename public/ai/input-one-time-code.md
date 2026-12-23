@@ -37,3 +37,8 @@ Presentational building block: props in, events out; no data fetching.
 | name | `string` | — |
 | id | `string` | — |
 | className | `string` | '' |
+| readOnly | `boolean` | false |
+| placeholder | `string` | — |
+| ariaDescribedBy | `string` | — |
+| ariaInvalid | `boolean` | — |
+| ariaLabelledBy | `string` | — |

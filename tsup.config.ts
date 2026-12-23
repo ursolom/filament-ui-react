@@ -32,7 +32,7 @@
  * each module across entries); CJS is bundled per entry because
  * esbuild cannot split CJS. React and every runtime dependency
  * stay external — consumers install them once, and heavy
- * editors (TipTap/EasyMDE/FilePond/noUiSlider/Chart.js) remain
+ * editors (TipTap/CodeMirror/EasyMDE/FilePond/noUiSlider/Chart.js) remain
  * behind the lazy dynamic imports in the source.
  *
  * CSS is NOT bundled into the JS graph beyond the upstream
@@ -88,6 +88,7 @@ const external: Options['external'] = [
   /^react-dom($|\/)/,
   /^@heroicons\/react($|\/)/,
   /^@tiptap\//,
+  /^@codemirror\//,
   /^chart\.js($|\/)/,
   'easymde',
   /^easymde\//,

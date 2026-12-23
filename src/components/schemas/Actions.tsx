@@ -17,7 +17,7 @@
  * Tokens only — zero hard-coded hex/px values.
  */
 
-import type { ReactNode } from 'react';
+import { Children, Fragment, isValidElement, type ReactNode } from 'react';
 import {
   Actions as PrimitiveActions,
   type ActionsAlignment,
@@ -90,9 +90,28 @@ export function Actions({
     </PrimitiveActions>
   );
 
-  // If no visible action children and no label/surrounding slots, emit nothing
+  // If no visible action children and no label/surrounding slots, emit
+  // nothing (spec §7: hidden when all actions hidden). The primitive row
+  // element itself is never null, so inspect the children directly.
+  const hasVisibleChildren = (() => {
+    let found = false;
+    const visit = (node: ReactNode) => {
+      Children.forEach(node, (child) => {
+        if (found) return;
+        if (child === null || child === undefined || typeof child === 'boolean') return;
+        if (isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment) {
+          visit(child.props.children);
+          return;
+        }
+        if (typeof child === 'string' && child.trim() === '') return;
+        found = true;
+      });
+    };
+    visit(children);
+    return found;
+  })();
   if (
-    row === null &&
+    !hasVisibleChildren &&
     label === undefined &&
     aboveContent === undefined &&
     belowContent === undefined

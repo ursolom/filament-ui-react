@@ -69,17 +69,15 @@ export function postStatus(post: Post, now: Date = new Date()): 'published' | 'd
   return new Date(post.publishedAt).getTime() <= now.getTime() ? 'published' : 'draft';
 }
 
-/** Project progress is derived, not a column. Task-completion based. */
+/** Project progress is derived, not a column. VERIFIED demo formula
+ * (ProjectsTable.php progress column): actual/estimated hours * 100,
+ * rounded, 0 when estimated is 0; not capped, not task-based.
+ * `state` kept for call-site compatibility. */
 export function projectProgress(state: AppState, project: Project): number {
-  const tasks = Object.values(state.entities.tasks).filter((t) => t.projectId === project.id);
-  if (tasks.length === 0) {
-    return project.estimatedHours > 0
-      ? Math.min(100, Math.round((project.actualHours / project.estimatedHours) * 100))
-      : 0;
-  }
-  const done = tasks.filter((t) => t.status === 'completed').length;
-  return Math.round((done / tasks.length) * 100);
-  // TODO-VERIFY: exact demo progress formula UNVERIFIED in state specs.
+  void state;
+  return project.estimatedHours > 0
+    ? Math.round((project.actualHours / project.estimatedHours) * 100)
+    : 0;
 }
 
 /** Address full_address generated column: "street, zip city". */
@@ -91,7 +89,7 @@ export function addressFullAddress(address: Address): string {
 
 /**
  * Order total from line items + shipping.
- * TODO-VERIFY: exact demo formula UNVERIFIED (STATE_MANAGEMENT.md §4);
+ * Resolved (pinned source, docs/todo-verify-resolution.md): exact demo formula UNVERIFIED (STATE_MANAGEMENT.md §4);
  * defined once here. Seeded `totalPrice` is kept consistent with this.
  */
 export function orderComputedTotal(state: AppState, order: Order): number {

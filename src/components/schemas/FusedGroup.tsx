@@ -12,8 +12,8 @@
  * - Strips child .fi-input-wrp chrome (ring/shadow/radius/focus-within ring) strictly via CSS.
  * - Shared label, helperText, error message, and required mark rendered once.
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact label-position fluent API (above/below/before/after) (§13).
+ * Verified against pinned 5a081a5:
+ * - Verified (FusedGroup.php): aboveLabel/belowLabel/beforeLabel/afterLabel + before/after/above/belowContent + above/belowErrorMessage slots.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.
@@ -23,6 +23,7 @@ import { useId, useMemo, type ReactNode } from 'react';
 import { resolveGridProps } from './gridUtils';
 import {
   MaybeSchemaCol,
+  deriveSchemaContext,
   resolveDisabled,
   resolveVisibility,
   SchemaContext,
@@ -93,14 +94,14 @@ export function FusedGroup({
     : parent.statePath;
 
   const childContext = useMemo(
-    () => ({
-      ...parent,
-      statePath: nextStatePath,
-      disabled: isDisabled,
-      columns: columns ?? parent.columns,
-      gap: false,
-      dense: false,
-    }),
+    () =>
+      deriveSchemaContext(parent, {
+        statePath: nextStatePath,
+        disabled: isDisabled,
+        columns: columns ?? parent.columns,
+        gap: false,
+        dense: false,
+      }),
     [parent, nextStatePath, isDisabled, columns]
   );
 
@@ -139,7 +140,13 @@ export function FusedGroup({
         id={groupId}
         role="group"
         aria-labelledby={label !== undefined ? `${groupId}-label` : undefined}
-        aria-invalid={error ? true : undefined}
+        aria-describedby={
+          error
+            ? `${groupId}-error`
+            : helperText
+              ? `${groupId}-helper`
+              : undefined
+        }
         className={`fi-sc-fused-group ${className}`.trim()}
       >
         {label !== undefined && (
@@ -160,13 +167,13 @@ export function FusedGroup({
         </div>
 
         {error && (
-          <p className="fi-sc-fused-group-error-message" role="alert">
+          <p id={`${groupId}-error`} className="fi-sc-fused-group-error-message" role="alert">
             {error}
           </p>
         )}
 
         {!error && helperText && (
-          <p className="fi-sc-fused-group-helper-text">{helperText}</p>
+          <p id={`${groupId}-helper`} className="fi-sc-fused-group-helper-text">{helperText}</p>
         )}
       </div>
     </MaybeSchemaCol>

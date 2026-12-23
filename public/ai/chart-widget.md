@@ -54,6 +54,9 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | onFilterChange | `(value: string) => void` | — |
 | filterLabel | `string` | — |
 | filtersForm | `ReactNode` | — |
+| hasDeferredFilters | `boolean` | — |
+| onFiltersApply | `() => void` | — |
+| onFiltersReset | `() => void` | — |
 | emptyState | `ChartEmptyState` | — |
 | assistiveContent | `ReactNode` | — |
 | onDataPointClick | `(info: { datasetIndex: number; index: number; label?: string; value: number \| ChartPoint; }) => void` | — |

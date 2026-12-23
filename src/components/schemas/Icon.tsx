@@ -11,8 +11,8 @@
  * - Icon size scale via primitive Icon (PRIM-012-001), default md (20px).
  * - HTML-icon support via .fi-sc-icon-htmlable (inline-block).
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact sr-only label handling (§13).
+ * Verified against pinned 5a081a5:
+ * - Verified (Icon.php): icon aria-hidden; when aria-label/labelledby (or tooltip fallback) present, a sibling <span class=fi-sr-only role=img> carries it.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Icons via @heroicons/react (Icon PRIM-012-001) only. Tokens only.
@@ -34,7 +34,7 @@ export interface SchemaIconProps extends Omit<SchemaComponentBaseProps, 'childre
   color?: FilamentColor;
   /** Optional tooltip text (title attribute) */
   tooltip?: string;
-  /** Accessible label (TODO-VERIFY sr-only exact convention) */
+  /** Accessible label (upstream: sibling fi-sr-only role=img span; icon aria-hidden) */
   label?: string;
 }
 

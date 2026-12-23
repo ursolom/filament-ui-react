@@ -11,10 +11,6 @@
  * - NOTIF-007 DatabaseNotificationsModal (database-notifications-modal.md)
  */
 
-// Register this category's Heroicons (tree-shakeable named imports).
-import './icon-registry';
-
-
 export { Notification, type NotificationProps } from './Notification';
 
 export {

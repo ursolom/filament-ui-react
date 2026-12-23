@@ -12,9 +12,8 @@
  * - Transition duration-300; enter opacity-0 + 48px translate from edge (RTL-aware); leave opacity-0 scale-95.
  * - Caps queue at MAX_NOTIFICATION_NODES = 100.
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Default panel alignment/verticalAlignment (INFERRED 'end' / 'start'; verify HasNotifications defaults).
- * - Exact Alpine hover-pause behavior verified as pause-on-hover preserving remaining duration.
+ * - Default alignment Right / vertical Start (Notifications.php:39-41).
+ * - Hover/focus pauses auto-dismiss preserving remaining duration.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only.
@@ -70,9 +69,9 @@ export interface NotificationContextValue {
 const NotificationContext = createContext<NotificationContextValue | null>(null);
 
 export interface NotificationProviderProps {
-  /** Horizontal alignment (default 'end' — INFERRED, TODO-VERIFY) */
+  /** Horizontal alignment (default 'right' — Alignment::Right) */
   defaultAlignment?: NotificationAlignment;
-  /** Vertical alignment (default 'start' — INFERRED, TODO-VERIFY) */
+  /** Vertical alignment (default 'start' — VerticalAlignment::Start) */
   defaultVerticalAlignment?: NotificationVerticalAlignment;
   /** Optional custom mailbox instance */
   mailbox?: NotificationMailbox;
@@ -83,6 +82,8 @@ function getEnterClass(
   alignment: NotificationAlignment,
   verticalAlignment: NotificationVerticalAlignment
 ): string {
+  if (alignment === 'left') return 'fi-no-notification-enter-left-edge';
+  if (alignment === 'right') return 'fi-no-notification-enter-right-edge';
   if (alignment === 'start') return 'fi-no-notification-enter-start-edge';
   if (alignment === 'end') return 'fi-no-notification-enter-end-edge';
   if (verticalAlignment === 'end') return 'fi-no-notification-enter-center-bottom';
@@ -104,12 +105,7 @@ export function ToastViewport({
   const alignment = overrideAlign ?? ctx.alignment;
   const verticalAlignment = overrideVAlign ?? ctx.verticalAlignment;
 
-  const alignClass =
-    alignment === 'start'
-      ? 'fi-no-align-start'
-      : alignment === 'center'
-        ? 'fi-no-align-center'
-        : 'fi-no-align-end';
+  const alignClass = `fi-no-align-${alignment}`;
 
   const vAlignClass =
     verticalAlignment === 'start'
@@ -121,7 +117,11 @@ export function ToastViewport({
   const enterClass = getEnterClass(alignment, verticalAlignment);
 
   return createPortal(
-    <div className={`fi-no ${alignClass} ${vAlignClass}`} aria-label="Notifications">
+    <div
+      className={`fi-no ${alignClass} ${vAlignClass}`}
+      role="region"
+      aria-label="Notifications"
+    >
       {ctx.toasts.map((item) => {
         const transitionClass =
           item.phase === 'entering'
@@ -170,6 +170,8 @@ function ToastItem({
       onClose={() => timers?.dismiss(item.id)}
       onMouseEnter={() => timers?.pause(item.id)}
       onMouseLeave={() => timers?.resume(item.id)}
+      onFocus={() => timers?.pause(item.id)}
+      onBlur={() => timers?.resume(item.id)}
       transitionClassName={transitionClassName}
       progressMs={item.duration}
     />
@@ -177,7 +179,7 @@ function ToastItem({
 }
 
 export function NotificationProvider({
-  defaultAlignment = 'end',
+  defaultAlignment = 'right',
   defaultVerticalAlignment = 'start',
   mailbox = defaultNotificationMailbox,
   children,
@@ -245,6 +247,13 @@ export function NotificationProvider({
         startedAt: durationMs !== null ? Date.now() : null,
       };
 
+      // Re-toasting an id that is mid-leave must cancel its removal
+      // timer, or the new toast would vanish after the transition.
+      const pendingRemoval = removeTimersRef.current.get(id);
+      if (pendingRemoval !== undefined) {
+        window.clearTimeout(pendingRemoval);
+        removeTimersRef.current.delete(id);
+      }
       setToasts((prev) => {
         if (prev.some((t) => t.id === id && t.phase !== 'leaving')) {
           return prev;
@@ -291,7 +300,7 @@ export function NotificationProvider({
           return {
             ...item,
             paused: true,
-            remainingMs: Math.max(200, item.remainingMs - elapsed),
+            remainingMs: Math.max(0, item.remainingMs - elapsed),
             startedAt: null,
           };
         })
@@ -320,9 +329,15 @@ export function NotificationProvider({
   const clearAll = useCallback(() => {
     timersRef.current.forEach((t) => window.clearTimeout(t));
     timersRef.current.clear();
-    setToasts((prev) => prev.map((item) => ({ ...item, phase: 'leaving' })));
+    let clearedIds = new Set<string>();
+    setToasts((prev) => {
+      clearedIds = new Set(prev.map((item) => item.id));
+      return prev.map((item) => ({ ...item, phase: 'leaving' as const }));
+    });
     window.setTimeout(() => {
-      setToasts([]);
+      // Only remove the toasts clearAll saw; ones toasted during the
+      // leave transition must survive.
+      setToasts((prev) => prev.filter((item) => !clearedIds.has(item.id)));
     }, NOTIFICATION_TRANSITION_MS);
   }, []);
 

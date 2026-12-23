@@ -32,9 +32,8 @@ Known remaining diffs with cause/impact:
 - Brand logo: text mark vs official SVG — visible identity diff.
 - Charts: SVG vs Chart.js (version/defaults UNVERIFIED in spec) —
   palette/legend/tension may differ; data shape kept for swap.
-- TODO-VERIFY exact values (stat fonts, group label, striped shade,
-  content-grid, icon/image entry defaults, auth copy) — cannot fix
-  by guessing; need source/browser measurement.
+- Former TODO-VERIFY values resolved against pinned source; see
+  `docs/todo-verify-resolution.md` (0 occurrences left in src/).
 - Seed data differs (counts/names) — data, not shape; badge counts
   and rows will differ in screenshots by design.
 
@@ -161,3 +160,20 @@ amber). All rows below are FIXED-PENDING-RECAPTURE unless noted;
 Commits (local, not pushed): 3be4adf tables, f3d73b8 forms/upload,
 b93dc0d shared/OTP. Demo definitions mirrored to
 filament-ui-react-demo; tarball refreshed.
+
+## Per-component matrix (2026-12-23)
+
+`component-matrix.md` / `component-matrix.json` + `components/*.png`:
+all 189 components screenshotted (Playwright, 1440x900, light,
+production tokens) from their curated docs-example fixtures, with
+axe-core (wcag2a/aa + wcag21a/aa) and computed-style/geometry
+assertions (tokens present, Inter, font on token scale, no
+horizontal overflow, non-zero bbox). Regression pixel-diff vs the
+previous run is recorded per component in the JSON; there is no
+per-component PHP reference render in this repo, so no
+ours-vs-official per-component diff is claimed. Reproduce:
+`CHROMIUM_PATH=<chromium> node scripts/visual/component-matrix.mjs`.
+Remaining axe nodes are enumerated in the matrix; color-contrast
+leftovers are upstream palette parity surfaces (gray-400
+placeholder, gray-500 notification body, primary-600 active topbar
+label) documented in `docs/todo-verify-resolution.md`.

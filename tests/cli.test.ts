@@ -77,8 +77,10 @@ describe('filament-ui-react CLI', () => {
       'components/filament-ui-react/components/primitives/Button.tsx',
     );
     expect(files).toContain(
-      'components/filament-ui-react/components/primitives/icon-registry.ts',
+      'components/filament-ui-react/components/primitives/Icon.tsx',
     );
+    // Scoped icons: no category registry is copied at all.
+    expect(files.some((f) => f.includes('icon-registry'))).toBe(false);
     expect(files).toContain(
       'components/filament-ui-react/tokens/tokens.css',
     );
@@ -86,19 +88,15 @@ describe('filament-ui-react CLI', () => {
     expect(files.some((f) => f.includes('/forms/'))).toBe(false);
     expect(files.some((f) => f.includes('/tables/'))).toBe(false);
     expect(files.length).toBeLessThan(15);
-    // Icon registry pruned well below the full core registry.
-    const registry = readFileSync(
+    // Button itself registers no glyphs (it hard-codes none).
+    const button = readFileSync(
       join(
         proj,
-        'src/components/filament-ui-react/components/primitives/icon-registry.ts',
+        'src/components/filament-ui-react/components/primitives/Button.tsx',
       ),
       'utf8',
     );
-    const full = readFileSync(
-      join(root, 'src/components/primitives/icon-registry.ts'),
-      'utf8',
-    );
-    expect(registry.length).toBeLessThan(full.length);
+    expect(button).not.toContain('generated-icons');
     const config = JSON.parse(
       readFileSync(join(proj, 'filament-ui-react.json'), 'utf8'),
     );

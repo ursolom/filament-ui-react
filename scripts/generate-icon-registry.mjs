@@ -1,55 +1,152 @@
 #!/usr/bin/env node
 /**
- * generate-icon-registry.mjs — tree-shakeable Heroicons.
+ * generate-icon-registry.mjs — scoped, tree-shakeable Heroicons.
  *
- * The Icon component used to namespace-import all four Heroicons
- * sets (~324 icons × 4), so importing a single Button bundled
- * ~1 MB of SVG paths. Instead, this script scans the repo for the
- * icon names actually referenced (o-* outline literals anywhere,
- * bare/solid names in icon props) and generates
- * src/components/primitives/icon-registry.ts with named imports
- * for exactly those icons.
+ * Icon (primitives/Icon.tsx) starts with an almost-empty registry.
+ * This script scans every library module for the icon names it
+ * hard-codes (o-* outline literals, bare/solid names in icon props
+ * and defaults) and maintains a generated registration block in
+ * that module, between <generated-icons> markers, importing exactly
+ * those glyphs by name. Importing a component therefore bundles
+ * only its own glyphs (plus its transitive deps'), never a whole
+ * category registry — a lone Button used to carry ~100 glyphs.
  *
- * Library consumers who need other icons register them at runtime:
- *   import { registerIcons } from 'filament-ui-react/components/primitives';
- *   import { RocketLaunchIcon } from '@heroicons/react/24/outline';
- *   registerIcons({ outline: { RocketLaunchIcon } });
+ * It also writes:
+ *   src/icons.ts            opt-in entry registering every glyph
+ *                           the library references
+ *                           (`import 'filament-ui-react/icons'`)
+ *   src/app-icon-registry.ts docs/app/test example icons, registered
+ *                           by the app root layout, never shipped
+ *                           in the library bundle
+ * and removes the old per-category icon-registry.ts files.
+ *
+ * Consumer-passed icon names are NOT covered by the per-module
+ * blocks: register them with registerIcons() (see Icon.tsx).
  *
  * Usage: node scripts/generate-icon-registry.mjs [--check]
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const checkOnly = process.argv.includes('--check');
 
-/** PascalCase component name -> kebab icon name (CheckCircleIcon -> check-circle). */
-function toKebab(component) {
-  return component
-    .replace(/Icon$/, '')
-    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
-    .replace(/([a-zA-Z])(\d)/g, '$1-$2')
-    .toLowerCase();
+const CATEGORIES = [
+  'actions', 'forms', 'infolists', 'navigation', 'notifications',
+  'panels', 'primitives', 'schemas', 'tables', 'widgets',
+];
+
+/** Normalized kebab (hyphens stripped) -> Pascal component name. */
+const known = new Map();
+for (const entry of readdirSync(join(root, 'node_modules/@heroicons/react/24/outline'))) {
+  if (!entry.endsWith('Icon.d.ts')) continue;
+  const component = entry.replace(/\.d\.ts$/, '');
+  known.set(component.replace(/Icon$/, '').toLowerCase(), component);
 }
-function toPascal(kebab) {
-  return (
-    kebab
-      .split('-')
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join('') + 'Icon'
-  );
+const lookup = (kebab) => known.get(kebab.replace(/-/g, '').toLowerCase());
+
+/** Strip comments, respecting string/template literals. */
+function stripComments(text) {
+  let out = '';
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (ch === '/' && next === '*') {
+      const end = text.indexOf('*/', i + 2);
+      i = end === -1 ? text.length : end + 2;
+      out += ' ';
+    } else if (ch === '/' && next === '/') {
+      const end = text.indexOf('\n', i);
+      i = end === -1 ? text.length : end;
+    } else if (ch === "'" || ch === '"' || ch === '`') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== ch) {
+        if (text[j] === '\\') j += 1;
+        j += 1;
+      }
+      out += text.slice(i, j + 1);
+      i = j + 1;
+    } else {
+      out += ch;
+      i += 1;
+    }
+  }
+  return out;
 }
 
-/** All heroicon names that exist (from the installed package). */
-const outlineDir = join(root, 'node_modules/@heroicons/react/24/outline');
-const known = new Map(); // kebab -> Pascal
-for (const entry of readdirSync(outlineDir)) {
-  if (entry.endsWith('Icon.d.ts')) {
-    const component = entry.replace(/\.d\.ts$/, '');
-    known.set(toKebab(component), component);
+const BLOCK_RE = /\/\* <generated-icons>[\s\S]*?\/\* <\/generated-icons> \*\/\n(?:\n\n?)?/;
+
+/** Icon names referenced by one module's source. */
+function scanModule(rawText) {
+  const text = stripComments(rawText.replace(BLOCK_RE, ''));
+  const outline = new Set();
+  const solid = new Set();
+  const add = (set, kebab) => {
+    const component = lookup(kebab);
+    if (component) set.add(component);
+  };
+  const addBare = (name) => {
+    if (name.startsWith('o-')) add(outline, name.slice(2));
+    else if (/^[smc]-/.test(name)) add(solid, name.slice(2));
+    else add(solid, name);
+  };
+  // Prefixed literals anywhere: 'o-bolt', "heroicon-s-eye", …
+  for (const m of text.matchAll(/['"`](?:heroicon-)?(o|s|m|c)-([a-z0-9-]+)['"`]/g)) {
+    add(m[1] === 'o' ? outline : solid, m[2]);
   }
+  // icon-ish assignments: icon: 'check', prefixIcon="…",
+  // completedIcon ?? 'check', tableIcon: 'pencil-square', …
+  for (const m of text.matchAll(
+    /\b\w*[Ii]con\w*\s*(?:\?\?|:|=)\s*['"`]([a-z][a-z0-9-]*)['"`]/g,
+  )) {
+    addBare(m[1]);
+  }
+  // icon-ish JSX expressions: icon={revealed ? 's-eye' : 's-eye-slash'},
+  // icon={emptyState?.icon ?? 'circle-stack'}, name={…} on <Icon>.
+  for (const m of text.matchAll(/\b\w*[Ii]con\w*\s*=\{([^}]*)\}/g)) {
+    for (const lit of m[1].matchAll(/['"`]([a-z][a-z0-9-]*)['"`]/g)) addBare(lit[1]);
+  }
+  for (const tag of text.matchAll(/<Icon\b[^>]*>/g)) {
+    for (const lit of tag[0].matchAll(/['"`]([a-z][a-z0-9-]*)['"`]/g)) {
+      // Skip className/size values: only name= carries glyphs.
+      const before = tag[0].slice(0, lit.index);
+      if (/\bname\s*=\s*\{?[^}]*$/.test(before)) addBare(lit[1]);
+    }
+  }
+  return { outline, solid };
+}
+
+function setsFor({ outline, solid }) {
+  return [
+    { key: 'outline', path: '@heroicons/react/24/outline', names: outline, prefix: 'Outline' },
+    { key: 'solid', path: '@heroicons/react/24/solid', names: solid, prefix: 'Solid' },
+    { key: 'mini', path: '@heroicons/react/20/solid', names: solid, prefix: 'Mini' },
+    { key: 'micro', path: '@heroicons/react/16/solid', names: solid, prefix: 'Micro' },
+  ].filter((set) => set.names.size > 0);
+}
+
+function registrationLines(sets, registerImport) {
+  const lines = [];
+  for (const set of sets) {
+    lines.push('import {');
+    for (const component of [...set.names].sort()) {
+      lines.push(`  ${component} as ${set.prefix}${component},`);
+    }
+    lines.push(`} from '${set.path}';`);
+  }
+  if (registerImport) lines.push(registerImport);
+  lines.push('registerIcons({');
+  for (const set of sets) {
+    lines.push(`  ${set.key}: {`);
+    for (const component of [...set.names].sort()) {
+      lines.push(`    ${component}: ${set.prefix}${component},`);
+    }
+    lines.push('  },');
+  }
+  lines.push('});');
+  return lines;
 }
 
 function* walk(dir) {
@@ -57,156 +154,128 @@ function* walk(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) yield* walk(path);
-    else if (/\.(ts|tsx)$/.test(entry.name)) yield path;
+    else if (/\.tsx?$/.test(entry.name)) yield path;
   }
 }
 
-
-const CATEGORIES = [
-  'actions', 'forms', 'infolists', 'navigation', 'notifications',
-  'panels', 'schemas', 'tables', 'widgets',
-];
-
-/** Scan a set of directories for referenced icon names. */
-function scan(dirs) {
-  const outlineUsed = new Set();
-  const solidUsed = new Set();
-  const addOutline = (name) => { if (known.has(name)) outlineUsed.add(name); };
-  const addSolid = (name) => { if (known.has(name)) solidUsed.add(name); };
-  for (const dir of dirs) {
-    for (const file of walk(join(root, dir))) {
-      if (file.endsWith('icon-registry.ts')) continue;
-      const text = readFileSync(file, 'utf8');
-      for (const match of text.matchAll(/['"`](?:heroicon-)?o-([a-z0-9-]+)['"`]/g)) addOutline(match[1]);
-      for (const match of text.matchAll(/['"`](?:heroicon-)?[smc]-([a-z0-9-]+)['"`]/g)) addSolid(match[1]);
-      for (const match of text.matchAll(
-        /\b(?:icon|badgeIcon|prefixIcon|suffixIcon|hintIcon|emptyIcon|leadingIcon|trailingIcon)\s*(?:\?\?|:|=)\s*['"`]([a-z][a-z0-9-]*)['"`]/g,
-      )) {
-        const name = match[1];
-        if (name.startsWith('o-')) addOutline(name.slice(2));
-        else addSolid(name);
-      }
-      for (const match of text.matchAll(/<Icon[^>]*\bname=["'`]([a-z][a-z0-9-]*)["'`]/g)) {
-        const name = match[1];
-        if (name.startsWith('o-')) addOutline(name.slice(2));
-        else addSolid(name);
-      }
-    }
+/** registerIcons import specifier for a src-relative module. */
+function registerImportFor(rel) {
+  if (rel.startsWith('components/primitives/')) {
+    return "import { registerIcons } from './Icon';";
   }
-  return { outlineUsed, solidUsed };
+  if (rel.startsWith('components/')) {
+    return "import { registerIcons } from '../primitives/Icon';";
+  }
+  if (rel.startsWith('layout/')) {
+    return "import { registerIcons } from '../components/primitives/Icon';";
+  }
+  return "import { registerIcons } from './components/primitives/Icon';";
 }
 
-function setsFor({ outlineUsed, solidUsed }) {
-  return [
-    { key: 'outline', path: '@heroicons/react/24/outline', names: outlineUsed, prefix: 'Outline' },
-    { key: 'solid', path: '@heroicons/react/24/solid', names: solidUsed, prefix: 'Solid' },
-    { key: 'mini', path: '@heroicons/react/20/solid', names: solidUsed, prefix: 'Mini' },
-    { key: 'micro', path: '@heroicons/react/16/solid', names: solidUsed, prefix: 'Micro' },
-  ];
-}
-
-function importLines(sets) {
-  const lines = [];
-  for (const set of sets) {
-    const names = [...set.names].sort();
-    if (!names.length) continue;
-    lines.push('import {');
-    for (const name of names) {
-      const component = known.get(name) ?? toPascal(name);
-      lines.push(`  ${component} as ${set.prefix}${component},`);
-    }
-    lines.push(`} from '${set.path}';`);
-  }
-  return lines;
-}
-
-function registryObjectLines(sets, indent = '  ') {
-  const lines = [];
-  for (const set of sets) {
-    const names = [...set.names].sort();
-    if (!names.length) continue;
-    lines.push(`${indent}${set.key}: {`);
-    for (const name of names) {
-      const component = known.get(name) ?? toPascal(name);
-      lines.push(`${indent}  ${component}: ${set.prefix}${component},`);
-    }
-    lines.push(`${indent}},`);
-  }
-  return lines;
-}
-
-const HEADER = [
-  '/**',
-  ' * Generated by scripts/generate-icon-registry.mjs — do not edit.',
-  ' * Named imports for exactly the Heroicons referenced here, so',
-  ' * bundlers tree-shake the rest (namespace-importing all four',
-  ' * sets put ~1 MB of SVG paths into a single Button).',
-  ' */',
-];
-
-const outputs = new Map();
-
-// Core registry: primitives + layout icons, imported by Icon itself.
-{
-  const scanned = scan(['src/components/primitives', 'src/layout', 'src/tokens']);
-  for (const name of [
-    'chevron-left', 'chevron-right', 'magnifying-glass', 'home',
-    'x-mark', 'check', 'exclamation-circle', 'information-circle',
-    'exclamation-triangle', 'check-circle', 'ellipsis-vertical',
-    'chevron-down', 'funnel', 'circle-stack', 'eye', 'eye-slash',
-  ]) {
-    if (known.has(name)) {
-      scanned.outlineUsed.add(name);
-      scanned.solidUsed.add(name);
-    }
-  }
+/** Insert/replace/remove the generated block after the import block. */
+function withBlock(rel, text, scanned) {
   const sets = setsFor(scanned);
-  outputs.set('src/components/primitives/icon-registry.ts', [
-    ...HEADER,
-    "import type { ComponentType, SVGProps } from 'react';",
+  const stripped = text.replace(BLOCK_RE, '');
+  if (sets.length === 0) return stripped;
+  const block = [
+    '/* <generated-icons> Hard-coded glyphs for this module only;',
+    ' * regenerated by scripts/generate-icon-registry.mjs. */',
+    ...registrationLines(sets, registerImportFor(rel)),
+    '/* </generated-icons> */',
     '',
-    ...importLines(sets),
-    '',
-    'export type HeroiconComponent = ComponentType<SVGProps<SVGSVGElement>>;',
-    '',
-    'export const ICON_REGISTRY: Record<string, Record<string, HeroiconComponent>> = {',
-    ...registryObjectLines(sets),
-    '};',
-    '',
-  ].join('\n'));
+  ].join('\n');
+  // End of the leading import block (imports may span lines and
+  // interleave with blank lines / comments already in the file).
+  const lines = stripped.split('\n');
+  let insertAt = 0;
+  let inImport = false;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (/^import\s/.test(line) || /^import['"]/.test(line)) inImport = true;
+    if (inImport) {
+      insertAt = i + 1;
+      if (/;\s*$/.test(line) || /^import\s+['"][^'"]+['"];?$/.test(line)) {
+        inImport = false;
+      }
+    } else if (insertAt > 0 && line.trim() !== '' && !line.trim().startsWith('//')) {
+      break;
+    }
+  }
+  lines.splice(insertAt, 0, block);
+  return lines.join('\n');
 }
 
-// Per-category registries: side-effect registration, imported by the
-// category barrel and by generated per-component entries, so a
-// single-component import only pays for its category's icons.
+const outputs = new Map(); // rel path -> content (null = delete)
+const union = { outline: new Set(), solid: new Set() };
+
+// Per-module blocks: library components + layout shell.
+for (const dir of ['src/components', 'src/layout']) {
+  for (const abs of walk(join(root, dir))) {
+    const rel = relative(join(root, 'src'), abs);
+    if (rel.endsWith('index.ts') || rel.endsWith('icon-registry.ts')) continue;
+    if (rel === 'components/primitives/Icon.tsx') continue; // alias seed
+    const text = readFileSync(abs, 'utf8');
+    const scanned = scanModule(text);
+    for (const name of scanned.outline) union.outline.add(name);
+    for (const name of scanned.solid) union.solid.add(name);
+    const next = withBlock(rel, text, scanned);
+    if (next !== text) outputs.set(join('src', rel), next);
+  }
+}
+
+// Old per-category registries are gone (scoped blocks replace them).
 for (const category of CATEGORIES) {
-  const scanned = scan([`src/components/${category}`]);
-  const sets = setsFor(scanned);
-  outputs.set(`src/components/${category}/icon-registry.ts`, [
-    ...HEADER,
-    "import { registerIcons } from '../primitives/Icon';",
-    ...importLines(sets),
+  const rel = `src/components/${category}/icon-registry.ts`;
+  if (existsSync(join(root, rel))) outputs.set(rel, null);
+}
+
+// Opt-in union entry.
+{
+  const sets = setsFor(union);
+  outputs.set('src/icons.ts', [
+    '/**',
+    ' * Opt-in icon registry — registers every Heroicon the library',
+    ' * itself references, so consumer-passed names (icon="o-bolt")',
+    ' * resolve without per-glyph registerIcons() calls:',
+    ' *',
+    " *   import 'filament-ui-react/icons';",
+    ' *',
+    ' * Generated by scripts/generate-icon-registry.mjs — do not edit.',
+    ' * Importing this entry is deliberately all-or-nothing; skip it',
+    ' * and register only your own glyphs to keep bundles small.',
+    ' */',
+    ...registrationLines(
+      sets,
+      "import { registerIcons } from './components/primitives/Icon';",
+    ),
     '',
-    'registerIcons({',
-    ...registryObjectLines(sets),
-    '});',
+    "export { registerIcons } from './components/primitives/Icon';",
+    "export type { HeroiconComponent } from './components/primitives/Icon';",
     '',
   ].join('\n'));
 }
 
-// Demo/docs/app icons (resource icons, example icons): registered
-// by the app root layout, never shipped in the library bundle.
+// Docs/app/test example icons.
 {
-  const scanned = scan(['src/demo', 'src/docs', 'app', 'tests']);
+  const scanned = { outline: new Set(), solid: new Set() };
+  for (const dir of ['src/docs', 'app', 'tests']) {
+    for (const abs of walk(join(root, dir))) {
+      const found = scanModule(readFileSync(abs, 'utf8'));
+      for (const name of found.outline) scanned.outline.add(name);
+      for (const name of found.solid) scanned.solid.add(name);
+    }
+  }
   const sets = setsFor(scanned);
   outputs.set('src/app-icon-registry.ts', [
-    ...HEADER,
-    "import { registerIcons } from './components/primitives/Icon';",
-    ...importLines(sets),
-    '',
-    'registerIcons({',
-    ...registryObjectLines(sets),
-    '});',
+    '/**',
+    ' * Generated by scripts/generate-icon-registry.mjs — do not edit.',
+    ' * Docs/app/test example icons, registered by the app root',
+    ' * layout; never shipped in the library bundle.',
+    ' */',
+    ...registrationLines(
+      sets,
+      "import { registerIcons } from './components/primitives/Icon';",
+    ),
     '',
   ].join('\n'));
 }
@@ -215,10 +284,13 @@ let stale = false;
 for (const [rel, content] of outputs) {
   const abs = join(root, rel);
   if (checkOnly) {
-    if (!existsSync(abs) || readFileSync(abs, 'utf8') !== content) {
+    const current = existsSync(abs) ? readFileSync(abs, 'utf8') : null;
+    if (current !== content) {
       console.error(`stale: ${rel}`);
       stale = true;
     }
+  } else if (content === null) {
+    rmSync(abs, { force: true });
   } else {
     writeFileSync(abs, content);
   }
@@ -226,6 +298,7 @@ for (const [rel, content] of outputs) {
 if (checkOnly && stale) process.exit(1);
 console.log(
   checkOnly
-    ? 'icon registries up to date'
-    : `icon registries written: ${[...outputs.keys()].join(', ')}`,
+    ? 'icon registrations up to date'
+    : `icon registrations written: ${outputs.size} files ` +
+        `(union ${union.outline.size} outline + ${union.solid.size} solid glyphs)`,
 );

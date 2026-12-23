@@ -36,8 +36,18 @@ export interface ToggleProps {
   disabled?: boolean;
   /** Accessible switch label */
   ariaLabel?: string;
+  /** Id of the element labelling the switch (alternative to ariaLabel) */
+  ariaLabelledBy?: string;
   /** Optional id for pairing with a <label htmlFor> */
   id?: string;
+  /** Form field name (button name attribute) */
+  name?: string;
+  /** Autofocus the switch on mount */
+  autoFocus?: boolean;
+  /** Id of helper/error text describing the switch */
+  ariaDescribedBy?: string;
+  /** Marks the switch invalid (aria-invalid) for form error wiring */
+  ariaInvalid?: boolean;
   /** Optional additional className */
   className?: string;
 }
@@ -51,7 +61,12 @@ export function Toggle({
   offIcon,
   disabled = false,
   ariaLabel,
+  ariaLabelledBy,
   id,
+  name,
+  autoFocus = false,
+  ariaDescribedBy,
+  ariaInvalid,
   className = '',
 }: ToggleProps) {
   const activeColor = checked ? onColor : offColor;
@@ -74,6 +89,11 @@ export function Toggle({
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid || undefined}
+      name={name}
+      autoFocus={autoFocus}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={classes}

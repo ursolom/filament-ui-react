@@ -10,8 +10,8 @@
  * - Alignment: start (default), center (mx-auto), end/right (ms-auto).
  * - alt is required by construction (accessibility contract).
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact dimension style emission (§13).
+ * Verified against pinned 5a081a5:
+ * - Verified (Image.php): inline style height (default 8rem) / width when set; int dimensions become px.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.

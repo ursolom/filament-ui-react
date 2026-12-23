@@ -1,6 +1,6 @@
 # TableRegistryProvider (Schemas)
 
-Table Registry Provider schema layout component for composing forms, infolists and page content.
+(mount DataTable via component/TableRegistryProvider).
 
 - Docs: /docs/components/table-registry-provider
 - Markdown: /ai/table-registry-provider.md

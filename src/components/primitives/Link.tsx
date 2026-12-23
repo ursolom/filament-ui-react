@@ -10,7 +10,7 @@
  * Supports sizes xs-xl (text caps at sm), weights thin-black, icon, badge, loading, disabled.
  */
 
-import type { MouseEventHandler, ReactNode } from 'react';
+import type { AriaAttributes, MouseEventHandler, ReactNode } from 'react';
 import type { FilamentIconSize } from '../../tokens/icons';
 import { getSemanticColorStyle, type FilamentColor } from './colors';
 import { Icon, type IconName } from './Icon';
@@ -28,19 +28,20 @@ export type LinkWeight =
   | 'extrabold'
   | 'black';
 
+// Spec (link.md §5): weights are fi-font-thin…black classes, not raw utilities.
 const WEIGHT_CLASS_MAP: Record<LinkWeight, string> = {
-  thin: 'font-thin',
-  extralight: 'font-extralight',
-  light: 'font-light',
-  normal: 'font-normal',
-  medium: 'font-medium',
-  semibold: 'font-semibold',
-  bold: 'font-bold',
-  extrabold: 'font-extrabold',
-  black: 'font-black',
+  thin: 'fi-font-thin',
+  extralight: 'fi-font-extralight',
+  light: 'fi-font-light',
+  normal: 'fi-font-normal',
+  medium: 'fi-font-medium',
+  semibold: 'fi-font-semibold',
+  bold: 'fi-font-bold',
+  extrabold: 'fi-font-extrabold',
+  black: 'fi-font-black',
 };
 
-export interface LinkProps {
+export interface LinkProps extends AriaAttributes {
   href?: string;
   target?: string;
   tag?: 'a' | 'button';
@@ -80,6 +81,7 @@ export function Link({
   onClick,
   className = '',
   children,
+  ...ariaProps
 }: LinkProps) {
   const isColored = color !== 'gray';
   const resolvedTag: 'a' | 'button' = tag ?? (href ? 'a' : 'button');
@@ -128,7 +130,9 @@ export function Link({
         rel={target === '_blank' ? 'noopener noreferrer' : undefined}
         className={classes}
         style={style}
+        {...ariaProps}
         title={tooltip}
+        aria-busy={loading || undefined}
         aria-disabled={disabled || undefined}
         onClick={disabled ? (e) => e.preventDefault() : onClick}
       >
@@ -142,7 +146,9 @@ export function Link({
       type={type}
       className={classes}
       style={style}
+      {...ariaProps}
       title={tooltip}
+      aria-busy={loading || undefined}
       disabled={disabled}
       onClick={onClick}
     >

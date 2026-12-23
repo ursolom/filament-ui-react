@@ -20,15 +20,17 @@
 
 import { useId } from 'react';
 import { InputCheckbox } from '../primitives/InputCheckbox';
-import { resolveDisabled, useSchema } from '../schemas/schema';
+import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
-import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
+import { buildDescribedBy, useFieldErrors, type BaseFieldProps } from './types';
 
 export interface CheckboxProps extends Omit<BaseFieldProps, 'placeholder' | 'readOnly'> {
   /** Controlled boolean state */
-  checked: boolean;
+  checked?: boolean;
   /** Change callback */
-  onChange: (checked: boolean) => void;
+  onChange?: (checked: boolean) => void;
+  /** Initial state when uncontrolled / schema-bound by name */
+  defaultChecked?: boolean;
   /** Indeterminate visual state synced via DOM ref */
   indeterminate?: boolean;
   /** Place checkbox inline beside its label (default true per Filament Checkbox usage) */
@@ -40,8 +42,9 @@ export interface CheckboxProps extends Omit<BaseFieldProps, 'placeholder' | 'rea
 export function Checkbox({
   id: providedId,
   name,
-  checked,
-  onChange,
+  checked: checkedProp,
+  onChange: onChangeProp,
+  defaultChecked,
   indeterminate = false,
   inline = true,
   accepted = false,
@@ -90,6 +93,13 @@ export function Checkbox({
   const id = providedId ?? `fi-field-${name.replace(/[^a-zA-Z0-9_-]/g, '-')}-${autoId}`;
 
   const schema = useSchema();
+  const [boundChecked, onChange] = useSchemaField<boolean>(
+    name,
+    checkedProp,
+    onChangeProp,
+    defaultChecked
+  );
+  const checked = boundChecked ?? false;
   const isDisabled = resolveDisabled({
     disabled,
     disabledOn,
@@ -97,7 +107,7 @@ export function Checkbox({
     utilities: schema.utilities,
   });
 
-  const errors = resolveErrorList(error);
+  const errors = useFieldErrors(name, error);
   const isInvalid = errors.length > 0;
   const effectiveRequired = Boolean(required) || accepted;
   const showRequiredDescription =

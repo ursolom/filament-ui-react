@@ -11,8 +11,9 @@
  * - Ring: white / dark gray-900, widths 0-8.
  * - Stacked mode: negative overlap + ring; overflow '+N' remaining text.
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Default imageWidth/imageHeight when unset (using CSS token default 2.5rem / 40px when omitted; verify in ImageEntry.php).
+ * - Default height: stacked 2.5rem, otherwise 8rem; default width null
+ *   (auto) unless circular/square, where width = height
+ *   (ImageEntry.php:610-611).
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only.
@@ -34,12 +35,12 @@ export interface ImageEntryProps extends BaseEntryProps {
   circular?: boolean;
   /** Render square corners (rounded-none) */
   square?: boolean;
-  /** Square width & height (number interpreted in rem? No — CSS value string or numeric size token) */
-  size?: string;
-  /** Explicit CSS width (e.g. '2.5rem', '5rem') */
-  width?: string;
-  /** Explicit CSS height (e.g. '2.5rem', '5rem') */
-  height?: string;
+  /** Square width & height; number = px (spec: width/height/size int|string) */
+  size?: string | number;
+  /** Explicit width; number = px, string = CSS length (e.g. '2.5rem') */
+  width?: string | number;
+  /** Explicit height; number = px, string = CSS length (e.g. '2.5rem') */
+  height?: string | number;
   /** Stack images with negative overlap */
   stacked?: boolean;
   /** Overlap step in stacked mode (default 2) */
@@ -111,11 +112,19 @@ export function ImageEntry({
   const remainingCount = limit > 0 ? Math.max(0, resolvedList.length - limit) : 0;
 
   const effectiveRing: ImageEntryRing = ring ?? (stacked ? 2 : 0);
-  const resolvedWidth = width ?? size ?? '2.5rem';
-  const resolvedHeight = height ?? size ?? '2.5rem';
+  const toCssLength = (v: string | number | undefined) =>
+    v === undefined ? undefined : typeof v === 'number' ? `${v}px` : v;
+  // ImageEntry.php:610-611 — height defaults stacked ? 2.5rem : 8rem;
+  // width defaults to height only when circular/square, else null (auto).
+  const resolvedHeight =
+    toCssLength(height) ?? toCssLength(size) ?? (stacked ? '2.5rem' : '8rem');
+  const resolvedWidth =
+    toCssLength(width) ??
+    toCssLength(size) ??
+    (circular || square ? resolvedHeight : undefined);
 
   const imgStyle: CSSProperties = {
-    width: resolvedWidth,
+    ...(resolvedWidth ? { width: resolvedWidth } : {}),
     height: resolvedHeight,
   };
 
@@ -132,9 +141,10 @@ export function ImageEntry({
         {visibleUrls.map((url, idx) => {
           const isFailed = failedUrls[url];
           const displaySrc = isFailed && defaultImageUrl ? defaultImageUrl : url;
+          const defaultAlsoFailed = displaySrc === defaultImageUrl && failedUrls[displaySrc];
           const imgAlt = typeof alt === 'function' ? alt(url, idx) : alt;
 
-          if (isFailed && !defaultImageUrl) {
+          if ((isFailed && !defaultImageUrl) || defaultAlsoFailed) {
             return (
               <span
                 key={`${url}-${idx}`}
@@ -158,7 +168,9 @@ export function ImageEntry({
               src={displaySrc}
               alt={imgAlt}
               style={imgStyle}
-              onError={() => setFailedUrls((prev) => ({ ...prev, [url]: true }))}
+              onError={() =>
+                setFailedUrls((prev) => (prev[displaySrc] ? prev : { ...prev, [displaySrc]: true }))
+              }
               className={[
                 'fi-in-image-img',
                 circular ? 'fi-in-image-circular' : square ? 'fi-in-image-square' : 'rounded-lg',

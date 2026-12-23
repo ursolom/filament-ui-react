@@ -7,7 +7,7 @@
 - [Actions](/ai/schemas-actions.md) — Actions schema layout component for composing forms, infolists and page content.
 - [Callout](/ai/schemas-callout.md) — Callout schema layout component for composing forms, infolists and page content.
 - [EmbeddedSchema](/ai/embedded-schema.md) — Embedded Schema schema layout component for composing forms, infolists and page content.
-- [EmbeddedTable](/ai/embedded-table.md) — Embedded Table schema layout component for composing forms, infolists and page content.
+- [EmbeddedTable](/ai/embedded-table.md) — (mount DataTable via component/TableRegistryProvider).
 - [EmptyState](/ai/schemas-empty-state.md) — Empty State schema layout component for composing forms, infolists and page content.
 - [Fieldset](/ai/schemas-fieldset.md) — Fieldset schema layout component for composing forms, infolists and page content.
 - [Flex](/ai/flex.md) — Flex schema layout component for composing forms, infolists and page content.
@@ -24,12 +24,12 @@
 - [MaybeSchemaCol](/ai/maybe-schema-col.md) — Internal helper used by schema layout components to optionally wrap themselves in.fi-grid-col only when grid placement props or maxWidth/liberated/growable are passed.
 - [RenderHook](/ai/render-hook.md) — Render Hook schema layout component for composing forms, infolists and page content.
 - [RenderHookRegistryProvider](/ai/render-hook-registry-provider.md) — Render Hook Registry Provider schema layout component for composing forms, infolists and page content.
-- [Schema](/ai/schema.md) — Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).
-- [SchemaCol](/ai/schema-col.md) — Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).
-- [SchemaContext](/ai/schema-context.md) — Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).
+- [Schema](/ai/schema.md) — Derives a child schema context, rebasing get/set/utilities onto the child's statePath. Without this, fields inside a statePath/relationship container (Group, Section, Grid…) read and write at the root path
+- [SchemaCol](/ai/schema-col.md) — Derives a child schema context, rebasing get/set/utilities onto the child's statePath. Without this, fields inside a statePath/relationship container (Group, Section, Grid…) read and write at the root path
+- [SchemaContext](/ai/schema-context.md) — Derives a child schema context, rebasing get/set/utilities onto the child's statePath. Without this, fields inside a statePath/relationship container (Group, Section, Grid…) read and write at the root path
 - [SchemaRegistryProvider](/ai/schema-registry-provider.md) — Schema Registry Provider schema layout component for composing forms, infolists and page content.
 - [Section](/ai/schemas-section.md) — Section schema layout component for composing forms, infolists and page content.
-- [TableRegistryProvider](/ai/table-registry-provider.md) — Table Registry Provider schema layout component for composing forms, infolists and page content.
+- [TableRegistryProvider](/ai/table-registry-provider.md) — (mount DataTable via component/TableRegistryProvider).
 - [Tabs](/ai/schemas-tabs.md) — Tabs with fallback schema state so panel fields bind by name.
 - [Text](/ai/text.md) — Text schema layout component for composing forms, infolists and page content.
 - [UnorderedList](/ai/unordered-list.md) — Unordered List schema layout component for composing forms, infolists and page content.

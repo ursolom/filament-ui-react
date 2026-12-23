@@ -67,7 +67,7 @@ export function AvatarField() {
       id: 'data-table',
       title: 'Tables → server data source',
       intro: [
-        'dataSource turns DataTable into a server table: one fetch per search/filter/sort/page change, stale requests aborted, loading and error+retry handled. createTableDataSource builds it from a REST endpoint; a plain function adapts any transport.',
+        'dataSource turns DataTable into a complete server table: one fetch per search/column-search/filter/sort/group/page change, stale requests aborted, internal pagination from the returned total, page reset on query changes, page clamp when total shrinks, skeleton on first load, previous rows kept on refetch, error+retry handled. createTableDataSource builds it from a REST endpoint; a plain function adapts any transport. Seed from the URL with initialQuery and refetch by bumping reloadKey.',
       ],
       code: [
         {
@@ -87,6 +87,9 @@ const source = createTableDataSource<Product>({
   dataSource={source}
   getRecordId={(row) => row.id}
   searchable
+  // initialQuery={{ page, perPage: 25, search }}  // URL restore
+  // reloadKey={refreshCount}                     // refetch same query
+  // onDataSourceSuccess={(result, query) => syncUrl(query)}
   columns={[
     { name: 'name', label: 'Name', sortable: true, searchable: true },
     { name: 'price', label: 'Price', money: 'USD', sortable: true },
@@ -98,7 +101,8 @@ const source = createTableDataSource<Product>({
       ],
       bullets: [
         'Whitelist sort/filter columns on the server; never pass raw column names into SQL.',
-        'Client mode (records prop) remains for small datasets; serverSide + totalRecords covers host-fetched pages (see useTableQuery).',
+        'Filter serialization: multi-select filter[tags][]=x, date range filter[created][from]/[to], query-builder trees as one JSON param, nested objects bracketed; false/0 kept, empties omitted.',
+        'Client mode (records prop) remains for small datasets; serverSide + totalRecords covers host-fetched pages (see useTableQuery). No external Pagination wrapper is needed in either server mode.',
       ],
     },
     {
@@ -247,7 +251,7 @@ return <h1>{product.data?.name}</h1>;
       id: 'use-table-query',
       title: 'useTableQuery — headless server table',
       intro: [
-        'Owns query state and page fetching; spread tableProps into DataTable, or use records/total/query directly for a custom UI. Changing search/filters/sort resets to page 1.',
+        'Owns query state and page fetching; spread tableProps into DataTable (it carries initialQuery so the table state matches the hook), or use records/total/query directly for a custom UI. Changing search/filters/sort resets to page 1. Prefer the dataSource prop when you do not need the state outside the table.',
       ],
       code: [
         {
@@ -348,7 +352,7 @@ const cli: Guide = {
       id: 'add',
       title: 'Add only what you need',
       intro: [
-        'Like shadcn/ui: the CLI copies component source — plus only its transitive dependencies — into your project. You own the code and can restyle or extend it. Barrel imports are rewritten to direct modules and icon registries are pruned to referenced glyphs, so a copied Button stays small.',
+        'Like shadcn/ui: the CLI copies component source — plus only its transitive dependencies — into your project. You own the code and can restyle or extend it. Barrel imports are rewritten to direct modules and each module registers only its own hard-coded Heroicons, so a copied Button stays small.',
       ],
       code: [
         {
@@ -370,7 +374,7 @@ import { TextInput } from './src/components/filament-ui-react/components/forms/T
         'Default target: src/components/filament-ui-react/ (mirrors the library layout, so relative imports keep working). Override with --dir.',
         'Missing npm dependencies (e.g. @heroicons/react, filepond for FileUpload) install with your detected package manager; --no-install prints them instead.',
         'filament-ui-react.json records the target dir, installed components and stylesheet list.',
-        'Re-running add never overwrites your edits (icon registries refresh so new components find their glyphs); --overwrite forces.',
+        'Re-running add never overwrites your edits; --overwrite forces.',
       ],
     },
     {
@@ -393,7 +397,7 @@ import { TextInput } from './src/components/filament-ui-react/components/forms/T
       id: 'package',
       title: 'Or install the package',
       intro: [
-        'Every component is also a tree-shakeable npm subpath — a single component, a category, or everything. Bundlers only include what you import (icon registries are named-import based; registerIcons adds your own glyphs).',
+        'Every component is also a tree-shakeable npm subpath — a single component, a category, or everything. Bundlers only include what you import (each module registers only its own hard-coded glyphs; registerIcons adds yours, or import the filament-ui-react/icons entry for every library glyph).',
       ],
       code: [
         {

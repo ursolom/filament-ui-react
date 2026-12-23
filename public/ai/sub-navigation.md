@@ -28,9 +28,11 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| items * | `NavigationItemDef[]` | — |
+| groups | `NavigationGroupDef[]` | — |
+| items | `NavigationItemDef[]` | — |
 | position | `SubNavigationPosition` | 'start' |
 | currentUrl | `string` | — |
 | ariaLabel | `string` | 'Sub-navigation' |
 | className | `string` | '' |
+| variant | `'auto' \| 'desktop' \| 'mobile'` | 'auto' |
 | onNavigate | `(item: NavigationItemDef, event: MouseEvent) => void` | — |

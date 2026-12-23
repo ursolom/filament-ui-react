@@ -188,10 +188,14 @@ export function useResource<T>(
 /* useTableQuery                                                       */
 /* ------------------------------------------------------------------ */
 
-export interface UseTableQueryOptions {
+export interface UseTableQueryOptions<Row = Record<string, unknown>> {
   initialQuery?: Partial<TableQueryState>;
   enabled?: boolean;
   onError?: (error: Error) => void;
+  onSuccess?: (
+    result: TableDataResult<Row>,
+    query: TableQueryState,
+  ) => void;
 }
 
 export interface UseTableQueryResult<Row> {
@@ -209,6 +213,8 @@ export interface UseTableQueryResult<Row> {
     totalRecords: number;
     isLoading: boolean;
     serverSide: true;
+    /** Seeds DataTable's internal query to match this hook's. */
+    initialQuery: TableQueryState;
     onQueryChange: (query: TableQueryState) => void;
   };
 }
@@ -233,12 +239,13 @@ const DEFAULT_TABLE_QUERY: TableQueryState = {
  */
 export function useTableQuery<Row = Record<string, unknown>>(
   source: TableDataSource<Row> | TableDataEndpoint<Row>,
-  options: UseTableQueryOptions = {},
+  options: UseTableQueryOptions<Row> = {},
 ): UseTableQueryResult<Row> {
-  const [query, setQueryState] = useState<TableQueryState>({
+  const [initialQuery] = useState<TableQueryState>(() => ({
     ...DEFAULT_TABLE_QUERY,
     ...options.initialQuery,
-  });
+  }));
+  const [query, setQueryState] = useState<TableQueryState>(initialQuery);
   const [records, setRecords] = useState<Row[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(options.enabled !== false);
@@ -248,6 +255,8 @@ export function useTableQuery<Row = Record<string, unknown>>(
   sourceRef.current = source;
   const onErrorRef = useRef(options.onError);
   onErrorRef.current = options.onError;
+  const onSuccessRef = useRef(options.onSuccess);
+  onSuccessRef.current = options.onSuccess;
   const enabled = options.enabled !== false;
 
   useEffect(() => {
@@ -264,9 +273,13 @@ export function useTableQuery<Row = Record<string, unknown>>(
       .then((result: TableDataResult<Row> | Row[]) => {
         if (controller.signal.aborted) return;
         const rows = Array.isArray(result) ? result : result.records;
+        const total = Array.isArray(result)
+          ? rows.length
+          : (result.total ?? rows.length);
         setRecords(rows);
-        setTotal(Array.isArray(result) ? rows.length : (result.total ?? rows.length));
+        setTotal(total);
         setError(null);
+        onSuccessRef.current?.({ records: rows, total }, query);
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
@@ -320,6 +333,7 @@ export function useTableQuery<Row = Record<string, unknown>>(
       totalRecords: total,
       isLoading: loading,
       serverSide: true,
+      initialQuery,
       onQueryChange,
     },
   };

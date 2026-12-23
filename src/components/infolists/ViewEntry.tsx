@@ -14,8 +14,7 @@
  */
 
 import type { ComponentType, ReactNode } from 'react';
-import { Callout } from '../primitives/Callout';
-import { EntryShell } from './EntryShell';
+import { EntryPlaceholder, EntryShell } from './EntryShell';
 import type { BaseEntryProps } from './types';
 
 export interface ViewEntryRenderContext<T = unknown> {
@@ -42,6 +41,7 @@ export function ViewEntry<T = unknown>({
   render,
   component: CustomComponent,
   children,
+  placeholder = '—',
   ...shellProps
 }: ViewEntryProps<T>) {
   let content: ReactNode;
@@ -53,14 +53,9 @@ export function ViewEntry<T = unknown>({
   } else if (CustomComponent) {
     content = <CustomComponent value={value as T} viewData={viewData} />;
   } else {
-    content = (
-      <Callout
-        color="gray"
-        icon="o-code-bracket-square"
-        heading="Custom ViewEntry slot"
-        description="Pass children, render, or component to display a custom read-only view (INFO-009)."
-      />
-    );
+    // No view supplied: spec acceptance is placeholder for empty state,
+    // not invented chrome.
+    content = <EntryPlaceholder>{placeholder}</EntryPlaceholder>;
   }
 
   return <EntryShell {...shellProps}>{content}</EntryShell>;

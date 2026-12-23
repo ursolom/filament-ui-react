@@ -30,10 +30,6 @@
  * - JsComponent           (SCHEMA-023-001)
  */
 
-// Register this category's Heroicons (tree-shakeable named imports).
-import './icon-registry';
-
-
 export { Actions, type SchemaActionsProps } from './Actions';
 export {
   Callout,
@@ -98,6 +94,7 @@ export {
   SchemaCol,
   SchemaContext,
   SchemaStateProvider,
+  deriveSchemaContext,
   useSchema,
   useSchemaField,
   useSchemaHeadingLevel,

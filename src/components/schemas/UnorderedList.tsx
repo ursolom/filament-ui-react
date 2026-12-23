@@ -9,8 +9,8 @@
  * - ms-3 list-disc text-sm (12px start margin, disc markers).
  * - Sizes: xs (text-xs), sm (text-sm default), md (text-base), lg (text-lg).
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact <li> wrapper markup and classes (§13).
+ * Verified against pinned 5a081a5:
+ * - Verified (UnorderedList.php): <ul class=fi-sc-unordered-list fi-size-*> with bare <li> per child (wire:key/x-data only).
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.

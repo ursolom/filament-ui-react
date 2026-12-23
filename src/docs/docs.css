@@ -213,7 +213,9 @@
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--role-placeholder);
+  /* --role-muted (gray-500/400) not --role-placeholder: placeholder
+     gray-400 on white is 2.62:1 at 11px (axe color-contrast). */
+  color: var(--role-muted);
   margin: 0 0 0.5rem;
   padding-inline: 0.75rem;
 }
@@ -304,7 +306,7 @@
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--role-placeholder);
+  color: var(--role-muted); /* contrast: see .docs-sidebar-group-title */
   margin: 0 0 0.625rem;
 }
 .docs-toc a {
@@ -317,7 +319,9 @@
 }
 .docs-toc a:hover { color: var(--role-text); }
 .docs-toc a[aria-current='true'] {
-  color: var(--primary-600);
+  /* primary-700: amber-600 on white is 3.19:1 (axe color-contrast);
+     docs chrome is not Filament parity surface, so darken one shade. */
+  color: var(--primary-700);
   font-weight: 600;
 }
 .dark .docs-toc a[aria-current='true'] { color: var(--primary-400); }
@@ -620,7 +624,7 @@ button.docs-badge-button:hover {
   font-weight: 650;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--role-placeholder);
+  color: var(--role-muted); /* contrast: see .docs-sidebar-group-title */
   padding: 0.75rem 1.125rem;
   background: color-mix(in oklch, var(--role-hover-fill) 55%, transparent);
   border-bottom: 1px solid color-mix(in oklch, var(--role-border) 80%, transparent);

@@ -73,12 +73,19 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string) => void` | — |
+| defaultValue | `string \| null` | — |
 | toolbarButtons | `readonly (readonly MarkdownToolbarButton[])[]` | DEFAULT_TOOLBAR |
+| disableToolbarButtons | `readonly MarkdownToolbarButton[]` | — |
+| enableToolbarButtons | `readonly MarkdownToolbarButton[]` | — |
 | onUploadAttachment | `(file: File) => Promise<string>` | — |
 | fileAttachmentsAcceptedFileTypes | `readonly string[]` | — |
 | fileAttachmentsMaxSize | `number` | 12288 |
 | minHeight | `string \| null` | '10rem' |
 | maxHeight | `string \| null` | — |
 | maxLength | `number` | — |
+| renderingConfig | `{ singleLineBreaks?: boolean; codeSyntaxHighlighting?: boolean; sanitizerFunction?: (html: string) => string` | — |
+| markedOptions | `Record<string, unknown>` | — |
+| previewRender | `(plainText: string) => string` | — |
+| onSetup | `(editor: unknown) => void \| (() => void)` | — |

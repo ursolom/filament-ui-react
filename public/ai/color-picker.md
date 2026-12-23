@@ -73,8 +73,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string \| null) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string \| null) => void` | — |
+| defaultValue | `string \| null` | — |
 | format | `ColorPickerFormat` | 'hex' |
 | prefix | `ReactNode` | — |
 | suffix | `ReactNode` | — |

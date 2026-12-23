@@ -2,7 +2,15 @@
 import { readFileSync } from 'node:fs';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { Icon } from '../src/components/primitives/Icon';
+import { Icon, registerIcons } from '../src/components/primitives/Icon';
+import {
+  EyeIcon as OutlineEyeIcon,
+  EyeSlashIcon as OutlineEyeSlashIcon,
+} from '@heroicons/react/24/outline';
+import {
+  EyeIcon as MiniEyeIcon,
+  EyeSlashIcon as MiniEyeSlashIcon,
+} from '@heroicons/react/20/solid';
 import { MotionControls } from '../src/layout/MotionControls';
 import {
   applyMotionMode,
@@ -97,6 +105,12 @@ describe('motion modes', () => {
 
 describe('solid icon prefix', () => {
   it("s-eye / s-eye-slash resolve to real solid icons", () => {
+    // Consumer-passed names are registered explicitly now; the
+    // registry no longer ships every glyph with a lone Icon.
+    registerIcons({
+      outline: { EyeIcon: OutlineEyeIcon, EyeSlashIcon: OutlineEyeSlashIcon },
+      mini: { EyeIcon: MiniEyeIcon, EyeSlashIcon: MiniEyeSlashIcon },
+    });
     const { container, rerender } = render(<Icon name="s-eye" />);
     expect(container.querySelector('svg')).not.toBeNull();
     rerender(<Icon name="s-eye-slash" />);

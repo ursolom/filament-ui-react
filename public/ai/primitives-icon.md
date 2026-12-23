@@ -1,6 +1,6 @@
 # Icon (Primitives)
 
-Icons resolve through the generated registry (only referenced glyphs are imported, so bundlers tree-shake the rest); consumers add their own with registerIcons.
+Icons resolve through a runtime registry that starts (almost) empty: every library module registers exactly the glyphs it hard-codes (generated blocks, scripts/generate-icon-registry.mjs), so importing Button no longer bundles ~100 Heroicons. Names a
 
 - Docs: /docs/components/primitives-icon
 - Markdown: /ai/primitives-icon.md

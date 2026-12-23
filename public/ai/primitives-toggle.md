@@ -36,5 +36,10 @@ Presentational building block: props in, events out; no data fetching.
 | offIcon | `IconName` | — |
 | disabled | `boolean` | false |
 | ariaLabel | `string` | — |
+| ariaLabelledBy | `string` | — |
 | id | `string` | — |
+| name | `string` | — |
+| autoFocus | `boolean` | false |
+| ariaDescribedBy | `string` | — |
+| ariaInvalid | `boolean` | — |
 | className | `string` | '' |

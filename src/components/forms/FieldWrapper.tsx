@@ -169,14 +169,15 @@ export function FieldWrapper({
     (required || markAsRequired) && !isDisabled && Boolean(requiredDescription);
 
   const hasHint = Boolean(hint || hintIcon || hintActions);
+  // disableLabel removes the label element only; hint/before/after slots
+  // still render (upstream slots are independent of the label).
   const hasLabelRow =
-    !disableLabel &&
-    (Boolean(resolvedLabel) ||
-      Boolean(labelPrefix) ||
-      Boolean(labelSuffix) ||
-      Boolean(beforeLabel) ||
-      Boolean(afterLabel) ||
-      hasHint);
+    Boolean(labelPrefix) ||
+    Boolean(labelSuffix) ||
+    Boolean(beforeLabel) ||
+    Boolean(afterLabel) ||
+    hasHint ||
+    (!disableLabel && Boolean(resolvedLabel));
   const hasLabelCol = hasLabelRow || Boolean(aboveLabel) || Boolean(belowLabel);
 
   const isColoredHint = Boolean(hintColor && hintColor !== 'gray');
@@ -258,7 +259,15 @@ export function FieldWrapper({
                 <div className="fi-fo-field-label-main">
                   {beforeLabel}
 
-                  {labelTag === 'label' ? (
+                  {disableLabel ? (
+                    // Inline checkbox/toggle prefix must survive disableLabel.
+                    <>
+                      {labelPrefix && (
+                        <span className={prefixClasses}>{labelPrefix}</span>
+                      )}
+                      {labelSuffix}
+                    </>
+                  ) : labelTag === 'label' ? (
                     <label
                       htmlFor={id}
                       className={`fi-fo-field-label ${hiddenLabel && !labelPrefix ? 'sr-only' : ''}`.trim()}

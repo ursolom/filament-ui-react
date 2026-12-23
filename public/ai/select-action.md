@@ -36,3 +36,4 @@ Actions are data (ActionDef). Backend call: request={{url, method, noBody, mapDa
 | disabled | `boolean` | false |
 | onChange * | `(value: string \| null) => void` | — |
 | className | `string` | '' |
+| showLabel | `boolean` | — |

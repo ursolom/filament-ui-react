@@ -31,6 +31,9 @@ Presentational building block: props in, events out; no data fetching.
 | anchorRef * | `RefObject<HTMLElement \| null>` | — |
 | placement | `FloatingPlacement` | 'bottom-start' |
 | offset | `number` | 8 |
+| flip | `boolean` | true |
+| shift | `boolean` | true |
+| padding | `number` | 8 |
 | matchWidth | `boolean` | false |
 | className | `string` | '' |
 | id | `string` | — |

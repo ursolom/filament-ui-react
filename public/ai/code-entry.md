@@ -56,7 +56,8 @@ Read-only: pass the record/entry values from your API; compose with schema layou
 | className | `string` | — |
 | code * | `string \| number \| boolean \| object \| null \| undefined` | — |
 | language | `string` | — |
+| grammar | `string` | — |
 | jsonSpaces | `number` | 2 |
 | copyable | `boolean` | false |
 | copyMessage | `string` | 'Copied' |
-| showLanguageBadge | `boolean` | true |
+| showLanguageBadge | `boolean` | false |

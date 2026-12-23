@@ -48,6 +48,7 @@ Presentational building block: props in, events out; no data fetching.
 | processing | `boolean` | false |
 | pressed | `boolean` | — |
 | tooltip | `string` | — |
+| keyBindings | `string[]` | — |
 | labeledFrom | `ButtonBreakpoint` | — |
 | labelSrOnly | `boolean` | false |
 | ariaLabel | `string` | — |

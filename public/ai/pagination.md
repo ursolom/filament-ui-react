@@ -1,6 +1,6 @@
 # Pagination (Primitives)
 
-Pagination & PaginationItem — (@container; @4xl overview + numbered strip; @md full vs compact per-page select). aria-current="page", disabled ellipsis items.
+Laravel UrlWindow with onEachSide (Filament tables use 0): all pages when total <= onEachSide*2 + 8, else first/last plus current ± onEachSide with ellipses over gaps.
 
 - Docs: /docs/components/pagination
 - Markdown: /ai/pagination.md

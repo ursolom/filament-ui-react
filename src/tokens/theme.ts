@@ -3,10 +3,16 @@
  *
  * Parity key: localStorage['filament:theme:mode']
  * Default mode: 'system' (TOKEN-DEFAULT-THEME-MODE — HasTheme.php#L22)
- * Default theme variant: 'demo' (Blue primary, Albert Sans; 'production' Amber/Inter alternate)
+ * Default theme variant: 'production' (Amber primary, Zinc gray,
+ * Inter). 'demo' (Blue primary, Albert Sans) is the Demo admin
+ * panel's explicit override — a consumer importing defaults gets
+ * production Filament, never Demo branding.
  */
 
 export type ThemeVariant = 'demo' | 'production';
+
+/** Production is the package default; demo is opt-in per panel. */
+export const DEFAULT_THEME_VARIANT: ThemeVariant = 'production';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type TextDirection = 'ltr' | 'rtl';
 
@@ -55,7 +61,9 @@ export function applyThemeMode(mode: ThemeMode, persist = true): boolean {
   return isDark;
 }
 
-export function applyThemeVariant(variant: ThemeVariant): void {
+export function applyThemeVariant(
+  variant: ThemeVariant = DEFAULT_THEME_VARIANT,
+): void {
   if (typeof document !== 'undefined') {
     document.documentElement.setAttribute('data-theme', variant);
   }

@@ -20,6 +20,7 @@ import { Fieldset as PrimitiveFieldset } from '../primitives/Fieldset';
 import { resolveGridProps } from './gridUtils';
 import {
   MaybeSchemaCol,
+  deriveSchemaContext,
   resolveDisabled,
   resolveVisibility,
   SchemaContext,
@@ -98,14 +99,14 @@ export function Fieldset({
     : parent.statePath;
 
   const childContext = useMemo(
-    () => ({
-      ...parent,
-      statePath: nextStatePath,
-      disabled: isDisabled,
-      columns,
-      gap: gap ?? parent.gap,
-      dense: dense ?? parent.dense,
-    }),
+    () =>
+      deriveSchemaContext(parent, {
+        statePath: nextStatePath,
+        disabled: isDisabled,
+        columns,
+        gap: gap ?? parent.gap,
+        dense: dense ?? parent.dense,
+      }),
     [parent, nextStatePath, isDisabled, columns, gap, dense]
   );
 

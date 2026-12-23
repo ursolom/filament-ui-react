@@ -28,7 +28,7 @@ Toast via useNotifications() inside <NotificationProvider>; database notificatio
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| defaultAlignment | `NotificationAlignment` | 'end' |
+| defaultAlignment | `NotificationAlignment` | 'right' |
 | defaultVerticalAlignment | `NotificationVerticalAlignment` | 'start' |
 | mailbox | `NotificationMailbox` | defaultNotificationMailbox |
 | children * | `ReactNode` | — |

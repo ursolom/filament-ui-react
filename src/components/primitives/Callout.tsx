@@ -13,7 +13,9 @@
  * - No role="alert" / role="status" emitted by primitive (callers add if needed).
  * - heading rendered as h4 by default (INFERRED per §10 document outline).
  *
- * TODO-VERIFY: Exact slot vs description precedence (UNVERIFIED per §13).
+ * Verified (pinned 5a081a5 callout.blade.php): upstream has NO
+ * default slot — only heading/description/footer/controls props.
+ * `children` below is a React extension rendered after description.
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Icons via @heroicons/react (Icon PRIM-012-001) only. Tokens only.
  */
@@ -40,7 +42,7 @@ export interface CalloutProps extends HTMLAttributes<HTMLDivElement> {
   footer?: ReactNode;
   /** Top-end controls slot (e.g. dismiss button; no built-in dismiss behavior) */
   controls?: ReactNode;
-  /** Default body slot (rendered after description if both supplied — TODO-VERIFY precedence) */
+  /** React-extension body slot (no upstream equivalent; rendered after description) */
   children?: ReactNode;
 }
 
@@ -54,6 +56,7 @@ export function Callout({
   footer,
   controls,
   className = '',
+  style: callerStyle,
   children,
   ...rest
 }: CalloutProps) {
@@ -71,7 +74,7 @@ export function Callout({
   return (
     <div
       className={`fi-callout ${isColored ? 'fi-color' : ''} ${className}`.trim()}
-      style={style}
+      style={{ ...style, ...callerStyle }}
       {...rest}
     >
       {icon && (

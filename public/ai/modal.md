@@ -54,6 +54,7 @@ Presentational building block: props in, events out; no data fetching.
 | restoresFocus | `boolean` | true |
 | id | `string` | — |
 | ariaLabelledBy | `string` | — |
+| ariaLabel | `string` | — |
 | contentClassName | `string` | '' |
 | trigger | `ReactNode` | — |
 | children | `ReactNode` | — |

@@ -64,6 +64,8 @@ export interface NavigationItemDef {
   onClick?: () => void;
   badge?: NavigationBadge;
   badgeColor?: NavigationColor;
+  /** Badge tooltip (NavigationItem::$badgeTooltip, NAVIGATION.md §1). */
+  badgeTooltip?: string;
   childItems?: NavigationItemDef[];
   openUrlInNewTab?: boolean;
   /** Registration sort within its group (NAV-001 §8); lower first. */
@@ -87,9 +89,9 @@ export interface NavigationGroupDef {
   badge?: NavigationBadge;
   badgeColor?: NavigationColor;
   /**
-   * NAV-003 §8: `isCollapsible` null → collapsible only if a label is
-   * present. TODO-VERIFY exact logic in NavigationGroup.php; the React
-   * default follows the spec's reading (label ⇒ collapsible).
+   * NavigationGroup::isCollapsible(): explicit value, else the panel's
+   * collapsibleNavigationGroups() setting (HasSidebar default true).
+   * The header (and therefore the toggle) only renders with a label.
    */
   collapsible?: boolean;
   /** Initial collapsed state (NAV-003 §6 collapsed()). */
@@ -160,6 +162,19 @@ export interface GlobalSearchGroupDef {
   results: GlobalSearchResultDef[];
 }
 
+/**
+ * Async global-search handler: given the (debounced) query, return
+ * grouped results from your API. `signal` aborts when the query
+ * changes, the dropdown closes, or the component unmounts — pass it
+ * to fetch; results from a superseded call are ignored either way.
+ * Like the source Livewire component, it is only called for a
+ * non-empty query. A rejection shows the error message.
+ */
+export type GlobalSearchHandler = (
+  query: string,
+  signal: AbortSignal,
+) => GlobalSearchGroupDef[] | Promise<GlobalSearchGroupDef[]>;
+
 /** SubNavigationPosition enum — NAV-009 §5 VERIFIED: start | end | top. */
 export type SubNavigationPosition = 'start' | 'end' | 'top';
 
@@ -197,7 +212,7 @@ export function sortNavigation<T extends { sort?: number }>(
   return entries
     .map((entry, index) => ({ entry, index }))
     .sort((a, b) => {
-      const bySort = (a.entry.sort ?? 0) - (b.entry.sort ?? 0);
+      const bySort = (a.entry.sort ?? -1) - (b.entry.sort ?? -1);
       return bySort !== 0 ? bySort : a.index - b.index;
     })
     .map(({ entry }) => entry);
@@ -205,10 +220,13 @@ export function sortNavigation<T extends { sort?: number }>(
 
 /**
  * Active detection (NAV-002 §7): explicit `active` override wins; otherwise
- * URL match against `currentUrl`. Exact match, or prefix match on a path
- * boundary so a resource index stays active on its record pages.
- * TODO-VERIFY exact Filament URL-match rules (query strings, trailing
- * slashes) against NavigationItem::isActive() at the pinned SHA.
+ * URL match against `currentUrl`. In the source, NavigationItem::isActive()
+ * is a stored flag set by the navigation manager from the current route
+ * (activeWhen() closure overrides it); there is no URL-prefix rule in the
+ * item itself. The React translation derives it from the router location:
+ * exact match, or prefix match on a path boundary so a resource index
+ * stays active on its record pages. Query/hash and a trailing slash are
+ * ignored on both sides.
  */
 export function isNavigationItemActive(
   item: NavigationItemDef,
@@ -246,16 +264,45 @@ export function hasActiveChildItem(
 /**
  * Assemble flat items into ordered groups (NAV-001 §8): `groupOrder` mirrors
  * panel navigationGroups(['Shop','HR',…]); ungrouped items land in the
- * unlabelled default group, listed first (NAV-003 §6).
- * TODO-VERIFY default-group position against NavigationManager at the
- * pinned SHA.
+ * unlabelled default group, listed first (NAV-003 §6) — NavigationManager
+ * registers the default (unlabelled) group before labelled groups unless
+ * navigationGroups() orders otherwise.
  */
+/**
+ * Nest flat items declaring `parentItem` (NAV-002 §6) under the item with
+ * that label, preserving declared childItems first. Orphans (no visible
+ * parent with the label) stay top-level rather than disappearing.
+ */
+function nestParentItems(items: NavigationItemDef[]): NavigationItemDef[] {
+  const parents = new Map<string, NavigationItemDef>();
+  for (const item of items) {
+    if (!item.parentItem && !parents.has(item.label)) {
+      parents.set(item.label, item);
+    }
+  }
+  const nested = new Set<NavigationItemDef>();
+  const result = items.map((item) => {
+    const children = items.filter(
+      (child) => child.parentItem === item.label && child !== item,
+    );
+    if (children.length === 0) return item;
+    children.forEach((child) => nested.add(child));
+    return {
+      ...item,
+      childItems: [...(item.childItems ?? []), ...children],
+    };
+  });
+  return result.filter((item) => !nested.has(item) || !parents.has(item.parentItem ?? ''));
+}
+
 export function buildNavigationGroups(
   items: readonly NavigationItemDef[],
   groupOrder: readonly string[] = [],
   groupDefs: readonly Omit<NavigationGroupDef, 'items'>[] = [],
 ): NavigationGroupDef[] {
-  const visibleItems = items.filter((item) => resolveVisibility(item.visible));
+  const visibleItems = nestParentItems(
+    items.filter((item) => resolveVisibility(item.visible)),
+  );
   const labels: (string | undefined)[] = [];
   for (const label of groupOrder) {
     if (!labels.includes(label)) {

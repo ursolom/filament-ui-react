@@ -19,7 +19,7 @@
 - [EmptyState](/ai/primitives-empty-state.md) — (dark bg-gray-900 ring-white/10); not-contained strips card chrome only.
 - [Fieldset](/ai/primitives-fieldset.md) — (real border, not ring; no background or shadow). (negative margin + padding sits cleanly across top border gap).
 - [FloatingPortal](/ai/floating-portal.md) — FloatingPortal — shared top-layer popup host. Every popup (dropdown, select, date-time, color, builder picker, rich-editor menu, chart tooltip) renders through ReactDOM.createPortal into document.body at the --z-floating layer, positioned `fixed` from
-- [Icon](/ai/primitives-icon.md) — Icons resolve through the generated registry (only referenced glyphs are imported, so bundlers tree-shake the rest); consumers add their own with registerIcons.
+- [Icon](/ai/primitives-icon.md) — Icons resolve through a runtime registry that starts (almost) empty: every library module registers exactly the glyphs it hard-codes (generated blocks, scripts/generate-icon-registry.mjs), so importing Button no longer bundles ~100 Heroicons. Names a
 - [IconButton](/ai/icon-button.md) — Icon-only action with generous hit area (xs 28px.. xl 44px, md 36px default) and CSS:has negative-margin optical alignment ladder. `label` is required for accessible naming per spec.
 - [Input](/ai/input.md) — Input UI primitive from the Filament support components, themed entirely by design tokens.
 - [InputCheckbox](/ai/input-checkbox.md) — Input Checkbox UI primitive from the Filament support components, themed entirely by design tokens.
@@ -34,11 +34,11 @@
 - [Modal](/ai/modal.md) — Verbatim port of modal.js acquireScrollLock/releaseScrollLock.
 - [ModalDescription](/ai/modal-description.md) — Verbatim port of modal.js acquireScrollLock/releaseScrollLock.
 - [ModalHeading](/ai/modal-heading.md) — Verbatim port of modal.js acquireScrollLock/releaseScrollLock.
-- [Pagination](/ai/pagination.md) — Pagination & PaginationItem — (@container; @4xl overview + numbered strip; @md full vs compact per-page select). aria-current="page", disabled ellipsis items.
-- [PaginationItem](/ai/pagination-item.md) — Pagination & PaginationItem — (@container; @4xl overview + numbered strip; @md full vs compact per-page select). aria-current="page", disabled ellipsis items.
-- [Section](/ai/primitives-section.md) — Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md. using namespaced `filament:section:${persistId}:collapsed`.
-- [SectionDescription](/ai/section-description.md) — Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md. using namespaced `filament:section:${persistId}:collapsed`.
-- [SectionHeading](/ai/section-heading.md) — Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md. using namespaced `filament:section:${persistId}:collapsed`.
+- [Pagination](/ai/pagination.md) — Laravel UrlWindow with onEachSide (Filament tables use 0): all pages when total <= onEachSide*2 + 8, else first/last plus current ± onEachSide with ellipses over gaps.
+- [PaginationItem](/ai/pagination-item.md) — Laravel UrlWindow with onEachSide (Filament tables use 0): all pages when total <= onEachSide*2 + 8, else first/last plus current ± onEachSide with ellipses over gaps.
+- [Section](/ai/primitives-section.md) — Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md.
+- [SectionDescription](/ai/section-description.md) — Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md.
+- [SectionHeading](/ai/section-heading.md) — Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md.
 - [Tabs](/ai/primitives-tabs.md) — Tabs & TabsItem — active bg-gray-50 dark:bg-white/5 with primary-700/400 label & icon.
 - [TabsItem](/ai/tabs-item.md) — Tabs & TabsItem — active bg-gray-50 dark:bg-white/5 with primary-700/400 label & icon.
 - [Toggle](/ai/primitives-toggle.md) — Toggle UI primitive from the Filament support components, themed entirely by design tokens.

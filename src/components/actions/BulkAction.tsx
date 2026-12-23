@@ -28,7 +28,7 @@ export function BulkAction<Row = unknown>({
   return (
     <ActionRenderer
       def={{ ...def, onDeselect: def.onDeselect ?? onDeselect }}
-      records={records}
+      records={def.fetchSelectedRecords === false ? undefined : records}
       selectedIds={selectedIds}
       className={className}
     />

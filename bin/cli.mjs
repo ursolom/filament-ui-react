@@ -12,8 +12,8 @@
  * tokens, category styles) into your project — default
  * src/components/filament-ui-react/, mirroring the library layout
  * so relative imports keep working. Barrel imports are rewritten
- * to direct module imports, icon registries are pruned to the
- * glyphs the copied files actually reference, and missing npm
+ * to direct module imports, each module registers only its own
+ * hard-coded Heroicons, and missing npm
  * dependencies are installed with your package manager
  * (--no-install to skip). You own the copied code.
  *
@@ -26,7 +26,6 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   writeFileSync,
 } from 'node:fs';
@@ -110,53 +109,6 @@ function missingDeps(cwd, deps) {
     ...(pkg.peerDependencies ?? {}),
   };
   return deps.filter((dep) => !installed[dep]);
-}
-
-/** Icon component names referenced by copied sources, so registries
- *  can be pruned to exactly those glyphs. */
-function referencedIcons(contents) {
-  const names = new Set();
-  const toPascal = (kebab) =>
-    kebab
-      .split('-')
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join('') + 'Icon';
-  for (const text of contents) {
-    for (const match of text.matchAll(/['"`](?:heroicon-)?[osmc]-([a-z0-9-]+)['"`]/g)) {
-      names.add(toPascal(match[1]));
-    }
-    for (const match of text.matchAll(
-      /\b(?:icon|badgeIcon|prefixIcon|suffixIcon|hintIcon)\s*(?:\?\?|:|=)\s*['"`]([a-z][a-z0-9-]*)['"`]/g,
-    )) {
-      names.add(toPascal(match[1].replace(/^o-/, '')));
-    }
-  }
-  // Component-internal defaults.
-  for (const name of [
-    'ChevronLeftIcon', 'ChevronRightIcon', 'ChevronDownIcon', 'XMarkIcon',
-    'CheckIcon', 'ExclamationCircleIcon', 'InformationCircleIcon',
-    'ExclamationTriangleIcon', 'CheckCircleIcon', 'EllipsisVerticalIcon',
-    'MagnifyingGlassIcon', 'HomeIcon', 'FunnelIcon', 'CircleStackIcon',
-  ]) {
-    names.add(name);
-  }
-  return names;
-}
-
-/** Prune a generated icon-registry.ts to referenced glyphs only. */
-function pruneIconRegistry(content, used) {
-  const lines = content.split('\n').filter((line) => {
-    const importMatch = line.match(/^\s+(\w+Icon) as (?:Outline|Solid|Mini|Micro)\1,/);
-    if (importMatch) return used.has(importMatch[1]);
-    const entryMatch = line.match(/^\s+(\w+Icon): (?:Outline|Solid|Mini|Micro)\1,/);
-    if (entryMatch) return used.has(entryMatch[1]);
-    return true;
-  });
-  // Drop now-empty import blocks / registry sets.
-  return lines
-    .join('\n')
-    .replace(/import \{\n\} from '[^']+';\n/g, '')
-    .replace(/ {2}(outline|solid|mini|micro): \{\n {2}\},\n/g, '');
 }
 
 function resolveItems(registry, names) {
@@ -253,7 +205,7 @@ function cmdAdd(names, flags) {
   }
   for (const sheet of css) files.add(sheet);
 
-  // Read payloads, apply barrel rewrites, collect icon usage.
+  // Read payloads and apply barrel rewrites.
   const contents = new Map();
   for (const rel of files) {
     const src = join(payloadRoot, rel);
@@ -267,32 +219,6 @@ function cmdAdd(names, flags) {
     }
     contents.set(rel, content);
   }
-  // Include already-installed files so re-running add for another
-  // component never prunes glyphs earlier components still use.
-  const existingContents = [];
-  const walkExisting = (absDir) => {
-    if (!existsSync(absDir)) return;
-    for (const entry of readdirSync(absDir, { withFileTypes: true })) {
-      const abs = join(absDir, entry.name);
-      if (entry.isDirectory()) walkExisting(abs);
-      else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith('icon-registry.ts')) {
-        existingContents.push(readFileSync(abs, 'utf8'));
-      }
-    }
-  };
-  walkExisting(join(cwd, dir));
-  const usedIcons = referencedIcons([
-    ...[...contents.entries()]
-      .filter(([rel]) => !rel.endsWith('icon-registry.ts'))
-      .map(([, content]) => content),
-    ...existingContents,
-  ]);
-  for (const [rel, content] of contents) {
-    if (rel.endsWith('icon-registry.ts')) {
-      contents.set(rel, pruneIconRegistry(content, usedIcons));
-    }
-  }
-
   const dryRun = Boolean(flags['dry-run']);
   let written = 0;
   let skipped = 0;
@@ -304,12 +230,8 @@ function cmdAdd(names, flags) {
         skipped += 1;
         continue;
       }
-      // Icon registries merge by regeneration: always refresh them
-      // so newly added components find their glyphs.
-      if (!rel.endsWith('icon-registry.ts')) {
-        skipped += 1;
-        continue;
-      }
+      skipped += 1;
+      continue;
     }
     if (!dryRun) {
       mkdirSync(dirname(dest), { recursive: true });

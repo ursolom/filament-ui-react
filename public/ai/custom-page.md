@@ -36,6 +36,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | actions | `ReactNode` | — |
 | maxContentWidth | `string \| null` | — |
 | subNavigation | `ReactNode` | — |
+| subNavigationMobile | `ReactNode` | — |
 | subNavigationPosition | `SubNavigationPosition` | — |
 | headerWidgets | `ReactNode` | — |
 | footerWidgets | `ReactNode` | — |

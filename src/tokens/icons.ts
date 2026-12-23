@@ -41,16 +41,17 @@ export const ICON_SIZE_CLASSES: Record<FilamentIconSize, string> = {
 };
 
 /**
- * Documented example icon aliases verified in ICONOGRAPHY.md §4
- * (PanelsIconAlias.php). Full alias->default-icon mapping is component-section
- * scope (TODO-VERIFY in Phases 2–4).
+ * Example icon aliases with default glyphs verified at the pinned
+ * call sites (5a081a5): sidebar.blade.php expand/collapse buttons,
+ * global-search.blade.php prefix icon, Pages/Dashboard.php
+ * navigation icon. Full alias registry remains component scope.
  */
 export interface IconAliasEntry {
   alias: string;
   registry: string;
   heroiconName: string;
   style: HeroiconStyle;
-  status: 'VERIFIED_ALIAS_KEY' | 'TODO-VERIFY';
+  status: 'VERIFIED_ALIAS_KEY' | 'HOST_REGISTERED'; // host aliases are unverifiable upstream by definition
   note: string;
 }
 
@@ -58,50 +59,50 @@ export const VERIFIED_ICON_ALIAS_EXAMPLES: readonly IconAliasEntry[] = [
   {
     alias: 'panels::sidebar.collapse-button',
     registry: 'PanelsIconAlias',
-    heroiconName: 'TODO-VERIFY',
+    heroiconName: 'OutlinedChevronLeft',
     style: 'outlined',
-    status: 'TODO-VERIFY',
-    note: 'Key verified (ICONOGRAPHY.md §4); default glyph confirmed in Phase 4 sidebar spec',
+    status: 'VERIFIED_ALIAS_KEY',
+    note: 'sidebar.blade.php collapse btn (LTR); RTL swaps to ChevronRight',
   },
   {
     alias: 'panels::sidebar.expand-button',
     registry: 'PanelsIconAlias',
-    heroiconName: 'TODO-VERIFY',
+    heroiconName: 'OutlinedChevronRight',
     style: 'outlined',
-    status: 'TODO-VERIFY',
-    note: 'Key verified (ICONOGRAPHY.md §4); default glyph confirmed in Phase 4 sidebar spec',
+    status: 'VERIFIED_ALIAS_KEY',
+    note: 'sidebar.blade.php expand btn (LTR); RTL swaps to ChevronLeft',
   },
   {
     alias: 'panels::sidebar.collapse-button.rtl',
     registry: 'PanelsIconAlias',
-    heroiconName: 'TODO-VERIFY',
+    heroiconName: 'OutlinedChevronRight',
     style: 'outlined',
-    status: 'TODO-VERIFY',
-    note: 'RTL variant key verified (ICONOGRAPHY.md §4)',
+    status: 'VERIFIED_ALIAS_KEY',
+    note: 'sidebar.blade.php collapse btn RTL variant',
   },
   {
     alias: 'panels::sidebar.expand-button.rtl',
     registry: 'PanelsIconAlias',
-    heroiconName: 'TODO-VERIFY',
+    heroiconName: 'OutlinedChevronLeft',
     style: 'outlined',
-    status: 'TODO-VERIFY',
-    note: 'RTL variant key verified (ICONOGRAPHY.md §4)',
+    status: 'VERIFIED_ALIAS_KEY',
+    note: 'sidebar.blade.php expand btn RTL variant',
   },
   {
     alias: 'panels::global-search.field',
     registry: 'PanelsIconAlias',
-    heroiconName: 'TODO-VERIFY',
-    style: 'outlined',
-    status: 'TODO-VERIFY',
-    note: 'Key verified (ICONOGRAPHY.md §4); default glyph confirmed in Phase 4 global-search spec',
+    heroiconName: 'MagnifyingGlass',
+    style: 'solid',
+    status: 'VERIFIED_ALIAS_KEY',
+    note: 'global-search.blade.php prefix-icon (solid Heroicon)',
   },
   {
     alias: 'panels::pages.dashboard.navigation-item',
     registry: 'PanelsIconAlias',
-    heroiconName: 'TODO-VERIFY',
+    heroiconName: 'OutlinedHome',
     style: 'outlined',
-    status: 'TODO-VERIFY',
-    note: 'Key verified (ICONOGRAPHY.md §4); default glyph confirmed in Phase 4 navigation spec',
+    status: 'VERIFIED_ALIAS_KEY',
+    note: 'Dashboard.php: OutlinedHome sidebar nav, Home top navigation',
   },
 ] as const;
 

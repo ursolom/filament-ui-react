@@ -40,15 +40,27 @@ export function DatabaseNotificationItem({
   const isUnread = record.readAt === null;
   const displayDate = record.data.date ?? formatNotificationDate(record.createdAt);
 
+  const interactive = Boolean(onMarkAsRead && isUnread);
   return (
     <div
       className={[
         'fi-no-db-item',
         isUnread ? 'fi-no-db-item-unread' : '',
-        onMarkAsRead && isUnread ? 'fi-no-db-item-interactive' : '',
+        interactive ? 'fi-no-db-item-interactive' : '',
       ]
         .filter(Boolean)
         .join(' ')}
+      onClick={
+        interactive
+          ? (event) => {
+              // Row click marks read; clicks on actions/links/buttons
+              // inside keep their own behaviour (keyboard path is the
+              // explicit Mark-as-read button in the footer).
+              if ((event.target as HTMLElement).closest('a, button')) return;
+              onMarkAsRead?.(record.id);
+            }
+          : undefined
+      }
     >
       <Notification
         inline
@@ -58,8 +70,11 @@ export function DatabaseNotificationItem({
         status={record.data.status}
         icon={record.data.icon}
         iconColor={record.data.iconColor}
-        actions={record.data.actions}
+        // Action clicks must not fall through to onClose here: onClose
+        // removes the record, so an action would delete it.
+        actions={record.data.actions?.map((action) => ({ ...action, close: false }))}
         closeButton={Boolean(onRemove)}
+        closeLabel="Remove notification"
         onClose={onRemove ? () => onRemove(record.id) : undefined}
         footer={
           onMarkAsRead || onMarkAsUnread ? (

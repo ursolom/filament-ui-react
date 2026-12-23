@@ -32,5 +32,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | headerWidgets | `ReactNode` | — |
 | footerWidgets | `ReactNode` | — |
 | columns | `number` | — |
+| headerWidgetsColumns | `number` | — |
+| footerWidgetsColumns | `number` | — |
 | navigation | `PageNavigationConfig` | — |
 | children | `ReactNode` | — |

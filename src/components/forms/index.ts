@@ -40,10 +40,6 @@
  * - FORM-032-001 LivewireField
  */
 
-// Register this category's Heroicons (tree-shakeable named imports).
-import './icon-registry';
-
-
 export { InputWrapper, type InputWrapperProps } from '../primitives/InputWrapper';
 export { FieldWrapper, type FieldWrapperProps } from './FieldWrapper';
 
@@ -74,6 +70,13 @@ export {
   type DateTimePickerMode,
   type DateTimePickerProps,
 } from './DateTimePicker';
+export {
+  displayPartsToStored,
+  formatWithPhpFormat,
+  parseWithPhpFormat,
+  storedToDisplayParts,
+  type DateTimeParts,
+} from './date-time-format';
 export { DatePicker, type DatePickerProps } from './DatePicker';
 export { TimePicker, type TimePickerProps } from './TimePicker';
 export {
@@ -81,13 +84,16 @@ export {
   type ColorPickerFormat,
   type ColorPickerProps,
 } from './ColorPicker';
-export { Slider } from './lazyEditors';
-export type { SliderPipsConfig, SliderProps } from './Slider';
+export { Slider } from './lazy-slider';
+export type { SliderPipsConfig, SliderProps } from './slider-types';
 export { TagsInput, type TagsInputProps } from './TagsInput';
 export { KeyValue, type KeyValueProps } from './KeyValue';
 export { OneTimeCodeInput, type OneTimeCodeInputProps } from './OneTimeCodeInput';
-export { FileUpload } from './lazyEditors';
-export { mapUploadResponse, uploadFileToEndpoint } from './FileUpload';
+export { FileUpload } from './lazy-file-upload';
+// Upload transport + types live outside the FilePond implementation:
+// re-exporting them from the FileUpload implementation would
+// statically pull FilePond into every forms-barrel consumer.
+export { mapUploadResponse, uploadFileToEndpoint } from '../../adapters';
 export type {
   FileDeleteHandler,
   FileUploadAdapter,
@@ -99,7 +105,7 @@ export type {
   FileUploadProps,
   FileUploadResult,
   UploadedFileItem,
-} from './FileUpload';
+} from './file-upload-types';
 export {
   MorphToSelect,
   type MorphToSelectProps,
@@ -116,10 +122,21 @@ export {
   type ModalTableSelectProps,
   type ModalTableSelectRenderContext,
 } from './ModalTableSelect';
+export {
+  SelectableTable,
+  type SelectableTableProps,
+  type TableSelectColumn,
+  type TableSelectLoader,
+  type TableSelectPage,
+  type TableSelectQuery,
+  type TableSelectRow,
+  type TableSelectTableConfig,
+} from './selectable-table';
 
 // Batch 3
 export {
   Repeater,
+  type RepeaterItemAction,
   type RepeaterItemRecord,
   type RepeaterProps,
   type RepeaterTableColumn,
@@ -132,27 +149,34 @@ export {
   Builder,
   type BuilderBlockDef,
   type BuilderBlockItem,
+  type BuilderItemAction,
   type BuilderProps,
 } from './Builder';
-export {
-  CodeEditor,
-  type CodeEditorLanguage,
-  type CodeEditorProps,
-} from './CodeEditor';
-export { MarkdownEditor } from './lazyEditors';
+export { CodeEditor } from './lazy-code-editor';
+export type {
+  CodeEditorLanguage,
+  CodeEditorProps,
+  CodeEditorTheme,
+} from './code-editor-types';
+export { MarkdownEditor } from './lazy-markdown-editor';
 export type {
   MarkdownEditorProps,
   MarkdownToolbarButton,
-} from './MarkdownEditor';
-export { RichEditor } from './lazyEditors';
+} from './markdown-editor-types';
+export { RichEditor } from './lazy-rich-editor';
 export type {
   RichEditorCustomBlockDef,
+  RichEditorDocument,
+  RichEditorMentionItem,
+  RichEditorMentionProvider,
+  RichEditorPlugin,
+  RichEditorPluginTool,
   RichEditorProps,
   RichEditorTextColor,
   RichEditorToolbarButton,
   RichEditorToolbarButtonGroup,
   RichEditorToolbarItem,
-} from './RichEditor';
+} from './rich-editor-types';
 export {
   ViewField,
   type CustomFieldRenderContext,
@@ -167,9 +191,22 @@ export {
   LivewireField,
   type LivewireFieldMountProps,
   type LivewireFieldProps,
+  type LivewireFieldStateBinding,
 } from './LivewireField';
+export {
+  LivewireHostMount,
+  getHostAlpine,
+  getHostLivewire,
+  type HostAlpine,
+  type HostLivewire,
+  type LivewireComponentHandle,
+  type LivewireHostContext,
+  type LivewireHostMountProps,
+  type LivewireWire,
+} from './livewire-bridge';
 
 export {
+  ItemStateProvider,
   buildDescribedBy,
   flattenOptions,
   isOptionGroup,
@@ -183,6 +220,7 @@ export {
   type FieldOptionGroup,
   type FieldOptionsEntry,
   type FieldSlotsProps,
+  type ItemStateProviderProps,
 } from './types';
 
 export { SmoothCaret } from './SmoothCaret';

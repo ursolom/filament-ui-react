@@ -1,6 +1,6 @@
 # PageHeader (Panels)
 
-Breadcrumbs + heading/subheading + header actions .
+Breadcrumbs + heading/subheading + header actions subheading) +.fi-header-actions-ctn.
 
 - Docs: /docs/components/page-header
 - Markdown: /ai/page-header.md

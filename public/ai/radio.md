@@ -71,8 +71,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `FieldKey \| boolean \| null` | — |
-| onChange * | `(value: FieldKey \| boolean) => void` | — |
+| value | `FieldKey \| boolean \| null` | — |
+| onChange | `(value: FieldKey \| boolean) => void` | — |
+| defaultValue | `FieldKey \| boolean \| null` | — |
 | options | `readonly FieldOption[]` | — |
 | boolean | `boolean` | false |
 | trueLabel | `string` | 'Yes' |

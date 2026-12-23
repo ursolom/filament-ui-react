@@ -41,6 +41,9 @@ Toast via useNotifications() inside <NotificationProvider>; database notificatio
 | footer | `ReactNode` | — |
 | onMouseEnter | `() => void` | — |
 | onMouseLeave | `() => void` | — |
+| onFocus | `() => void` | — |
+| onBlur | `() => void` | — |
+| closeLabel | `string` | 'Close notification' |
 | transitionClassName | `string` | '' |
 | progressMs | `number \| null` | — |
 | className | `string` | '' |

@@ -136,10 +136,11 @@ export interface ExtraModalAction<Row = unknown> {
   }) => void | Promise<void>;
 }
 
-export interface ActionModalConfig {
-  heading?: ReactNode;
-  description?: ReactNode;
-  eyebrow?: ReactNode;
+export interface ActionModalConfig<Row = unknown> {
+  /** Static, or per-record (presets: "Delete {title}" per row). */
+  heading?: ReactNode | ((record?: Row) => ReactNode);
+  description?: ReactNode | ((record?: Row) => ReactNode);
+  eyebrow?: ReactNode | ((record?: Row) => ReactNode);
   icon?: IconName;
   iconColor?: FilamentColor;
   width?: ModalWidth;
@@ -157,7 +158,7 @@ export interface ActionModalConfig {
   hideSubmit?: boolean;
   closeByClickingAway?: boolean;
   closeByEscaping?: boolean;
-  extraActions?: ExtraModalAction[];
+  extraActions?: ExtraModalAction<Row>[];
 }
 
 export interface ActionDef<Row = unknown> {
@@ -184,7 +185,7 @@ export interface ActionDef<Row = unknown> {
   /** Unauthorized actions must not render (ACTION-000 §8). */
   authorized?: boolean | ((record?: Row) => boolean);
   requiresConfirmation?: boolean;
-  modal?: ActionModalConfig;
+  modal?: ActionModalConfig<Row>;
   /** Schema form / infolist / custom content rendered inside the modal. */
   form?: (ctx: ActionFormContext<Row>) => ReactNode;
   /** Initial modal form data (fillForm()/mountUsing()). */
@@ -213,6 +214,8 @@ export interface ActionDef<Row = unknown> {
   failureNotificationBody?: string;
   /** Bulk presets deselect after completion (ACTION-003). */
   deselectAfterCompletion?: boolean;
+  /** Bulk: false = handler gets selectedIds only, no records (ACTION-003). */
+  fetchSelectedRecords?: boolean;
   onDeselect?: () => void;
 }
 
@@ -223,6 +226,13 @@ export interface ActionGroupDef<Row = unknown> {
   size?: ActionSize;
   triggerVariant?: 'icon-button' | 'button' | 'link' | 'badge' | 'button-group';
   tooltip?: string;
+  outlined?: boolean;
+  hidden?: boolean | ((record?: Row) => boolean);
+  disabled?: boolean | ((record?: Row) => boolean);
+  /** Dropdown panel placement (dropdownPlacement()); default bottom-end
+   *  for row menus. Spec §5: children dropdown defaults right-top in
+   *  source — Resolved (pinned source) mapping to this placement scale. */
+  dropdownPlacement?: string;
   actions: (ActionDef<Row> | ActionGroupDef<Row>)[];
 }
 

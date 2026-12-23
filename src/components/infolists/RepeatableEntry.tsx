@@ -9,14 +9,16 @@
  * - ul.fi-in-repeatable gap-4 -> .fi-in-repeatable-item per item.
  * - Contained item: rounded-xl (12px) bg-white p-4 shadow-xs ring-1 gray-950/5; dark white/5, white/10.
  * - Table: rounded-xl bg-white shadow-sm ring-1; header th px-3 py-2 text-sm font-semibold bg-gray-50.
- * - Table responsive: container query @xl (36rem) — below stacked grid rows p-6 gap-6 with labels shown;
- *   above real table with entry labels hidden and cells px-3 py-2.
+ * - Table responsive: container @xl (36rem) — below stacked grid rows p-6 gap-6 with labels shown;
+ *   above real table with entry labels hidden and cells px-3 py-2. Only ONE
+ *   variant is mounted (measured container width), so content/ids are never
+ *   duplicated in the DOM for assistive tech (audit a11y gap).
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only.
  */
 
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Grid } from '../schemas/Grid';
 import type { ColumnsConfig } from '../schemas/types';
 import { EntryPlaceholder, EntryShell } from './EntryShell';
@@ -34,7 +36,7 @@ export interface RepeatableEntryTableColumn {
 export interface RepeatableEntryProps<T = Record<string, unknown>> extends BaseEntryProps {
   /** Array of item records */
   items: readonly T[] | null | undefined;
-  /** Wrap each item in a contained rounded-xl card (default true) */
+  /** Wrap each item in a contained rounded-xl card (contained() opt-in, default false) */
   contained?: boolean;
   /** Inner grid columns for card mode (default 1) */
   columns?: ColumnsConfig;
@@ -50,7 +52,7 @@ export interface RepeatableEntryProps<T = Record<string, unknown>> extends BaseE
 
 export function RepeatableEntry<T = Record<string, unknown>>({
   items,
-  contained = true,
+  contained = false,
   columns = 1,
   tableColumns,
   renderItem,
@@ -59,6 +61,25 @@ export function RepeatableEntry<T = Record<string, unknown>>({
   placeholder = '—',
   ...shellProps
 }: RepeatableEntryProps<T>) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  // null = unmeasured (first paint / SSR): stacked rows carry labels, so
+  // they are the complete-information default; measurement then swaps in
+  // the table at >= 36rem container width.
+  const [isWide, setIsWide] = useState<boolean | null>(null);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const rem =
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      setIsWide(el.clientWidth >= 36 * rem);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   if (!items || isEmptyEntryValue(items)) {
     return (
       <EntryShell {...shellProps}>
@@ -79,44 +100,44 @@ export function RepeatableEntry<T = Record<string, unknown>>({
   if (tableColumns && tableColumns.length > 0) {
     return (
       <EntryShell {...shellProps}>
-        <div className="fi-in-table-repeatable-ctn">
+        <div className="fi-in-table-repeatable-ctn" ref={containerRef}>
           <div className="fi-in-table-repeatable">
-            {/* Desktop table (>= @xl container width) */}
-            <table className="fi-in-table-repeatable-desktop">
-              <thead>
-                <tr>
-                  {tableColumns.map((col) => (
-                    <th key={col.key} scope="col" className={col.widthClass}>
-                      {col.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item, idx) => (
-                  <tr key={keyFor(item, idx)}>
+            {isWide ? (
+              <table className="fi-in-table-repeatable-desktop">
+                <thead>
+                  <tr>
                     {tableColumns.map((col) => (
-                      <td key={col.key} className={col.widthClass}>
-                        {renderTableCell
-                          ? renderTableCell(item, idx, col)
-                          : item && typeof item === 'object'
-                            ? String((item as Record<string, unknown>)[col.key] ?? '—')
-                            : '—'}
-                      </td>
+                      <th key={col.key} scope="col" className={[col.widthClass, col.hiddenOnMobile ? 'fi-hidden' : ''].filter(Boolean).join(' ') || undefined}>
+                        {col.label}
+                      </th>
                     ))}
                   </tr>
+                </thead>
+                <tbody>
+                  {items.map((item, idx) => (
+                    <tr key={keyFor(item, idx)}>
+                      {tableColumns.map((col) => (
+                        <td key={col.key} className={[col.widthClass, col.hiddenOnMobile ? 'fi-hidden' : ''].filter(Boolean).join(' ') || undefined}>
+                          {renderTableCell
+                            ? renderTableCell(item, idx, col)
+                            : item && typeof item === 'object'
+                              ? String((item as Record<string, unknown>)[col.key] ?? '—')
+                              : '—'}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <div className="fi-in-table-repeatable-mobile">
+                {items.map((item, idx) => (
+                  <div key={keyFor(item, idx)} className="fi-in-table-repeatable-mobile-row">
+                    {renderItem(item, idx)}
+                  </div>
                 ))}
-              </tbody>
-            </table>
-
-            {/* Mobile stacked rows (< @xl container width) */}
-            <div className="fi-in-table-repeatable-mobile">
-              {items.map((item, idx) => (
-                <div key={keyFor(item, idx)} className="fi-in-table-repeatable-mobile-row">
-                  {renderItem(item, idx)}
-                </div>
-              ))}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </EntryShell>

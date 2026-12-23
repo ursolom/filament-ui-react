@@ -130,8 +130,10 @@ const deleteAction: ActionDef<Product> = {
 - Never send `blob:` preview URLs to an API; persist upload
   `path`/`id`. Whitelist sort/filter columns server-side.
 - Icons: `<Icon name="o-check" />` (outline; bare = solid).
-  Only referenced glyphs bundle; add yours with
-  `registerIcons({ outline: { RocketLaunchIcon } })`.
+  Components bundle only their own hard-coded glyphs; names you
+  pass in must be registered with
+  `registerIcons({ outline: { RocketLaunchIcon } })`, or opt into
+  every library glyph via `import 'filament-ui-react/icons'`.
 - Prefer per-component subpath imports or CLI copies over the
   package root in app code.
 - Re-validate and re-authorize on the server — adapters are UX,

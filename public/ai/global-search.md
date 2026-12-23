@@ -1,6 +1,6 @@
 # GlobalSearch (Navigation)
 
-Field suffix hint: "⌘K" (spec + live official), plain text rather than a kbd chip. The command+k / ctrl+k bindings themselves still both open search.
+Field suffix from the first key binding, mirroring globalSearchFieldKeyBindingSuffix: Mac glyphs (⌘ ⌃ ⌥ ⇧), otherwise meta/alt words, uppercased.
 
 - Docs: /docs/components/global-search
 - Markdown: /ai/global-search.md
@@ -29,14 +29,19 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | Prop | Type | Default |
 | --- | --- | --- |
 | groups | `GlobalSearchGroupDef[]` | — |
-| onSearch | `( query: string, ) => GlobalSearchGroupDef[] \| Promise<GlobalSearchGroupDef[]>` | — |
+| onSearch | `GlobalSearchHandler` | — |
+| onSearchError | `(error: Error) => void` | — |
+| errorMessage | `string` | 'Search has not completed. Reload the page to try again.' |
 | onSelect | `(result: GlobalSearchResultDef, group: GlobalSearchGroupDef) => void` | — |
 | placeholder | `string` | 'Search' |
-| emptyMessage | `string` | 'No results found.' |
-| keyBindings | `readonly string[]` | DEFAULT_KEY_BINDINGS |
-| showKeyBindingSuffix | `boolean` | true |
-| limitPerGroup | `number` | — |
-| debounceMs | `number` | 0 |
+| emptyMessage | `string` | 'No search results found.' |
+| label | `string` | 'Global search' |
+| keyBindings | `readonly string[]` | [] |
+| showKeyBindingSuffix | `boolean` | false |
+| suffix | `string` | — |
+| limitPerGroup | `number` | 50 |
+| debounceMs | `number` | 500 |
+| position | `'topbar' \| 'sidebar'` | — |
 | trigger | `'field' \| 'icon' \| 'none'` | 'field' |
 | open | `boolean` | — |
 | onOpenChange | `(open: boolean) => void` | — |
