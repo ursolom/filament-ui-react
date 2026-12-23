@@ -76,7 +76,7 @@
   align-items: center;
   gap: 0.125rem;
 }
-/* 1180px: below this logo + search + theme/motion controls need
+/* 1180px: below this logo + search + theme controls need
    the room; the sidebar carries the same links. */
 @media (min-width: 1180px) {
   .docs-topnav { display: flex; }
@@ -187,11 +187,6 @@
   padding: 0;
   border-radius: 999px;
 }
-@media (max-width: 1099px) {
-  /* Motion toggle yields first when the header gets tight. */
-  .docs-controls .fi-layout-motion-controls { display: none; }
-}
-
 /* ---------- Layout grid ---------- */
 .docs-layout {
   display: grid;

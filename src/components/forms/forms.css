@@ -2183,16 +2183,6 @@
   }
 }
 
-/* SmoothCaret wrapper (Smooth mode gliding caret overlay).
-   Layout-neutral in Classic: block, full width/height of the
-   input content slot; the caret element only exists in Smooth. */
-.fi-smooth-caret-ctn {
-  display: block;
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
 /* Floating portal panels: portal root owns fixed position + top z-index;
    legacy absolute/top-full/margin/z on the panel must not re-offset it. */
 .fi-floating-portal > .fi-select-input-dropdown,

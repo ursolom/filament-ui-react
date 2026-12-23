@@ -17,7 +17,7 @@
  * Chart.js version/defaults). Colours come from token CSS vars only.
  */
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { getSemanticColorStyle, type FilamentColor } from '../primitives/colors';
 import { Icon } from '../primitives/Icon';
 import { resolveGridProps } from '../schemas/gridUtils';
@@ -60,7 +60,7 @@ function Sparkline({ data, color }: { data: number[]; color: FilamentColor }) {
               : 2 + (1 - (value - seriesMin) / seriesRange) * (height - 4);
           return [x, y] as const;
         });
-  // Smooth path through every point (Chart.js-style tension), pinned to
+  // Curved path through every point (Chart.js-style tension), pinned to
   // the card bottom by .fi-wi-stats-overview-stat-chart (absolute
   // inset-x-0 bottom-0); the area path closes along the bottom edge.
   const linePath =
@@ -96,92 +96,6 @@ function Sparkline({ data, color }: { data: number[]; color: FilamentColor }) {
   );
 }
 
-
-/**
- * KPI count-up (Smooth mode only): numeric stat values tween
- * from the previous value (0 on mount) with easeOutExpo.
- * Prefix/suffix/decimals/grouping of the original string are
- * preserved ("$1,234.50", "98%"). Classic/reduced-motion and
- * non-numeric values render instantly, unchanged.
- */
-export function parseStatValue(value: ReactNode): {
-  prefix: string;
-  amount: number;
-  suffix: string;
-  decimals: number;
-  grouped: boolean;
-} | null {
-  const text = typeof value === 'number' ? String(value) : value;
-  if (typeof text !== 'string') return null;
-  const match = text.match(/^([^0-9-]*)(-?[0-9][0-9,]*(?:\.[0-9]+)?)(.*)$/);
-  if (!match) return null;
-  const [, prefix, numeric, suffix] = match;
-  const amount = Number(numeric.replace(/,/g, ''));
-  if (!Number.isFinite(amount)) return null;
-  return {
-    prefix,
-    amount,
-    suffix,
-    decimals: numeric.includes('.') ? numeric.split('.')[1].length : 0,
-    grouped: numeric.includes(','),
-  };
-}
-
-export function formatStatValue(
-  parsed: NonNullable<ReturnType<typeof parseStatValue>>,
-  amount: number,
-): string {
-  const fixed = amount.toFixed(parsed.decimals);
-  const [int, frac] = fixed.split('.');
-  const groupedInt = parsed.grouped
-    ? Number(int).toLocaleString('en-US')
-    : int;
-  return `${parsed.prefix}${groupedInt}${frac ? `.${frac}` : ''}${parsed.suffix}`;
-}
-
-function smoothCountEnabled(): boolean {
-  return (
-    typeof document !== 'undefined' &&
-    document.documentElement.dataset.motion === 'smooth' &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
-export function AnimatedStatValue({ value }: { value: ReactNode }) {
-  const parsed = parseStatValue(value);
-  const [display, setDisplay] = useState<ReactNode>(value);
-  const previous = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (!parsed || !smoothCountEnabled()) {
-      previous.current = parsed?.amount ?? null;
-      setDisplay(value);
-      return;
-    }
-    const from = previous.current ?? 0;
-    const to = parsed.amount;
-    previous.current = to;
-    if (from === to) {
-      setDisplay(value);
-      return;
-    }
-    let raf = 0;
-    const start = performance.now();
-    const duration = 750;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(2, -10 * t);
-      setDisplay(formatStatValue(parsed, from + (to - from) * eased));
-      if (t < 1) raf = requestAnimationFrame(tick);
-      else setDisplay(value);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
-
-  return <>{display}</>;
-}
 
 /** Single stat card (WIDGET-003 §10 `<Stat …/>`). */
 export function Stat({
@@ -228,7 +142,7 @@ export function Stat({
         <div
           className={`fi-wi-stats-overview-stat-value${placeholder ? ' fi-wi-stats-overview-stat-value-placeholder' : ''}`}
         >
-          {placeholder ? value : <AnimatedStatValue value={value} />}
+          {value}
         </div>
         {description != null || descriptionIcon ? (
           <div

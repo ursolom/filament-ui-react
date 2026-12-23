@@ -261,7 +261,7 @@ export default async function ComponentPage({
         <p>
           Keyboard operable with a visible focus ring, ARIA roles and
           labels from the Filament spec, RTL-safe logical properties, and
-          reduced-motion support in Smooth mode. Interactive states follow
+          reduced-motion support. Interactive states follow
           the production component, including cursor behaviour (pointer on
           clickable, wait while processing, default when disabled).
         </p>

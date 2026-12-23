@@ -30,6 +30,7 @@ import {
   useState,
   type CSSProperties,
   type DragEvent,
+  type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
 } from 'react';
@@ -938,59 +939,6 @@ export function DataTable<Row = Record<string, unknown>>(
     if (page > pageCount) setPage(pageCount);
   }, [page, pageCount, knownTotal]);
 
-  /* ---------------- Smooth mode: delete collapse + search FLIP ----- */
-  const smoothMotion = () =>
-    typeof document !== 'undefined' &&
-    document.documentElement.dataset.motion === 'smooth' &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [exitingRows, setExitingRows] = useState<
-    { record: Row; index: number }[]
-  >([]);
-  const prevPageRef = useRef<{ ids: string[]; records: Row[]; search: string; page: number } | null>(null);
-  const contentCtnRef = useRef<HTMLDivElement>(null);
-  const prevContentHeightRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const prev = prevPageRef.current;
-    const ids = pageRecords.map((record) => recordId(record));
-    prevPageRef.current = { ids, records: pageRecords, search, page: safePage };
-    if (!prev || !smoothMotion()) return;
-    // Only collapse on delete-like removals: same search + page,
-    // rows vanished without new rows replacing the whole set.
-    if (prev.search !== search || prev.page !== safePage) return;
-    const removed = prev.records
-      .map((record, index) => ({ record, index }))
-      .filter(({ record }) => !ids.includes(recordId(record)));
-    if (removed.length === 0 || removed.length > 5) return;
-    setExitingRows(removed);
-    const timer = window.setTimeout(() => setExitingRows([]), 340);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pageRecords, search, safePage]);
-
-  // Search results: container height FLIPs, rows re-stagger
-  // (tbody keyed by search term in Smooth mode below).
-  useEffect(() => {
-    const ctn = contentCtnRef.current;
-    if (!ctn) return;
-    const prev = prevContentHeightRef.current;
-    const next = ctn.scrollHeight;
-    prevContentHeightRef.current = next;
-    if (
-      prev === null ||
-      prev === next ||
-      !smoothMotion() ||
-      typeof ctn.animate !== 'function'
-    ) {
-      return;
-    }
-    ctn.animate([{ height: `${prev}px` }, { height: `${next}px` }], {
-      duration: 280,
-      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, pageRecords.length]);
-
   /* ------------------------------ grouping --------------------------- */
 
   interface GroupBucket {
@@ -1380,22 +1328,98 @@ export function DataTable<Row = Record<string, unknown>>(
       },
     });
 
-  const handleRecordClick = (record: Row, event: MouseEvent) => {
+  // Filament recordUrl/recordAction: clicking ANY cell of the row
+  // activates the record (view/edit page or modal, per resource),
+  // except interactive elements inside the row — selection checkbox,
+  // record actions, links, inline-editable controls (checkbox /
+  // select / text-input / toggle columns), copyable cells, and any
+  // host-marked [data-no-row-click] region. The checkbox, reorder
+  // and actions cells are marked as such below so even their padding
+  // does not navigate, like the official table.
+  const INTERACTIVE_SELECTOR =
+    'a[href], button, input, select, textarea, label, summary, ' +
+    '[contenteditable]:not([contenteditable="false"]), ' +
+    '[role="button"], [role="link"], [role="checkbox"], ' +
+    '[role="switch"], [role="menuitem"], [role="tab"], ' +
+    '[role="combobox"], [role="listbox"], [role="option"], ' +
+    '[data-no-row-click]';
+
+  /** Inline-editable column kinds: the whole cell is a control, so
+   *  clicks anywhere in it (padding included) edit, never navigate. */
+  const isEditableColumn = (column: ColumnDef<Row>): boolean =>
+    column.kind === 'checkbox' ||
+    column.kind === 'select' ||
+    column.kind === 'text-input' ||
+    column.kind === 'toggle';
+
+  /** Per-record clickability: a recordUrl that resolves to undefined
+   *  for this record leaves the row inert (no pointer, no tab stop). */
+  const recordClickable = (record: Row): boolean =>
+    Boolean(onRecordClick) || Boolean(recordUrl?.(record));
+
+  const activateRecord = (
+    record: Row,
+    event: {
+      target: EventTarget | null;
+      currentTarget?: EventTarget | null;
+      ctrlKey?: boolean;
+      metaKey?: boolean;
+      shiftKey?: boolean;
+    },
+  ) => {
     if (!onRecordClick && !recordUrl) return;
-    const target = event.target as HTMLElement;
-    if (
-      target.closest(
-        'a, button, input, select, textarea, label, [data-no-row-click]'
-      )
-    ) {
-      return;
+    const target = event.target;
+    if (target instanceof Element) {
+      const interactive = target.closest(INTERACTIVE_SELECTOR);
+      // Only an interactive element INSIDE this row suppresses the
+      // click; an ancestor outside the row must not.
+      if (
+        interactive &&
+        (!event.currentTarget ||
+          (event.currentTarget instanceof Element &&
+            event.currentTarget.contains(interactive)))
+      ) {
+        return;
+      }
     }
     if (onRecordClick) {
       onRecordClick(record);
       return;
     }
     const url = recordUrl?.(record);
-    if (url) window.open(url, recordUrlNewTab ? '_blank' : '_self');
+    if (!url) return;
+    // Link semantics: ctrl/cmd/shift-click (and middle-click, via
+    // onAuxClick below) opens a new tab like the official cell link.
+    const newTab =
+      recordUrlNewTab || event.ctrlKey || event.metaKey || event.shiftKey;
+    if (newTab) window.open(url, '_blank', 'noopener,noreferrer');
+    else window.open(url, '_self');
+  };
+
+  /** Shared clickable-row/card props (table row + content-grid card).
+   *  Keyboard: Enter/Space activate only when the row/card itself is
+   *  focused — keys on inner controls are never hijacked. */
+  const recordActivationProps = (record: Row, clickable = recordClickable(record)) => {
+    if (!clickable) return {};
+    return {
+      tabIndex: 0,
+      onClick: (event: MouseEvent) => activateRecord(record, event),
+      onAuxClick: (event: MouseEvent) => {
+        if (event.button === 1) activateRecord(record, event);
+      },
+      onKeyDown: (event: KeyboardEvent) => {
+        if (
+          (event.key === 'Enter' ||
+            event.key === ' ' ||
+            event.key === 'Spacebar') &&
+          !event.repeat &&
+          event.target === event.currentTarget
+        ) {
+          event.preventDefault();
+          activateRecord(record, event);
+        }
+      },
+    };
   };
 
   // Server summary contract: all-scope aggregates come from the
@@ -1566,99 +1590,46 @@ export function DataTable<Row = Record<string, unknown>>(
         event.dataTransfer.dropEffect = 'move';
         if (dragId && dragId !== id) {
           setDragOverId(id);
-          // Smooth: live reorder while dragging; siblings FLIP-slide
-          // to their new slots, dragged row lifts (CSS shadow).
-          if (smoothMotion()) {
-            const rows = Array.from(
-              document.querySelectorAll<HTMLElement>('.fi-ta-row[data-record-id]'),
-            );
-            const before = new Map(
-              rows.map((row) => [
-                row.dataset.recordId as string,
-                row.getBoundingClientRect().top,
-              ]),
-            );
-            setOrderedRecords((current) => {
-              const from = current.findIndex((r) => recordId(r) === dragId);
-              const to = current.findIndex((r) => recordId(r) === id);
-              if (from === -1 || to === -1 || from === to) return current;
-              const next = [...current];
-              const [moved] = next.splice(from, 1);
-              next.splice(to, 0, moved);
-              return next;
-            });
-            requestAnimationFrame(() => {
-              document
-                .querySelectorAll<HTMLElement>('.fi-ta-row[data-record-id]')
-                .forEach((row) => {
-                  const prevTop = before.get(row.dataset.recordId as string);
-                  if (prevTop === undefined || typeof row.animate !== 'function') return;
-                  const dy = prevTop - row.getBoundingClientRect().top;
-                  if (dy !== 0) {
-                    row.animate(
-                      [
-                        { transform: `translateY(${dy}px)` },
-                        { transform: 'translateY(0)' },
-                      ],
-                      { duration: 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-                    );
-                  }
-                });
-            });
-          }
         }
       },
       onDrop: (event: DragEvent) => {
         event.preventDefault();
-        if (smoothMotion() && dragId) {
-          lastEmittedOrderRef.current = orderedRecords.map(recordId);
-          onReorder?.(orderedRecords);
-        } else {
-          handleDrop(id);
-        }
+        handleDrop(id);
         clearDrag();
       },
       onDragEnd: clearDrag,
     };
   };
 
-  const renderRecordRow = (record: Row, index: number, extraClass = '') => {
+  const renderRecordRow = (record: Row, index: number) => {
     const id = recordId(record);
+    const clickable = recordClickable(record);
     const classes = [
       'fi-ta-row',
       striped && index % 2 === 1 ? 'fi-striped' : '',
       selectedSet.has(id) ? 'fi-selected' : '',
-      onRecordClick || recordUrl ? 'fi-clickable' : '',
+      clickable ? 'fi-clickable' : '',
       dragId === id ? 'fi-dragging' : '',
       dragOverId === id ? 'fi-drag-over' : '',
       recordClasses?.(record) ?? '',
-      extraClass,
     ]
       .filter(Boolean)
       .join(' ');
     return (
       <tr
-        key={extraClass ? `exit-${id}` : id}
+        key={id}
         data-record-id={id}
         className={classes}
-        tabIndex={onRecordClick || recordUrl ? 0 : undefined}
-        onClick={(event) => handleRecordClick(record, event)}
-        onKeyDown={(event) => {
-          if (
-            (event.key === 'Enter' || event.key === ' ') &&
-            event.target === event.currentTarget
-          ) {
-            event.preventDefault();
-            handleRecordClick(record, event as unknown as MouseEvent);
-          }
-        }}
+        {...recordActivationProps(record, clickable)}
         {...rowDragProps(record)}
       >
         {showReorderHandle && (
-          <td className="fi-ta-reorder-cell">{renderReorderHandle(record)}</td>
+          <td className="fi-ta-reorder-cell" data-no-row-click>
+            {renderReorderHandle(record)}
+          </td>
         )}
         {selectable && (
-          <td className="fi-ta-checkbox-cell">
+          <td className="fi-ta-checkbox-cell" data-no-row-click>
             {renderRecordCheckbox(record)}
           </td>
         )}
@@ -1666,6 +1637,7 @@ export function DataTable<Row = Record<string, unknown>>(
           <td
             key={`${column.name}-${columnIndex}`}
             data-label={columnLabel(column)}
+            data-no-row-click={isEditableColumn(column) || undefined}
             className={`fi-ta-cell${
               column.alignment && column.alignment !== 'start'
                 ? ` fi-align-${column.alignment}`
@@ -1679,7 +1651,7 @@ export function DataTable<Row = Record<string, unknown>>(
           </td>
         ))}
         {hasRecordActions && (
-          <td className="fi-ta-actions-cell">
+          <td className="fi-ta-actions-cell" data-no-row-click>
             <div className="fi-ta-actions">
               {renderActions(recordActions ?? [], record, 'record')}
             </div>
@@ -2054,20 +2026,8 @@ export function DataTable<Row = Record<string, unknown>>(
 
   /* ------------------------------ tbody ------------------------------ */
 
-  const displayRows: { record: Row; index: number; exiting?: boolean }[] =
-    exitingRows.length > 0
-      ? [
-          ...pageRecords.map((record, index) => ({ record, index })),
-          ...exitingRows.map(({ record, index }) => ({
-            record,
-            index,
-            exiting: true,
-          })),
-        ].sort((a, b) => a.index - b.index)
-      : pageRecords.map((record, index) => ({ record, index }));
-
   const tableBody = (
-    <tbody key={smoothMotion() ? `search-${search}` : 'tbody'}>
+    <tbody>
       {showSkeleton ? (
         <>
           <tr>
@@ -2122,9 +2082,7 @@ export function DataTable<Row = Record<string, unknown>>(
           </Fragment>
         ))
       ) : (
-        displayRows.map(({ record, index, exiting }) =>
-          renderRecordRow(record, index, exiting ? 'fi-ta-row-exit' : '')
-        )
+        pageRecords.map((record, index) => renderRecordRow(record, index))
       )}
     </tbody>
   );
@@ -2147,31 +2105,22 @@ export function DataTable<Row = Record<string, unknown>>(
 
   const renderRecordCard = (record: Row, index = 0) => {
     const id = recordId(record);
+    const clickable = recordClickable(record);
     return (
       <article
         key={id}
         className={`fi-ta-record-card${
           selectedSet.has(id) ? ' fi-selected' : ''
-        }${onRecordClick || recordUrl ? ' fi-clickable' : ''}${
+        }${clickable ? ' fi-clickable' : ''}${
           dragId === id ? ' fi-dragging' : ''
         }${dragOverId === id ? ' fi-drag-over' : ''}${
           recordClasses?.(record) ? ` ${recordClasses(record)}` : ''
         }`}
-        tabIndex={onRecordClick || recordUrl ? 0 : undefined}
-        onClick={(event) => handleRecordClick(record, event)}
-        onKeyDown={(event) => {
-          if (
-            (event.key === 'Enter' || event.key === ' ') &&
-            event.target === event.currentTarget
-          ) {
-            event.preventDefault();
-            handleRecordClick(record, event as unknown as MouseEvent);
-          }
-        }}
+        {...recordActivationProps(record, clickable)}
         {...rowDragProps(record)}
       >
         {(selectable || showReorderHandle || hasRecordActions) && (
-          <div className="fi-ta-record-card-header">
+          <div className="fi-ta-record-card-header" data-no-row-click>
             {showReorderHandle && renderReorderHandle(record)}
             {selectable && renderRecordCheckbox(record)}
             {hasRecordActions && (
@@ -2183,7 +2132,11 @@ export function DataTable<Row = Record<string, unknown>>(
         )}
         <div className="fi-ta-record-card-cells">
           {cellColumns.map((column, columnIndex) => (
-            <div key={`${column.name}-${columnIndex}`} className="fi-ta-record-card-cell">
+            <div
+              key={`${column.name}-${columnIndex}`}
+              className="fi-ta-record-card-cell"
+              data-no-row-click={isEditableColumn(column) || undefined}
+            >
               {(!isLayoutColumn(column) || column.label) && (
                 <span className="fi-ta-record-card-cell-label">
                   {columnLabel(column)}
@@ -2787,7 +2740,6 @@ export function DataTable<Row = Record<string, unknown>>(
     </div>
   ) : (
     <div
-      ref={contentCtnRef}
       className={`fi-ta-content-ctn${
         isLoading && pageRecords.length > 0 ? ' fi-ta-content-pulse' : ''
       }`}

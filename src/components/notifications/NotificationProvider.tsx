@@ -173,7 +173,6 @@ function ToastItem({
       onFocus={() => timers?.pause(item.id)}
       onBlur={() => timers?.resume(item.id)}
       transitionClassName={transitionClassName}
-      progressMs={item.duration}
     />
   );
 }

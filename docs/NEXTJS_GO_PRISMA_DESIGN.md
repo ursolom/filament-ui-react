@@ -13,8 +13,8 @@ Browser
        │    (gallery)/gallery/*   component gallery (preserved)
        │    (demo)/admin/*        Filament Demo admin panel
        │    (demo)/app/*          tenancy panel
-       │    Client shell = existing React app (classic pixel parity
-       │    + smooth mode untouched; mounted as client components)
+       │    Client shell = existing React app (pixel parity;
+       │    mounted as client components)
        └─ app/api/[[...path]]/route.go  ONE catch-all Go handler
             └─ internal/api.Dispatch routes /api/* internally;
                internal/ shared Go packages (store, auth, db, httpx)
@@ -26,8 +26,8 @@ prisma/schema.prisma  23 domain models + records/app_state/auth_users;
                       migrations are the DB source of truth.
 ```
 
-Why client shell inside Next pages: the component library, classic
-parity and smooth-mode motion were verified as a client SPA. Next owns
+Why client shell inside Next pages: the component library and its
+pixel parity were verified as a client SPA. Next owns
 routing/SSR shell/API; pages delegate to the same components, so no
 visual regression. Route files exist per section (not one catch-all
 only): `/`, `/gallery/[[...slug]]`, `/admin/[[...slug]]`,
@@ -182,7 +182,6 @@ prefilled demo login. Set a real `AUTH_SECRET` in production.
 
 ## Parity
 
-Classic mode is the parity surface; smooth mode scoped under
-`html[data-motion='smooth']`. Pixel work continues per
+Pixel parity is the only surface. Pixel work continues per
 docs/visual-audit/*; status per page in docs/OVERNIGHT_SUMMARY.md.
 100% is never claimed without recapture evidence.

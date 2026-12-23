@@ -1,14 +1,14 @@
 # Per-component visual matrix
 
 Generated 2026-12-23T14:22:16.283Z · viewport 1440x900 · light (production tokens) · Playwright + axe-core (wcag2a/aa, wcag21a/aa).
-Fixtures: curated docs examples (185) + minimal MaybeSchemaCol/SchemaContext fixtures = 187.
+Fixtures: curated docs examples (183) + minimal MaybeSchemaCol/SchemaContext fixtures = 185.
 Pixel-diff is a regression diff vs the previous run (no per-component PHP reference exists in this repo);
 page-level ours-vs-official diff: `pixel-diff-report.md`.
 Remaining color-contrast nodes are upstream palette parity surfaces
 (gray-400 placeholder, gray-500 notification body, primary-600 active
 topbar label) — see docs/todo-verify-resolution.md.
 
-- Components: 187
+- Components: 185
 - Fixture errors: 0
 - Axe violation nodes: 5 {"color-contrast":5}
 - Computed-style/geometry assertion failures: 0
@@ -45,7 +45,6 @@ topbar label) — see docs/todo-verify-resolution.md.
 | rich-editor | forms | 1100x112 | 14px | 0 | components/rich-editor.png |
 | select | forms | 1100x156 | 16px | 0 | components/select.png |
 | slider | forms | 1100x112 | 14px | 0 | components/slider.png |
-| smooth-caret | forms | 1100x184 | 16px | 0 | components/smooth-caret.png |
 | table-select | forms | 1100x242 | 16px | 0 | components/table-select.png |
 | tags-input | forms | 1100x193 | 16px | 0 | components/tags-input.png |
 | text-input | forms | 1100x156 | 16px | 0 | components/text-input.png |
@@ -185,7 +184,6 @@ topbar label) — see docs/todo-verify-resolution.md.
 | data-table | tables | 1100x611 | 16px | 0 | components/data-table.png |
 | filter-form | tables | 1100x266 | 16px | 0 | components/filter-form.png |
 | account-widget | widgets | 1100x180 | 16px | 0 | components/account-widget.png |
-| animated-stat-value | widgets | 1100x133 | 14px | 0 | components/animated-stat-value.png |
 | bar-chart-widget | widgets | 1100x609 | 16px | 0 | components/bar-chart-widget.png |
 | bubble-chart-widget | widgets | 1100x609 | 16px | 0 | components/bubble-chart-widget.png |
 | chart-svg | widgets | 1100x562 | 16px | 0 | components/chart-svg.png |

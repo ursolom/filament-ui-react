@@ -154,11 +154,6 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
   "category": "forms"
  },
  {
-  "name": "SmoothCaret",
-  "slug": "smooth-caret",
-  "category": "forms"
- },
- {
   "name": "TableSelect",
   "slug": "table-select",
   "category": "forms"
@@ -851,11 +846,6 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  {
   "name": "AccountWidget",
   "slug": "account-widget",
-  "category": "widgets"
- },
- {
-  "name": "AnimatedStatValue",
-  "slug": "animated-stat-value",
   "category": "widgets"
  },
  {

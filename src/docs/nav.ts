@@ -7,7 +7,7 @@ import { DOC_SECTIONS } from './sections';
  * the prev/next reading order.
  *
  * Hierarchy (top to bottom in the sidebar):
- *   1. Getting started  — introduction, installation, modes, CLI
+ *   1. Getting started  — introduction, installation, CLI
  *   2. Components       — all-components index, then the ten
  *                         categories as collapsible groups, each
  *                         split into named subgroups so no group is
@@ -110,7 +110,7 @@ export const CATEGORY_SUBGROUPS: Record<string, CategorySubgroup[]> = {
       label: 'Text & editors',
       slugs: [
         'text-input', 'textarea', 'markdown-editor', 'rich-editor',
-        'code-editor', 'one-time-code-input', 'smooth-caret',
+        'code-editor', 'one-time-code-input',
       ],
     },
     {
@@ -197,7 +197,7 @@ export const CATEGORY_SUBGROUPS: Record<string, CategorySubgroup[]> = {
   widgets: [
     {
       label: 'Stats',
-      slugs: ['stats-overview-widget', 'stat', 'animated-stat-value'],
+      slugs: ['stats-overview-widget', 'stat'],
     },
     {
       label: 'Charts',
@@ -341,7 +341,6 @@ export const NAV_SECTIONS_BEFORE: NavSection[] = [
     links: [
       { title: 'Introduction', href: '/docs' },
       sectionLink('installation'),
-      sectionLink('modes'),
       sectionLink('cli'),
     ],
   },

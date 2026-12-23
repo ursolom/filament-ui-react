@@ -1,11 +1,11 @@
 # filament-ui-react
 
-> Filament 5.x UI system recreated in React 19 + TypeScript: 187
+> Filament 5.x UI system recreated in React 19 + TypeScript: 185
 > components (primitives, forms, schemas, infolists, actions,
 > tables, widgets, navigation, notifications, panels), design
 > tokens, backend adapters and hooks. Controlled components,
-> RTL-safe, light/dark, Classic (pixel parity) and Smooth (motion)
-> modes. Works with ANY backend through adapter props.
+> RTL-safe, light/dark/system, pixel-matched to Filament.
+> Works with ANY backend through adapter props.
 
 ## Install (pick one)
 
@@ -109,7 +109,7 @@ or opt into every library glyph with import 'filament-ui-react/icons'.
 
 ## Documentation
 
-- [Introduction](/docs): overview, installation, modes
+- [Introduction](/docs): overview, installation
 - [Backend adapters](/docs/backend-adapters): upload/table/form/select/action wiring
 - [Hooks](/docs/hooks): useResource/useTableQuery/useForm/useUpload/useAsyncOptions
 - [CLI](/docs/cli): add only the components you need
@@ -120,12 +120,12 @@ or opt into every library glyph with import 'filament-ui-react/icons'.
 ## Categories
 
 - [Primitives](/ai/primitives.md): Actions, Avatar, Badge, Breadcrumbs, Button, ButtonGroup, Callout, Card, Dropdown, DropdownHeader, DropdownList, DropdownListItem, EmptyState, Fieldset, FloatingPortal, Icon, IconButton, Input, InputCheckbox, InputOneTimeCode, InputRadio, InputSelect, InputWrapper, Link, LoadingIndicator, LoadingPlaceholder, LoadingSection, Modal, ModalDescription, ModalHeading, Pagination, PaginationItem, Section, SectionDescription, SectionHeading, Tabs, TabsItem, Toggle
-- [Forms](/ai/forms.md): Builder, Checkbox, CheckboxList, CodeEditor, ColorPicker, DatePicker, DateTimePicker, FieldWrapper, FileUpload, Hidden, JsField, KeyValue, MarkdownEditor, ModalTableSelect, MorphToSelect, MultiSelect, OneTimeCodeInput, Placeholder, Radio, RelationshipRepeater, Repeater, RichEditor, Select, Slider, SmoothCaret, TableSelect, TagsInput, TextInput, Textarea, TimePicker, Toggle, ToggleButtons, ViewField
+- [Forms](/ai/forms.md): Builder, Checkbox, CheckboxList, CodeEditor, ColorPicker, DatePicker, DateTimePicker, FieldWrapper, FileUpload, Hidden, JsField, KeyValue, MarkdownEditor, ModalTableSelect, MorphToSelect, MultiSelect, OneTimeCodeInput, Placeholder, Radio, RelationshipRepeater, Repeater, RichEditor, Select, Slider, TableSelect, TagsInput, TextInput, Textarea, TimePicker, Toggle, ToggleButtons, ViewField
 - [Schemas](/ai/schemas.md): Actions, Callout, EmbeddedSchema, EmbeddedTable, EmptyState, Fieldset, Flex, FlexItem, Form, FusedGroup, Grid, Group, Html, Icon, Image, JsComponent, MaybeSchemaCol, RenderHook, RenderHookRegistryProvider, Schema, SchemaCol, SchemaContext, SchemaRegistryProvider, Section, TableRegistryProvider, Tabs, Text, UnorderedList, View, ViewRegistryProvider, Wizard
 - [Infolists](/ai/infolists.md): CodeEntry, ColorEntry, EntryPlaceholder, EntryShell, IconEntry, ImageEntry, Infolist, KeyValueEntry, RepeatableEntry, TextEntry, ViewEntry
 - [Actions](/ai/actions.md): Action, ActionGroup, ActionRenderer, BulkAction, BulkActionGroup, SelectAction
 - [Tables](/ai/tables.md): DataTable, FilterForm
-- [Widgets](/ai/widgets.md): AccountWidget, AnimatedStatValue, BarChartWidget, BubbleChartWidget, ChartSvg, ChartWidget, DoughnutChartWidget, FilamentInfoWidget, LineChartWidget, PieChartWidget, PolarAreaChartWidget, RadarChartWidget, ScatterChartWidget, Stat, StatsOverviewWidget, TableWidget, Widget, WidgetGrid
+- [Widgets](/ai/widgets.md): AccountWidget, BarChartWidget, BubbleChartWidget, ChartSvg, ChartWidget, DoughnutChartWidget, FilamentInfoWidget, LineChartWidget, PieChartWidget, PolarAreaChartWidget, RadarChartWidget, ScatterChartWidget, Stat, StatsOverviewWidget, TableWidget, Widget, WidgetGrid
 - [Navigation](/ai/navigation.md): BreadcrumbsUsage, GlobalSearch, MenuItemList, PanelBreadcrumbs, Sidebar, SidebarNavigationGroup, SidebarNavigationItem, SubNavigation, TenantMenu, Topbar, TopbarItem, UserMenu
 - [Notifications](/ai/notifications.md): DatabaseNotificationItem, DatabaseNotificationsBell, DatabaseNotificationsModal, Notification, NotificationProvider, ToastViewport
 - [Panels](/ai/panels.md): Cluster, CreateRecordPage, CustomPage, DashboardPage, EditProfilePage, EditRecordPage, EmailVerificationPromptPage, ImportExportJobs, ImportExportToolbar, ListRecordsPage, LoginPage, ManageRecordsPage, ManageRelatedRecordsPage, MfaChallengePage, MfaSetupPage, PageFormErrors, PageHeader, PanelPage, PanelProvider, PanelShell, RecordFormPage, RegisterPage, RelationManager, RelationManagers, RequestPasswordResetPage, ResetPasswordPage, SimpleLayout, SimplePage, ViewRecordPage, WidgetGrid

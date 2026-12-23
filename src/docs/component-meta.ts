@@ -7534,19 +7534,6 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   ],
   "propsSource": "extracted"
  },
- "smooth-caret": {
-  "description": "Wraps a single <input>/<textarea> (or the Input primitive) and overlays the gliding caret in Smooth mode.",
-  "descriptionSource": "source",
-  "source": "src/components/forms/SmoothCaret.tsx",
-  "props": [
-   {
-    "name": "children",
-    "required": true,
-    "type": "ReactNode"
-   }
-  ],
-  "propsSource": "extracted"
- },
  "table-select": {
   "description": "Table Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.",
   "descriptionSource": "category",
@@ -13276,11 +13263,6 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "required": false,
     "type": "string",
     "default": "''"
-   },
-   {
-    "name": "progressMs",
-    "required": false,
-    "type": "number | null"
    },
    {
     "name": "className",
@@ -20179,19 +20161,6 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
    {
     "name": "actions",
     "required": false,
-    "type": "ReactNode"
-   }
-  ],
-  "propsSource": "extracted"
- },
- "animated-stat-value": {
-  "description": "StatsOverviewWidget + Stat — font-medium gray-500/400 with icon gray-400/500 gap-x-2; value text-3xl (30/36) font-semibold tracking-tight tabular-nums gray-950/white; description text-sm gray-500/400 flex gap-x-1, coloured variant --text +",
-  "descriptionSource": "source",
-  "source": "src/components/widgets/StatsOverviewWidget.tsx",
-  "props": [
-   {
-    "name": "value",
-    "required": true,
     "type": "ReactNode"
    }
   ],

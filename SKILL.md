@@ -1,13 +1,13 @@
 ---
 name: filament-ui-react
-description: Build admin/dashboard UIs with filament-ui-react — 187 Filament-style React components with backend adapters (upload, tables, forms, select, actions), hooks, and a shadcn-style CLI. Use when adding CRUD screens, forms, data tables, file uploads, or dashboards in a React/Next.js app, or when wiring these components to any REST/other backend.
+description: Build admin/dashboard UIs with filament-ui-react — 185 Filament-style React components with backend adapters (upload, tables, forms, select, actions), hooks, and a shadcn-style CLI. Use when adding CRUD screens, forms, data tables, file uploads, or dashboards in a React/Next.js app, or when wiring these components to any REST/other backend.
 ---
 
 # filament-ui-react
 
 Filament 5.x UI recreated in React 19 + TypeScript. Controlled
-components, RTL-safe, light/dark, Classic (pixel parity) + Smooth
-(motion) modes. Works with **any backend** through adapter props —
+components, RTL-safe, light/dark/system, pixel-matched to Filament.
+Works with **any backend** through adapter props —
 never fork a component to change transport.
 
 Machine-readable docs (fetch these instead of guessing APIs):

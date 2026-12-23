@@ -225,37 +225,6 @@ function TabsInner({
       (visibleTabs.find((t) => !t.disabled) ?? visibleTabs[0])?.id ?? '';
 
   const [overflowIds, setOverflowIds] = useState<string[]>([]);
-  const panelRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const prevTabIndexRef = useRef<number | null>(null);
-
-  // Smooth mode: tab content slides in from the direction of
-  // travel (higher index = from inline-end, lower = inline-start;
-  // RTL mirrored). WAAPI only — panels never remount, form state
-  // inside tabs is preserved. Classic: no-op.
-  useEffect(() => {
-    const index = visibleTabs.findIndex((tab) => tab.id === activeId);
-    const prev = prevTabIndexRef.current;
-    prevTabIndexRef.current = index;
-    if (prev === null || prev === index || index < 0) return;
-    if (
-      document.documentElement.dataset.motion !== 'smooth' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-    const panel = panelRefs.current[activeId];
-    if (!panel || typeof panel.animate !== 'function') return;
-    const rtl = document.documentElement.dir === 'rtl';
-    const forward = index > prev;
-    const x = (forward ? 28 : -28) * (rtl ? -1 : 1);
-    panel.animate(
-      [
-        { opacity: 0, transform: `translateX(${x}px)` },
-        { opacity: 1, transform: 'translateX(0)' },
-      ],
-      { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-    );
-  }, [activeId, visibleTabs]);
   const [overflowOpen, setOverflowOpen] = useState(false);
   const [overflowVars, setOverflowVars] = useState<OverflowVars>({});
 
@@ -617,9 +586,6 @@ function TabsInner({
             return (
               <div
                 key={tab.id}
-                ref={(el) => {
-                  panelRefs.current[tab.id] = el;
-                }}
                 id={panelId}
                 role="tabpanel"
                 aria-labelledby={tabId}

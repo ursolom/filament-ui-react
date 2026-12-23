@@ -45,5 +45,4 @@ Toast via useNotifications() inside <NotificationProvider>; database notificatio
 | onBlur | `() => void` | — |
 | closeLabel | `string` | 'Close notification' |
 | transitionClassName | `string` | '' |
-| progressMs | `number \| null` | — |
 | className | `string` | '' |

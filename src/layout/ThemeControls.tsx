@@ -20,12 +20,11 @@
 
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/primitives/Icon';
-import { MotionControls } from './MotionControls';
-import { withThemeTransition } from './motion';
 import {
   applyTextDirection,
   applyThemeMode,
   readStoredThemeMode,
+  subscribeThemeMode,
   type TextDirection,
   type ThemeMode,
 } from '../tokens/theme';
@@ -70,8 +69,7 @@ export interface ThemeControlsProps {
   /** Icon-only rendering inside the collapsed 72px rail. */
   collapsed?: boolean;
   /** Labeled stacked rows for the user-menu dropdown: visible
-   *  "Theme"/"Motion" group labels + text on every button, instead
-   *  of five cramped icon-only buttons in one row. */
+   *  "Theme" group label + text on every button. */
   labeled?: boolean;
   /** RTL direction toggle; off by default (not in the official
       user menu — profile / theme / sign out only). */
@@ -98,6 +96,14 @@ export function ThemeControls({
   useEffect(() => {
     applyThemeMode(mode, false); // mount sync only; persist on explicit click
   }, [mode]);
+
+  // Another switcher (auth header, docs topbar) or another tab
+  // changed the choice: follow it instead of holding a stale
+  // mode that a later effect could re-apply over the new one.
+  useEffect(
+    () => subscribeThemeMode(setMode, defaultMode),
+    [defaultMode],
+  );
 
   // System mode follows the OS preference live (DARK_MODE behaviour
   // in src/tokens/theme.ts resolveIsDark).
@@ -138,15 +144,9 @@ export function ThemeControls({
             aria-pressed={mode === value}
             aria-label={`${label} theme`}
             title={`${label} theme`}
-            onClick={(event) => {
-              const rect = event.currentTarget.getBoundingClientRect();
-              withThemeTransition(
-                () => {
-                  applyThemeMode(value, true);
-                  setMode(value);
-                },
-                { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
-              );
+            onClick={() => {
+              applyThemeMode(value, true);
+              setMode(value);
             }}
           >
             <Icon name={icon} size="md" />
@@ -154,7 +154,6 @@ export function ThemeControls({
           </button>
         ))}
       </div>
-      <MotionControls collapsed={collapsed} labeled={labeled} />
       {showDirectionToggle && (
       <button
         type="button"

@@ -2,7 +2,7 @@
 
 Mission: pixel-perfect every Filament Demo page, Next.js + Go
 `route.go` API + Prisma Postgres, docs like Filament/shadcn, cached,
-dashboard separate, both modes documented, many logical commits,
+dashboard separate, many logical commits,
 local only (parent pushes). **100% pixel-perfect is NOT claimed** —
 visual rows are FIXED-PENDING-RECAPTURE until browser evidence lands.
 
@@ -39,8 +39,6 @@ visual rows are FIXED-PENDING-RECAPTURE until browser evidence lands.
   Widgets/Custom pages with live previews), 12 sections, 189
   component pages (preview/usage/props/variants/accessibility),
   SSG + ISR 1h + Cache-Control headers. Gallery preserved.
-- Modes: Classic pixel-parity default; Smooth motion scoped under
-  `html[data-motion='smooth']`, documented at `/docs/modes`.
 - Deploy: self-host `next build && next start` verified locally
   (Go routes hit, all pages 200). Vercel `route.go` adapter runtime
   is experimental — verify on the project before relying on it;

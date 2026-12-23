@@ -5,7 +5,7 @@
  * sidebar (hierarchy, collapsible categories with subgroups,
  * filter, persisted open state) + mobile drawer, TOC scrollspy,
  * tabs, install tabs, copy buttons, the feature-matrix filter, and
- * the existing theme/motion controls. Everything else in the docs
+ * the existing theme controls. Everything else in the docs
  * is server-rendered (SSG/ISR).
  */
 
@@ -33,9 +33,8 @@ import {
   type NavSection,
 } from './nav';
 
-/* Existing Classic/Smooth + light/dark/system controls. Client-only:
-   they read localStorage for the persisted mode. ThemeControls also
-   renders MotionControls, so one component covers both toggles. */
+/* Existing light/dark/system controls. Client-only: they read
+   localStorage for the persisted theme mode. */
 const ThemeControls = dynamic(
   () =>
     import('../layout/ThemeControls').then((m) => ({
@@ -46,7 +45,7 @@ const ThemeControls = dynamic(
 
 export function DocsControls() {
   return (
-    <div className="docs-controls" role="group" aria-label="Theme and motion">
+    <div className="docs-controls" role="group" aria-label="Theme">
       <ThemeControls collapsed />
     </div>
   );

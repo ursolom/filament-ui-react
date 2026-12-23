@@ -18,7 +18,6 @@ const TOC = [
   { id: 'components', label: 'Components' },
   { id: 'backend', label: 'Any backend' },
   { id: 'ai', label: 'For AI agents' },
-  { id: 'modes', label: 'Classic & Smooth modes' },
   { id: 'demo', label: 'Live demo' },
 ];
 
@@ -37,8 +36,7 @@ export default function DocsIntroduction() {
         </p>
 
         <div className="docs-callout">
-          Classic mode is pixel-matched to the official Filament demo;
-          Smooth mode layers motion on top. Toggle both — and light/dark —
+          Pixel-matched to the official Filament demo. Toggle light/dark
           from the header of this page, or press{' '}
           <kbd>⌘K</kbd> to search the docs.
         </div>
@@ -138,16 +136,6 @@ export default function DocsIntroduction() {
           and prop), and per-component markdown at{' '}
           <code>/ai/&lt;slug&gt;.md</code> — or use the Copy for AI
           button on any component page.
-        </p>
-
-        <h2 id="modes">Classic &amp; Smooth modes</h2>
-        <p>
-          Classic is the parity surface: every value measured against the
-          official demo. Smooth adds directional page slides,
-          shared-element morphs, the gliding caret, count-up stats and a
-          circular theme reveal — scoped so Classic stays untouched, and
-          disabled entirely under <code>prefers-reduced-motion</code>. See{' '}
-          <Link href="/docs/modes">Classic &amp; Smooth modes</Link>.
         </p>
 
         <h2 id="demo">Live demo</h2>

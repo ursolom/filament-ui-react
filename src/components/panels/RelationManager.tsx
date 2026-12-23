@@ -22,6 +22,7 @@
  */
 
 import { useState, type ReactNode } from 'react';
+import { ActionRenderer } from '../actions/Action';
 import {
   associateAction,
   attachAction,
@@ -180,6 +181,19 @@ export function RelationManager<Row = Record<string, unknown>>({
       ) === index
   );
 
+  // Filament relation managers have no record page: clicking a row
+  // runs the record action — the view modal when a view action is
+  // present, otherwise the edit modal (ManageRecords behaves the
+  // same). Read-only managers (no view/edit action) stay inert.
+  // An explicit table.recordUrl / table.onRecordClick always wins.
+  const [activeRecord, setActiveRecord] = useState<Row | null>(null);
+  const viewAvailable = canView && Boolean(infolist);
+  const editAvailable = canEdit && Boolean(form || onEdit);
+  const defaultRecordClick =
+    !table.onRecordClick && !table.recordUrl && (viewAvailable || editAvailable)
+      ? (record: Row) => setActiveRecord(record)
+      : undefined;
+
   return (
     <div className="fi-relation-manager" data-relationship={relationship}>
       <DataTable<Row>
@@ -193,7 +207,29 @@ export function RelationManager<Row = Record<string, unknown>>({
         {...table}
         headerActions={headerActions}
         recordActions={recordActions}
+        onRecordClick={table.onRecordClick ?? defaultRecordClick}
       />
+      {activeRecord ? (
+        <ActionRenderer<Row>
+          def={
+            viewAvailable
+              ? viewAction<Row>({ modelLabel, form: infolist })
+              : editAction<Row>({
+                  modelLabel,
+                  form,
+                  fillForm,
+                  validate,
+                  onRun: onEdit,
+                })
+          }
+          record={activeRecord}
+          hideTrigger
+          modalOpen
+          onModalOpenChange={(open) => {
+            if (!open) setActiveRecord(null);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

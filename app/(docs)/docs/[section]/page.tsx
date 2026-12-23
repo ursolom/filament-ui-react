@@ -35,7 +35,7 @@ export default async function SectionPage({
 
   const guide = GUIDES[doc.slug];
   /* Eyebrow mirrors the sidebar section the page lives in. */
-  const eyebrow = ['installation', 'modes', 'cli'].includes(doc.slug)
+  const eyebrow = ['installation', 'cli'].includes(doc.slug)
     ? 'Getting Started'
     : ['backend-adapters', 'hooks'].includes(doc.slug)
       ? 'Backend & Data'
@@ -113,6 +113,27 @@ import { TextInput } from 'filament-ui-react/components/forms';`}
 /* or everything: @import "filament-ui-react/styles.css"; */`}
             />
             <h2 id="theme">Theme &amp; dark mode</h2>
+            <p>
+              The light/dark/system choice persists in
+              localStorage under <code>filament:theme:mode</code>{' '}
+              (light is the default only when nothing is stored).
+              Inline the init script in your root layout head so
+              the stored choice applies before first paint — no
+              flash, and no reverting to light on reload:
+            </p>
+            <CodeBlock
+              title="app/layout.tsx"
+              code={`import { THEME_INIT_SCRIPT }
+  from 'filament-ui-react/tokens';
+
+<html lang="en" suppressHydrationWarning>
+  <head>
+    <script dangerouslySetInnerHTML={
+      { __html: THEME_INIT_SCRIPT } } />
+  </head>
+  <body>{children}</body>
+</html>`}
+            />
             <CodeBlock
               title="theme.ts"
               code={`import { applyThemeMode, applyThemeVariant }
@@ -120,7 +141,8 @@ import { TextInput } from 'filament-ui-react/components/forms';`}
 
 applyThemeVariant('demo'); // 'demo' = Blue/Albert Sans,
                            // 'production' = Amber/Inter
-applyThemeMode('system');  // 'system' | 'light' | 'dark'`}
+applyThemeMode('system');  // 'system' | 'light' | 'dark'
+// persists the choice; every mounted switcher follows it`}
             />
           </>
         ) : null}

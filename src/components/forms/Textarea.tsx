@@ -24,7 +24,6 @@ import { useCallback, useEffect, useId, useRef } from 'react';
 import { InputWrapper } from '../primitives/InputWrapper';
 import { resolveDisabled, useSchema, schemaFieldErrors, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
-import { SmoothCaret } from './SmoothCaret';
 import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
 
 export interface TextareaProps extends BaseFieldProps {
@@ -212,7 +211,6 @@ export function Textarea({
         loading={loading}
         className="fi-fo-textarea"
       >
-        <SmoothCaret>
         <textarea
           ref={textareaRef}
           id={id}
@@ -255,7 +253,6 @@ export function Textarea({
             onChange(raw);
           }}
         />
-        </SmoothCaret>
       </InputWrapper>
     </FieldWrapper>
   );

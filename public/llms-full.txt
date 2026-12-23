@@ -1,11 +1,11 @@
 # filament-ui-react
 
-> Filament 5.x UI system recreated in React 19 + TypeScript: 187
+> Filament 5.x UI system recreated in React 19 + TypeScript: 185
 > components (primitives, forms, schemas, infolists, actions,
 > tables, widgets, navigation, notifications, panels), design
 > tokens, backend adapters and hooks. Controlled components,
-> RTL-safe, light/dark, Classic (pixel parity) and Smooth (motion)
-> modes. Works with ANY backend through adapter props.
+> RTL-safe, light/dark/system, pixel-matched to Filament.
+> Works with ANY backend through adapter props.
 
 ## Install (pick one)
 
@@ -107,7 +107,7 @@ or opt into every library glyph with import 'filament-ui-react/icons'.
 - Prefer per-component subpath imports or the CLI over importing
   the whole library.
 
-## All components (187)
+## All components (185)
 
 ### Primitives
 
@@ -3860,40 +3860,6 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 
 ---
 
-# SmoothCaret (Forms)
-
-Wraps a single <input>/<textarea> (or the Input primitive) and overlays the gliding caret in Smooth mode.
-
-- Docs: /docs/components/smooth-caret
-- Markdown: /ai/smooth-caret.md
-- Source: src/components/forms/SmoothCaret.tsx
-
-## Install
-
-```bash
-npm install filament-ui-react
-# or copy only this component + its dependencies:
-npx filament-ui-react add smooth-caret
-```
-
-```tsx
-import { SmoothCaret } from 'filament-ui-react/components/forms/smooth-caret';
-```
-
-Styles: import tokens + the forms sheet once (see /llms.txt).
-
-## Backend wiring
-
-Controlled field: value + onChange owned by you (or schema-bound by name inside <Schema> for TextInput/Textarea). Load the record, map the API field into state, submit state back; server validation errors go to the error prop (or schema errors via Form/useForm).
-
-## Props
-
-| Prop | Type | Default |
-| --- | --- | --- |
-| children * | `ReactNode` | — |
-
----
-
 # TableSelect (Forms)
 
 Table Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
@@ -7203,40 +7169,6 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 
 ---
 
-# AnimatedStatValue (Widgets)
-
-StatsOverviewWidget + Stat — font-medium gray-500/400 with icon gray-400/500 gap-x-2; value text-3xl (30/36) font-semibold tracking-tight tabular-nums gray-950/white; description text-sm gray-500/400 flex gap-x-1, coloured variant --text +
-
-- Docs: /docs/components/animated-stat-value
-- Markdown: /ai/animated-stat-value.md
-- Source: src/components/widgets/StatsOverviewWidget.tsx
-
-## Install
-
-```bash
-npm install filament-ui-react
-# or copy only this component + its dependencies:
-npx filament-ui-react add animated-stat-value
-```
-
-```tsx
-import { AnimatedStatValue } from 'filament-ui-react/components/widgets/animated-stat-value';
-```
-
-Styles: import tokens + the widgets sheet once (see /llms.txt).
-
-## Backend wiring
-
-Presentational: pass computed data (stats/chart series) from your API; onPoll/onFilterChange hooks refetch.
-
-## Props
-
-| Prop | Type | Default |
-| --- | --- | --- |
-| value * | `ReactNode` | — |
-
----
-
 # BarChartWidget (Widgets)
 
 ChartWidget (base) + typed subclasses —..012 specs (line/bar/pie/doughnut/polar-area/radar/scatter/bubble), each fixing only getType. React guidance : `<ChartWidget type=…>`; typed wrappers below keep the subclass names available for parity.
@@ -8933,7 +8865,6 @@ Toast via useNotifications() inside <NotificationProvider>; database notificatio
 | onBlur | `() => void` | — |
 | closeLabel | `string` | 'Close notification' |
 | transitionClassName | `string` | '' |
-| progressMs | `number \| null` | — |
 | className | `string` | '' |
 
 ---

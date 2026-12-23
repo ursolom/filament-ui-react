@@ -112,7 +112,7 @@ label left, funnel+badge+chevron right end.
 - Round-7 browser verify: login card/logo/focus ring/sidebar PASS; eye icon fixed (s- prefix parsing).
 - Popups portal to top floating layer (8b1d450): select/date/color/dropdown no longer clipped under cards.
 - Charts: real Chart.js renderer (ChartJs.tsx), SVG fallback only — closes Chart.js FAIL rows pending recapture.
-- Next.js 16.5 shell + Go route.go API + Prisma schema; classic/smooth preserved; docs SSG/ISR.
+- Next.js 16.5 shell + Go route.go API + Prisma schema; docs SSG/ISR.
 Status: FIXED-PENDING-RECAPTURE for visual rows; never 100% claimed without browser evidence.
 
 ## All-pages browser comparison round (2026-12-22)

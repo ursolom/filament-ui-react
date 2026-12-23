@@ -26,6 +26,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import {
   applyThemeMode,
   readStoredThemeMode,
+  subscribeThemeMode,
   type ThemeMode,
 } from '../../tokens/theme';
 import { Icon } from '../primitives/Icon';
@@ -48,13 +49,29 @@ registerIcons({
 /* </generated-icons> */
 
 /** Theme switcher shown in the simple-layout header (login etc.),
- * defaulting to light when no stored choice exists. */
+ * defaulting to light when no stored choice exists. An explicit
+ * click persists under the same key as ThemeControls
+ * (filament:theme:mode) — previously this switcher only updated
+ * local state, so dark chosen on the login page reverted to
+ * light on reload/open. */
 export function SimpleThemeSwitcher() {
   const [mode, setMode] = useState<ThemeMode>(() =>
     typeof window !== 'undefined' ? readStoredThemeMode('light') : 'light',
   );
   useEffect(() => {
-    applyThemeMode(mode, false);
+    applyThemeMode(mode, false); // mount/sync only; persist on click
+  }, [mode]);
+  // Follow choices made by another switcher or another tab.
+  useEffect(() => subscribeThemeMode(setMode, 'light'), []);
+  // System mode follows the OS preference live, like ThemeControls.
+  useEffect(() => {
+    if (mode !== 'system' || typeof window === 'undefined') {
+      return;
+    }
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => applyThemeMode('system', false);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
   }, [mode]);
   const modes: { mode: ThemeMode; label: string; icon: string }[] = [
     { mode: 'light', label: 'Light', icon: 'o-sun' },
@@ -71,7 +88,10 @@ export function SimpleThemeSwitcher() {
           aria-pressed={mode === value}
           aria-label={`${label} theme`}
           title={`${label} theme`}
-          onClick={() => setMode(value)}
+          onClick={() => {
+            applyThemeMode(value, true);
+            setMode(value);
+          }}
         >
           <Icon name={icon} size="md" />
         </button>
