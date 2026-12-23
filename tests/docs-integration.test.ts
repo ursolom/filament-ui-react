@@ -5,7 +5,7 @@ import { integrationSections } from '../src/docs/integration';
 
 describe('docs integration guides', () => {
   it('covers every component with state + backend sections and real code', () => {
-    expect(COMPONENT_DOCS.length).toBe(189);
+    expect(COMPONENT_DOCS.length).toBe(187);
     for (const doc of COMPONENT_DOCS) {
       const sections = integrationSections(doc, COMPONENT_META[doc.slug]);
       const ids = sections.map((s) => s.id);

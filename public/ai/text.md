@@ -1,6 +1,6 @@
 # Text (Schemas)
 
-Text schema layout component for composing forms, infolists and page content.
+$tooltip(copyMessage, {theme, timeout: copyMessageDuration}); non-badge span role=button tabindex=0, Enter/Space activate.
 
 - Docs: /docs/components/text
 - Markdown: /ai/text.md

@@ -1,6 +1,6 @@
 # Flex (Schemas)
 
-Flex schema layout component for composing forms, infolists and page content.
++ alignStart/Center/End/Justify/Between/Left/Right, verticalAlignment + verticallyAlignStart/Center/End.
 
 - Docs: /docs/components/flex
 - Markdown: /ai/flex.md

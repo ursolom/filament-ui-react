@@ -44,7 +44,7 @@ const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
 
 const ESSENTIALS = `# filament-ui-react
 
-> Filament 5.x UI system recreated in React 19 + TypeScript: 189
+> Filament 5.x UI system recreated in React 19 + TypeScript: 187
 > components (primitives, forms, schemas, infolists, actions,
 > tables, widgets, navigation, notifications, panels), design
 > tokens, backend adapters and hooks. Controlled components,

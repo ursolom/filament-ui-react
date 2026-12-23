@@ -1,5 +1,5 @@
 /**
- * Phase 3 — Form Fields Complete Barrel Exports (Batches 1–3 · 33 Form Specs)
+ * Phase 3 — Form Fields Complete Barrel Exports (Batches 1–3 · 32 Form Specs)
  *
  * Citations:
  * - FIELD_OVERVIEW.md (FieldWrapper + InputWrapper + BaseFieldProps)
@@ -28,7 +28,7 @@
  * - FORM-026-001 MorphToSelect
  * - FORM-027-001 ModalTableSelect
  * - FORM-028-001 TableSelect
- * Batch 3 (9):
+ * Batch 3 (8):
  * - FORM-014-001 RichEditor
  * - FORM-015-001 MarkdownEditor
  * - FORM-016-001 CodeEditor
@@ -37,7 +37,6 @@
  * - FORM-019-001 Builder
  * - FORM-030-001 ViewField
  * - FORM-031-001 JsField
- * - FORM-032-001 LivewireField
  */
 
 export { InputWrapper, type InputWrapperProps } from '../primitives/InputWrapper';
@@ -187,23 +186,6 @@ export {
   type JsFieldProps,
   type JsFieldRenderContext,
 } from './JsField';
-export {
-  LivewireField,
-  type LivewireFieldMountProps,
-  type LivewireFieldProps,
-  type LivewireFieldStateBinding,
-} from './LivewireField';
-export {
-  LivewireHostMount,
-  getHostAlpine,
-  getHostLivewire,
-  type HostAlpine,
-  type HostLivewire,
-  type LivewireComponentHandle,
-  type LivewireHostContext,
-  type LivewireHostMountProps,
-  type LivewireWire,
-} from './livewire-bridge';
 
 export {
   ItemStateProvider,

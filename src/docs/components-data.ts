@@ -94,11 +94,6 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
   "category": "forms"
  },
  {
-  "name": "LivewireField",
-  "slug": "livewire-field",
-  "category": "forms"
- },
- {
   "name": "MarkdownEditor",
   "slug": "markdown-editor",
   "category": "forms"
@@ -766,11 +761,6 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
  {
   "name": "JsComponent",
   "slug": "js-component",
-  "category": "schemas"
- },
- {
-  "name": "Livewire",
-  "slug": "livewire",
   "category": "schemas"
  },
  {

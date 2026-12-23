@@ -164,7 +164,7 @@ filament-ui-react-demo; tarball refreshed.
 ## Per-component matrix (2026-12-23)
 
 `component-matrix.md` / `component-matrix.json` + `components/*.png`:
-all 189 components screenshotted (Playwright, 1440x900, light,
+all 187 components screenshotted (189 at capture time; Livewire/LivewireField since removed — React-only product decision) (Playwright, 1440x900, light,
 production tokens) from their curated docs-example fixtures, with
 axe-core (wcag2a/aa + wcag21a/aa) and computed-style/geometry
 assertions (tokens present, Inter, font on token scale, no

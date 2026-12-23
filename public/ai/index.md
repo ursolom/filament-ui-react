@@ -1,6 +1,6 @@
 # filament-ui-react — component index
 
-> Filament 5.x UI system recreated in React 19 + TypeScript: 189
+> Filament 5.x UI system recreated in React 19 + TypeScript: 187
 > components (primitives, forms, schemas, infolists, actions,
 > tables, widgets, navigation, notifications, panels), design
 > tokens, backend adapters and hooks. Controlled components,
@@ -147,7 +147,6 @@ or opt into every library glyph with import 'filament-ui-react/icons'.
 - [Hidden](/ai/hidden.md)
 - [JsField](/ai/js-field.md)
 - [KeyValue](/ai/key-value.md)
-- [LivewireField](/ai/livewire-field.md)
 - [MarkdownEditor](/ai/markdown-editor.md)
 - [ModalTableSelect](/ai/modal-table-select.md)
 - [MorphToSelect](/ai/morph-to-select.md)
@@ -188,7 +187,6 @@ or opt into every library glyph with import 'filament-ui-react/icons'.
 - [Icon](/ai/schemas-icon.md)
 - [Image](/ai/image.md)
 - [JsComponent](/ai/js-component.md)
-- [Livewire](/ai/livewire.md)
 - [MaybeSchemaCol](/ai/maybe-schema-col.md)
 - [RenderHook](/ai/render-hook.md)
 - [RenderHookRegistryProvider](/ai/render-hook-registry-provider.md)

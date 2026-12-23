@@ -30,7 +30,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
 
 export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   primitives: 'Buttons, badges, inputs, modals and the other support components everything else is built from.',
-  forms: '33 form fields — text, select, editors, uploads, repeater and builder — with validation and field chrome.',
+  forms: '32 form fields — text, select, editors, uploads, repeater and builder — with validation and field chrome.',
   schemas: 'Layout composition for forms and infolists: grid, flex, section, tabs, wizard and embedded content.',
   infolists: 'Read-only entries for view pages: text, icon, image, color, code and repeatable entries.',
   actions: 'Button, icon, link and grouped actions with confirmation and form modals, plus bulk actions.',

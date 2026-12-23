@@ -28,7 +28,7 @@ Presentational building block: props in, events out; no data fetching.
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| label | `string` | 'Loading…' |
+| label | `string` | 'Loading...' |
 | centered | `boolean` | false |
-| size | `FilamentIconSize` | 'md' |
+| size | `FilamentIconSize` | 'sm' |
 | className | `string` | '' |
