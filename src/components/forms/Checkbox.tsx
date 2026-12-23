@@ -22,7 +22,9 @@ import { useId } from 'react';
 import { InputCheckbox } from '../primitives/InputCheckbox';
 import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
-import { buildDescribedBy, useFieldErrors, type BaseFieldProps } from './types';
+import { buildDescribedBy, useFieldErrors, type BaseFieldProps,
+  toBooleanValue,
+} from './types';
 
 export interface CheckboxProps extends Omit<BaseFieldProps, 'placeholder' | 'readOnly'> {
   /** Controlled boolean state */
@@ -99,7 +101,7 @@ export function Checkbox({
     onChangeProp,
     defaultChecked
   );
-  const checked = boundChecked ?? false;
+  const checked = toBooleanValue(boundChecked);
   const isDisabled = resolveDisabled({
     disabled,
     disabledOn,

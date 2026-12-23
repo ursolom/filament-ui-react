@@ -13,7 +13,10 @@ import '../../src/icons'; // register Heroicons so fixtures render real glyphs
 import { Action } from '../../src/components/actions/Action';
 import { Checkbox } from '../../src/components/forms/Checkbox';
 import { Select } from '../../src/components/forms/Select';
+import { TagsInput } from '../../src/components/forms/TagsInput';
 import { TextInput } from '../../src/components/forms/TextInput';
+import { UserMenu } from '../../src/components/navigation/UserMenu';
+import { ThemeControls } from '../../src/layout/ThemeControls';
 import { TextEntry } from '../../src/components/infolists/TextEntry';
 import { BreadcrumbsUsage } from '../../src/components/navigation/BreadcrumbsUsage';
 import { Sidebar } from '../../src/components/navigation/Sidebar';
@@ -109,6 +112,74 @@ export const FIXTURES: VisualFixture[] = [
           ]}
         />
       </form>
+    ),
+  },
+  {
+    // Deep-QA states: numeric option keys with a string stored value
+    // must still render selected; tags render as badges.
+    id: 'forms-deep-qa-select-tags',
+    category: 'forms',
+    probe: '.fi-fo-tags-input',
+    element: (
+      <form aria-label="Deep QA fixture form">
+        <Select
+          name="category_id"
+          label="Category"
+          value="2"
+          onChange={noop}
+          options={[
+            { value: 1, label: 'Shoes' },
+            { value: 2, label: 'Café gear' },
+          ]}
+        />
+        <TagsInput
+          name="tags"
+          label="Tags"
+          value={['urgent', 'café']}
+          onChange={noop}
+        />
+        <TextInput name="price" label="Price" type="number" value={12.5} onChange={noop} />
+      </form>
+    ),
+  },
+  {
+    // Sidebar footer user menu (dark-mode clipped/cramped report):
+    // nav badges above, user trigger pinned to the sidebar bottom.
+    // Screenshot scripts click .fi-user-menu-trigger to open it.
+    id: 'navigation-sidebar-user-menu',
+    category: 'navigation',
+    probe: '.fi-user-menu-trigger',
+    element: (
+      <div
+        className="fi-sidebar"
+        style={{
+          position: 'relative',
+          display: 'flex',
+          flexDirection: 'column',
+          width: 256,
+          height: 560,
+          padding: 16,
+          gap: 8,
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px' }}>
+          <span>Orders</span>
+          <Badge color="primary" size="sm">12</Badge>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px' }}>
+          <span>Customers</span>
+          <Badge color="success" size="sm">3</Badge>
+        </div>
+        <div style={{ marginTop: 'auto' }}>
+          <UserMenu
+            user={{ name: 'Soliman Ramadan', email: 'soliman@example.com' }}
+            variant="sidebar"
+            profileHref="#profile"
+            themeSwitcher={<ThemeControls labeled />}
+            onLogout={noop}
+          />
+        </div>
+      </div>
     ),
   },
   {

@@ -198,6 +198,10 @@ export function TagsInput({
     );
   }, [suggestions, draft, value]);
 
+  useEffect(() => {
+    setHighlightedSuggestion(-1);
+  }, [draft]);
+
   const addTag = (raw: string) => {
     const trimmed = raw.trim();
     if (!trimmed || value.includes(trimmed)) return;
@@ -397,6 +401,14 @@ export function TagsInput({
               }}
               onChange={(event) => handleInputChange(event.target.value)}
               onKeyDown={handleKeyDown}
+              onBlur={() => {
+                // tags-input.js commits the draft on blur, so clicking
+                // Save does not silently drop the typed tag.
+                if (!isDisabled && !readOnly && draft.trim().length > 0) {
+                  commitDraft(draft);
+                }
+                setShowSuggestions(false);
+              }}
               className="fi-input"
             />
 
@@ -456,6 +468,7 @@ export function TagsInput({
                 role="option"
                 tabIndex={-1}
                 aria-selected={optionIndex === highlightedSuggestion}
+                onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setHighlightedSuggestion(optionIndex)}
                 onClick={() => {
                   addTag(option);

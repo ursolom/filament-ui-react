@@ -110,6 +110,8 @@ import {
   buildDescribedBy,
   flattenOptions,
   isOptionGroup,
+  normalizeSearchText,
+  sameFieldKey,
   useFieldErrors,
   type BaseFieldProps,
   type FieldKey,
@@ -422,6 +424,12 @@ export function Select({
   // instead of the selected option's label — Filament resolves the
   // selected label server-side (getOptionLabelUsing).
   const [preloaded, setPreloaded] = useState(false);
+  // Loader identity may change every render (inline arrow in the
+  // host form); read it through a ref so only open/query/preload
+  // drive fetches — otherwise a closed select with a value refetches
+  // on every parent render.
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
   const hasValue = Array.isArray(value)
     ? value.length > 0
     : value !== null && value !== undefined && value !== '';
@@ -432,7 +440,7 @@ export function Select({
     let cancelled = false;
     setAsyncLoading(true);
     const timer = window.setTimeout(() => {
-      options(preload ? '' : searchQuery)
+      (optionsRef.current as SelectOptionsLoader)(preload ? '' : searchQuery)
         .then((loaded) => {
           if (cancelled) return;
           if (preload) setPreloaded(true);
@@ -440,7 +448,7 @@ export function Select({
           setKnownOptionsMap((prev) => {
             const next = new Map(prev);
             for (const opt of flattenOptions(loaded)) {
-              next.set(opt.value, opt);
+              next.set(String(opt.value), opt);
             }
             return next;
           });
@@ -457,7 +465,7 @@ export function Select({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [isAsync, open, options, searchDebounce, searchQuery, preload, preloaded, hasValue]);
+  }, [isAsync, open, searchDebounce, searchQuery, preload, preloaded, hasValue]);
 
   // Cache static option metadata for label lookup
   const sourceEntries: readonly FieldOptionsEntry[] = isAsync ? asyncEntries : options;
@@ -468,8 +476,8 @@ export function Select({
 
   const lookupOption = useCallback(
     (key: FieldKey): FieldOption | undefined => {
-      const found = flatSourceOptions.find((o) => o.value === key);
-      return found ?? knownOptionsMap.get(key);
+      const found = flatSourceOptions.find((o) => sameFieldKey(o.value, key));
+      return found ?? knownOptionsMap.get(String(key));
     },
     [flatSourceOptions, knownOptionsMap]
   );
@@ -479,10 +487,10 @@ export function Select({
     let working: readonly FieldOptionsEntry[] = sourceEntries;
 
     if ((!isAsync || preload) && searchable && searchQuery.trim().length > 0) {
-      const q = searchQuery.trim().toLowerCase();
+      const q = normalizeSearchText(searchQuery.trim());
       const matches = (opt: FieldOption) => {
-        if (searchLabels && opt.label.toLowerCase().includes(q)) return true;
-        if (searchValues && String(opt.value).toLowerCase().includes(q)) return true;
+        if (searchLabels && normalizeSearchText(opt.label).includes(q)) return true;
+        if (searchValues && normalizeSearchText(String(opt.value)).includes(q)) return true;
         return false;
       };
 
@@ -544,6 +552,12 @@ export function Select({
   const maxReached =
     multiple && maxItems !== undefined && selectedKeys.length >= maxItems;
 
+  useEffect(() => {
+    if (highlightedIndex >= navigableOptions.length) {
+      setHighlightedIndex(navigableOptions.length - 1);
+    }
+  }, [highlightedIndex, navigableOptions.length]);
+
   // Close dropdown on outside click
   useEffect(() => {
     if (!open) return;
@@ -572,9 +586,9 @@ export function Select({
     if (isOptionDisabled || isDisabled || readOnly) return;
 
     if (multiple) {
-      const exists = selectedKeys.includes(option.value);
+      const exists = selectedKeys.some((k) => sameFieldKey(k, option.value));
       if (exists) {
-        onChange(selectedKeys.filter((k) => k !== option.value));
+        onChange(selectedKeys.filter((k) => !sameFieldKey(k, option.value)));
       } else if (!maxReached) {
         onChange([...selectedKeys, option.value]);
       }
@@ -590,7 +604,7 @@ export function Select({
   const removeKey = (key: FieldKey) => {
     if (isDisabled || readOnly) return;
     if (multiple) {
-      onChange(selectedKeys.filter((k) => k !== key));
+      onChange(selectedKeys.filter((k) => !sameFieldKey(k, key)));
     } else {
       onChange(null);
     }
@@ -604,8 +618,8 @@ export function Select({
 
   const handleReorder = (fromKey: FieldKey, toKey: FieldKey) => {
     if (!multiple || !reorderable || readOnly || fromKey === toKey) return;
-    const fromIdx = selectedKeys.indexOf(fromKey);
-    const toIdx = selectedKeys.indexOf(toKey);
+    const fromIdx = selectedKeys.findIndex((k) => sameFieldKey(k, fromKey));
+    const toIdx = selectedKeys.findIndex((k) => sameFieldKey(k, toKey));
     if (fromIdx < 0 || toIdx < 0) return;
     const next = [...selectedKeys];
     const [moved] = next.splice(fromIdx, 1);
@@ -959,7 +973,7 @@ export function Select({
     .join(' ');
 
   const renderOptionButton = (option: FieldOption) => {
-    const isSelected = selectedKeys.includes(option.value);
+    const isSelected = selectedKeys.some((k) => sameFieldKey(k, option.value));
     const isOptDisabled = Boolean(
       option.disabled ||
         disableOptionWhen?.(option) ||

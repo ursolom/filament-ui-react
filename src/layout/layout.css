@@ -546,16 +546,52 @@
   flex-direction: column;
 }
 
-/* Inside the user-menu dropdown (theme-switcher list) the controls
-   are one icon row, like the source theme-switcher. */
-.fi-user-menu-theme-switcher .fi-layout-theme-controls,
-.fi-user-menu-theme-switcher .fi-layout-theme-controls.fi-collapsed {
-  flex-direction: row;
+/* Inside the user-menu dropdown the theme + motion controls are
+   two labeled segmented rows (Theme: Light/Dark/System, Motion:
+   Classic/Smooth). Five icon-only buttons in one 14rem row read
+   as cramped and unclear, especially in dark mode. */
+.fi-user-menu-theme-switcher .fi-layout-theme-controls.fi-labeled {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.375rem;
 }
 
-.fi-user-menu-theme-switcher .fi-layout-theme-modes,
-.fi-user-menu-theme-switcher .fi-collapsed .fi-layout-theme-modes {
+.fi-layout-controls-label {
+  padding-inline: 0.25rem;
+  color: var(--role-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fi-user-menu-theme-switcher .fi-layout-theme-modes {
   flex-direction: row;
+  width: 100%;
+}
+
+.fi-user-menu-theme-switcher .fi-layout-theme-btn {
+  min-width: 0;
+  min-height: 2.25rem;
+  gap: 0.25rem;
+  padding-inline: 0.25rem;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.fi-user-menu-theme-switcher .fi-layout-theme-btn .fi-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+/* Active segment must read in both modes: surface + ring + weight,
+   not just a near-invisible fill change in dark mode. */
+.fi-user-menu-theme-switcher .fi-layout-theme-btn.fi-active {
+  box-shadow:
+    inset 0 0 0 1px var(--role-border),
+    0 1px 2px color-mix(in oklch, var(--gray-950) 12%, transparent);
+  font-weight: 600;
 }
 
 /* ------------------------------------------------------------------ */

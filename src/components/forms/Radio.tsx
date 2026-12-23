@@ -27,6 +27,7 @@ import type { ColumnsConfig } from '../schemas/types';
 import { FieldWrapper } from './FieldWrapper';
 import {
   buildDescribedBy,
+  sameFieldKey,
   useFieldErrors,
   type BaseFieldProps,
   type FieldKey,
@@ -161,7 +162,7 @@ export function Radio({
     if (boolean && typeof value === 'boolean') {
       return (value ? '1' : '0') === String(opt.value);
     }
-    return value === opt.value;
+    return sameFieldKey(value as FieldKey | null, opt.value);
   };
 
   // Options use the schema grid contract: fi-grid + --cols-* vars,

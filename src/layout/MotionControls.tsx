@@ -16,9 +16,11 @@ const MODES: { mode: MotionMode; label: string; path: string }[] = [
 
 export function MotionControls({
   collapsed = false,
+  labeled = false,
   className = '',
 }: {
   collapsed?: boolean;
+  labeled?: boolean;
   className?: string;
 }) {
   const [mode, setMode] = useMotionMode();
@@ -28,8 +30,9 @@ export function MotionControls({
   const reducedMotion = usePrefersReducedMotion();
   return (
     <div
-      className={`fi-layout-theme-controls fi-layout-motion-controls ${className}`.trim()}
+      className={`fi-layout-theme-controls fi-layout-motion-controls${labeled ? ' fi-labeled' : ''} ${className}`.trim()}
     >
+      {labeled && <span className="fi-layout-controls-label">Motion</span>}
       <div
         className="fi-layout-theme-modes"
         role="group"
@@ -54,7 +57,7 @@ export function MotionControls({
             onClick={() => setMode(value)}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="fi-icon"><path d={path} strokeLinejoin="round" /></svg>
-            {!collapsed && <span>{label}</span>}
+            {(!collapsed || labeled) && <span>{label}</span>}
           </button>
         ))}
       </div>

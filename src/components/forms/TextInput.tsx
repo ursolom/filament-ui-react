@@ -290,7 +290,16 @@ export function TextInput({
   const effectiveType: TextInputType =
     type === 'password' && revealable && revealed ? 'text' : type;
 
-  const displayValue = value === null || value === undefined ? '' : String(value);
+  // Number inputs keep the raw draft while typing: emitting the
+  // parsed number immediately would collapse "12." to "12" and make
+  // decimals (and a leading "-") impossible to type in price fields.
+  const [numberDraft, setNumberDraft] = useState<string | null>(null);
+  const displayValue =
+    type === 'number' && numberDraft !== null
+      ? numberDraft
+      : value === null || value === undefined
+        ? ''
+        : String(value);
 
   const handleCopy = async () => {
     if (!displayValue) return;
@@ -422,6 +431,7 @@ export function TextInput({
           aria-invalid={isInvalid || undefined}
           aria-describedby={describedBy}
           onBlur={() => {
+            setNumberDraft(null);
             if (trim && typeof value === 'string' && value !== value.trim()) {
               onChange(value.trim());
             }
@@ -440,6 +450,7 @@ export function TextInput({
               return;
             }
             if (type === 'number') {
+              setNumberDraft(raw);
               if (raw === '') {
                 onChange(null);
               } else {

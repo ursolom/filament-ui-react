@@ -37,6 +37,7 @@ import { FieldWrapper } from './FieldWrapper';
 import {
   ItemStateProvider,
   buildDescribedBy,
+  cloneItemData,
   useFieldErrors,
   type BaseFieldProps,
 } from './types';
@@ -364,7 +365,7 @@ export function Repeater<T extends RepeaterItemRecord = RepeaterItemRecord>({
   const handleClone = (index: number) => {
     if (!canClone) return;
     const source = value[index];
-    const cloned = { ...source, id: generateUuid() } as T;
+    const cloned = { ...cloneItemData(source), id: generateUuid() } as T;
     const next = [...value];
     next.splice(index + 1, 0, cloned);
     onChange(next);

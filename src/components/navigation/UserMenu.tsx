@@ -160,8 +160,12 @@ export function UserMenu({
   );
 
   return (
-    <div className={`fi-user-menu ${className}`.trim()}>
-      <Dropdown trigger={trigger} placement={resolvedPlacement}>
+    <div
+      className={`fi-user-menu fi-variant-${variant}${collapsed ? ' fi-collapsed' : ''} ${className}`.trim()}
+    >
+      {/* shift: panel must stay inside the viewport (sidebar footer
+          / topbar edge) instead of clipping over the sidebar. */}
+      <Dropdown trigger={trigger} placement={resolvedPlacement} shift>
         {/* No profile page: the profile item is a header (name +
             UserCircle), exactly as user-menu.blade.php. */}
         {!hasProfileLink && (
