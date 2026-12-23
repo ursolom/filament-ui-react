@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Theme default is now `system`: OS dark/light respected before first paint, opening the user menu never changes theme, explicit choice persists.
+
 All notable changes to filament-ui-react are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
