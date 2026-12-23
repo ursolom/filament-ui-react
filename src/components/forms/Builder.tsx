@@ -208,7 +208,7 @@ export function Builder({
   searchPrompt = 'Search blocks...',
   noSearchResultsMessage = 'No blocks match your search.',
   pickerColumns = 2,
-  addActionLabel = 'Add to builder',
+  addActionLabel,
   addActionAlignment = 'center',
   addBetween = false,
   minItems,
@@ -258,6 +258,11 @@ export function Builder({
   liberatedFromContainerGrid,
   className = '',
 }: BuilderProps) {
+  const resolvedAddActionLabel =
+    addActionLabel ??
+    (typeof label === 'string' && label
+      ? `Add to ${label.charAt(0).toLowerCase()}${label.slice(1)}`
+      : 'Add to builder');
   const autoId = useId();
   const id = providedId ?? `fi-builder-${autoId}`;
   const schema = useSchema();
@@ -818,7 +823,7 @@ export function Builder({
                 setPickerTargetIndex((prev) => (prev === 'end' ? null : 'end'));
               }}
             >
-              {addActionLabel}
+              {resolvedAddActionLabel}
             </Button>
             {pickerTargetIndex === 'end' && renderPickerPanel()}
           </div>

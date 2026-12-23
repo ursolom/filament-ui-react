@@ -214,15 +214,19 @@ export function Pagination({
       aria-busy={loading || undefined}
       className={`fi-pagination ${simple ? 'fi-simple' : ''} ${className}`.trim()}
     >
-      <Button
-        color="gray"
-        size="sm"
-        disabled={!hasPrev || loading}
-        onClick={() => onPageChange(current - 1)}
-        className="fi-pagination-previous-btn"
-      >
-        Previous
-      </Button>
+      {hasPrev ? (
+        <Button
+          color="gray"
+          size="sm"
+          disabled={loading}
+          onClick={() => onPageChange(current - 1)}
+          className="fi-pagination-previous-btn"
+        >
+          Previous
+        </Button>
+      ) : (
+        <span className="fi-pagination-previous-btn" aria-hidden="true" />
+      )}
 
       {hasOverview && (
         <span className="fi-pagination-overview">
@@ -293,12 +297,14 @@ export function Pagination({
             />
           )}
 
-          <PaginationItem
-            icon="chevron-left"
-            ariaLabel="Previous page"
-            disabled={!hasPrev || loading}
-            onClick={() => onPageChange(current - 1)}
-          />
+          {hasPrev && (
+            <PaginationItem
+              icon="chevron-left"
+              ariaLabel="Previous page"
+              disabled={loading}
+              onClick={() => onPageChange(current - 1)}
+            />
+          )}
 
           {windowItems.map((entry, idx) =>
             entry === 'ellipsis' ? (

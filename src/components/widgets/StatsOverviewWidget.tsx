@@ -309,9 +309,11 @@ export function StatsOverviewWidget({
             className={`fi-wi-stats-overview-stats fi-grid ${grid.className}`.trim()}
             style={grid.style}
           >
-            {stats.map((stat, i) => (
-              <Stat key={i} {...stat} />
-            ))}
+            {stats.length === 0 ? (
+              <p className="fi-wi-stats-overview-empty">No data to display</p>
+            ) : (
+              stats.map((stat, i) => <Stat key={i} {...stat} />)
+            )}
           </div>
         </div>
       </div>

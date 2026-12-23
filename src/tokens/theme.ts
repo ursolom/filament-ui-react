@@ -2,7 +2,7 @@
  * Theme & Dark Mode Helpers — DARK_MODE.md §1 & §4
  *
  * Parity key: localStorage['filament:theme:mode']
- * Default mode: 'system' (TOKEN-DEFAULT-THEME-MODE — HasTheme.php#L22)
+ * Default mode: 'light' (official demo walk; stored choice wins)
  * Default theme variant: 'production' (Amber primary, Zinc gray,
  * Inter). 'demo' (Blue primary, Albert Sans) is the Demo admin
  * panel's explicit override — a consumer importing defaults gets
@@ -19,16 +19,16 @@ export type TextDirection = 'ltr' | 'rtl';
 /** VERIFIED — SOURCE CONFIRMED (base.blade.php#L111) */
 export const THEME_MODE_STORAGE_KEY = 'filament:theme:mode';
 
-export function readStoredThemeMode(): ThemeMode {
+export function readStoredThemeMode(fallback: ThemeMode = 'light'): ThemeMode {
   try {
     const raw = window.localStorage.getItem(THEME_MODE_STORAGE_KEY);
     if (raw === 'light' || raw === 'dark' || raw === 'system') {
       return raw;
     }
   } catch {
-    // Storage unavailable — fall back to documented default 'system'
+    // Storage unavailable — fall back to the default mode.
   }
-  return 'system';
+  return fallback;
 }
 
 export function resolveIsDark(mode: ThemeMode): boolean {

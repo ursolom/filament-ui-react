@@ -308,7 +308,7 @@ export function RegisterPage({
     name: initialValues?.name ?? '',
     email: initialValues?.email ?? '',
     password: '',
-    passwordConfirmation: '',
+    passwordConfirmation: initialValues?.passwordConfirmation ?? '',
   });
   const { submitting, run } = useSubmitting(isSubmitting);
   const set = (patch: Partial<RegisterValues>) =>
@@ -345,7 +345,6 @@ export function RegisterPage({
           onChange={(value) => set({ name: String(value ?? '') })}
           autoComplete="name"
           required
-          requiredDescription="Required"
           autofocus
           error={errors?.name}
         />
@@ -368,7 +367,6 @@ export function RegisterPage({
           autoComplete="new-password"
           revealable
           required
-          requiredDescription="Required"
           error={errors?.password}
         />
         <TextInput
@@ -382,7 +380,6 @@ export function RegisterPage({
           autoComplete="new-password"
           revealable
           required
-          requiredDescription="Required"
           error={errors?.passwordConfirmation}
         />
       </AuthForm>
@@ -488,7 +485,7 @@ export interface ResetPasswordPageProps extends AuthPageBaseProps {
 
 export function ResetPasswordPage({
   logo,
-  heading = 'Forgot password?',
+  heading = 'Reset your password',
   subheading,
   footer,
   error,
@@ -550,7 +547,6 @@ export function ResetPasswordPage({
           autoComplete="new-password"
           revealable
           required
-          requiredDescription="Required"
           autofocus
           error={errors?.password}
         />
@@ -565,7 +561,6 @@ export function ResetPasswordPage({
           autoComplete="new-password"
           revealable
           required
-          requiredDescription="Required"
           error={errors?.passwordConfirmation}
         />
       </AuthForm>
@@ -1035,7 +1030,6 @@ export function MfaSetupPage({
           onChange={setCode}
           length={codeLength}
           required
-          requiredDescription="Required"
           autofocus
           error={errors?.code}
         />

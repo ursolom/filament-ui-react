@@ -1,3 +1,9 @@
+/* Class-based dark variant, registered in every sheet that uses
+   dark: so a sheet compiled on its own (per-component CSS imports)
+   does not fall back to Tailwind's prefers-color-scheme variant.
+   Same definition as tokens.css. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /**
  * Panels — PANEL-001..013 (13/13 specs)
  *
@@ -745,7 +751,7 @@
 }
 
 .dark .fi-simple-layout[data-theme='demo'],
-.dark [data-theme='demo'] .fi-simple-layout {
+:is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-simple-layout {
   background-color: var(--gray-950);
 }
 
@@ -754,21 +760,21 @@
   max-width: 32.125rem; /* measured demo card 514px */
 }
 [data-theme='demo'] .fi-simple-card, [data-theme='demo'].fi-simple-card { box-shadow: 0 1px 3px color-mix(in oklch, var(--gray-950) 10%, transparent), 0 0 0 1px var(--role-ring-surface); }
-.dark [data-theme='demo'] .fi-simple-card { background-color: var(--gray-900); }
+:is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-simple-card { background-color: var(--gray-900); }
 [data-theme='demo'] .fi-auth-form, .fi-simple-layout[data-theme='demo'] .fi-auth-form { gap: 1.5rem; } /* round-5: card 498->~449 */
 [data-theme='demo'] .fi-simple-card, [data-theme='demo'].fi-simple-card { gap: 1rem; padding-block: 2.71875rem; } /* round-6: 442->449, +3.5 top/bottom */
 [data-theme='demo'] .fi-auth-form .fi-fo-field-label, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-fo-field-label { font-size: 0.8125rem; line-height: 1.25rem; }
 [data-theme='demo'] .fi-auth-form .fi-fo-field-label, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-fo-field-label { font-weight: 500; color: var(--gray-800); }
-.dark [data-theme='demo'] .fi-auth-form .fi-fo-field-label { color: var(--gray-200); }
+:is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-auth-form .fi-fo-field-label { color: var(--gray-200); }
 [data-theme='demo'] .fi-auth-form .fi-input-wrp, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input-wrp { box-shadow: 0 1px 2px color-mix(in oklch, var(--gray-950) 6%, transparent), inset 0 0 0 1px var(--role-ring-control); }
 /* Round-6: the unlayered auth box-shadow above overrides the layered
    primitives focus-within ring, so autofocus showed no blue ring.
    Restore the shared 2px primary ring in the auth context. */
 [data-theme='demo'] .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled), .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-600); }
-.dark [data-theme='demo'] .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-500); }
+:is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-500); }
 [data-theme='demo'] .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled), .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-600); }
-.dark [data-theme='demo'] .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-500); }
-.dark [data-theme='demo'] .fi-auth-form .fi-input-wrp { background-color: var(--gray-800); }
+:is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-500); }
+:is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-auth-form .fi-input-wrp { background-color: var(--gray-800); }
 [data-theme='demo'] .fi-simple-logo, [data-theme='demo'].fi-simple-logo { margin-bottom: 0; }
 [data-theme='demo'] .fi-simple-header, [data-theme='demo'].fi-simple-header { margin-top: -0.5rem; }
 [data-theme='demo'] .fi-auth-form .fi-icon-btn, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-icon-btn { inline-size: 2.875rem; block-size: 2.25rem; }
@@ -784,7 +790,7 @@
   display: inline-block;
   inline-size: 7.5rem; /* 120px box */
   block-size: 1.875rem; /* 30px */
-  font-family: 'Albert Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.875rem;
   line-height: 1.875rem;
   font-weight: 700;
@@ -796,8 +802,8 @@
   -webkit-background-clip: text;
   background-clip: text;
 }
-.dark [data-theme='demo'] .fi-simple-logo .fi-demo-auth-logo,
-.dark [data-theme='demo'] .fi-layout-simple-header-logo .fi-demo-auth-logo {
+:is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-simple-logo .fi-demo-auth-logo,
+:is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-layout-simple-header-logo .fi-demo-auth-logo {
   background-image: linear-gradient(90deg, #fb923c, #f97316); /* muted orange, round-6 measured */
 }
 
@@ -827,4 +833,24 @@
 [data-theme='demo'] .fi-layout-simple .fi-auth-submit {
   min-block-size: 2.5rem;
   padding-block: 0.5rem;
+}
+
+/* Simple-layout theme switcher + error page + relation tabs mobile */
+.fi-simple-theme-switcher { display: inline-flex; gap: 0.25rem; }
+.fi-simple-theme-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.25rem; height: 2.25rem; border: 0; border-radius: 0.5rem;
+  background: transparent; color: var(--role-muted); cursor: pointer;
+}
+.fi-simple-theme-btn:hover { background: var(--role-hover-fill); color: var(--role-text); }
+.fi-simple-theme-btn.fi-active { background: var(--role-hover-fill); color: var(--primary-600); }
+.dark .fi-simple-theme-btn.fi-active { color: var(--primary-400); }
+.fi-error-page { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+.fi-error-page-embedded { display: grid; justify-items: center; gap: 0.5rem; padding-block: 3rem; text-align: center; }
+.fi-error-page-status { margin: 0; font-size: 3rem; line-height: 1; font-weight: 700; color: var(--role-muted); }
+.fi-relation-tabs { overflow-x: auto; }
+@media (max-width: 40rem) {
+  .fi-simple-main { margin-block: 1rem; }
+  .fi-record-form-actions { flex-wrap: wrap; }
+  .fi-record-form-actions .fi-btn { flex: 1 1 auto; justify-content: center; }
 }

@@ -20,10 +20,11 @@
 :root,
 [data-theme='production'] {
   /* TOKEN-DEFAULT-THEME-MODE — VERIFIED — SOURCE CONFIRMED (HasTheme.php#L22) */
-  --default-theme-mode: system;
+  --default-theme-mode: light;
 
   /* Typography — TYPOGRAPHY.md §1 — VERIFIED — SOURCE CONFIRMED (HasFont.php#L65, L138, L201) */
   --font-family: 'Inter Variable', 'Inter';
+  font-family: var(--font-sans);
   /* Emitted (not only @theme inline, which Tailwind does not output
      as a :root var — body{font-family:var(--font-sans)} silently
      fell back to system/Inter). Round-2 parity root cause. */
@@ -230,8 +231,14 @@
      cooler Zinc gray-200 read blue-gray beside it. */
   --role-border: oklch(0.928 0.006 264.531);
   --role-ring-surface: oklch(0.928 0.006 264.531);
-  /* TOKEN-FONT-FAMILY — VERIFIED (AdminPanelProvider.php#L63) */
+  /* TOKEN-FONT-FAMILY — VERIFIED (AdminPanelProvider.php#L63).
+     --font-sans must be re-declared here: the :root value already
+     substituted var(--font-family) to Inter, so inheriting it would
+     leak Inter into every demo-theme surface. No Inter fallback. */
   --font-family: 'Albert Sans';
+  --font-sans: 'Albert Sans', ui-sans-serif, system-ui, sans-serif,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  font-family: var(--font-sans);
 
   /* Primary Ramp — Blue — COLORS.md §4 — VERIFIED (AdminPanelProvider.php#L60, Color.php#L316-326) */
   --primary-50: oklch(0.97 0.014 254.604); /* TOKEN-COLOR-PRIMARY-50 (Blue) */

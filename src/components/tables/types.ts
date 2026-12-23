@@ -618,6 +618,25 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   defaultPerPage?: number | 'all';
   selectable?: boolean;
   maxSelectableRecords?: number;
+  /** Server-mode select-all-across-pages: total matching records and
+   * the host handler that fetches them (ids live server-side, so the
+   * package cannot invent them). Shows "Select all {total} records"
+   * in the selection bar like the client-side path. Return the
+   * matching records and the table merges their ids into the
+   * selection (respecting checkIfRecordIsSelectable /
+   * maxSelectableRecords) and caches the rows so bulk actions
+   * receive every selected record, not just the current page.
+   * Returning void leaves selection to the host (controlled
+   * selectedIds). */
+  totalSelectableRecords?: number;
+  onSelectAllMatching?: () => Row[] | void | Promise<Row[] | void>;
+  /** Render multiple bulk actions as one "Bulk actions" dropdown
+   * (official table toolbar). Default true when >1 bulk action. */
+  bulkActionsDropdown?: boolean;
+  /** Mirror query state into the URL search params (tableSearch,
+   * tableFilters, tableSortColumn, ... + page/perPage) via
+   * history.replaceState, preserving unrelated params. */
+  syncQueryToUrl?: boolean;
   checkIfRecordIsSelectable?: (record: Row) => boolean;
   groups?: GroupDef<Row>[];
   defaultGroup?: string;

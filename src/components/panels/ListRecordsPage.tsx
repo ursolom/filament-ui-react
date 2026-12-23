@@ -31,6 +31,7 @@ export interface ListRecordsTab {
   label: ReactNode;
   icon?: IconName;
   badge?: ReactNode;
+  badgeColor?: import('../primitives/colors').FilamentColor;
   /** Optional per-tab content replacing the table. */
   content?: ReactNode;
 }
@@ -46,6 +47,12 @@ export interface ListRecordsPageProps<Row = Record<string, unknown>>
   activeTabId?: string;
   defaultActiveTabId?: string;
   onTabChange?: (tabId: string) => void;
+  /** Singular model label, for parity with the create/edit/view
+   * pages (headings there derive from it). */
+  modelLabel?: string;
+  modelLabelPlural?: string;
+  /** List URL used as the default breadcrumb target. */
+  listUrl?: string;
   children?: ReactNode;
 }
 
@@ -56,6 +63,9 @@ export function ListRecordsPage<Row = Record<string, unknown>>({
   activeTabId,
   defaultActiveTabId,
   onTabChange,
+  modelLabel: _modelLabel,
+  modelLabelPlural,
+  listUrl,
   children,
   ...page
 }: ListRecordsPageProps<Row>) {
@@ -71,7 +81,16 @@ export function ListRecordsPage<Row = Record<string, unknown>>({
   };
 
   return (
-    <PanelPage<Row> {...page}>
+    <PanelPage<Row>
+      {...page}
+      heading={page.heading ?? modelLabelPlural}
+      breadcrumbs={
+        page.breadcrumbs ??
+        (modelLabelPlural
+          ? [{ label: modelLabelPlural, href: listUrl }]
+          : undefined)
+      }
+    >
       {tabs && tabs.length > 0 && (
         <div className="fi-list-tabs">
           <Tabs label="Record tabs">
@@ -81,6 +100,7 @@ export function ListRecordsPage<Row = Record<string, unknown>>({
                 active={tab.id === activeTab}
                 icon={tab.icon}
                 badge={tab.badge}
+                badgeColor={tab.badgeColor}
                 onClick={() => selectTab(tab.id)}
               >
                 {tab.label}

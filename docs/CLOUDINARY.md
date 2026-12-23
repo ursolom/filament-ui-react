@@ -160,7 +160,8 @@ signed fields at the top level is also accepted):
   "expiresAt": "2023-11-14T23:13:20Z",
   "params": {
     "allowed_formats": "avif,bmp,gif,jpeg,jpg,png,tiff,webp",
-    "folder": "your-app/<tenant>/products",
+    "asset_folder": "your-app/<tenant>/products",
+    "use_asset_folder_as_public_id_prefix": "true",
     "invalidate": "true",
     "overwrite": "true",
     "public_id": "upload_0123456789abcdef0123456789abcdef",
@@ -185,7 +186,11 @@ adding or dropping a field invalidates the signature.
 Server checklist:
 
 - **Authenticate** the signing request and scope by tenant:
-  derive the folder (`<base>/<tenant>[/<subfolder>]`) and
+  derive the `asset_folder` (`<base>/<tenant>[/<subfolder>]`;
+  new Cloudinary environments use dynamic folder mode, where
+  the legacy `folder` parameter is deprecated — sign
+  `asset_folder` plus `use_asset_folder_as_public_id_prefix`
+  instead) and
   `public_id` (e.g. a hash of tenant + user + `uploadId`) on
   the server, never from client input. Deterministic derivation
   makes re-signs (retry, resume) return the same asset identity.
@@ -198,9 +203,12 @@ Server checklist:
   allowlist on the actual file, not just the declaration.
 - **Rate-limit** signature issuance per user; a signature is a
   one-hour bearer capability for that one asset.
-- Read credentials **only from environment variables** (below).
-  Never return, log, or default the secret. If unconfigured,
-  answer `503` so the client can fall back.
+- Read credentials **only from environment variables** (below),
+  trimming whitespace from every value — a trailing newline
+  from a dashboard paste breaks every signature with
+  `Invalid Signature` and no other hint. Never return, log,
+  or default the secret. If unconfigured, answer `503` so
+  the client can fall back.
 
 A complete reference implementation ships in the demo repo:
 `internal/api/cloudinary.go` (`POST /api/uploads/cloudinary/sign`,

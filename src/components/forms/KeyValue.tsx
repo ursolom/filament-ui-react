@@ -229,7 +229,7 @@ export function KeyValue({
     if (isDisabled || readOnly || !addable) return;
     const rowId = nextIdRef.current++;
     pendingFocusRowRef.current = rowId;
-    setRows((prev) => [...prev, { rowId, key: '', val: '' }]);
+    commitRows([...rows, { rowId, key: '', val: '' }]);
   };
 
   const handleUpdateRow = (rowId: number, field: 'key' | 'val', nextVal: string) => {

@@ -142,21 +142,15 @@ function matchesKeyBinding(event: globalThis.KeyboardEvent, binding: string): bo
  */
 function keyBindingSuffix(binding: string | undefined): string | undefined {
   if (!binding) return undefined;
-  const isMac =
-    typeof navigator !== 'undefined' &&
-    /mac|iphone|ipad/i.test(navigator.platform ?? navigator.userAgent);
-  let suffix = binding.toLowerCase();
-  if (isMac) {
-    suffix = suffix
-      .replace(/alt|option/g, '⌥')
-      .replace(/meta|command|mod/g, '⌘')
-      .replace(/ctrl/g, '⌃');
-  } else {
-    suffix = suffix
-      .replace(/option/g, 'alt')
-      .replace(/command|mod/g, 'ctrl');
-  }
-  return suffix.replace(/shift/g, '⇧').replace(/\+/g, '').toUpperCase();
+  // Official suffix always uses the glyphs (⌘K on Windows too).
+  return binding
+    .toLowerCase()
+    .replace(/alt|option/g, '⌥')
+    .replace(/meta|command|mod/g, '⌘')
+    .replace(/ctrl|control/g, '⌃')
+    .replace(/shift/g, '⇧')
+    .replace(/\+/g, '')
+    .toUpperCase();
 }
 
 function resultMatches(

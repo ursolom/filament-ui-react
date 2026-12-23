@@ -190,6 +190,7 @@ export function NotificationProvider({
     useState<NotificationVerticalAlignment>(defaultVerticalAlignment);
 
   const timersRef = useRef<Map<string, number>>(new Map());
+  const lastToastRef = useRef<{ key: string; id: string; at: number } | null>(null);
   const removeTimersRef = useRef<Map<string, number>>(new Map());
 
   const clearTimer = useCallback((id: string) => {
@@ -230,7 +231,24 @@ export function NotificationProvider({
 
   const toast = useCallback(
     (input: ToastInput): string => {
+      // Duplicate-toast guard: the same title/body/status fired twice
+      // in quick succession (handler + host, double submit) shows once.
+      const dedupeKey = [
+        typeof input.title === 'string' ? input.title : '',
+        typeof input.body === 'string' ? input.body : '',
+        input.status ?? '',
+      ].join('|');
+      const now = Date.now();
+      if (
+        !input.id &&
+        dedupeKey !== '||' &&
+        lastToastRef.current?.key === dedupeKey &&
+        now - lastToastRef.current.at < 1000
+      ) {
+        return lastToastRef.current.id;
+      }
       const id = input.id ?? generateNotificationId('toast');
+      lastToastRef.current = { key: dedupeKey, id, at: now };
       const isPersistent = input.persistent === true || input.duration === null;
       const durationMs = isPersistent
         ? null

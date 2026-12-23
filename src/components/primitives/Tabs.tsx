@@ -134,7 +134,7 @@ export function TabsItem({
     badge === null || badge === undefined || badge === false ? null : typeof badge ===
         'string' || typeof badge === 'number' ? (
       <Badge
-        color={badgeColor ?? 'primary'}
+        color={badgeColor ?? (active ? 'primary' : 'gray')}
         size="sm"
         icon={badgeIcon}
         tooltip={badgeTooltip}

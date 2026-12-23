@@ -856,7 +856,7 @@ export function DateTimePicker({
       min={0}
       max={TIME_MAX[part]}
       step={step}
-      value={drafts[part] ?? String(timeParts[part])}
+      value={drafts[part] ?? String(timeParts[part]).padStart(2, '0')}
       onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => handleTimeInput(part, event.target.value)}
       onPaste={(event) => {

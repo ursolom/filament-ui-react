@@ -476,15 +476,10 @@ describe('CSS geometry + demo isolation', () => {
   });
 
   it('demo measured values are scoped to data-theme=demo', () => {
-    const albertLines = panelsCss
-      .split('\n')
-      .filter((line) => line.includes("'Albert Sans'") && line.includes('font-family'));
-    expect(albertLines.length).toBeGreaterThan(0);
-    // The Albert rule's selector block is demo-scoped.
-    const idx = panelsCss.indexOf("font-family: 'Albert Sans'");
-    expect(panelsCss.slice(Math.max(0, idx - 400), idx)).toContain(
-      "data-theme='demo'",
-    );
+    // Font comes from the theme token everywhere (demo = Albert Sans,
+    // production = Inter) — no hard-coded family in panels.css.
+    expect(panelsCss).not.toMatch(/font-family:\s*'(Albert Sans|Inter)/);
+    expect(tokensCss).toContain("--font-sans: 'Albert Sans'");
     // Warm tint only under demo.
     const warmIdx = panelsCss.indexOf('oklch(0.985 0.005 85)');
     expect(panelsCss.slice(Math.max(0, warmIdx - 200), warmIdx)).toContain(

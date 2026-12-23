@@ -76,6 +76,8 @@ export interface ThemeControlsProps {
   /** RTL direction toggle; off by default (not in the official
       user menu — profile / theme / sign out only). */
   showDirectionToggle?: boolean;
+  /** Mode when nothing stored yet (official demo: light). */
+  defaultMode?: ThemeMode;
   className?: string;
 }
 
@@ -83,10 +85,11 @@ export function ThemeControls({
   collapsed = false,
   labeled = false,
   showDirectionToggle = false,
+  defaultMode = 'light',
   className = '',
 }: ThemeControlsProps) {
   const [mode, setMode] = useState<ThemeMode>(() =>
-    typeof window !== 'undefined' ? readStoredThemeMode() : 'system',
+    typeof window !== 'undefined' ? readStoredThemeMode(defaultMode) : defaultMode,
   );
   const [direction, setDirection] = useState<TextDirection>(() =>
     typeof window !== 'undefined' ? readStoredDirection() : 'ltr',

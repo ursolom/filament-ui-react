@@ -23,16 +23,36 @@ export interface EditRecordPageProps<Row = unknown>
   extends RecordFormPageProps<Row> {
   /** Record bound to the form (§3); also handed to header actions. */
   record: Row;
+  modelLabel?: string;
+  modelLabelPlural?: string;
+  recordTitle?: string;
+  listUrl?: string;
 }
 
 export function EditRecordPage<Row = unknown>({
-  heading = 'Edit',
+  heading,
+  breadcrumbs,
+  modelLabel,
+  modelLabelPlural,
+  recordTitle,
+  listUrl,
   submitLabel = 'Save changes',
   ...props
 }: EditRecordPageProps<Row>) {
+  const title = recordTitle ?? modelLabel;
   return (
     <RecordFormPage<Row>
-      heading={heading}
+      heading={heading ?? (title ? `Edit ${title}` : 'Edit')}
+      breadcrumbs={
+        breadcrumbs ??
+        (modelLabelPlural
+          ? [
+              { label: modelLabelPlural, href: listUrl },
+              ...(title ? [{ label: title }] : []),
+              { label: 'Edit' },
+            ]
+          : undefined)
+      }
       submitLabel={submitLabel}
       createAnother={false}
       {...props}

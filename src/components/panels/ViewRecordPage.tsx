@@ -19,6 +19,10 @@ import type { PanelPageProps } from './types';
 export interface ViewRecordPageProps<Row = unknown>
   extends Omit<PanelPageProps<Row>, 'children'> {
   record: Row;
+  modelLabel?: string;
+  modelLabelPlural?: string;
+  recordTitle?: string;
+  listUrl?: string;
   /** Infolist schema slot (INFO-001); children are an alias. */
   infolist?: ReactNode;
   children?: ReactNode;
@@ -30,10 +34,30 @@ export function ViewRecordPage<Row = unknown>({
   infolist,
   children,
   relationManagers,
+  heading,
+  breadcrumbs,
+  modelLabel,
+  modelLabelPlural,
+  recordTitle,
+  listUrl,
   ...page
 }: ViewRecordPageProps<Row>) {
+  const title = recordTitle ?? modelLabel;
   return (
-    <PanelPage<Row> {...page}>
+    <PanelPage<Row>
+      {...page}
+      heading={heading ?? title ?? 'View'}
+      breadcrumbs={
+        breadcrumbs ??
+        (modelLabelPlural
+          ? [
+              { label: modelLabelPlural, href: listUrl },
+              ...(title ? [{ label: title }] : []),
+              { label: 'View' },
+            ]
+          : undefined)
+      }
+    >
       {infolist ?? children}
       {relationManagers && (
         <div className="fi-record-relation-managers">{relationManagers}</div>
