@@ -212,6 +212,78 @@ export function insertFileUploadPreviewImage(
   return img;
 }
 
+/**
+ * Media preview for non-image files (Filament's media-preview
+ * plugin): video/audio get a native player, PDFs an embedded
+ * viewer, covering the item panel like the image preview. Without
+ * this a PDF/MP4 upload settles as a bare dark name card with no
+ * way to see what was uploaded. Exported for DOM tests.
+ */
+export function insertFileUploadMediaPreview(
+  item: HTMLElement,
+  src: string,
+  fileType: string,
+): HTMLElement | null {
+  if (!src || item.querySelector('.fi-fo-file-upload-preview-media')) {
+    return null;
+  }
+  let media: HTMLElement;
+  if (/^video\//.test(fileType)) {
+    const video = document.createElement('video');
+    video.src = src;
+    video.controls = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    media = video;
+  } else if (/^audio\//.test(fileType)) {
+    const audio = document.createElement('audio');
+    audio.src = src;
+    audio.controls = true;
+    audio.preload = 'metadata';
+    media = audio;
+  } else if (fileType === 'application/pdf') {
+    const frame = document.createElement('iframe');
+    frame.src = src;
+    frame.title = 'PDF preview';
+    media = frame;
+  } else {
+    return null;
+  }
+  media.className = 'fi-fo-file-upload-preview-media';
+  item.prepend(media);
+  applyFileUploadMediaItemHeight(item);
+  return media;
+}
+
+/**
+ * FilePond pins item/list/root heights inline from its own
+ * measurement (compact 56px row for non-images) and resets them on
+ * remeasure, so a media preview must re-assert preview height on
+ * the item and its list/root ancestors after add and after process.
+ */
+export function applyFileUploadMediaItemHeight(item: HTMLElement): void {
+  const media = item.querySelector('.fi-fo-file-upload-preview-media');
+  if (!media) return;
+  const height = media.tagName === 'AUDIO' ? 112 : 256;
+  item.style.height = `${height}px`;
+  item.style.minHeight = `${height}px`;
+  const list = item.parentElement;
+  if (!list) return;
+  const total = Array.from(list.children).reduce((sum, child) => {
+    const el = child as HTMLElement;
+    const childHeight = el.querySelector(
+      '.fi-fo-file-upload-preview-media'
+    )
+      ? height
+      : Math.max(el.getBoundingClientRect().height, 56);
+    return sum + childHeight;
+  }, 0);
+  list.style.height = `${total}px`;
+  const root = item.closest('.filepond--root') as HTMLElement | null;
+  if (root) root.style.height = `${total}px`;
+}
+
 export function FileUpload({
   id: providedId,
   name,
@@ -310,6 +382,7 @@ export function FileUpload({
   );
   const value: UploadedFileItem | UploadedFileItem[] | null = boundValue ?? null;
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputContainerRef = useRef<HTMLDivElement>(null);
   const iconTemplateRef = useRef<HTMLSpanElement>(null);
   const pondRef = useRef<FilePond.FilePond | null>(null);
   const ownedUrlsRef = useRef<Set<string>>(new Set());
@@ -452,6 +525,16 @@ export function FileUpload({
   useEffect(() => {
     const input = inputRef.current;
     if (!input) return;
+    // FilePond.create replaces the input with its root element and
+    // destroy() removes that root — input included. On a remount
+    // that reuses this DOM (React StrictMode's mount → cleanup →
+    // mount in dev), the ref still points at the now-detached
+    // input and create() dies on insertBefore with a null parent,
+    // taking the whole page down with it. Reattach the input to
+    // its container first so create() always has a parent.
+    if (!input.isConnected && inputContainerRef.current) {
+      inputContainerRef.current.appendChild(input);
+    }
 
     const emit = (pondFiles: FilePond.FilePondFile[]) => {
       const items: UploadedFileItem[] = [];
@@ -526,9 +609,14 @@ export function FileUpload({
     // covering the panel, so overlay a real <img> for image files;
     // the plugin wrapper/overlays stay above it for the idle gradient.
     const insertPreviewImage = (file: FilePond.FilePondFile) => {
-      if (!previewable || !/^image\//.test(file.fileType ?? '')) return;
+      if (!previewable) return;
       const item = document.getElementById(`filepond--item-${file.id}`);
-      if (!item || item.querySelector('.fi-fo-file-upload-preview-img')) return;
+      if (!item) return;
+      if (item.querySelector('.fi-fo-file-upload-preview-media')) {
+        applyFileUploadMediaItemHeight(item);
+        return;
+      }
+      if (item.querySelector('.fi-fo-file-upload-preview-img')) return;
       const added = addedItemsRef.current.get(file.id);
       const metaItem = file.getMetadata('item') as UploadedFileItem | undefined;
       let src = added?.url ?? metaItem?.url;
@@ -537,7 +625,12 @@ export function FileUpload({
         ownedUrlsRef.current.add(src);
       }
       if (!src) return;
-      insertFileUploadPreviewImage(item, src);
+      if (/^image\//.test(file.fileType ?? '')) {
+        insertFileUploadPreviewImage(item, src);
+      } else {
+        // Video/audio/PDF preview (media-preview plugin behaviour).
+        insertFileUploadMediaPreview(item, src, file.fileType ?? '');
+      }
     };
 
     const insertEditButton = (file: FilePond.FilePondFile) => {
@@ -611,6 +704,9 @@ export function FileUpload({
 
     const pond = FilePond.create(input, {
       acceptedFileTypes: toAcceptedFileTypes(resolvedAccept),
+      // Default label renders "Expects  or image/jpeg" for a single
+      // accepted type; {allTypes} is correct for any count.
+      fileValidateTypeLabelExpectedTypes: 'Expects {allTypes}',
       allowImageExifOrientation: true,
       allowImagePreview: previewable,
       allowMultiple: multiple,
@@ -939,10 +1035,12 @@ export function FileUpload({
       onprocessfile: (_processError, file) => {
         insertPreviewImage(file);
         insertEditButton(file);
-        // Remeasure so the complete-state panel covers info + status.
-        window.requestAnimationFrame(() =>
-          window.dispatchEvent(new Event('resize'))
-        );
+        // Remeasure so the complete-state panel covers info + status,
+        // then re-assert media preview height (remeasure resets it).
+        window.requestAnimationFrame(() => {
+          window.dispatchEvent(new Event('resize'));
+          window.setTimeout(() => insertPreviewImage(file), 60);
+        });
         const added = addedItemsRef.current.get(file.id);
         if (added) added.progress = 100;
         emit(pond.getFiles());
@@ -973,6 +1071,15 @@ export function FileUpload({
       },
     });
     pondRef.current = pond;
+    // FilePond inserts its root next to the original input and
+    // leaves that input in the DOM: a visible native "Choose
+    // File" control above the pond, duplicating the field's id
+    // and name. The pond carries its own browser input, so the
+    // original is removed once the pond exists (the ref keeps
+    // it for the reattach above on a StrictMode remount).
+    if (input.isConnected && !input.closest('.filepond--root')) {
+      input.remove();
+    }
     lastEmittedRef.current = signature(files);
 
     // The upstream FilePond CSS ships in this lazy chunk and can apply
@@ -1006,6 +1113,9 @@ export function FileUpload({
   useEffect(() => {
     pondRef.current?.setOptions({
       acceptedFileTypes: toAcceptedFileTypes(resolvedAccept),
+      // Default label renders "Expects  or image/jpeg" for a single
+      // accepted type; {allTypes} is correct for any count.
+      fileValidateTypeLabelExpectedTypes: 'Expects {allTypes}',
       allowImagePreview: previewable,
       allowMultiple: multiple,
       allowPaste: pasteable && !pondDisabled,
@@ -1174,7 +1284,7 @@ export function FileUpload({
           .filter(Boolean)
           .join(' ')}
       >
-        <div className="fi-fo-file-upload-input-ctn">
+        <div ref={inputContainerRef} className="fi-fo-file-upload-input-ctn">
           <input
             ref={inputRef}
             id={id}

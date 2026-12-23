@@ -34,6 +34,12 @@ export default async function SectionPage({
   if (!doc) notFound();
 
   const guide = GUIDES[doc.slug];
+  /* Eyebrow mirrors the sidebar section the page lives in. */
+  const eyebrow = ['installation', 'modes', 'cli'].includes(doc.slug)
+    ? 'Getting Started'
+    : ['backend-adapters', 'hooks'].includes(doc.slug)
+      ? 'Backend & Data'
+      : 'Concepts';
   const toc = [
     { id: 'overview', label: 'Overview' },
     ...(guide ? guide.toc.filter((item) => item.id !== 'overview') : []),
@@ -50,7 +56,7 @@ export default async function SectionPage({
   return (
     <div className="docs-page">
       <article className="docs-article">
-        <p className="docs-eyebrow">Getting Started</p>
+        <p className="docs-eyebrow">{eyebrow}</p>
         <h1 className="docs-title">{doc.title}</h1>
         <p className="docs-lede">{doc.description}</p>
 

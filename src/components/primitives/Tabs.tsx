@@ -24,7 +24,7 @@ import type {
   ReactNode,
 } from 'react';
 import { Badge } from './Badge';
-import type { FilamentColor } from './colors';
+import { getSemanticColorStyle, type FilamentColor } from './colors';
 import { Icon, type IconName } from './Icon';
 
 export interface TabsProps {
@@ -70,6 +70,10 @@ interface TabsItemBaseProps {
   icon?: IconName;
   /** Icon placement relative to label (default 'before') */
   iconPosition?: 'before' | 'after';
+  /** Semantic icon color (upstream $iconColor default 'gray') */
+  iconColor?: FilamentColor;
+  /** Badge tooltip (upstream $badgeTooltip, rendered as title) */
+  badgeTooltip?: string;
   /** Optional badge content (string/number or custom node) */
   badge?: ReactNode;
   /** Semantic color when badge is a scalar string/number */
@@ -84,6 +88,10 @@ interface TabsItemBaseProps {
 
 export type TabsItemProps =
   | (TabsItemBaseProps & {
+      href?: string;
+      tag: 'a';
+    } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'href'>)
+  | (TabsItemBaseProps & {
       href: string;
       tag?: 'a';
     } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'children' | 'href'>)
@@ -96,6 +104,8 @@ export function TabsItem({
   active = false,
   icon,
   iconPosition = 'before',
+  iconColor = 'gray',
+  badgeTooltip,
   badge,
   badgeColor,
   badgeIcon,
@@ -107,15 +117,27 @@ export function TabsItem({
     .filter(Boolean)
     .join(' ');
 
-  const iconNode = icon ? <Icon name={icon} size="md" /> : null;
+  const iconNode = icon ? (
+    <span
+      className={iconColor !== 'gray' ? 'fi-color' : undefined}
+      style={
+        iconColor !== 'gray'
+          ? getSemanticColorStyle(iconColor, 'text')
+          : undefined
+      }
+    >
+      <Icon name={icon} size="md" />
+    </span>
+  ) : null;
 
   const badgeNode =
     badge === null || badge === undefined || badge === false ? null : typeof badge ===
         'string' || typeof badge === 'number' ? (
       <Badge
-        color={badgeColor ?? (active ? 'primary' : 'gray')}
+        color={badgeColor ?? 'primary'}
         size="sm"
         icon={badgeIcon}
+        tooltip={badgeTooltip}
       >
         {badge}
       </Badge>
@@ -132,7 +154,11 @@ export function TabsItem({
     </>
   );
 
-  if ('href' in rest && rest.href) {
+  const tag =
+    (rest as { tag?: 'a' | 'button' }).tag ??
+    ('href' in rest && rest.href ? 'a' : 'button');
+
+  if (tag === 'a') {
     const { tag: _tag, ...anchorProps } = rest as {
       tag?: 'a';
     } & AnchorHTMLAttributes<HTMLAnchorElement>;
@@ -149,17 +175,19 @@ export function TabsItem({
 
   const {
     tag: _tag,
+    href: _href,
     type = 'button',
     ...buttonProps
   } = rest as {
     tag?: 'button';
+    href?: string;
   } & ButtonHTMLAttributes<HTMLButtonElement>;
 
   return (
     <button
       type={type}
       className={classes}
-      aria-current={active ? 'page' : undefined}
+      aria-current={active ? 'true' : undefined}
       {...buttonProps}
     >
       {inner}

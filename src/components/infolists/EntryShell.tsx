@@ -19,7 +19,7 @@
  * Icons via @heroicons/react (Icon) only. Tokens only.
  */
 
-import { type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { getSemanticColorStyle } from '../primitives/colors';
 import { Icon } from '../primitives/Icon';
 import { Grid } from '../schemas/Grid';
@@ -32,8 +32,34 @@ import {
   type BaseEntryProps,
 } from './types';
 
+export const InfolistRecordContext =
+  createContext<Record<string, unknown> | undefined>(undefined);
+
+/** Record supplied to the enclosing <Infolist record={...}>, if any. */
+export function useInfolistRecord(): Record<string, unknown> | undefined {
+  return useContext(InfolistRecordContext);
+}
+
+/**
+ * Entry state resolution (upstream Entry::getState reads the record by
+ * entry name, dot paths traverse relations): an explicit value wins;
+ * otherwise record[name] is used.
+ */
+export function useEntryState<T>(name: string | undefined, value: T): T {
+  const record = useInfolistRecord();
+  if (value !== undefined || !record || !name) return value;
+  let current: unknown = record;
+  for (const part of name.split('.')) {
+    if (current === null || typeof current !== 'object') return value;
+    current = (current as Record<string, unknown>)[part];
+  }
+  return current as T;
+}
+
 export interface InfolistProps {
-  /** Optional record context passed for documentation/composition parity */
+  /** Record entries read their state from by name when no explicit
+   *  value is given (upstream infolist ->record()); also available to
+   *  custom children via useInfolistRecord(). */
   record?: Record<string, unknown>;
   /** Responsive column count (default 2, matching schemas Grid) */
   columns?: ColumnsConfig;
@@ -46,6 +72,7 @@ export interface InfolistProps {
 }
 
 export function Infolist({
+  record,
   columns = 2,
   gap = true,
   dense = false,
@@ -53,14 +80,16 @@ export function Infolist({
   children,
 }: InfolistProps) {
   return (
-    <Grid
-      columns={columns}
-      gap={gap}
-      dense={dense}
-      className={['fi-in-list', className].filter(Boolean).join(' ')}
-    >
-      {children}
-    </Grid>
+    <InfolistRecordContext.Provider value={record}>
+      <Grid
+        columns={columns}
+        gap={gap}
+        dense={dense}
+        className={['fi-in-list', className].filter(Boolean).join(' ')}
+      >
+        {children}
+      </Grid>
+    </InfolistRecordContext.Provider>
   );
 }
 

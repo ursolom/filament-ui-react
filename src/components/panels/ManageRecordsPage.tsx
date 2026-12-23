@@ -13,7 +13,8 @@
  * `table` are appended after the defaults.
  */
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { ActionRenderer } from '../actions/Action';
 import {
   createAction,
   deleteAction,
@@ -66,7 +67,11 @@ export function ManageRecordsPage<Row = Record<string, unknown>>({
   children,
   ...page
 }: ManageRecordsPageProps<Row>) {
-  const headerActions: (ActionDef<Row> | ActionGroupDef<Row>)[] = [
+  // Filament ManageRecords puts CreateAction in the PAGE header
+  // (getHeaderActions, after any host header actions like Export),
+  // not in the table toolbar.
+  const pageHeaderActions: ActionDef<Row>[] = [
+    ...(page.headerActions ?? []),
     ...(canCreate
       ? [
           createAction<Row>({
@@ -79,8 +84,8 @@ export function ManageRecordsPage<Row = Record<string, unknown>>({
           }),
         ]
       : []),
-    ...(table.headerActions ?? []),
   ];
+  const [editingRecord, setEditingRecord] = useState<Row | null>(null);
   const defaultRecordActions: ActionDef<Row>[] = [
     ...(canEdit
       ? [
@@ -123,12 +128,34 @@ export function ManageRecordsPage<Row = Record<string, unknown>>({
       : [...defaultRecordActions, ...supplied];
 
   return (
-    <PanelPage<Row> {...page}>
+    <PanelPage<Row> {...page} headerActions={pageHeaderActions}>
       <DataTable<Row>
         {...table}
-        headerActions={headerActions}
         recordActions={recordActions}
+        // Manage records have no view/edit route: clicking a row
+        // opens the edit modal, like the row Edit action.
+        onRecordClick={
+          table.onRecordClick ??
+          (canEdit ? (record) => setEditingRecord(record) : undefined)
+        }
       />
+      {canEdit && editingRecord ? (
+        <ActionRenderer<Row>
+          def={editAction<Row>({
+            modelLabel,
+            form,
+            fillForm,
+            validate,
+            onRun: onEdit,
+          })}
+          record={editingRecord}
+          hideTrigger
+          modalOpen
+          onModalOpenChange={(open) => {
+            if (!open) setEditingRecord(null);
+          }}
+        />
+      ) : null}
       {children}
     </PanelPage>
   );

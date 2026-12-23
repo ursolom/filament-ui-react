@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   FileUpload,
+  insertFileUploadMediaPreview,
   insertFileUploadPreviewImage,
 } from '../src/components/forms/FileUpload';
 import { formatNotificationDate } from '../src/components/notifications/types';
@@ -158,6 +159,37 @@ describe('FileUpload image preview', () => {
     // Idempotent: a second call does not stack another img.
     expect(insertFileUploadPreviewImage(item, 'blob:other')).toBeNull();
     item.remove();
+  });
+
+  it('media preview: video player, PDF viewer, other types none', () => {
+    const mk = () => {
+      const item = document.createElement('li');
+      item.className = 'filepond--item';
+      document.body.appendChild(item);
+      return item;
+    };
+    const videoItem = mk();
+    const video = insertFileUploadMediaPreview(
+      videoItem,
+      'blob:clip',
+      'video/mp4'
+    ) as HTMLVideoElement;
+    expect(video.tagName).toBe('VIDEO');
+    expect(video.controls).toBe(true);
+    expect(
+      insertFileUploadMediaPreview(videoItem, 'blob:other', 'video/mp4')
+    ).toBeNull();
+    const pdfItem = mk();
+    const frame = insertFileUploadMediaPreview(
+      pdfItem,
+      'blob:doc',
+      'application/pdf'
+    );
+    expect(frame?.tagName).toBe('IFRAME');
+    expect(
+      insertFileUploadMediaPreview(mk(), 'blob:zip', 'application/zip')
+    ).toBeNull();
+    document.body.innerHTML = '';
   });
 });
 

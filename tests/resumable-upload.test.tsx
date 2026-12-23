@@ -3,6 +3,7 @@
  * custom adapter contract, persistence/resume, pause/resume/
  * cancel/retry, checksum, XHR chunk progress, hooks, component.
  */
+import { StrictMode } from 'react';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -650,5 +651,21 @@ describe('hooks + component integration', () => {
       expect(screen.queryByText(/Interrupted upload/)).toBeNull(),
     );
     expect(await listPersistedResumableUploads()).toEqual([]);
+  });
+
+  it('FileUpload survives a StrictMode remount (pond destroy detaches the input)', async () => {
+    // Regression: FilePond.create replaces the input and
+    // destroy() removes it, so StrictMode's mount → cleanup →
+    // mount re-ran create() on a parentless input and crashed
+    // the whole page (insertBefore on null) in Next dev.
+    const { container } = render(
+      <StrictMode>
+        <FileUpload name="doc" label="Document" upload={endpoint} />
+      </StrictMode>,
+    );
+    await waitFor(() =>
+      expect(container.querySelector('.filepond--root')).toBeTruthy(),
+    );
+    expect(container.querySelector('input[type="file"]')).toBeTruthy();
   });
 });
