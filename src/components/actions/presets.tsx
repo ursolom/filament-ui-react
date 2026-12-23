@@ -488,7 +488,7 @@ export interface ImportPresetOptions<Row = unknown>
 /**
  * ACTION-024 ImportAction — CSV upload + column mapping modal (width xl).
  * Queued job/notifications are the caller's handler contract; no backend
- * invented. Resolved (pinned source, docs/todo-verify-resolution.md): exact importer column-mapping UI from spec §13.
+ * invented. Resolved (pinned source): exact importer column-mapping UI from spec §13.
  */
 export function importAction<Row = unknown>(
   options: ImportPresetOptions<Row> = {}

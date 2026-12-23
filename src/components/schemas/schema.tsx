@@ -19,7 +19,7 @@
  * - Relative state paths: '/' absolute, '../' pops a container segment
  *   (HasState.php:1018-1048).
  *
- * INFERRED (see docs/todo-verify-resolution.md):
+ * INFERRED:
  * - Exact heading-level arithmetic (starts at h2, increments inside nested sections, clamps at h6).
  * - Exact state hydration/dehydration hook ordering.
  *

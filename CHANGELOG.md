@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to filament-ui-react are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-23
+
+First public release.
+
+### Added
+
+- 185 Filament-style components across 10 categories (actions, forms,
+  infolists, navigation, notifications, panels, primitives, schemas,
+  tables, widgets), recreated in React + TypeScript with the Filament
+  design tokens, light/dark/system themes and RTL support.
+- Tree-shakeable package: import everything, one category, or a single
+  component subpath (`filament-ui-react/components/primitives/button`).
+  ESM + CJS builds with TypeScript declarations; `'use client'`
+  banners for React Server Components.
+- shadcn-style CLI: `npx filament-ui-react add button` copies a
+  component and only its transitive dependencies into your project.
+- Any-backend adapters and hooks (`filament-ui-react/adapters`,
+  `filament-ui-react/hooks`): file upload (including resumable/chunked
+  and tus), server tables, form submit, async select options and
+  action requests, with auth-header factories and validation-error
+  mapping for Laravel/DRF/FastAPI-style APIs.
+- Icons: Heroicons by default through a small registry
+  (`registerIcons`), with any other icon package — Lucide, Tabler,
+  Phosphor, react-icons, custom SVGs — registerable under Filament
+  icon names, plus the opt-in `filament-ui-react/icons` entry.
+- Documentation site with a page per component, backend/hook/CLI/icon
+  guides, and machine-readable docs for AI agents (`llms.txt`,
+  `llms-full.txt`, `/ai/<slug>.md`, `SKILL.md`).

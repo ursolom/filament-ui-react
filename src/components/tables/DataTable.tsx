@@ -15,7 +15,7 @@
  * pagination → summaries. Search debounce defaults to 500ms
  * (TABLE-001 §8, VERIFIED). Polling pauses while reordering (§7).
  *
- * Resolved (pinned source, docs/todo-verify-resolution.md): exact UI copy (selection/indicator/reorder/empty
+ * Resolved (pinned source): exact UI copy (selection/indicator/reorder/empty
  * strings), trigger icons, cursor-pagination semantics (emulated
  * client-side as prev/next), summary default scope, and column
  * reordering in the manager (no DataTableProps field for it).

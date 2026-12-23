@@ -1,251 +1,118 @@
 # Architecture & reuse guide
 
-This repo is two things in one tree:
-
-1. A **reusable Filament-style UI library** (`tokens`, `components`,
-   `layout`, and optionally the generic `state` store).
-2. Two **consumers** of that library: the official-Demo recreation
-   (`demo`) and the component documentation gallery (`gallery`),
-   composed by the app shell (`src/App.tsx`, `src/main.tsx`).
-
-The library layers never import the consumers. That is the rule
-everything below follows, so the library can be lifted into another
-dashboard without dragging the demo along.
+This repo is the **filament-ui-react package + its documentation
+site**. The live demo is a separate repository
+([filament-ui-react-demo](https://github.com/ursolom/filament-ui-react-demo))
+that consumes the published package the way an external user would —
+nothing demo-specific lives here.
 
 ## Layers
 
 | Layer | Path | What lives there | May import |
 | --- | --- | --- | --- |
-| Tokens | `src/tokens/` | CSS custom properties (`tokens.css`), typed token registry, theme/dark-mode helpers, Heroicon strategy | nothing |
-| Components | `src/components/<category>/` | `actions`, `forms`, `infolists`, `navigation`, `notifications`, `panels`, `primitives`, `schemas`, `tables`, `widgets`; one CSS sheet per category | tokens |
-| Layout | `src/layout/` | App shell, page layout, sidebar/topbar chrome data, router helpers, theme controls | components, tokens |
-| State | `src/state/` | Generic domain store, LocalStorage persistence (versioned envelope, backup/quarantine recovery), queries, relationships, React binding | nothing (React only in `react.tsx`) |
-| Demo | `src/demo/` | The Demo recreation: panels, resources, pages, widgets, auth, engine, **seed data** (`lib/seed.ts`) | components, layout, tokens, state |
-| Gallery | `src/gallery/` | Component docs pages | components, tokens |
-| App shell | `src/App.tsx`, `src/main.tsx`, `src/index.css` | Route switcher (`/gallery`, `/admin`, `/app`), global CSS assembly | everything |
+| Tokens | `src/tokens/` | CSS custom properties (`tokens.css`), typed token registry, theme helpers, icon strategy | nothing |
+| Components | `src/components/<category>/` | 185 components in 10 categories (`actions`, `forms`, `infolists`, `navigation`, `notifications`, `panels`, `primitives`, `schemas`, `tables`, `widgets`); one CSS sheet per category | tokens |
+| Layout | `src/layout/` | App shell: sidebar/topbar chrome, panel layout | components, tokens |
+| Adapters & hooks | `src/adapters.ts`, `src/hooks.ts` | The any-backend contracts (upload, table, form, options, actions) and their headless React hooks | components (types) |
+| State | `src/state/` | Optional generic store with persistence; bring your own seed builder (`createStore({ buildSeed })`), no demo data ships | nothing (React only in `react.tsx`) |
+| Docs site | `app/`, `src/docs/` | Next.js documentation: guides + one page per component | everything (consumer) |
 
-Library entry points: `src/index.ts` (components + layout + tokens),
-`src/components/index.ts` (all categories), `src/layout/index.ts`,
-`src/tokens/index.ts`, `src/state/index.ts`, `src/styles.css`
-(aggregate stylesheet). The Vite app entry stays `src/main.tsx`.
+The rule everything follows: **library layers never import the docs
+site, and components never import demo/app data.** If a component
+needs data, it takes a prop or an adapter. That is what lets a
+single component be copied out by the CLI or imported by subpath
+without dragging the rest along.
 
-### Import-direction audit
+## Package entries
 
-Verified by grepping every relative import (including CSS `@import`
-and dynamic `import()`) under `src/` and classifying by layer.
-Cross-layer edge counts at the time of writing:
+`src/index.ts` is the root entry (components + adapters + hooks +
+layout + tokens). Every component also has a generated entry under
+`src/entries/` backing its subpath
+(`filament-ui-react/components/<category>/<slug>`, plus a flat
+`filament-ui-react/components/<slug>` alias when unambiguous), and
+there are category barrels plus `./layout`, `./tokens`, `./state`,
+`./state/react`, `./adapters`, `./hooks` and `./icons` entries.
+`scripts/generate-entries.mjs` regenerates the entries and the
+`exports` map in `package.json` from the component inventory in
+`src/docs/components-data.ts` — rerun it (or `bun run build:package`,
+which does) after adding or renaming a component; never hand-edit
+generated entries.
 
-| From ↓ / To → | tokens | components | layout | state | demo | gallery |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| tokens | – | 0 | 0 | 0 | 0 | 0 |
-| components | 17 | – | 0 | 0 | 0 | 0 |
-| layout | 3 | 10 | – | 0 | 0 | 0 |
-| state | 0 | 0 | 0 | – | 0 | 0 |
-| demo | 1 | 93 | 15 | 48 | – | 0 |
-| gallery | 13 | 37 | 0 | 0 | 0 | – |
-| app shell | 3 | 22 | 5 | 0 | 2 | 12 |
+`bun run build:package` produces `dist/` with tsup: ESM + CJS +
+TypeScript declarations per entry, `'use client'` banners on
+component/category/layout entries (server-safe entries like
+`./tokens` and `./state` have none), and the CSS sheets copied
+verbatim — they use Tailwind v4 `@apply`, so the consumer's Tailwind
+pipeline processes them (see the README styles section).
 
-No lower layer imports `demo` or `gallery`, and `components` does
-not import `state` (components are data-agnostic; hosts pass props).
-Keep it that way: if a component needs demo data, the data belongs
-in the demo and the component needs a prop.
+## Icons
 
-### Root-barrel name collisions
+Icons are named the Filament way (`o-bolt`, `s-eye`,
+`heroicon-m-pencil`) and resolved through the registry in
+`src/components/primitives/Icon.tsx`. Each library module registers
+exactly the Heroicons it hard-codes (generated blocks, see
+`scripts/generate-icon-registry.mjs`), so importing one component
+does not bundle the whole set. Consumer-passed names are registered
+with `registerIcons()` — the value may be a Heroicon or any other
+package's SVG component (Lucide, Tabler, Phosphor, react-icons,
+custom) — or opt into every library glyph with
+`import 'filament-ui-react/icons'` (`src/icons.ts`, generated).
+`sideEffects` in `package.json` marks CSS and the icons entry so
+bundlers do not tree-shake the registration away.
 
-Categories reuse some names. `src/components/index.ts` resolves all
-17 colliding names with explicit exports (category barrels are
-unchanged, so category imports keep their original names):
+## Backend adapters
 
-| Bare name (root barrel) | Aliased variant |
-| --- | --- |
-| primitives `Actions`, `Callout`, `EmptyState`, `Fieldset`, `Icon`, `Section`, `Tabs` | schemas versions as `SchemaActions`, `SchemaCallout`, `SchemaEmptyState`, `SchemaFieldset`, `SchemaIcon`, `SchemaSection`, `SchemaTabs` |
-| forms `Toggle` (+ `ToggleProps`) | primitive switch as `PrimitiveToggle` (+ `PrimitiveToggleProps`) |
-| widgets `WidgetGrid` | panels slot wrapper as `PanelWidgetGrid` |
-| schemas `resolveVisibility` (also `resolveSchemaVisibility`) | navigation helper as `resolveNavigationVisibility` |
-| `InputWrapper`, `ColumnSpan`/`ColumnStart`/`ColumnsConfig`, `SubNavigationPosition` | identical re-exports/duplicated union pinned to one source; panels union also as `PanelSubNavigationPosition` |
+Data-driven components never fetch hard-coded URLs. They accept an
+endpoint object (`{ url, method, headers, mapData, mapResponse, … }`)
+or a handler function; `src/adapters.ts` holds the shared transport
+(header factories, `AdapterHttpError`, validation-error mapping for
+Laravel/Rails/DRF/FastAPI shapes, upload/options/form contracts) and
+`src/hooks.ts` wraps the same contracts headlessly (`useResource`,
+`useTableQuery`, `useForm`, `useUpload`, `useAsyncOptions`).
+Server-side search/filter/sort/pagination is the backend's job: the
+table data source sends the full query and renders one page.
 
-At the library entry (`src/index.ts`) one more pair exists: layout
-keeps bare `SimpleLayout`, the panels frame is `PanelSimpleLayout`.
+## CLI registry
 
-## Using the components in another dashboard
+`bin/cli.mjs` is the shadcn-style CLI (`init`, `add`, `list`). It
+copies from `registry/`, a generated payload
+(`scripts/generate-registry.mjs`, run by `prepack`, git-ignored but
+shipped in the npm tarball) containing component source with barrel
+imports rewritten to direct modules, so `add button` pulls only
+Button's transitive dependencies. The CLI prints the exact
+stylesheet imports for the copied categories and installs missing
+npm dependencies with the detected package manager.
 
-The package is `private` and source-distributed: consumers compile
-the TypeScript source with their own Vite + Tailwind v4 setup
-(`package.json` `exports` points at `src/`). Add it as a workspace
-package or a `file:` dependency, then:
+## Docs & AI docs
 
-```bash
-# runtime deps the components actually import
-bun add react react-dom @heroicons/react
-# styling pipeline (component CSS uses Tailwind v4 @apply)
-bun add -d tailwindcss @tailwindcss/vite
-# only if you use the rich/markdown/file/slider fields:
-bun add @tiptap/core @tiptap/react @tiptap/extensions easymde \
-  filepond filepond-plugin-file-validate-size \
-  filepond-plugin-file-validate-type \
-  filepond-plugin-image-exif-orientation \
-  filepond-plugin-image-preview nouislider
-# (plus the individual @tiptap/extension-* packages listed in
-#  this repo's package.json — the editors lazy-load them)
-```
+The docs site (`app/(docs)/docs`, content in `src/docs/`) renders
+guides (installation, CLI, icons, backend adapters, hooks) and a
+page per component with live preview, code, props and backend
+examples. Machine-readable docs are generated, never hand-maintained:
+`scripts/generate-ai-docs.mjs` writes `llms.txt`, `llms-full.txt`
+and `public/ai/<slug>.md` from component metadata; `SKILL.md` at the
+repo root is the hand-written agent summary shipped in the package.
 
-CSS: import Tailwind first, then the token sheet and the component
-sheets you use (or the aggregate). Order matters — tokens define
-the custom properties every sheet consumes.
+## Theming
 
-```css
-/* your app's CSS entry */
-@import "tailwindcss";
-@import "filament-ui-react/tokens.css";
-@import "filament-ui-react/components/primitives/primitives.css";
-@import "filament-ui-react/components/forms/forms.css";
-/* …or everything at once: @import "filament-ui-react/styles.css"; */
-```
+Two theme variants ship as token sets: `demo` (Blue primary, Albert
+Sans — the look of the live demo) and `production` (Amber, Inter —
+Filament's defaults). `applyThemeVariant('demo' | 'production')` and
+`applyThemeMode('light' | 'dark' | 'system')` from
+`filament-ui-react/tokens` switch them; mode persists and toggles the
+`dark` class on `<html>`. Components use tokens and logical
+properties only — no hard-coded colors — so RTL and dark mode work
+without per-component overrides.
 
-Theme: two axes, both on `<html>` (see `src/tokens/theme.ts`).
+## Where new code goes
 
-- `data-theme="demo"` — Blue primary, Albert Sans (the Demo look).
-  `data-theme="production"` (or no attribute) — Amber primary,
-  Inter (Filament defaults). Use `applyThemeVariant('demo' | 'production')`.
-- Dark mode is the `dark` class on `<html>`; `applyThemeMode('system' | 'light' | 'dark')`
-  toggles it, sets `color-scheme`, and persists the choice.
-  For no flash of wrong theme, inline the pre-paint snippet from
-  this repo's `index.html` in your own HTML head.
-- Fonts are not bundled: load Albert Sans / Inter yourself
-  (the app uses Bunny Fonts, see `index.html`).
-
-Components: import from a category subpath to keep bundles small,
-or from the root for convenience. Deep file imports
-(`.../components/forms/Toggle`) are not part of the public API —
-the `exports` map only exposes category barrels and CSS.
-
-```tsx
-import { Button, Section } from 'filament-ui-react/components/primitives';
-import { TextInput, Toggle } from 'filament-ui-react/components/forms';
-import { applyThemeVariant, applyThemeMode } from 'filament-ui-react/tokens';
-
-applyThemeVariant('demo');
-applyThemeMode('system');
-
-export function SettingsCard() {
-  return (
-    <Section heading="Settings">
-      <TextInput
-        label="Name"
-        value={name}
-        onChange={(value) => setName(String(value ?? ''))}
-      />
-      <Toggle label="Enabled" checked={enabled} onChange={setEnabled} />
-      <Button onClick={save}>Save</Button>
-    </Section>
-  );
-}
-```
-
-(Check each component's props in its category barrel / gallery page;
-the snippet shows import shape, not a full form.)
-
-## State store & seed injection
-
-`src/state/` is a generic store: normalised entity maps, typed
-CRUD, relationships, queries, and LocalStorage persistence with
-recovery. It ships **no seed data**. Fresh, corrupt, or
-storage-unavailable loads — and `resetDemoData()` / `factoryReset()`
-— build their starting envelope through an injected builder:
-
-```ts
-import { createStore } from 'filament-ui-react/state';
-// or in React: <StoreProvider buildSeed={...}> from the same entry
-
-const store = createStore({
-  // (profile, appVersion) => AppState
-  buildSeed: (profile, appVersion) => myInitialState(profile, appVersion),
-});
-```
-
-Without `buildSeed`, the store starts from `buildEmptyState()`: a
-valid envelope with every collection empty and no session user.
-`loadEnvelope(adapter, { buildSeed })` accepts the same option.
-
-The demo injects its deterministic seed this way
-(`src/demo/DemoRoot.tsx` passes `buildSeedState` from
-`src/demo/lib/seed.ts`), which is why demo behaviour is unchanged
-while the state layer stays reusable. Tests/scripts that need demo
-data import the seed from `src/demo/lib/seed` and pass it the same
-way (`tests/store.test.ts`, `scripts/state-smoke.ts`).
-
-Note the entity types in `src/state/types.ts` are the Demo's 23
-models; reusing the store for a different domain means replacing
-that type layer (and `relationships.ts`/`enums.ts`) — the store,
-persistence, and query machinery are domain-agnostic.
-
-## Where new demo code goes
-
-```
-src/demo/
-  DemoApp.tsx / DemoRoot.tsx   panel routing; store + notification providers
-  auth/                        login/register/password routes
-  components/                  demo-only shared bits (404, missing record)
-  engine/                      resource engine: list/form/view pages,
-                               relation managers, actions, save-record
-  hooks/                       useDemoCtx, simulated-latency loading
-  lib/                         seed.ts, latency.ts, formatting, metrics
-  panels/
-    admin/
-      AdminPanel.tsx           panel definition / route table
-      pages/                   dashboards & custom pages (Welcome, Shop, HR)
-      widgets/                 dashboard widgets (shop/, hr/)
-      resources/<Name>/        one folder per resource, e.g. Product/
-        <Name>Resource.tsx     resource definition (nav, routes, config)
-        index.ts               barrel
-        pages/                 List<Name>s, Create<Name>, Edit<Name>, View<Name>
-        relation-managers/     relation manager definitions
-        schemas/               form/infolist schema builders
-        tables/                table definition (columns, filters, actions)
-        actions/               resource-specific actions
-        widgets/               resource widgets (header/footer stats)
-    app/                       tenancy panel
-    shared/                    shell chrome shared by both panels
-  styles/demo.css              demo-only CSS (never imported by library)
-  types/                       demo engine/context/resource types
-```
-
-Rules of thumb:
-
-- New **resource** → `panels/admin/resources/<Name>/` with the
-  subfolders above (only the ones it needs); register it in the
-  admin panel definition.
-- New **dashboard/custom page** → `panels/admin/pages/`; its
-  widgets → `panels/admin/widgets/`.
-- New **reusable UI** (no demo data, no store access) →
-  `src/components/<category>/` + export from the category barrel +
-  a gallery page. If it needs demo entities, it is not reusable
-  yet — parameterise it or keep it in `src/demo/`.
-- New **seed data** → `src/demo/lib/seed.ts` only; never back into
-  `src/state/`.
-
-## Appearance
-
-Pixel-parity Filament behaviour only. Light/dark/system theme is
-toggled in the user-menu dropdown and the docs top nav, persisted
-in `localStorage['filament:theme:mode']` and applied pre-paint
-(`src/tokens/theme.ts`, `ThemeControls.tsx`). Filament's own
-transitions (75ms hover/focus, 200ms toggle, 300ms overlay) come
-from the `--motion-*` design tokens, and
-`prefers-reduced-motion: reduce` disables them.
-
-## Next.js + Go + Prisma layout (2026-12-21)
-
-Monorepo-style areas in one repo (no workspace tooling needed yet):
-
-| Area | Path | Notes |
-| --- | --- | --- |
-| Library | `src/components`, `src/tokens`, `src/layout`, `src/state` | reusable, never imports consumers |
-| Dashboard (standalone) | `src/demo` + `app/(demo)` | admin/app panels, separate from docs |
-| Docs | `app/(docs)/docs`, `src/docs`, `src/gallery` | Filament-style sections + shadcn-style component pages, SSG/ISR 1h + cache headers |
-| Go API | `app/api/**/route.go`, `internal/` | Next experimental goRoutes, net/http, pgx |
-| Prisma | `prisma/` | schema (23 models), migrations, seed |
-| Design/summary | `docs/NEXTJS_GO_PRISMA_DESIGN.md`, `docs/OVERNIGHT_SUMMARY.md` | decisions + per-page status |
-
-Pixel parity is the only surface; light/dark/system theming is
-documented with the theme controls.
+- New **reusable UI** → `src/components/<category>/`, exported from
+  the category barrel, documented in `src/docs/components-data.ts`,
+  then `bun run generate:entries && bun run generate:ai-docs`.
+- New **backend behaviour** → an adapter contract in
+  `src/adapters.ts` (+ hook in `src/hooks.ts`), consumed via props;
+  never a fetch inside a component.
+- New **glyphs a component hard-codes** → `bun run generate:icons`
+  refreshes the registration blocks and `src/icons.ts`.
+- **Demo-only** screens, seed data or API routes → the demo repo,
+  not here.

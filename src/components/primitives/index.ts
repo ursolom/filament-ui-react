@@ -81,7 +81,7 @@ export {
   type FloatingPortalProps,
 } from './FloatingPortal';
 export { Fieldset, type FieldsetProps } from './Fieldset';
-export { Icon, registerIcons, type HeroiconComponent, type IconName, type IconProps } from './Icon';
+export { Icon, registerIcons, type HeroiconComponent, type IconComponent, type IconName, type IconProps } from './Icon';
 export {
   IconButton,
   type IconButtonProps,

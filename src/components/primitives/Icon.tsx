@@ -19,7 +19,7 @@
  * - Solid -> xs/sm: 16/solid (micro), md: 20/solid (mini), lg/xl/2xl: 24/solid (solid)
  */
 
-import type { ComponentType, SVGProps } from 'react';
+import type { ComponentType, ExoticComponent, SVGProps } from 'react';
 import {
   ChevronLeftIcon as OutlineChevronLeftIcon,
   ChevronRightIcon as OutlineChevronRightIcon,
@@ -32,7 +32,22 @@ import {
   type HeroiconStyle,
 } from '../../tokens/icons';
 
-export type HeroiconComponent = ComponentType<SVGProps<SVGSVGElement>>;
+/**
+ * Any icon component that renders an `<svg>` and accepts the usual
+ * SVG props (`className`, `aria-hidden`, …). Heroicons are the
+ * default, but Lucide, Tabler, Phosphor, react-icons and hand-written
+ * SVG components all fit: most of those ship `forwardRef` (exotic)
+ * components with a few extra optional props (`size`, `strokeWidth`),
+ * which is why the exotic form is part of the union. The `fi-icon`
+ * class sizes the glyph, so a library's own default width/height
+ * attributes do not fight the Filament size scale.
+ */
+export type IconComponent =
+  | ComponentType<SVGProps<SVGSVGElement>>
+  | ExoticComponent<SVGProps<SVGSVGElement>>;
+
+/** Back-compat alias: the registry has always accepted any SVG icon. */
+export type HeroiconComponent = IconComponent;
 
 /**
  * Runtime glyph registry, keyed by set then component name.
@@ -40,7 +55,7 @@ export type HeroiconComponent = ComponentType<SVGProps<SVGSVGElement>>;
  * add their own hard-coded glyphs via registerIcons() as they are
  * imported, and consumers add theirs the same way.
  */
-const ICON_REGISTRY: Record<string, Record<string, HeroiconComponent>> = {
+const ICON_REGISTRY: Record<string, Record<string, IconComponent>> = {
   outline: {
     ChevronLeftIcon: OutlineChevronLeftIcon,
     ChevronRightIcon: OutlineChevronRightIcon,
@@ -63,9 +78,22 @@ const ICON_REGISTRY: Record<string, Record<string, HeroiconComponent>> = {
  * Keys are component names (PascalCase + Icon); sets are
  * outline | solid | mini | micro. Registering the same name in a
  * set overrides the built-in glyph.
+ *
+ * The value can come from any icon package — map it onto the
+ * Filament/Heroicon name you pass around your app:
+ *
+ *   import { Rocket } from 'lucide-react';
+ *   import { IconRocket } from '@tabler/icons-react';
+ *   registerIcons({ outline: {
+ *     RocketLaunchIcon: Rocket,   // <Icon name="o-rocket-launch" />
+ *     BeakerIcon: IconRocket,     // <Icon name="o-beaker" />
+ *   }});
+ *
+ * Registering under a built-in name (e.g. HomeIcon) replaces that
+ * glyph everywhere, including inside library components.
  */
 export function registerIcons(
-  icons: Partial<Record<string, Record<string, HeroiconComponent>>>,
+  icons: Partial<Record<string, Record<string, IconComponent>>>,
 ): void {
   for (const [set, entries] of Object.entries(icons)) {
     if (!entries) continue;
@@ -155,9 +183,9 @@ function getHeroiconComponent(
   componentName: string,
   style: HeroiconStyle,
   size: FilamentIconSize
-): HeroiconComponent | null {
+): IconComponent | null {
   const set = resolveHeroiconSet(style, size);
-  const lookup = (entries: Record<string, HeroiconComponent> | undefined) => {
+  const lookup = (entries: Record<string, IconComponent> | undefined) => {
     if (!entries) return undefined;
     if (entries[componentName]) return entries[componentName];
     // Kebab names with digits do not round-trip through PascalCase
@@ -197,11 +225,11 @@ export function Icon({
 }: IconProps) {
   const parsed = parseIconInput(name, alias, iconStyle);
   const sizeClass = size === 'md' ? '' : `fi-size-${size}`;
-  const IconComponent = parsed
+  const Glyph = parsed
     ? getHeroiconComponent(parsed.componentName, parsed.style, size)
     : null;
 
-  if (!IconComponent) {
+  if (!Glyph) {
     // Unknown/unregistered name: keep the icon's layout box instead of
     // collapsing to nothing (audit: unknown alias layout collapse).
     // Register it via registerIcons / the icons entry to render the glyph.
@@ -221,7 +249,7 @@ export function Icon({
   }
 
   return (
-    <IconComponent
+    <Glyph
       className={`fi-icon ${sizeClass} ${className}`.trim()}
       aria-hidden={ariaLabel ? undefined : ariaHidden}
       aria-label={ariaLabel}

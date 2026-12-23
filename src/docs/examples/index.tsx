@@ -258,7 +258,7 @@ export function ExampleSection({
     });
   }
 
-  for (const extra of [...(example?.more ?? []), ...(more ?? [])]) {
+  for (const extra of [...(example?.more ?? []), ...(more ?? [])].slice(0, 2)) {
     const Demo = extra.demo;
     cards.push({
       id: `example-${extra.id}`,
@@ -281,8 +281,8 @@ export function ExampleSection({
     });
   }
 
-  if (component) {
-    for (const generated of generatedExamples(doc, props)) {
+  if (component && !example?.variants) {
+    for (const generated of generatedExamples(doc, props).filter((g) => g.id === 'variants')) {
       cards.push({
         id:
           generated.id === 'variants' ? 'variants' : `example-${generated.id}`,

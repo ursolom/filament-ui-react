@@ -453,8 +453,112 @@ import { useForm, useTableQuery } from 'filament-ui-react/hooks';`,
   ],
 };
 
+const icons: Guide = {
+  toc: [
+    { id: 'overview', label: 'Overview' },
+    { id: 'heroicons', label: 'Heroicons (default)' },
+    { id: 'any-package', label: 'Lucide, Tabler, any package' },
+    { id: 'override', label: 'Override built-ins' },
+    { id: 'all-glyphs', label: 'Every glyph at once' },
+  ],
+  sections: [
+    {
+      id: 'heroicons',
+      title: 'Heroicons are the default',
+      intro: [
+        'Icons are named the Filament way — o-bolt (outline), s-eye / heroicon-s-eye (solid), heroicon-m-pencil (mini), heroicon-c-check (micro) — and every library module registers exactly the Heroicons it hard-codes, so importing Button does not bundle the whole set. A name you pass yourself is yours to register once, near your app entry:',
+      ],
+      code: [
+        {
+          title: 'icons.ts',
+          code: `import { registerIcons } from 'filament-ui-react';
+import { RocketLaunchIcon } from '@heroicons/react/24/outline';
+import { RocketLaunchIcon as RocketLaunchSolid } from '@heroicons/react/24/solid';
+
+registerIcons({
+  outline: { RocketLaunchIcon },
+  solid: { RocketLaunchIcon: RocketLaunchSolid },
+});
+
+// Then anywhere:
+<Button icon="o-rocket-launch">Deploy</Button>
+<Icon name="o-rocket-launch" size="lg" />`,
+        },
+      ],
+      bullets: [
+        'Keys are component names (PascalCase + Icon); sets are outline, solid, mini and micro.',
+        'A glyph registered in only one set still answers names from the other set instead of disappearing.',
+        'An unregistered name renders a sized placeholder and warns in development — layout never collapses.',
+      ],
+    },
+    {
+      id: 'any-package',
+      title: 'Lucide, Tabler, Phosphor, react-icons — any package',
+      intro: [
+        'The registry accepts any component that renders an svg and takes the usual SVG props, including the forwardRef components Lucide, Tabler and Phosphor ship. Map the component onto the Filament name you pass around your app; the fi-icon classes size it on the Filament scale (xs 12px to 2xl 32px), whatever the library default width/height say.',
+      ],
+      code: [
+        {
+          title: 'icons.ts',
+          code: `import { registerIcons } from 'filament-ui-react';
+import { Rocket, FlaskConical } from 'lucide-react';
+import { IconHome } from '@tabler/icons-react';
+
+registerIcons({
+  outline: {
+    RocketLaunchIcon: Rocket,       // <Icon name="o-rocket-launch" />
+    BeakerIcon: FlaskConical,       // <Icon name="o-beaker" />
+    HomeIcon: IconHome,             // replaces the built-in home glyph
+  },
+});`,
+        },
+        {
+          title: 'custom-svg.tsx',
+          code: `// A hand-written SVG component works too:
+const LogoMark = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M12 2 22 20H2z" />
+  </svg>
+);
+registerIcons({ outline: { SparklesIcon: LogoMark } });`,
+        },
+      ],
+    },
+    {
+      id: 'override',
+      title: 'Override a built-in glyph everywhere',
+      intro: [
+        'Registering under a name the library already uses (HomeIcon, ChevronDownIcon, MagnifyingGlassIcon, …) replaces that glyph inside library components too — sidebar, global search, selects — not just in your own Icon usage. Do it once at startup, before first render.',
+      ],
+      code: [
+        {
+          title: 'icons.ts',
+          code: `import { House } from 'lucide-react';
+registerIcons({ outline: { HomeIcon: House } });
+// Sidebar dashboard item, breadcrumbs and <Icon name="o-home" />
+// now all render the Lucide house.`,
+        },
+      ],
+    },
+    {
+      id: 'all-glyphs',
+      title: 'Every library glyph at once',
+      intro: [
+        'If you would rather not register names one by one, import the opt-in icons entry once. It registers every Heroicon the library references, at the cost of bundling them all — skip it and register only your own glyphs to keep bundles small.',
+      ],
+      code: [
+        {
+          title: 'app entry',
+          code: `import 'filament-ui-react/icons';`,
+        },
+      ],
+    },
+  ],
+};
+
 export const GUIDES: Record<string, Guide> = {
   'backend-adapters': backendAdapters,
   hooks,
   cli,
+  icons,
 };

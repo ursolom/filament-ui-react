@@ -1485,3 +1485,15 @@ button.docs-badge-button:hover {
   line-height: 1.4;
   padding-block: 0.5rem;
 }
+
+/* Responsive hardening: previews and grids never force page overflow. */
+.docs-preview-inner { min-width: 0; }
+.docs-preview-inner > * { max-width: 100%; min-width: 0; }
+.docs-card-grid { grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.docs-component-list { grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); }
+.docs-example-head, .docs-tabs { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .docs-glance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .docs-preview { padding: 1rem; }
+  .docs-article { padding-inline: 1rem; }
+}

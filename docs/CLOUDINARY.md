@@ -252,9 +252,8 @@ vercel env add CLOUDINARY_UPLOAD_MAX_BYTES production
 vercel --prod   # redeploy so the new env takes effect
 ```
 
-For local development, put the same names in `.env.local`
-(git-ignored) — see `.env.example` for the names with empty
-values. Verify after deploying: an unauthenticated
+For local development, put the same names in your app's
+`.env.local` (git-ignored) with your own values. Verify after deploying: an unauthenticated
 `POST /api/uploads/cloudinary/sign` answers `401`, a signed-in
 request with the env unset answers `503`, and with the env set
 it returns a signature (no secret anywhere in the response).

@@ -1,7 +1,34 @@
 {
   "name": "filament-ui-react",
   "version": "0.1.0",
-  "description": "Filament UI system recreated in React + TypeScript: 185 components across 10 categories, layout shell, design tokens and state layer.",
+  "description": "Filament UI recreated in React + TypeScript: 185 admin/dashboard components, layout shell, design tokens, any-backend adapters and hooks, and a shadcn-style CLI.",
+  "keywords": [
+    "filament",
+    "react",
+    "typescript",
+    "admin",
+    "dashboard",
+    "ui",
+    "components",
+    "tailwindcss",
+    "forms",
+    "tables",
+    "crud",
+    "shadcn"
+  ],
+  "homepage": "https://filament-ui-react.vercel.app/docs",
+  "bugs": {
+    "url": "https://github.com/ursolom/filament-ui-react/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Soliman Ramadan",
+    "url": "https://github.com/ursolom"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ursolom/filament-ui-react.git"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -16,6 +43,8 @@
     "bin",
     "registry",
     "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
     "SKILL.md",
     "llms.txt",
     "llms-full.txt"
@@ -3943,21 +3972,20 @@
   "scripts": {
     "dev": "next dev --port=3000",
     "build": "next build",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "start": "next start",
     "generate:entries": "node scripts/generate-entries.mjs",
     "build:package": "node scripts/generate-entries.mjs && rm -rf dist && tsup && node scripts/finalize-dist.mjs && node scripts/copy-css.mjs",
-    "prepack": "bun run build:package && node scripts/generate-registry.mjs && node scripts/generate-ai-docs.mjs",
+    "prepack": "npm run build:package && node scripts/generate-registry.mjs && node scripts/generate-ai-docs.mjs",
     "generate:registry": "node scripts/generate-registry.mjs",
     "generate:icons": "node scripts/generate-icon-registry.mjs",
     "generate:ai-docs": "node scripts/generate-ai-docs.mjs",
     "generate:docs-meta": "node scripts/generate-docs-meta.mjs",
-    "measure:bundle": "node scripts/measure-bundle.mjs",
-    "visual:pixel-diff": "node scripts/visual/pixel-diff.mjs",
-    "visual:component-matrix": "node scripts/visual/component-matrix.mjs"
+    "measure:bundle": "node scripts/measure-bundle.mjs"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
@@ -4038,13 +4066,9 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",
     "autoprefixer": "^10.4.21",
-    "axe-core": "^4.14.1",
     "esbuild": "^0.25.0",
     "jsdom": "^31.3.0",
     "next": "16.5.1",
-    "pixelmatch": "^8.0.0",
-    "playwright": "^1.66.1",
-    "pngjs": "^7.0.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "tailwindcss": "^4.3.3",
@@ -4055,6 +4079,9 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "bin": {
     "filament-ui-react": "bin/cli.mjs"

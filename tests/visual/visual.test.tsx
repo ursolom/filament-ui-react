@@ -1,14 +1,11 @@
 /**
- * Visual / computed-style / a11y-subset audit.
- * Run via scripts/visual/run.mjs (writes docs/visual-audit/) or plain:
- *   npx vitest run tests/visual
- * Screenshots, layout geometry and PHP-reference diffing are BLOCKED
- * without a browser/PHP — asserted as such, never faked.
+ * Visual / computed-style / a11y-subset tests.
+ *   bun run test -- tests/visual
+ * jsdom has no layout engine, so these assert compiled CSS tokens
+ * and computed styles, not geometry or screenshots.
  */
-import fs from 'node:fs';
-import path from 'node:path';
 import { cleanup, render } from '@testing-library/react';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { CATEGORIES, FIXTURES } from './fixtures';
 import {
   EXPECTED,
@@ -23,17 +20,6 @@ import {
   verifyAgainstPinnedSource,
 } from './harness';
 
-interface FixtureResult {
-  id: string;
-  category: string;
-  viewport: string;
-  probe: string;
-  probeFound: boolean;
-  computed: Record<string, string> | null;
-  layoutRectWidth: number | null;
-  a11yViolations: Array<{ rule: string; detail: string }>;
-}
-const results: FixtureResult[] = [];
 
 beforeAll(async () => {
   // First pass: render everything once to harvest Tailwind candidates.
@@ -46,16 +32,6 @@ beforeAll(async () => {
   injectCss(await compileLibraryCss([...candidates]));
 }, 120_000);
 
-afterAll(() => {
-  if (process.env.VISUAL_AUDIT_WRITE === '1') {
-    const dir = path.join(process.cwd(), 'docs/visual-audit');
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(
-      path.join(dir, 'results.json'),
-      JSON.stringify({ generatedAt: new Date().toISOString(), viewports: VIEWPORTS, results }, null, 2),
-    );
-  }
-});
 
 describe('fixture coverage', () => {
   it('covers all 10 component categories', () => {
@@ -103,17 +79,6 @@ for (const viewport of VIEWPORTS) {
         const { container } = render(<div data-fixture={fixture.id}>{fixture.element}</div>);
         const probe = container.querySelector(fixture.probe);
         const violations = auditA11y(container);
-        results.push({
-          id: fixture.id,
-          category: fixture.category,
-          viewport: viewport.name,
-          probe: fixture.probe,
-          probeFound: Boolean(probe),
-          computed: probe ? sampleComputedStyle(probe) : null,
-          // jsdom has no layout: this is 0 by construction = BLOCKED.
-          layoutRectWidth: probe ? probe.getBoundingClientRect().width : null,
-          a11yViolations: violations,
-        });
         expect(probe, `probe ${fixture.probe} not found`).not.toBeNull();
         expect(violations).toEqual([]);
       });

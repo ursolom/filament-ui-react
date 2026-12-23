@@ -53,6 +53,10 @@ export const DOC_SECTIONS: DocSection[] = [
     'npx filament-ui-react init, then add button / add forms / add hooks. Source is copied into your project; you own it.',
     'The npm package remains available with tree-shakeable per-component subpath imports.'],
     links: [['Components', '/docs/components'], ['Installation', '/docs/installation']] },
+  { slug: 'icons', title: 'Icons', description: 'Heroicons by default; register Lucide, Tabler, Phosphor, react-icons or your own SVG components with registerIcons.', body: [
+    'Components name icons the Filament way (o-bolt, heroicon-m-pencil, s-eye) and resolve them through a small registry. Library modules register the Heroicons they hard-code, so bundles stay small; names you pass yourself are yours to register — from @heroicons/react, or from any other icon package.',
+    'registerIcons maps a component from any package onto a Filament icon name, and registering under a built-in name replaces that glyph everywhere. Prefer zero setup? Import filament-ui-react/icons once to register every glyph the library references.'],
+    links: [['Icon component', '/docs/components/primitives-icon'], ['Installation', '/docs/installation']] },
   { slug: 'demo', title: 'Live demo', description: 'The full Filament Demo rebuilt with this package: Next.js + Go API + Prisma Postgres.', body: [
     'The demo is a separate repo (filament-ui-react-demo) consuming this package as an external consumer would.',
     'Per-resource REST endpoints, server-side search/filter/sort/pagination, relation labels resolved on the server.'],

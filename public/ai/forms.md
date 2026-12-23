@@ -1,6 +1,6 @@
 # Forms components
 
-33 components. Install the category with
+32 components. Install the category with
 `npx filament-ui-react add forms` or import from
 `filament-ui-react/components/forms`.
 
