@@ -1,3 +1,10 @@
+/* Class-based dark variant, registered in every sheet that uses
+   dark: so a sheet compiled on its own (per-component CSS imports)
+   does not fall back to Tailwind's prefers-color-scheme variant —
+   that left dark form labels gray-950 on the dark surface when the
+   OS was in light mode. Same definition as tokens.css. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /**
  * Phase 3 — Notifications Component Styles
  *

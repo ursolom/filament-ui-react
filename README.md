@@ -132,6 +132,11 @@ Headless equivalents live in `filament-ui-react/hooks`:
 `useResource`, `useTableQuery`, `useForm`, `useUpload`,
 `useAsyncOptions`. Shared helpers: `filament-ui-react/adapters`.
 Guides: `/docs/backend-adapters`, `/docs/hooks`, `/docs/cli`.
+Cloudinary: `createCloudinaryUploadAdapter` /
+`createCloudinaryResumableAdapter` upload directly to Cloudinary
+with a signature from your backend (chunked for large files) —
+see [docs/CLOUDINARY.md](docs/CLOUDINARY.md) for the signing
+contract and Vercel env setup.
 
 ### For AI agents
 

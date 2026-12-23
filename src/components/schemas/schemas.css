@@ -1,3 +1,10 @@
+/* Class-based dark variant, registered in every sheet that uses
+   dark: so a sheet compiled on its own (per-component CSS imports)
+   does not fall back to Tailwind's prefers-color-scheme variant —
+   that left dark form labels gray-950 on the dark surface when the
+   OS was in light mode. Same definition as tokens.css. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /**
  * Phase 3 — Schemas Complete CSS Contract (SCHEMA-OVERVIEW + 23 Schema Specs)
  *
@@ -520,7 +527,8 @@
       @apply flex items-center gap-x-3;
 
       & > .fi-sc-section-label {
-        @apply text-sm leading-6 font-medium text-gray-950 dark:text-white;
+        @apply text-sm leading-6 font-medium;
+        color: var(--role-label);
       }
     }
 

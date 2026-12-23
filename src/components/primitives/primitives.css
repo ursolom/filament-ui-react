@@ -1,3 +1,10 @@
+/* Class-based dark variant, registered in every sheet that uses
+   dark: so a sheet compiled on its own (per-component CSS imports)
+   does not fall back to Tailwind's prefers-color-scheme variant —
+   that left dark form labels gray-950 on the dark surface when the
+   OS was in light mode. Same definition as tokens.css. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /**
  * Filament 5.x Production Primitive CSS — Phase 2 Complete (Batches 1–4 of 4, 28 Primitives)
  *
@@ -1371,8 +1378,63 @@
     z-index: auto;
   }
 
+  /* Filament dropdown enter (Alpine x-transition in the source):
+     ease-out 75ms, opacity-0 + scale-95 -> opacity-100 + scale-100.
+     Origin follows the portal placement so the panel grows out of
+     its trigger (top placements grow upward from the bottom edge,
+     side placements from the trigger-facing edge). */
+  @keyframes fi-dropdown-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .fi-dropdown-panel,
+  .fi-floating-portal > .fi-select-input-dropdown,
+  .fi-floating-portal > .fi-fo-date-time-picker-panel,
+  .fi-floating-portal > .fi-fo-tags-input-suggestions,
+  .fi-floating-portal > .fi-fo-builder-block-picker-panel {
+    transform-origin: top center;
+    animation: fi-dropdown-in var(--motion-fast) ease-out;
+  }
+
+  .fi-floating-portal[data-placement^='top'] > .fi-dropdown-panel,
+  .fi-floating-portal[data-placement^='top'] > .fi-select-input-dropdown,
+  .fi-floating-portal[data-placement^='top'] > .fi-fo-date-time-picker-panel,
+  .fi-floating-portal[data-placement^='top']
+    > .fi-fo-tags-input-suggestions,
+  .fi-floating-portal[data-placement^='top']
+    > .fi-fo-builder-block-picker-panel {
+    transform-origin: bottom center;
+  }
+
+  .fi-floating-portal[data-placement^='right'] > .fi-dropdown-panel {
+    transform-origin: center left;
+  }
+
+  .fi-floating-portal[data-placement^='left'] > .fi-dropdown-panel {
+    transform-origin: center right;
+  }
+
+  [dir='rtl'] .fi-floating-portal[data-placement^='right'] > .fi-dropdown-panel {
+    transform-origin: center right;
+  }
+
+  [dir='rtl'] .fi-floating-portal[data-placement^='left'] > .fi-dropdown-panel {
+    transform-origin: center left;
+  }
+
   .fi-dropdown-panel {
-    @apply w-screen max-w-[14rem]! rounded-lg bg-white shadow-lg ring-1 ring-gray-950/5 transition duration-75 dark:bg-gray-900 dark:ring-white/10;
+    @apply w-screen max-w-[14rem] rounded-lg bg-white shadow-lg ring-1 ring-gray-950/5 transition duration-75 dark:bg-gray-900 dark:ring-white/10;
+    /* Never wider than the viewport minus the portal shift padding,
+       or the panel clips at the edge on narrow screens. Explicit
+       fi-width-* tokens below still win (they are !important). */
+    max-width: min(14rem, calc(100vw - 2rem));
 
     &:not(:has(> .fi-dropdown-list:only-child)) {
       @apply divide-y divide-gray-100 dark:divide-white/5;

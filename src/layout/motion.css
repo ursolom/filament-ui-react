@@ -222,7 +222,9 @@ html[data-motion='smooth'] .fi-floating-portal > .fi-fo-color-picker-panel,
 html[data-motion='smooth'] .fi-floating-portal > .fi-fo-tags-input-suggestions,
 html[data-motion='smooth'] .fi-floating-portal > .fi-fo-builder-block-picker-panel {
   transform-origin: top center;
-  animation: fi-motion-dropdown var(--fi-motion-fast) var(--fi-motion-spring) backwards;
+  /* Menus keep Filament's 75ms enter even in Smooth mode — the
+     160ms spring read as lag on a menu that opens on click. */
+  animation: fi-motion-dropdown 75ms var(--fi-motion-spring) backwards;
 }
 /* Panels flipped above their trigger grow from the bottom. */
 html[data-motion='smooth'] .fi-floating-portal[data-placement^='top'] > .fi-dropdown-panel,

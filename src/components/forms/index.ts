@@ -119,6 +119,23 @@ export type {
   ResumableUploadStorage,
   UploadedFileItem,
 } from './file-upload-types';
+// Cloudinary signed-upload adapter (no FilePond in this graph).
+export {
+  createCloudinaryResumableAdapter,
+  createCloudinaryUploadAdapter,
+  inferCloudinaryResourceType,
+  mapCloudinaryUploadResponse,
+  DEFAULT_CLOUDINARY_CHUNK_SIZE,
+  DEFAULT_CLOUDINARY_SIGN_URL,
+  MAX_CLOUDINARY_CHUNK_SIZE,
+  MIN_CLOUDINARY_CHUNK_SIZE,
+  type CloudinaryDeliveryType,
+  type CloudinaryResourceType,
+  type CloudinarySignedUpload,
+  type CloudinarySignRequest,
+  type CloudinaryUploadHandler,
+  type CloudinaryUploadOptions,
+} from './cloudinary-upload';
 // Resumable chunked transport (no FilePond in this graph).
 export {
   ResumableUploadCancelledError,

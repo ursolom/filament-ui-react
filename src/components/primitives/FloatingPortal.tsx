@@ -203,10 +203,16 @@ export function FloatingPortal({
           height: 0,
         }
       : rect;
-    const panelRect = panelEl.getBoundingClientRect();
+    // offsetWidth/Height, not getBoundingClientRect: the panel's
+    // 75ms enter animation scales it (0.95 -> 1), and measuring the
+    // transformed box positioned the settled panel a few px off
+    // its trigger (user-menu offset report).
     const computed = computeFloatingPosition(
       anchor,
-      { width: matchWidth ? rect.width : panelRect.width, height: panelRect.height },
+      {
+        width: matchWidth ? rect.width : panelEl.offsetWidth,
+        height: panelEl.offsetHeight,
+      },
       placement,
       offset,
       { width: window.innerWidth, height: window.innerHeight },

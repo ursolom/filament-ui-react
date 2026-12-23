@@ -1660,3 +1660,83 @@
 .fi-sidebar-item-main, .fi-sidebar-group-btn, .fi-sidebar-group-header { padding: 0.5rem; gap: 0.75rem; }
 .fi-sidebar-group-label { line-height: 1.5rem; }
 .fi-sidebar-footer { margin-inline: 1rem; margin-bottom: 0.75rem; }
+
+/* Collapsed rail geometry (72px): the expanded -mx-2 group inset
+   above must not leak into the rail — it widened rail rows to
+   56px, pushed group-dropdown icons off-centre, and left the
+   active/hover fill wider than the 40px rail column. Rail rows
+   are one centred 40px column; every icon sits on its centre. */
+.fi-sidebar.fi-collapsed .fi-sidebar-nav-groups {
+  width: 100%;
+  max-width: 2.5rem;
+  margin-inline: auto;
+}
+.fi-sidebar.fi-collapsed .fi-sidebar-group {
+  width: 100%;
+  max-width: 2.5rem;
+  margin-inline: auto;
+}
+.fi-sidebar.fi-collapsed .fi-sidebar-item-main,
+.fi-sidebar.fi-collapsed .fi-sidebar-group-dropdown-trigger-btn {
+  width: 100%;
+  justify-content: center;
+  padding-inline: 0;
+}
+.fi-sidebar.fi-collapsed .fi-sidebar-item-icon,
+.fi-sidebar.fi-collapsed .fi-sidebar-group-icon {
+  flex-shrink: 0;
+}
+/* Iconless rail item initial (SidebarNavigationItem): same 20px
+   box as a rail icon, muted like one, primary when active. */
+.fi-sidebar-item-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--role-muted);
+}
+.fi-sidebar-item.fi-active .fi-sidebar-item-initial {
+  color: var(--primary-700);
+}
+.dark .fi-sidebar-item.fi-active .fi-sidebar-item-initial {
+  color: var(--primary-400);
+}
+/* No grouped-border dots in the rail (see SidebarNavigationItem). */
+.fi-sidebar.fi-collapsed .fi-sidebar-item-grouped-border {
+  display: none;
+}
+/* Rail footer/header: avatar and brand centred in the 72px rail,
+   not squeezed by the expanded footer inset. */
+.fi-sidebar.fi-collapsed .fi-sidebar-footer {
+  margin-inline: 0.5rem;
+  justify-content: center;
+}
+.fi-sidebar.fi-collapsed .fi-user-menu-trigger.fi-variant-sidebar.fi-collapsed {
+  padding: 0;
+  justify-content: center;
+}
+.fi-sidebar.fi-collapsed .fi-sidebar-header-logo-ctn {
+  flex: none;
+  text-align: center;
+}
+.fi-sidebar.fi-collapsed .fi-sidebar-header .fi-logo,
+.fi-sidebar.fi-collapsed .fi-sidebar-header-logo-ctn {
+  margin-inline-start: 0;
+}
+/* The rail group dropdown wrapper shrink-wraps its trigger
+   (inline-flex), leaving the group icon off the rail centre. */
+.fi-sidebar.fi-collapsed .fi-sidebar-group .fi-dropdown,
+.fi-sidebar.fi-collapsed .fi-sidebar-group .fi-dropdown-trigger {
+  display: flex;
+  width: 100%;
+}
+
+/* Collapsed rail: search is icon-only; never leak the input or
+   the key-binding suffix outside the 72px rail. */
+.fi-sidebar.fi-collapsed .fi-global-search-input,
+.fi-sidebar.fi-collapsed .fi-global-search-kbd { display: none; }
+.fi-sidebar.fi-collapsed .fi-global-search-input-wrp { justify-content: center; }
