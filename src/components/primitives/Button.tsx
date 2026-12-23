@@ -12,7 +12,13 @@
  * - `labeledFrom` renders a paired IconButton sibling hidden at/above the breakpoint.
  */
 
-import type { MouseEventHandler, ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  type AriaAttributes,
+  type MouseEventHandler,
+  type ReactNode,
+} from 'react';
 import type { FilamentIconSize } from '../../tokens/icons';
 import { Badge } from './Badge';
 import { getSemanticColorStyle, type FilamentColor } from './colors';
@@ -23,7 +29,7 @@ import { LoadingIndicator } from './LoadingIndicator';
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type ButtonBreakpoint = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 
-export interface ButtonProps {
+export interface ButtonProps extends AriaAttributes {
   color?: FilamentColor;
   outlined?: boolean;
   size?: ButtonSize;
@@ -44,6 +50,14 @@ export interface ButtonProps {
   processing?: boolean;
   pressed?: boolean;
   tooltip?: string;
+  /**
+   * Keyboard shortcuts that activate the button (spec §8/§10), e.g.
+   * ['mod+s'] or ['ctrl+shift+p']. 'mod'/'command' = Cmd on macOS,
+   * Ctrl elsewhere. Ignored while typing in a form field unless a
+   * modifier is held. Syntax is Mousetrap's (badge/button blade:
+   * x-mousetrap.global with '+' mapped to '-'), e.g. 'mod+s'.
+   */
+  keyBindings?: string[];
   labeledFrom?: ButtonBreakpoint;
   labelSrOnly?: boolean;
   ariaLabel?: string;
@@ -73,12 +87,14 @@ export function Button({
   processing = false,
   pressed,
   tooltip,
+  keyBindings,
   labeledFrom,
   labelSrOnly = false,
   ariaLabel,
   onClick,
   className = '',
   children,
+  ...ariaProps
 }: ButtonProps) {
   const isColored = color !== 'gray';
   const resolvedTag: 'button' | 'a' | 'label' = tag ?? (href ? 'a' : 'button');
@@ -137,6 +153,54 @@ export function Button({
   const sharedAriaBusy = processing || loading || undefined;
   const sharedAriaDisabled = disabled || processing || undefined;
 
+  const elementRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!keyBindings || keyBindings.length === 0 || disabled || processing) {
+      return;
+    }
+    const bindings = keyBindings.map((binding) => {
+      const parts = binding.toLowerCase().split('+').map((part) => part.trim());
+      return {
+        key: parts[parts.length - 1],
+        mod: parts.includes('mod') || parts.includes('command') || parts.includes('cmd'),
+        ctrl: parts.includes('ctrl') || parts.includes('control'),
+        alt: parts.includes('alt') || parts.includes('option'),
+        shift: parts.includes('shift'),
+      };
+    });
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target !== null &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      for (const binding of bindings) {
+        const modHeld = event.metaKey || event.ctrlKey;
+        const matches =
+          event.key.toLowerCase() === binding.key &&
+          (binding.mod ? modHeld : true) &&
+          (binding.ctrl ? event.ctrlKey : !binding.mod || true) &&
+          event.altKey === binding.alt &&
+          event.shiftKey === binding.shift &&
+          // A bare key (no modifiers in the binding) must not fire with
+          // modifiers held, nor while the user is typing in a field.
+          (binding.mod || binding.ctrl || binding.alt || binding.shift
+            ? true
+            : !event.metaKey && !event.ctrlKey && !typing);
+        if (matches) {
+          event.preventDefault();
+          elementRef.current?.click();
+          return;
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [keyBindings, disabled, processing]);
+
   const handleClick: MouseEventHandler<HTMLElement> = (event) => {
     if (disabled || processing) {
       event.preventDefault();
@@ -150,16 +214,20 @@ export function Button({
   if (resolvedTag === 'a') {
     buttonElement = (
       <a
+        ref={(node) => {
+          elementRef.current = node;
+        }}
+        {...ariaProps}
+        aria-keyshortcuts={keyBindings?.join(' ') || undefined}
         href={disabled ? undefined : href}
         target={target}
         rel={target === '_blank' ? 'noopener noreferrer' : undefined}
         className={classes}
         style={style}
         title={tooltip}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? ariaProps['aria-label']}
         aria-busy={sharedAriaBusy}
         aria-disabled={sharedAriaDisabled}
-        aria-pressed={pressed}
         onClick={handleClick}
       >
         {content}
@@ -168,14 +236,18 @@ export function Button({
   } else if (resolvedTag === 'label') {
     buttonElement = (
       <label
+        ref={(node) => {
+          elementRef.current = node;
+        }}
+        {...ariaProps}
+        aria-keyshortcuts={keyBindings?.join(' ') || undefined}
         htmlFor={htmlFor}
         className={classes}
         style={style}
         title={tooltip}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? ariaProps['aria-label']}
         aria-busy={sharedAriaBusy}
         aria-disabled={sharedAriaDisabled}
-        aria-pressed={pressed}
         onClick={handleClick}
       >
         {content}
@@ -184,12 +256,17 @@ export function Button({
   } else {
     buttonElement = (
       <button
+        ref={(node) => {
+          elementRef.current = node;
+        }}
+        {...ariaProps}
+        aria-keyshortcuts={keyBindings?.join(' ') || undefined}
         type={type}
         form={form}
         className={classes}
         style={style}
         title={tooltip}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? ariaProps['aria-label']}
         aria-busy={sharedAriaBusy}
         aria-disabled={sharedAriaDisabled}
         aria-pressed={pressed}

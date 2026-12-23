@@ -122,7 +122,7 @@ export function InputWrapper({
     .join(' ');
 
   return (
-    <div className={wrapperClasses}>
+    <div className={wrapperClasses} aria-busy={loading || undefined}>
       {hasPrefix && (
         <div
           className={prefixClasses}

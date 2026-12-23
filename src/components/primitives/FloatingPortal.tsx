@@ -59,8 +59,11 @@ export function computeFloatingPosition(
   offset: number,
   viewport: { width: number; height: number },
   rtl: boolean,
-  padding = 8
+  padding = 8,
+  options: { flip?: boolean; shift?: boolean } = {}
 ): { top: number; left: number; placement: FloatingPlacement } {
+  const flip = options.flip ?? true;
+  const shift = options.shift ?? true;
   const align = placement.endsWith('-start')
     ? 'start'
     : placement.endsWith('-end')
@@ -84,7 +87,7 @@ export function computeFloatingPosition(
   if (side === 'bottom' || side === 'top') {
     top = side === 'bottom' ? anchor.bottom + offset : anchor.top - panel.height - offset;
     // Flip when the preferred side overflows and the other side fits.
-    if (side === 'bottom' && top + panel.height > viewport.height - padding) {
+    if (flip && side === 'bottom' && top + panel.height > viewport.height - padding) {
       const flipped = anchor.top - panel.height - offset;
       if (flipped >= padding || flipped > top - panel.height) {
         if (flipped >= padding) {
@@ -92,7 +95,7 @@ export function computeFloatingPosition(
           resolvedSide = 'top';
         }
       }
-    } else if (side === 'top' && top < padding) {
+    } else if (flip && side === 'top' && top < padding) {
       const flipped = anchor.bottom + offset;
       if (flipped + panel.height <= viewport.height - padding) {
         top = flipped;
@@ -107,13 +110,13 @@ export function computeFloatingPosition(
       physical === 'right'
         ? anchor.right + offset
         : anchor.left - panel.width - offset;
-    if (physical === 'right' && left + panel.width > viewport.width - padding) {
+    if (flip && physical === 'right' && left + panel.width > viewport.width - padding) {
       const flipped = anchor.left - panel.width - offset;
       if (flipped >= padding) {
         left = flipped;
         resolvedSide = side === 'left' ? 'right' : 'left';
       }
-    } else if (physical === 'left' && left < padding) {
+    } else if (flip && physical === 'left' && left < padding) {
       const flipped = anchor.right + offset;
       if (flipped + panel.width <= viewport.width - padding) {
         left = flipped;
@@ -124,8 +127,10 @@ export function computeFloatingPosition(
   }
 
   // Shift inside the viewport on both axes.
-  left = Math.max(padding, Math.min(left, viewport.width - panel.width - padding));
-  top = Math.max(padding, Math.min(top, viewport.height - panel.height - padding));
+  if (shift) {
+    left = Math.max(padding, Math.min(left, viewport.width - panel.width - padding));
+    top = Math.max(padding, Math.min(top, viewport.height - panel.height - padding));
+  }
 
   const resolvedPlacement = (
     align === 'center' ? resolvedSide : `${resolvedSide}-${align}`
@@ -138,6 +143,12 @@ export interface FloatingPortalProps {
   anchorRef: RefObject<HTMLElement | null>;
   placement?: FloatingPlacement;
   offset?: number;
+  /** Flip to the opposite side on viewport overflow (default true) */
+  flip?: boolean;
+  /** Shift along both axes to stay in the viewport (default true) */
+  shift?: boolean;
+  /** Viewport edge clearance in px when flipping/shifting (default 8) */
+  padding?: number;
   /** Panel width matches the anchor width (select dropdowns). */
   matchWidth?: boolean;
   /** Extra classes on the portal root (scope classes for nested CSS). */
@@ -156,6 +167,9 @@ export function FloatingPortal({
   anchorRef,
   placement = 'bottom-start',
   offset = 8,
+  flip = true,
+  shift = true,
+  padding = 8,
   matchWidth = false,
   className = '',
   id,
@@ -196,7 +210,9 @@ export function FloatingPortal({
       placement,
       offset,
       { width: window.innerWidth, height: window.innerHeight },
-      document.documentElement.getAttribute('dir') === 'rtl'
+      document.documentElement.getAttribute('dir') === 'rtl',
+      padding,
+      { flip, shift }
     );
     setPos((prev) => {
       const next = {
@@ -213,7 +229,7 @@ export function FloatingPortal({
         ? prev
         : next;
     });
-  }, [anchorRef, anchorPoint, matchWidth, offset, placement]);
+  }, [anchorRef, anchorPoint, matchWidth, offset, placement, flip, shift, padding]);
 
   useLayoutEffect(() => {
     update();

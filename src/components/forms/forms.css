@@ -287,7 +287,11 @@
     }
 
     & .fi-fo-checkbox-list-option-label {
-      @apply flex items-start gap-x-3;
+      @apply flex cursor-pointer items-start gap-x-3;
+    }
+
+    & .fi-fo-checkbox-list-option-ctn.fi-disabled .fi-fo-checkbox-list-option-label {
+      @apply cursor-default;
     }
 
     & .fi-fo-checkbox-list-option-input {
@@ -314,6 +318,22 @@
       & .fi-fo-checkbox-list-option-description {
         @apply text-gray-300 dark:text-gray-600;
       }
+    }
+
+    & .fi-fo-checkbox-list-groups {
+      @apply grid gap-4;
+    }
+
+    & .fi-fo-checkbox-list-group {
+      @apply grid gap-2;
+    }
+
+    & .fi-fo-checkbox-list-group-header {
+      @apply flex flex-wrap items-center justify-between gap-3;
+    }
+
+    & .fi-fo-checkbox-list-group-label {
+      @apply text-sm leading-6 font-semibold text-gray-950 dark:text-white;
     }
 
     & .fi-fo-checkbox-list-no-search-results-message {
@@ -354,6 +374,11 @@
     & .fi-toggle-buttons-input {
       @apply pointer-events-none absolute opacity-0;
     }
+
+    /* Hidden radio/checkbox carries focus; ring the button label. */
+    & .fi-btn:has(.fi-toggle-buttons-input:focus-visible) {
+      @apply ring-2 ring-primary-600 dark:ring-primary-500;
+    }
   }
 
   /* ========================================================================
@@ -375,7 +400,11 @@
     }
 
     & .fi-fo-radio-label {
-      @apply flex items-start gap-x-3;
+      @apply flex cursor-pointer items-start gap-x-3;
+    }
+
+    & .fi-fo-radio-item.fi-disabled .fi-fo-radio-label {
+      @apply cursor-default;
     }
 
     & .fi-fo-radio-input {
@@ -1259,6 +1288,9 @@
      CodeEditor — FORM-016-001
      ======================================================================== */
   .fi-fo-code-editor {
+    /* Upstream code-editor.css (5a081a5), plus the input-wrapper
+       ring/bg that wrapInputHtml() puts around it. The ! flags
+       are upstream's: they win over CodeMirror's generated theme. */
     @apply overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-950/10 dark:bg-white/5 dark:ring-white/20;
 
     &:focus-within:not(.fi-disabled) {
@@ -1274,39 +1306,83 @@
     }
 
     & .cm-editor {
-      @apply flex min-h-48 w-full flex-col font-mono text-sm;
-    }
+      &.cm-focused {
+        @apply outline-none!;
+      }
 
-    & .cm-scroller {
-      @apply relative flex min-h-48 flex-1 overflow-auto;
-    }
+      & .cm-panels {
+        @apply z-5!;
+      }
 
-    & .cm-gutters {
-      @apply sticky start-0 flex shrink-0 select-none flex-col border-e border-gray-300 bg-gray-100 py-2 text-end text-xs leading-6 text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-500;
-    }
+      & .cm-tooltip {
+        @apply z-20!;
+      }
 
-    & .cm-gutterElement {
-      @apply ms-1 rounded-s-md px-2;
+      & .cm-gutters {
+        @apply min-h-48! border-e-gray-300! bg-gray-100! dark:border-e-gray-800! dark:bg-gray-950!;
 
-      &.cm-activeLineGutter {
-        @apply bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-100;
+        & .cm-gutter {
+          &.cm-lineNumbers {
+            & .cm-gutterElement {
+              @apply ms-1 rounded-s-md;
+
+              &.cm-activeLineGutter {
+                @apply bg-gray-200! dark:bg-gray-800!;
+              }
+            }
+          }
+
+          &.cm-foldGutter {
+            & .cm-gutterElement {
+              &.cm-activeLineGutter {
+                @apply bg-gray-200! dark:bg-gray-800!;
+              }
+            }
+          }
+        }
+      }
+
+      & .cm-scroller {
+        @apply min-h-48!;
+      }
+
+      & .cm-line {
+        @apply me-1 rounded-e-md;
+      }
+
+      & .cm-placeholder {
+        @apply text-gray-400 dark:text-gray-500;
       }
     }
 
-    & .fi-fo-code-editor-disabled .cm-activeLineGutter {
-      @apply bg-transparent dark:bg-transparent;
-    }
+    &.fi-disabled {
+      & .cm-editor {
+        & .cm-gutters {
+          & .cm-gutter {
+            &.cm-lineNumbers {
+              & .cm-gutterElement {
+                &.cm-activeLineGutter {
+                  @apply bg-transparent!;
+                }
+              }
+            }
 
-    & .cm-content {
-      @apply min-h-48 w-full flex-1 resize-none border-0 bg-transparent px-3 py-2 font-mono text-sm leading-6 text-gray-950 outline-none placeholder:text-gray-400 disabled:cursor-default disabled:text-gray-500 dark:text-white dark:placeholder:text-gray-500 dark:disabled:text-gray-400;
-    }
+            &.cm-foldGutter {
+              & .cm-gutterElement {
+                &.cm-activeLineGutter {
+                  @apply bg-transparent!;
+                }
+              }
+            }
+          }
+        }
 
-    & .fi-fo-code-editor-header {
-      @apply flex items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 px-3 py-1.5 text-xs text-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-400;
-    }
-
-    & .fi-fo-code-editor-tooltip {
-      @apply z-20 rounded-md bg-white px-2 py-1 text-xs shadow-sm ring-1 ring-gray-950/10 dark:bg-gray-900 dark:ring-white/10;
+        & .cm-line {
+          &.cm-activeLine {
+            @apply bg-transparent!;
+          }
+        }
+      }
     }
   }
 
@@ -2016,4 +2092,119 @@
   position: static;
   margin: 0;
   z-index: auto;
+}
+
+@layer components {
+  .fi-one-time-code-input-ctn.fi-invalid .fi-one-time-code-input-digit {
+    @apply border-danger-600 dark:border-danger-500;
+  }
+}
+
+@layer components {
+  .fi-fo-table-select-table {
+    @apply grid gap-3;
+  }
+  .fi-fo-table-select-ctn {
+    @apply overflow-x-auto rounded-lg ring-1 ring-gray-950/10 dark:ring-white/20;
+  }
+  .fi-fo-table-select-grid {
+    @apply w-full text-sm;
+    & th {
+      @apply bg-gray-50 px-3 py-2 text-start font-medium text-gray-950 dark:bg-white/5 dark:text-white;
+    }
+    & td {
+      @apply border-t border-gray-950/5 px-3 py-2 text-gray-700 dark:border-white/10 dark:text-gray-300;
+    }
+    & tbody tr {
+      @apply cursor-pointer;
+      &:hover td {
+        @apply bg-gray-50 dark:bg-white/5;
+      }
+      &.fi-selected td {
+        @apply bg-primary-50 dark:bg-primary-400/10;
+      }
+    }
+  }
+  .fi-fo-table-select-checkbox-cell {
+    @apply w-10;
+  }
+  .fi-fo-table-select-sort-btn {
+    @apply cursor-pointer font-medium;
+  }
+  .fi-fo-table-select-empty {
+    @apply py-6 text-center text-gray-500 dark:text-gray-400;
+  }
+  .fi-fo-table-select-error {
+    @apply text-sm text-danger-600 dark:text-danger-400;
+  }
+  .fi-fo-table-select-pagination {
+    @apply flex items-center justify-end gap-3 text-sm text-gray-600 dark:text-gray-400;
+    & button {
+      @apply cursor-pointer font-medium text-primary-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-primary-400;
+    }
+  }
+}
+
+
+@layer components {
+  .fi-fo-file-upload-edit-btn {
+    @apply ms-2 cursor-pointer text-xs font-medium text-white underline;
+  }
+  .fi-fo-file-upload-editor {
+    @apply grid gap-3 text-sm;
+    & label {
+      @apply grid gap-1 font-medium text-gray-950 dark:text-white;
+    }
+    & select {
+      @apply rounded-lg border border-gray-300 bg-white px-2 py-1.5 dark:border-white/20 dark:bg-gray-900;
+    }
+  }
+  .fi-fo-file-upload-editor-preview {
+    @apply mx-auto max-h-80 overflow-hidden rounded-lg;
+    & img {
+      @apply max-h-80 w-full object-contain;
+    }
+    &.fi-circle {
+      @apply aspect-square rounded-full;
+      & img {
+        @apply h-full object-cover;
+      }
+    }
+  }
+}
+
+@layer components {
+  .fi-fo-rich-editor-mention {
+    @apply rounded bg-primary-50 px-1 font-medium text-primary-700 dark:bg-primary-400/10 dark:text-primary-400;
+  }
+  .fi-fo-rich-editor-mention-suggestions {
+    @apply absolute z-30 mt-1 grid min-w-48 gap-0.5 rounded-lg border border-gray-300 bg-white p-1 shadow-lg dark:border-white/20 dark:bg-gray-900;
+    & p {
+      @apply px-2 py-1.5 text-sm text-gray-500 dark:text-gray-400;
+    }
+  }
+  .fi-fo-rich-editor-mention-suggestion {
+    @apply cursor-pointer rounded-md px-2 py-1.5 text-start text-sm text-gray-950 hover:bg-gray-50 dark:text-white dark:hover:bg-white/5;
+    &.fi-active {
+      @apply bg-gray-50 text-primary-700 dark:bg-white/5 dark:text-primary-400;
+    }
+  }
+}
+
+@layer components {
+  .fi-fo-simple-repeater {
+    @apply grid gap-y-4;
+    & .fi-fo-simple-repeater-items {
+      @apply grid gap-4;
+    }
+    & .fi-fo-simple-repeater-item {
+      @apply flex justify-start gap-x-3;
+    }
+    & .fi-fo-simple-repeater-item-content {
+      @apply flex-1;
+    }
+    & .fi-fo-simple-repeater-item-actions {
+      @apply flex items-center gap-x-1;
+    }
+  }
 }

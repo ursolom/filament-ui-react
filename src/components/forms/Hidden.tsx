@@ -9,22 +9,34 @@
  * - No FieldWrapper, no label, no visual chrome; columnSpan preset hidden in source.
  */
 
+import { useSchema } from '../schemas/schema';
+
 export interface HiddenProps {
   /** Field name / state path */
   name: string;
   /** Optional explicit id */
   id?: string;
-  /** Scalar value serialized to input value */
-  value: string | number | boolean | null | undefined;
+  /** Scalar value serialized to input value; omit to read schema state by name */
+  value?: string | number | boolean | null | undefined;
+  /** Initial value when schema-bound and state is empty */
+  defaultValue?: string | number | boolean | null;
 }
 
-export function Hidden({ name, id, value }: HiddenProps) {
+export function Hidden({ name, id, value, defaultValue }: HiddenProps) {
+  const schema = useSchema();
+  const stored = schema.bound ? schema.get(name) : undefined;
+  const resolved =
+    value !== undefined
+      ? value
+      : stored !== undefined
+        ? (stored as string | number | boolean | null)
+        : defaultValue;
   return (
     <input
       id={id}
       type="hidden"
       name={name}
-      value={value === null || value === undefined ? '' : String(value)}
+      value={resolved === null || resolved === undefined ? '' : String(resolved)}
       className="fi-fo-hidden"
     />
   );

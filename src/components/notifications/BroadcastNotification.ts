@@ -10,14 +10,14 @@
  *   deduped by notification id, with optional DB refresh trigger.
  * - Demo admin panel has NO broadcasting config -> feature flag defaults to false.
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact panel broadcasting method name in HasBroadcasting (§8).
+ * - Panel API: broadcasting(bool) / hasBroadcasting()
+ *   (Panel/Concerns/HasBroadcasting.php:11-20), default true upstream.
  * - No WebSocket / Echo / Reverb server is invented in this frontend-only build.
  *   Callers inject an optional BroadcastChannelAdapter when wiring a real transport.
  */
 
 import type { ToastInput } from './NotificationProvider';
-import type { NotificationPayload } from './types';
+import { MAX_NOTIFICATION_NODES, type NotificationPayload } from './types';
 
 export const DEFAULT_BROADCAST_ENABLED = false;
 
@@ -63,6 +63,11 @@ export function createBroadcastHandler(options: {
     for (const item of list) {
       if (!item?.id || seenIds.has(item.id)) continue;
       seenIds.add(item.id);
+      // Bound dedupe memory like the toast stack cap (FIFO eviction).
+      if (seenIds.size > MAX_NOTIFICATION_NODES) {
+        const oldest = seenIds.values().next().value;
+        if (oldest !== undefined) seenIds.delete(oldest);
+      }
       options.onNotification(item);
       pushedAny = true;
     }

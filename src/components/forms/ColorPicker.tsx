@@ -48,17 +48,19 @@ import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
 import { FloatingPortal, isInsideFloatingPortal } from '../primitives/FloatingPortal';
 import { InputWrapper } from '../primitives/InputWrapper';
-import { resolveDisabled, useSchema } from '../schemas/schema';
+import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
-import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
+import { buildDescribedBy, useFieldErrors, type BaseFieldProps } from './types';
 
 export type ColorPickerFormat = 'hex' | 'rgb' | 'rgba' | 'hsl';
 
 export interface ColorPickerProps extends BaseFieldProps {
   /** Controlled color string in the chosen format or null */
-  value: string | null;
+  value?: string | null;
   /** Change callback emitting formatted color string or null */
-  onChange: (value: string | null) => void;
+  onChange?: (value: string | null) => void;
+  /** Initial value when uncontrolled / schema-bound by name */
+  defaultValue?: string | null;
   /** Output color format, fixed like Filament's hex()/rgb()/rgba()/hsl() (default 'hex') */
   format?: ColorPickerFormat;
   prefix?: ReactNode;
@@ -210,8 +212,9 @@ function parseColorToHsva(raw: string | null | undefined): HsvaColor | null {
 export function ColorPicker({
   id: providedId,
   name,
-  value,
-  onChange,
+  value: valueProp,
+  onChange: onChangeProp,
+  defaultValue,
   format = 'hex',
   prefix,
   suffix,
@@ -270,6 +273,13 @@ export function ColorPicker({
   const autoId = useId();
   const id = providedId ?? `fi-color-${autoId}`;
   const schema = useSchema();
+  const [boundValue, onChange] = useSchemaField<string | null>(
+    name,
+    valueProp,
+    onChangeProp,
+    defaultValue
+  );
+  const value: string | null = boundValue ?? null;
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -327,7 +337,7 @@ export function ColorPicker({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [open ]);
 
-  const errors = resolveErrorList(error);
+  const errors = useFieldErrors(name, error);
   const hasErrors = errors.length > 0;
   const helperId = helperText ? `${id}-helper` : undefined;
   const errorId = hasErrors ? `${id}-error` : undefined;

@@ -13,8 +13,8 @@
  * - Cells: w-1/2 px-3 py-1.5 font-normal overflow-wrap:anywhere; column divider divide-x.
  * - Empty cell: w-full py-2 text-center font-sans placeholder.
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact nested value cast in toEmbeddedHtml (§8) — objects/arrays safely JSON.stringify'd.
+ * - Nested values JSON.stringify'd (KeyValueEntry.php toEmbeddedHtml
+ *   casts state to array; scalar cells render as text).
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only.
@@ -49,7 +49,8 @@ export function KeyValueEntry({
   data,
   keyLabel = 'Key',
   valueLabel = 'Value',
-  emptyMessage = 'No entries',
+  emptyMessage,
+  placeholder,
   ...shellProps
 }: KeyValueEntryProps) {
   const entries = data && typeof data === 'object' ? Object.entries(data) : [];
@@ -67,7 +68,7 @@ export function KeyValueEntry({
           {entries.length === 0 ? (
             <tr>
               <td colSpan={2} className="fi-in-key-value-empty">
-                {emptyMessage}
+                {emptyMessage ?? placeholder ?? 'No entries'}
               </td>
             </tr>
           ) : (

@@ -13,9 +13,10 @@
  * - Header/footer actions slot cleanly into afterHeader / footer.
  * - Auto-nests heading levels via schema headingLevel context.
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact label-mode rendering conditions (§13).
- * - Exact heading-level arithmetic (INFERRED per SCHEMA-OVERVIEW §2).
+ * Verified (pinned Section.php): label renders in
+ * .fi-sc-section-label-ctn when filled; section aria-labelledby
+ * points at {id}-heading, or {id}-label only when no heading.
+ * Heading tag from HasHeadings::getHeadingTag().
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.
@@ -29,6 +30,7 @@ import { Section as PrimitiveSection } from '../primitives/Section';
 import { resolveGridProps } from './gridUtils';
 import {
   MaybeSchemaCol,
+  deriveSchemaContext,
   resolveDisabled,
   resolveVisibility,
   SchemaContext,
@@ -156,15 +158,15 @@ export function Section({
   const nextHeadingLevel = heading ? Math.min(6, parent.headingLevel + 1) : parent.headingLevel;
 
   const childContext = useMemo(
-    () => ({
-      ...parent,
-      statePath: nextStatePath,
-      disabled: isDisabled,
-      columns: columns ?? parent.columns,
-      gap: gap ?? parent.gap,
-      dense: dense ?? parent.dense,
-      headingLevel: nextHeadingLevel,
-    }),
+    () =>
+      deriveSchemaContext(parent, {
+        statePath: nextStatePath,
+        disabled: isDisabled,
+        columns: columns ?? parent.columns,
+        gap: gap ?? parent.gap,
+        dense: dense ?? parent.dense,
+        headingLevel: nextHeadingLevel,
+      }),
     [parent, nextStatePath, isDisabled, columns, gap, dense, nextHeadingLevel]
   );
 
@@ -206,6 +208,7 @@ export function Section({
           </div>
         )}
 
+        <SchemaContext.Provider value={childContext}>
         <PrimitiveSection
           id={id}
           heading={heading}
@@ -232,13 +235,12 @@ export function Section({
           <div className="fi-sc-section-content-slot">
             <div className="fi-grid-ctn">
               <div className={innerContentClasses} style={gridConfig.style}>
-                <SchemaContext.Provider value={childContext}>
-                  {children}
-                </SchemaContext.Provider>
+                {children}
               </div>
             </div>
           </div>
         </PrimitiveSection>
+        </SchemaContext.Provider>
       </div>
     </MaybeSchemaCol>
   );

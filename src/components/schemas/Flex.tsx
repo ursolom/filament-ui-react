@@ -12,8 +12,9 @@
  * - alignment (start/left/center/end/right/between/justify) and verticalAlignment (start/center/end).
  * - Growable children use .fi-growable (w-full flex-1); hidden children use .fi-hidden.
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact fluent method names on HasFromBreakpoint / HasAlignment traits.
+ * Verified (pinned 5a081a5 support Concerns): from(), alignment()
+ * + alignStart/Center/End/Justify/Between/Left/Right,
+ * verticalAlignment() + verticallyAlignStart/Center/End.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.
@@ -22,6 +23,7 @@
 import { useMemo, type ReactNode } from 'react';
 import {
   MaybeSchemaCol,
+  deriveSchemaContext,
   resolveDisabled,
   resolveVisibility,
   SchemaContext,
@@ -93,12 +95,12 @@ export function Flex({
     : parent.statePath;
 
   const childContext = useMemo(
-    () => ({
-      ...parent,
-      statePath: nextStatePath,
-      disabled: isDisabled,
-      dense: dense ?? parent.dense,
-    }),
+    () =>
+      deriveSchemaContext(parent, {
+        statePath: nextStatePath,
+        disabled: isDisabled,
+        dense: dense ?? parent.dense,
+      }),
     [parent, nextStatePath, isDisabled, dense]
   );
 

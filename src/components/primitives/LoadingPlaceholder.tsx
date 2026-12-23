@@ -10,8 +10,10 @@
  * - Centered companion container: .fi-loading-placeholder-content (grid w-full place-items-center).
  * - Composes LoadingIndicator (PRIM-021-001).
  *
- * TODO-VERIFY: Exact sr-only vs visible label logic in template (UNVERIFIED per §13)
- * and i18n key for default 'Loading…' label (INFERRED per §10).
+ * Verified (pinned 5a081a5 loading-placeholder.blade.php): the whole
+ * placeholder is aria-hidden="true" (decorative; callers own live
+ * announcements), label is visible text defaulting to
+ * __('filament::loading.label') = 'Loading...', spinner IconSize::Small.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.
@@ -21,24 +23,24 @@ import type { FilamentIconSize } from '../../tokens/icons';
 import { LoadingIndicator } from './LoadingIndicator';
 
 export interface LoadingPlaceholderProps {
-  /** Visible loading label text (default 'Loading…' — TODO-VERIFY i18n key) */
+  /** Visible loading label text (default 'Loading...' — filament::loading.label) */
   label?: string;
   /** Wraps inline placeholder inside centered .fi-loading-placeholder-content container */
   centered?: boolean;
-  /** Spinner size (default 'md') */
+  /** Spinner size (default 'sm' — upstream IconSize::Small) */
   size?: FilamentIconSize;
   /** Optional additional className */
   className?: string;
 }
 
 export function LoadingPlaceholder({
-  label = 'Loading…',
+  label = 'Loading...',
   centered = false,
-  size = 'md',
+  size = 'sm',
   className = '',
 }: LoadingPlaceholderProps) {
   const inner = (
-    <span className={`fi-loading-placeholder ${className}`.trim()}>
+    <span aria-hidden="true" className={`fi-loading-placeholder ${className}`.trim()}>
       <LoadingIndicator size={size} />
       {label && <span>{label}</span>}
     </span>

@@ -42,57 +42,12 @@ import noUiSlider, {
   type API as NoUiSliderApi,
   type Options as NoUiSliderOptions,
 } from 'nouislider';
-import { resolveDisabled, useSchema } from '../schemas/schema';
+import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
-import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
+import { buildDescribedBy, useFieldErrors } from './types';
+import type { SliderPipsConfig, SliderProps } from './slider-types';
 
-export interface SliderPipsConfig {
-  /** Number of pip ticks including start & end (maps to noUiSlider 'count' mode) */
-  count?: number;
-  /** Explicit tick values (maps to noUiSlider 'values' mode) */
-  values?: readonly number[];
-  /** Custom label formatter */
-  format?: (value: number) => string;
-  /** noUiSlider pips mode (Filament PipsMode); defaults to 'range' like pips() */
-  mode?: 'range' | 'steps' | 'positions' | 'count' | 'values';
-  /** Pip density (Filament pips() default 10) */
-  density?: number;
-  /** Snap pip values to steps */
-  stepped?: boolean;
-}
-
-export interface SliderProps extends Omit<BaseFieldProps, 'placeholder'> {
-  /** Controlled single value or multi-handle array */
-  value: number | number[];
-  /** Change callback matching single or multi-handle shape */
-  onChange: (value: number | number[]) => void;
-  /** Minimum value */
-  min: number;
-  /** Maximum value */
-  max: number;
-  /** Step increment */
-  step?: number;
-  /** Decimal places for formatting tooltips/pips */
-  decimalPlaces?: number;
-  /** Vertical orientation */
-  vertical?: boolean;
-  /** Orientation alias for `vertical` (additive) */
-  orientation?: 'horizontal' | 'vertical';
-  /** Render scale pips */
-  pips?: boolean | SliderPipsConfig;
-  /** Render value tooltips, or a formatter for them */
-  tooltips?: boolean | ((value: number) => string);
-  /** Highlight track fill: true/false, or per-segment like Filament fillTrack([...]) */
-  fillTrack?: boolean | boolean[];
-  /** Optional minimum difference between adjacent handles (noUiSlider margin) */
-  minDifference?: number;
-  /** Optional maximum difference between adjacent handles (noUiSlider limit) */
-  maxDifference?: number;
-  /** noUiSlider behaviour string, e.g. 'tap-drag' (Filament Behavior enum) */
-  behavior?: string;
-  /** Right-to-left direction */
-  rtl?: boolean;
-}
+export type { SliderPipsConfig, SliderProps } from './slider-types';
 
 function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
@@ -101,8 +56,9 @@ function clamp(n: number, min: number, max: number): number {
 export function Slider({
   id: providedId,
   name,
-  value,
-  onChange,
+  value: valueProp,
+  onChange: onChangeProp,
+  defaultValue,
   min,
   max,
   step,
@@ -116,6 +72,8 @@ export function Slider({
   maxDifference,
   behavior,
   rtl,
+  nonLinearPoints,
+  rangePadding,
   label,
   hiddenLabel,
   disableLabel,
@@ -161,6 +119,13 @@ export function Slider({
   const autoId = useId();
   const id = providedId ?? `fi-slider-${autoId}`;
   const schema = useSchema();
+  const [boundValue, onChange] = useSchemaField<number | number[]>(
+    name,
+    valueProp,
+    onChangeProp,
+    defaultValue
+  );
+  const value: number | number[] = boundValue ?? min;
   const sliderRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<NoUiSliderApi | null>(null);
 
@@ -174,7 +139,7 @@ export function Slider({
   const isMulti = Array.isArray(value);
   const handles = (isMulti ? value : [value]).map((v) => clamp(v, min, max));
 
-  const errors = resolveErrorList(error);
+  const errors = useFieldErrors(name, error);
   const hasErrors = errors.length > 0;
   const helperId = helperText ? `${id}-helper` : undefined;
   const errorId = hasErrors ? `${id}-error` : undefined;
@@ -194,6 +159,7 @@ export function Slider({
       : pips
   );
   const fillKey = JSON.stringify(fillTrack);
+  const rangeKey = JSON.stringify({ nonLinearPoints, rangePadding });
   const handleCount = handles.length;
 
   // Create / recreate the noUiSlider instance when structural options change,
@@ -250,7 +216,15 @@ export function Slider({
       margin: minDifference,
       orientation: isVertical ? 'vertical' : 'horizontal',
       pips: pipsOptions,
-      range: { min, max },
+      range: nonLinearPoints
+        ? (Object.fromEntries(
+            Object.entries(nonLinearPoints).map(([key, point]) => [
+              key,
+              Array.isArray(point) ? point : [point],
+            ])
+          ) as unknown as NoUiSliderOptions['range'])
+        : { min, max },
+      padding: rangePadding,
       start: handles,
       step,
       tooltips: tooltips
@@ -298,6 +272,7 @@ export function Slider({
     maxDifference,
     behavior,
     rtl,
+    rangeKey,
     handleCount,
   ]);
 

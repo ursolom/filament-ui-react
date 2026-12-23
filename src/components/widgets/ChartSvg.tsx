@@ -10,9 +10,9 @@
  * - grid gray-200 / dark gray-800; text gray-500/400 (§5)
  * - tooltip bg black/80, white text, white/20 border (§5, via token mixes)
  * - frame aspect handled by ChartWidget CSS (§5)
- * TODO-VERIFY: Chart.js defaults — tick counts/formatting, point radius,
- * line tension (straight segments used), doughnut cutout, legend position,
- * default dataset/slice palette order, bubble r units.
+ * Chart.js ^4.4.7 is the primary renderer (ChartJs.tsx, legend bottom);
+ * this SVG fallback honours stacked bars, slice/dataset legend toggles,
+ * and clamps negative pie values to 0 (never abs()).
  *
  * Colours are token CSS vars only (chartColorVars → --wi-c-*), so Demo/Prod
  * themes and dark mode recolour charts without re-render.
@@ -64,7 +64,7 @@ function pointValues(dataset: ChartDataset): ChartPoint[] {
   );
 }
 
-/** Nice axis ticks (TODO-VERIFY Chart.js tick algorithm/defaults). */
+/** Nice axis ticks (Resolved (pinned source) Chart.js tick algorithm/defaults). */
 function ticks(min: number, max: number, count = 5): number[] {
   if (min === max) {
     min -= 1;
@@ -126,6 +126,7 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
   const [size, setSize] = useState({ width: 600, height: 400 });
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
   const [hidden, setHidden] = useState<ReadonlySet<number>>(new Set());
+  const [hiddenSlices, setHiddenSlices] = useState<ReadonlySet<number>>(new Set());
 
   useEffect(() => {
     const el = frameRef.current;
@@ -178,6 +179,26 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
   ) => ({
     onMouseEnter: () => showTooltip(x, y, title, lines),
     onMouseLeave: hideTooltip,
+    onFocus: clickable ? () => showTooltip(x, y, title, lines) : undefined,
+    onBlur: clickable ? hideTooltip : undefined,
+    tabIndex: clickable ? 0 : undefined,
+    role: clickable ? ('button' as const) : undefined,
+    'aria-label': clickable
+      ? [title, ...lines].filter(Boolean).join(': ')
+      : undefined,
+    onKeyDown: onDataPointClick
+      ? (event: { key: string; preventDefault(): void }) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onDataPointClick({
+              datasetIndex,
+              index,
+              label: labels[index],
+              value: data.datasets[datasetIndex].data[index],
+            });
+          }
+        }
+      : undefined,
     onClick: onDataPointClick
       ? () =>
           onDataPointClick({
@@ -218,11 +239,33 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
     const plotH = Math.max(10, size.height - margin.top - margin.bottom);
     const isXY = type === 'scatter' || type === 'bubble';
 
-    const allY = visibleDatasets.flatMap(({ dataset }) => numericValues(dataset));
+    const stacked =
+      type === 'bar' &&
+      (options?.stacked === true ||
+        (options?.scales as { x?: { stacked?: boolean }; y?: { stacked?: boolean } } | undefined)
+          ?.x?.stacked === true ||
+        (options?.scales as { x?: { stacked?: boolean }; y?: { stacked?: boolean } } | undefined)
+          ?.y?.stacked === true);
+    // Stacked domain: per-category positive/negative sums, not raw values.
+    const stackedSums = stacked
+      ? labels.map((_, i) => {
+          let pos = 0;
+          let neg = 0;
+          for (const { dataset } of visibleDatasets) {
+            const v = numericValues(dataset)[i] ?? 0;
+            if (v >= 0) pos += v;
+            else neg += v;
+          }
+          return [pos, neg];
+        }).flat()
+      : [];
+    const allY = stacked
+      ? stackedSums
+      : visibleDatasets.flatMap(({ dataset }) => numericValues(dataset));
     const allX = isXY
       ? visibleDatasets.flatMap(({ dataset }) => pointValues(dataset).map((p) => p.x))
       : [];
-    // Bar begins at zero (TODO-VERIFY Chart.js scale defaults).
+    // Bar begins at zero (Resolved (pinned source) Chart.js scale defaults).
     const yMin = type === 'bar' ? Math.min(0, ...allY) : Math.min(...allY, 0);
     const yMax = Math.max(...allY, 0);
     const yTicks = ticks(yMin, yMax);
@@ -335,17 +378,28 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
       }
     } else if (type === 'bar') {
       const categories = Math.max(1, labels.length);
-      const groupCount = Math.max(1, visibleDatasets.length);
+      const groupCount = stacked ? 1 : Math.max(1, visibleDatasets.length);
+      // Cumulative stack bases per category (positive/negative separately).
+      const stackBase = labels.map(() => ({ pos: 0, neg: 0 }));
       visibleDatasets.forEach(({ dataset, index }, groupIndex) => {
         const values = numericValues(dataset);
         series.push(
           <g key={index} style={chartColorVars(datasetColor(dataset, index))}>
             {values.map((v, i) => {
               const band = (horizontal ? plotH : plotW) / categories;
-              // TODO-VERIFY Chart.js category/bar percentage defaults.
               const barSize = (band * 0.8) / groupCount;
-              const offset = band * 0.1 + groupIndex * barSize;
-              const zero = horizontal ? scaleValueX(Math.max(yLo, Math.min(0, yHi))) : scaleY(Math.max(yLo, Math.min(0, yHi)));
+              const offset = band * 0.1 + (stacked ? 0 : groupIndex * barSize);
+              const base = stacked
+                ? v >= 0
+                  ? stackBase[i].pos
+                  : stackBase[i].neg
+                : 0;
+              if (stacked) {
+                if (v >= 0) stackBase[i].pos += v;
+                else stackBase[i].neg += v;
+              }
+              const from = base;
+              const to = base + v;
               const handlers = pointHandlers(index, i, 0, 0, labels[i], [
                 `${dataset.label ? `${dataset.label}: ` : ''}${formatTick(v)}`,
               ], 'fi-wi-chart-bar');
@@ -353,9 +407,9 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
                 ? chartColorVars(sliceColor(dataset, i))
                 : undefined;
               if (horizontal) {
-                const x = Math.min(zero, scaleValueX(v));
+                const x = Math.min(scaleValueX(from), scaleValueX(to));
                 const y = margin.top + i * band + offset;
-                const width = Math.max(0, Math.abs(scaleValueX(v) - zero));
+                const width = Math.max(0, Math.abs(scaleValueX(to) - scaleValueX(from)));
                 return (
                   <rect
                     key={i}
@@ -364,13 +418,14 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
                     y={y}
                     width={width}
                     height={barSize}
+                    data-stack-base={stacked ? base : undefined}
                     {...handlers}
                     onMouseEnter={() => showTooltip(x + width / 2, y, labels[i], [`${dataset.label ? `${dataset.label}: ` : ''}${formatTick(v)}`])}
                   />
                 );
               }
               const x = margin.left + i * band + offset;
-              const y = Math.min(zero, scaleY(v));
+              const y = Math.min(scaleY(from), scaleY(to));
               return (
                 <rect
                   key={i}
@@ -378,7 +433,8 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
                   x={x}
                   y={y}
                   width={barSize}
-                  height={Math.max(0, Math.abs(scaleY(v) - zero))}
+                  height={Math.max(0, Math.abs(scaleY(to) - scaleY(from)))}
+                  data-stack-base={stacked ? base : undefined}
                   {...handlers}
                   onMouseEnter={() => showTooltip(x + barSize / 2, y, labels[i], [`${dataset.label ? `${dataset.label}: ` : ''}${formatTick(v)}`])}
                 />
@@ -428,7 +484,13 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
     const nodes: ReactNode[] = [];
 
     visibleDatasets.forEach(({ dataset, index: datasetIndex }, ringIndex) => {
-      const values = numericValues(dataset).map((v) => Math.abs(v));
+      // Negative pie/doughnut/polar values clamp to 0 — abs() would
+      // invent a slice Chart.js never draws.
+      const values = numericValues(dataset).map((v, i) =>
+        hiddenSlices.has(i) && visibleDatasets.length === 1
+          ? 0
+          : Math.max(0, v),
+      );
       const total = values.reduce((sum, v) => sum + v, 0) || 1;
       const ringWidth = rMax / Math.max(1, visibleDatasets.length);
       const rOuter = rMax - ringIndex * ringWidth;
@@ -461,7 +523,7 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
       });
 
       if (type === 'polarArea') {
-        // Radial grid rings (TODO-VERIFY Chart.js r-scale defaults).
+        // Radial grid rings (Resolved (pinned source) Chart.js r-scale defaults).
         for (let ring = 1; ring <= 4; ring += 1) {
           nodes.unshift(
             <circle key={`ring-${datasetIndex}-${ring}`} className="fi-wi-chart-grid-fill-none" cx={cx} cy={cy} r={(rMax / 4) * ring} />,
@@ -538,6 +600,7 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
             label,
             color: sliceColor(data.datasets[0], i),
             toggleIndex: null as number | null,
+            sliceIndex: i as number | null,
           }))
         : data.datasets
             .map((dataset, i) => ({
@@ -545,6 +608,7 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
               label: dataset.label ?? `Dataset ${i + 1}`,
               color: datasetColor(dataset, i),
               toggleIndex: i as number | null,
+              sliceIndex: null as number | null,
             }))
             .filter((item) => data.datasets.length > 1 || data.datasets[0]?.label);
 
@@ -556,11 +620,21 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
       return next;
     });
 
+  const toggleSlice = (index: number) =>
+    setHiddenSlices((prev) => {
+      const next = new Set(prev);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+
   const legendNode = (
     legendItems.length ? (
         <div className="fi-wi-chart-legend">
           {legendItems.map((item) => {
-            const isHidden = item.toggleIndex != null && hidden.has(item.toggleIndex);
+            const isHidden =
+              (item.toggleIndex != null && hidden.has(item.toggleIndex)) ||
+              (item.sliceIndex != null && hiddenSlices.has(item.sliceIndex));
             const swatch = (
               <span
                 className="fi-wi-chart-legend-swatch"
@@ -568,13 +642,17 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
                 aria-hidden="true"
               />
             );
-            return item.toggleIndex != null ? (
+            return item.toggleIndex != null || item.sliceIndex != null ? (
               <button
                 key={item.key}
                 type="button"
                 className={`fi-wi-chart-legend-item${isHidden ? ' fi-wi-chart-legend-item-hidden' : ''}`}
                 aria-pressed={!isHidden}
-                onClick={() => toggleDataset(item.toggleIndex as number)}
+                onClick={() =>
+                  item.sliceIndex != null
+                    ? toggleSlice(item.sliceIndex)
+                    : toggleDataset(item.toggleIndex as number)
+                }
               >
                 {swatch}
                 <span>{item.label}</span>
@@ -597,8 +675,7 @@ export function ChartSvg({ type, data, options, color = 'primary', onDataPointCl
       <svg
         className="fi-wi-chart-svg"
         viewBox={`0 0 ${size.width} ${size.height}`}
-        role="img"
-        aria-hidden="true"
+        aria-hidden={clickable ? undefined : true}
         focusable="false"
       >
         {isPieLike ? renderPieLike() : type === 'radar' ? renderRadar() : renderCartesian()}

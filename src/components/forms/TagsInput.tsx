@@ -16,8 +16,8 @@
  * - Reorderable tag badges: cursor-move.
  * - Suggestion dropdown items: cursor-pointer.
  *
- * INFERRED / TODO-VERIFY:
- * - Suggestion matching/keyboard rules and duplicate tag policy (spec §8 & §13).
+ * - tags-input.js createTag(): trims, rejects empty and exact
+ *   duplicates; Enter/split keys and blur commit; paste splits.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Icons via @heroicons/react & Badge (PRIM-003-001) only. Tokens only.
@@ -38,15 +38,17 @@ import { Badge } from '../primitives/Badge';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
 import { InputWrapper } from '../primitives/InputWrapper';
-import { resolveDisabled, useSchema } from '../schemas/schema';
+import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
-import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
+import { buildDescribedBy, useFieldErrors, type BaseFieldProps } from './types';
 
 export interface TagsInputProps extends BaseFieldProps {
   /** Controlled array of string tags */
-  value: string[];
+  value?: string[];
   /** Change callback */
-  onChange: (value: string[]) => void;
+  onChange?: (value: string[]) => void;
+  /** Initial value when uncontrolled / schema-bound by name */
+  defaultValue?: string[];
   /** Separator character committing tags on type (default ',') */
   separator?: string;
   /** Additional keys committing the current input as a tag */
@@ -77,8 +79,9 @@ export interface TagsInputProps extends BaseFieldProps {
 export function TagsInput({
   id: providedId,
   name,
-  value,
-  onChange,
+  value: valueProp,
+  onChange: onChangeProp,
+  defaultValue,
   separator = ',',
   splitKeys = [],
   suggestions,
@@ -143,6 +146,13 @@ export function TagsInput({
   const autoId = useId();
   const id = providedId ?? `fi-tags-${autoId}`;
   const schema = useSchema();
+  const [boundValue, onChange] = useSchemaField<string[]>(
+    name,
+    valueProp,
+    onChangeProp,
+    defaultValue
+  );
+  const value: string[] = boundValue ?? [];
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isDisabled = resolveDisabled({
@@ -154,6 +164,7 @@ export function TagsInput({
 
   const [draft, setDraft] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [highlightedSuggestion, setHighlightedSuggestion] = useState(-1);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   useEffect(() => {
@@ -167,7 +178,7 @@ export function TagsInput({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showSuggestions]);
 
-  const errors = resolveErrorList(error);
+  const errors = useFieldErrors(name, error);
   const hasErrors = errors.length > 0;
   const helperId = helperText ? `${id}-helper` : undefined;
   const errorId = hasErrors ? `${id}-error` : undefined;
@@ -215,7 +226,17 @@ export function TagsInput({
 
   const handleInputChange = (nextRaw: string) => {
     if (separator && nextRaw.includes(separator)) {
-      commitDraft(nextRaw);
+      // Paste/typing "a,b,par": commit complete parts, keep the trailing
+      // partial as the draft instead of committing it as a tag.
+      const parts = nextRaw.split(separator);
+      const trailing = parts.pop() ?? '';
+      const next = [...value];
+      for (const part of parts) {
+        const cleaned = part.trim();
+        if (cleaned && !next.includes(cleaned)) next.push(cleaned);
+      }
+      if (next.length !== value.length) onChange(next);
+      setDraft(trailing);
       return;
     }
     setDraft(nextRaw);
@@ -225,6 +246,34 @@ export function TagsInput({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (
+      showSuggestions &&
+      filteredSuggestions.length > 0 &&
+      (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+    ) {
+      event.preventDefault();
+      setHighlightedSuggestion((prev) => {
+        const delta = event.key === 'ArrowDown' ? 1 : -1;
+        const next = prev + delta;
+        if (next < 0) return filteredSuggestions.length - 1;
+        if (next >= filteredSuggestions.length) return 0;
+        return next;
+      });
+      return;
+    }
+    if (
+      event.key === 'Enter' &&
+      showSuggestions &&
+      highlightedSuggestion >= 0 &&
+      filteredSuggestions[highlightedSuggestion]
+    ) {
+      event.preventDefault();
+      addTag(filteredSuggestions[highlightedSuggestion]);
+      setDraft('');
+      setShowSuggestions(false);
+      setHighlightedSuggestion(-1);
+      return;
+    }
     if (event.key === 'Enter' || splitKeys.includes(event.key)) {
       if (draft.trim().length > 0) {
         event.preventDefault();
@@ -326,6 +375,21 @@ export function TagsInput({
               placeholder={placeholder}
               aria-invalid={hasErrors ? true : undefined}
               aria-describedby={describedBy}
+              aria-expanded={
+                suggestions && suggestions.length > 0 ? showSuggestions : undefined
+              }
+              aria-controls={
+                suggestions && suggestions.length > 0 ? `${id}-suggestions` : undefined
+              }
+              aria-activedescendant={
+                showSuggestions && highlightedSuggestion >= 0
+                  ? `${id}-suggestion-${highlightedSuggestion}`
+                  : undefined
+              }
+              role={suggestions && suggestions.length > 0 ? 'combobox' : undefined}
+              aria-autocomplete={
+                suggestions && suggestions.length > 0 ? 'list' : undefined
+              }
               onFocus={() => {
                 if (suggestions && suggestions.length > 0 && !isDisabled && !readOnly) {
                   setShowSuggestions(true);
@@ -379,19 +443,28 @@ export function TagsInput({
 
         {showSuggestions && filteredSuggestions.length > 0 && !isDisabled && !readOnly && (
           <FloatingPortal anchorRef={containerRef} matchWidth offset={4} className="fi-fo-tags-input">
-          <div className="fi-fo-tags-input-suggestions" role="listbox">
-            {filteredSuggestions.map((option) => (
+          <div
+            id={`${id}-suggestions`}
+            className="fi-fo-tags-input-suggestions"
+            role="listbox"
+          >
+            {filteredSuggestions.map((option, optionIndex) => (
               <button
                 key={option}
+                id={`${id}-suggestion-${optionIndex}`}
                 type="button"
                 role="option"
-                aria-selected={false}
+                tabIndex={-1}
+                aria-selected={optionIndex === highlightedSuggestion}
+                onMouseEnter={() => setHighlightedSuggestion(optionIndex)}
                 onClick={() => {
                   addTag(option);
                   setDraft('');
                   setShowSuggestions(false);
                 }}
-                className="fi-fo-tags-input-suggestion-option"
+                className={`fi-fo-tags-input-suggestion-option ${
+                  optionIndex === highlightedSuggestion ? 'fi-active' : ''
+                }`.trim()}
               >
                 {option}
               </button>

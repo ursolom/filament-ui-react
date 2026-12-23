@@ -14,25 +14,41 @@
 import { Select, type SelectProps } from './Select';
 import type { FieldKey } from './types';
 
-export type MultiSelectProps = Omit<SelectProps, 'multiple' | 'native' | 'value' | 'onChange'> & {
-  /** Controlled array of selected option keys */
-  value: FieldKey[];
+export type MultiSelectProps = Omit<
+  SelectProps,
+  'multiple' | 'native' | 'value' | 'onChange' | 'defaultValue'
+> & {
+  /** Controlled array of selected option keys; omit to bind to schema state by name */
+  value?: FieldKey[];
   /** Change callback receiving updated key array */
-  onChange: (value: FieldKey[]) => void;
+  onChange?: (value: FieldKey[]) => void;
+  /** Initial value when uncontrolled / schema-bound by name */
+  defaultValue?: FieldKey[];
 };
 
 /**
  * @deprecated Use Select with `multiple={true}` instead (FORM-004-001).
  */
-export function MultiSelect({ value, onChange, ...rest }: MultiSelectProps) {
+export function MultiSelect({ value, onChange, defaultValue, ...rest }: MultiSelectProps) {
   return (
     <Select
       {...rest}
       multiple
       value={value}
-      onChange={(next) => {
-        onChange(Array.isArray(next) ? next : next === null ? [] : [next]);
-      }}
+      defaultValue={defaultValue}
+      onChange={
+        onChange
+          ? (next) => {
+              onChange(
+                Array.isArray(next)
+                  ? (next as FieldKey[])
+                  : next === null || typeof next === 'boolean'
+                    ? []
+                    : [next]
+              );
+            }
+          : undefined
+      }
     />
   );
 }

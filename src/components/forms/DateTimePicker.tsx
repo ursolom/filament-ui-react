@@ -72,17 +72,24 @@ import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
 import { FloatingPortal, isInsideFloatingPortal } from '../primitives/FloatingPortal';
 import { InputWrapper } from '../primitives/InputWrapper';
-import { resolveDisabled, useSchema } from '../schemas/schema';
+import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
+import {
+  displayPartsToStored,
+  formatWithPhpFormat,
+  storedToDisplayParts,
+} from './date-time-format';
 import { FieldWrapper } from './FieldWrapper';
-import { buildDescribedBy, resolveErrorList, type BaseFieldProps } from './types';
+import { buildDescribedBy, useFieldErrors, type BaseFieldProps } from './types';
 
 export type DateTimePickerMode = 'datetime' | 'date' | 'time';
 
 export interface DateTimePickerProps extends BaseFieldProps {
   /** Controlled ISO-like local date/time string or null */
-  value: string | null;
+  value?: string | null;
   /** Change callback emitting formatted local date/time string or null */
-  onChange: (value: string | null) => void;
+  onChange?: (value: string | null) => void;
+  /** Initial value when uncontrolled / schema-bound by name */
+  defaultValue?: string | null;
   /** Picker mode (default 'datetime') */
   mode?: DateTimePickerMode;
   /** Include seconds input when time is shown (Filament default: true) */
@@ -105,12 +112,25 @@ export interface DateTimePickerProps extends BaseFieldProps {
   secondsStep?: number;
   /** Close panel immediately after picking a day (Filament default: false) */
   closeOnDateSelection?: boolean;
-  /** Optional display format override (simple tokens: M F m n j d Y H i s) */
+  /** Optional display format override (PHP date tokens, e.g. 'M j, Y H:i') */
   displayFormat?: string;
+  /**
+   * Storage format (Filament format()): PHP date tokens for the value
+   * string, e.g. 'd/m/Y H:i', 'Y-m-d', 'U'. Defaults to Filament's
+   * getFormat(): 'Y-m-d' / 'Y-m-d H:i[:s]' / 'H:i[:s]'.
+   */
+  format?: string;
   /** BCP-47 locale for month/weekday labels */
   locale?: string;
-  /** Timezone annotation metadata (server-side concern in Filament) */
+  /**
+   * IANA timezone the picker displays/edits in (Filament timezone()).
+   * The stored wall time is UTC (standing in for the app timezone) and
+   * is converted into this zone for display and back on emit; a format
+   * with an offset token (P/O/e) or 'U' is instant-based instead.
+   */
   timezone?: string;
+  /** Native-mode autocomplete options (Filament datalist()) */
+  datalist?: readonly string[];
   /** Use native browser date/datetime-local/time input */
   native?: boolean;
   /** Suffix icon (Filament has none by default; false/undefined hides it) */
@@ -226,7 +246,7 @@ function serializeValue(
 
   if (mode === 'date') return datePart;
   if (mode === 'time') return timePart;
-  return `${datePart}T${timePart}`;
+  return `${datePart} ${timePart}`;
 }
 
 function formatDisplay(
@@ -236,11 +256,6 @@ function formatDisplay(
   displayFormat: string | undefined,
   locale?: string
 ): string {
-  const monthShort = (idx: number) =>
-    new Intl.DateTimeFormat(locale, { month: 'short' }).format(
-      new Date(2024, idx, 1)
-    );
-
   // VERIFIED default formats from DateTimePicker.php.
   const format =
     displayFormat ??
@@ -253,35 +268,7 @@ function formatDisplay(
         : seconds
           ? 'M j, Y H:i:s'
           : 'M j, Y H:i');
-
-  return format.replace(/\b(M|F|m|n|j|d|Y|H|i|s)\b/g, (token) => {
-    switch (token) {
-      case 'M':
-        return monthShort(parts.month);
-      case 'F':
-        return new Intl.DateTimeFormat(locale, { month: 'long' }).format(
-          new Date(parts.year, parts.month, 1)
-        );
-      case 'm':
-        return pad2(parts.month + 1);
-      case 'n':
-        return String(parts.month + 1);
-      case 'j':
-        return String(parts.day);
-      case 'd':
-        return pad2(parts.day);
-      case 'Y':
-        return String(parts.year);
-      case 'H':
-        return pad2(parts.hour);
-      case 'i':
-        return pad2(parts.minute);
-      case 's':
-        return pad2(parts.second);
-      default:
-        return token;
-    }
-  });
+  return formatWithPhpFormat(parts, format, { locale });
 }
 
 function extractDateKey(raw: string | undefined): string | null {
@@ -303,8 +290,9 @@ function wrapTimePart(part: TimePart, raw: string): number {
 export function DateTimePicker({
   id: providedId,
   name,
-  value,
-  onChange,
+  value: valueProp,
+  onChange: onChangeProp,
+  defaultValue,
   mode = 'datetime',
   seconds = true,
   minDate,
@@ -317,8 +305,10 @@ export function DateTimePicker({
   secondsStep = 1,
   closeOnDateSelection = false,
   displayFormat,
+  format,
   locale,
   timezone,
+  datalist,
   native = false,
   icon,
   prefix,
@@ -378,6 +368,13 @@ export function DateTimePicker({
   const autoId = useId();
   const id = providedId ?? `fi-dtp-${autoId}`;
   const schema = useSchema();
+  const [boundValue, onChange] = useSchemaField<string | null>(
+    name,
+    valueProp,
+    onChangeProp,
+    defaultValue
+  );
+  const value: string | null = boundValue ?? null;
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLInputElement>(null);
   const calendarRef = useRef<HTMLDivElement>(null);
@@ -394,7 +391,18 @@ export function DateTimePicker({
   const hasTime = mode === 'datetime' || mode === 'time';
   const firstDay = ((firstDayOfWeek % 7) + 7) % 7;
 
-  const parsedValue = useMemo(() => parseValue(value, mode), [value, mode]);
+  const parsedValue = useMemo(
+    () =>
+      storedToDisplayParts(value, {
+        format,
+        // Upstream state cast applies timezone to datetime only;
+        // date/time wall values are zone-less.
+        timezone: mode === 'datetime' ? timezone : undefined,
+        locale,
+        fallbackParse: (raw) => parseValue(raw, mode),
+      }),
+    [value, mode, format, timezone, locale]
+  );
 
   const initialFocus = useMemo<ParsedDateTime>(() => {
     if (parsedValue) return parsedValue;
@@ -491,7 +499,7 @@ export function DateTimePicker({
     []
   );
 
-  const errors = resolveErrorList(error);
+  const errors = useFieldErrors(name, error);
   const hasErrors = errors.length > 0;
   const helperId = helperText ? `${id}-helper` : undefined;
   const errorId = hasErrors ? `${id}-error` : undefined;
@@ -587,7 +595,12 @@ export function DateTimePicker({
         : undefined;
 
   const commitParts = (next: ParsedDateTime) => {
-    const serialized = serializeValue(next, mode, seconds);
+    const serialized = displayPartsToStored(next, {
+      format,
+      timezone: mode === 'datetime' ? timezone : undefined,
+      locale,
+      fallbackSerialize: (parts) => serializeValue(parts, mode, seconds),
+    });
     lastValueRef.current = serialized;
     onChange(serialized);
   };
@@ -804,6 +817,23 @@ export function DateTimePicker({
 
   const nativeType =
     mode === 'date' ? 'date' : mode === 'time' ? 'time' : 'datetime-local';
+  // Native inputs speak their own value grammar; convert display wall
+  // parts to/from it so format/timezone apply in native mode too.
+  const toNativeValue = (parts: ParsedDateTime | null): string => {
+    if (!parts) return '';
+    const datePart = toDateKey(parts.year, parts.month, parts.day);
+    const timePart = seconds
+      ? `${pad2(parts.hour)}:${pad2(parts.minute)}:${pad2(parts.second)}`
+      : `${pad2(parts.hour)}:${pad2(parts.minute)}`;
+    if (mode === 'date') return datePart;
+    if (mode === 'time') return timePart;
+    return `${datePart}T${timePart}`;
+  };
+  const nativeValue = toNativeValue(parsedValue);
+  const nativeMin = toNativeValue(parseValue(minDate, mode)) || undefined;
+  const nativeMax = toNativeValue(parseValue(maxDate, mode)) || undefined;
+  const showDatalist =
+    native && !isDisabled && !readOnly && datalist && datalist.length > 0;
 
   const timeInput = (part: TimePart, step: number, labelText: string) => (
     <input
@@ -816,6 +846,26 @@ export function DateTimePicker({
       value={drafts[part] ?? String(timeParts[part])}
       onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => handleTimeInput(part, event.target.value)}
+      onPaste={(event) => {
+        // Pasting "12:30" / "12:30:45" into any segment distributes the
+        // parts instead of being rejected by the number input.
+        const text = event.clipboardData.getData('text');
+        const groups = text.match(/\d+/g);
+        if (!groups || groups.length < 2) return;
+        event.preventDefault();
+        const order: TimePart[] = ['hour', 'minute', 'second'];
+        const start = order.indexOf(part);
+        const nextTime = { ...timePartsRef.current };
+        groups.slice(0, order.length - start).forEach((group, offset) => {
+          const target = order[start + offset];
+          nextTime[target] = wrapTimePart(target, group);
+        });
+        setTimeParts(nextTime);
+        setDrafts({ hour: null, minute: null, second: null });
+        const base = parsedValue ?? { ...focusedRef.current, ...timePartsRef.current };
+        if (hasDate && isDateDisabled(base.year, base.month, base.day)) return;
+        commitParts({ ...base, ...nextTime });
+      }}
       onBlur={() => flushTimeInput(part)}
       onKeyDown={(event) => {
         if (event.key === 'Enter') {
@@ -922,9 +972,10 @@ export function DateTimePicker({
                       : undefined
                   : undefined
               }
-              value={value ?? ''}
-              min={minDate}
-              max={maxDate}
+              value={nativeValue}
+              min={nativeMin}
+              max={nativeMax}
+              list={showDatalist ? `${id}-list` : undefined}
               disabled={isDisabled}
               readOnly={readOnly}
               required={required}
@@ -932,7 +983,16 @@ export function DateTimePicker({
               placeholder={placeholder}
               aria-invalid={hasErrors ? true : undefined}
               aria-describedby={describedBy}
-              onChange={(event) => onChange(event.target.value || null)}
+              onChange={(event) => {
+                const raw = event.target.value;
+                if (!raw) {
+                  lastValueRef.current = null;
+                  onChange(null);
+                  return;
+                }
+                const parts = parseValue(raw, mode);
+                if (parts) commitParts(parts);
+              }}
               className="fi-input"
             />
           ) : (
@@ -961,6 +1021,14 @@ export function DateTimePicker({
             />
           )}
         </InputWrapper>
+
+        {showDatalist && (
+          <datalist id={`${id}-list`}>
+            {datalist.map((option) => (
+              <option key={option} value={option} />
+            ))}
+          </datalist>
+        )}
 
         {!native && open && isInteractive && (
           <FloatingPortal anchorRef={containerRef} offset={8} className="fi-fo-date-time-picker">

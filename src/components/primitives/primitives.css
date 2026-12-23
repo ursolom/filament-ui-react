@@ -74,6 +74,11 @@
     }
   }
 
+  /* Unregistered icon placeholder: same box, no glyph (no layout collapse). */
+  .fi-icon-unknown {
+    display: inline-block;
+  }
+
   /* ========================================================================
      Avatar — PRIM-002-001
      ======================================================================== */
@@ -582,6 +587,17 @@
     &.fi-size-xl {
       @apply gap-1.5 text-sm;
     }
+
+    /* Weight variants (link.md §5: fi-font-thin…black) */
+    &.fi-font-thin { @apply font-thin; }
+    &.fi-font-extralight { @apply font-extralight; }
+    &.fi-font-light { @apply font-light; }
+    &.fi-font-normal { @apply font-normal; }
+    &.fi-font-medium { @apply font-medium; }
+    &.fi-font-semibold { @apply font-semibold; }
+    &.fi-font-bold { @apply font-bold; }
+    &.fi-font-extrabold { @apply font-extrabold; }
+    &.fi-font-black { @apply font-black; }
 
     &:not(.fi-color) > .fi-icon {
       @apply text-gray-400 dark:text-gray-500;
@@ -1118,7 +1134,8 @@
     @apply flex items-center gap-x-2 text-sm font-medium text-gray-500 dark:text-gray-400;
   }
 
-  a.fi-breadcrumbs-item-label {
+  a.fi-breadcrumbs-item-label,
+  button.fi-breadcrumbs-item-label {
     @apply cursor-pointer transition duration-75 hover:text-gray-700 dark:hover:text-gray-200;
   }
 

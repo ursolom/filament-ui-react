@@ -23,6 +23,7 @@ import { type ReactNode } from 'react';
 import { getSemanticColorStyle } from '../primitives/colors';
 import { Icon } from '../primitives/Icon';
 import { Grid } from '../schemas/Grid';
+import { resolveGridColProps } from '../schemas/gridUtils';
 import { resolveVisibility, useSchema } from '../schemas/schema';
 import type { ColumnsConfig } from '../schemas/types';
 import {
@@ -98,6 +99,8 @@ export function EntryShell({
   alignment,
   hidden,
   visible,
+  columnSpan,
+  columnStart,
   aboveLabel,
   belowLabel,
   beforeLabel,
@@ -118,6 +121,7 @@ export function EntryShell({
 
   if (!isVisible) return null;
 
+  const grid = resolveGridColProps({ columnSpan, columnStart });
   const resolvedLabel = resolveEntryLabel(name, label);
   const showLabel = !disableLabel && resolvedLabel !== undefined;
   const hasHint = hint !== undefined || hintIcon !== undefined;
@@ -128,21 +132,24 @@ export function EntryShell({
       id={id}
       className={[
         inlineLabel ? 'fi-in-entry-inline' : 'fi-in-entry',
+        grid.hasGridPlacement ? 'fi-grid-col' : '',
+        grid.className,
         className,
       ]
         .filter(Boolean)
         .join(' ')}
+      style={grid.hasGridPlacement ? grid.style : undefined}
     >
       {(showLabel || hasHint || aboveLabel || belowLabel) && (
-        <div className={['fi-in-entry-label-col grid gap-y-1', hiddenLabel ? 'sr-only' : ''].filter(Boolean).join(' ')}>
+        <div className={['fi-in-entry-label-col grid gap-y-1', hiddenLabel && !hasHint && !aboveLabel && !belowLabel ? 'sr-only' : ''].filter(Boolean).join(' ')}>
           {aboveLabel}
           <div className="fi-in-entry-label-ctn">
             <div className="flex min-w-0 items-center gap-x-2">
               {beforeLabel}
               {showLabel && (
-                <dt className="fi-in-entry-label">
+                <div className={['fi-in-entry-label', hiddenLabel ? 'sr-only' : ''].filter(Boolean).join(' ')}>
                   {resolvedLabel}
-                </dt>
+                </div>
               )}
               {afterLabel}
             </div>
@@ -162,7 +169,7 @@ export function EntryShell({
 
       <div className="fi-in-entry-content-col grid min-w-0 gap-y-1">
         {aboveContent}
-        <dd
+        <div
           className={[
             'fi-in-entry-content-ctn',
             getAlignmentClass(alignment),
@@ -174,7 +181,7 @@ export function EntryShell({
           <div className="fi-in-entry-content">{children}</div>
           {afterContent}
           {actions && <div className="flex shrink-0 items-center gap-x-2">{actions}</div>}
-        </dd>
+        </div>
         {belowContent}
         {helperText && <div className="fi-in-entry-helper">{helperText}</div>}
       </div>

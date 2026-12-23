@@ -12,8 +12,8 @@
  * - Inline layout puts switch in labelPrefix slot (-my-0.5); inlineLabel aligns sm:pt-0.5.
  * - Supports onColor, offColor, onIcon, offIcon, inline, accepted.
  *
- * INFERRED / TODO-VERIFY:
- * - role="switch" ARIA semantics on the underlying primitive Toggle (spec §8).
+ * - role="switch" + aria-checked (Toggle.php:54,88); accessibility attributes
+ *   and autofocus merge onto the button (Toggle.php:55,62).
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Icons via @heroicons/react (Toggle PRIM-028-001) only. Tokens only.
@@ -23,15 +23,17 @@ import { useId } from 'react';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
 import { Toggle as TogglePrimitive } from '../primitives/Toggle';
-import { resolveDisabled, useSchema } from '../schemas/schema';
+import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
-import { resolveErrorList, type BaseFieldProps } from './types';
+import { buildDescribedBy, useFieldErrors, type BaseFieldProps } from './types';
 
 export interface ToggleProps extends Omit<BaseFieldProps, 'placeholder' | 'readOnly'> {
   /** Controlled boolean switch state */
-  checked: boolean;
+  checked?: boolean;
   /** Change callback */
-  onChange: (checked: boolean) => void;
+  onChange?: (checked: boolean) => void;
+  /** Initial state when uncontrolled / schema-bound by name */
+  defaultChecked?: boolean;
   /** Semantic track/icon color when on (default 'primary') */
   onColor?: FilamentColor;
   /** Semantic track color when off (default 'gray') */
@@ -49,8 +51,9 @@ export interface ToggleProps extends Omit<BaseFieldProps, 'placeholder' | 'readO
 export function Toggle({
   id: providedId,
   name,
-  checked,
-  onChange,
+  checked: checkedProp,
+  onChange: onChangeProp,
+  defaultChecked,
   onColor = 'primary',
   offColor = 'gray',
   onIcon,
@@ -72,6 +75,7 @@ export function Toggle({
   requiredDescription,
   disabled,
   disabledOn,
+  autofocus,
   error,
   showAllValidationMessages,
   aboveLabel,
@@ -101,6 +105,13 @@ export function Toggle({
   const id = providedId ?? `fi-field-${name.replace(/[^a-zA-Z0-9_-]/g, '-')}-${autoId}`;
 
   const schema = useSchema();
+  const [boundChecked, onChange] = useSchemaField<boolean>(
+    name,
+    checkedProp,
+    onChangeProp,
+    defaultChecked
+  );
+  const checked = boundChecked ?? false;
   const isDisabled = resolveDisabled({
     disabled,
     disabledOn,
@@ -108,22 +119,39 @@ export function Toggle({
     utilities: schema.utilities,
   });
 
-  const errors = resolveErrorList(error);
+  const errors = useFieldErrors(name, error);
   const isInvalid = errors.length > 0;
   const effectiveRequired = Boolean(required) || accepted;
 
+  const describedBy = buildDescribedBy({
+    helperId: helperText ? `${id}-helper` : undefined,
+    errorId: isInvalid ? `${id}-error` : undefined,
+    requiredId:
+      effectiveRequired && !isDisabled && requiredDescription
+        ? `${id}-required`
+        : undefined,
+  });
   const switchNode = (
-    <TogglePrimitive
-      id={id}
-      checked={checked}
-      onChange={onChange}
-      onColor={onColor}
-      offColor={offColor}
-      onIcon={onIcon}
-      offIcon={offIcon}
-      disabled={isDisabled}
-      ariaLabel={typeof label === 'string' ? label : name}
-    />
+    <>
+      <TogglePrimitive
+        id={id}
+        name={name}
+        checked={checked}
+        onChange={onChange}
+        onColor={onColor}
+        offColor={offColor}
+        onIcon={onIcon}
+        offIcon={offIcon}
+        disabled={isDisabled}
+        autoFocus={autofocus}
+        ariaLabel={typeof label === 'string' ? label : name}
+        ariaDescribedBy={describedBy}
+        ariaInvalid={isInvalid}
+        className={`fi-fo-toggle ${isInvalid ? 'fi-invalid' : ''}`.trim()}
+      />
+      {/* Form-submission value for the switch. */}
+      <input type="hidden" name={name} value={checked ? '1' : '0'} />
+    </>
   );
 
   return (

@@ -13,10 +13,10 @@
  * in the demo; no Demo screens here (Phase 6).
  *
  * Sub-navigation is a slot (navigation section owns NAV-009); when no
- * slot is supplied, Cluster renders its items as a plain tab strip so
- * the template is usable standalone. That fallback is a template
- * convenience, not the NAV-009 component.
- * TODO-VERIFY: exact cluster sub-navigation composition (NAV-009 spec).
+ * slot is supplied, Cluster renders its items in the source form for
+ * the position: tabs for 'top', a w-72 sidebar column for
+ * 'start'/'end' (page sub-navigation blades). Cluster landing
+ * redirects to the first sub-navigation item (Cluster::mount).
  */
 
 import { useEffect, type ReactNode } from 'react';
@@ -57,8 +57,10 @@ export interface ClusterProps<Row = unknown> extends Omit<PanelPageProps<Row>, '
    * to the first accessible item; this callback receives it.
    */
   onLandingRedirect?: (firstItem: ClusterItem) => void;
-  /** NAV-009 sub-navigation slot; overrides the fallback tab strip. */
+  /** NAV-009 sub-navigation slot; overrides the fallback rendering. */
   subNavigation?: ReactNode;
+  /** Sub-navigation position (default 'start', panel default). */
+  subNavigationPosition?: 'start' | 'end' | 'top';
 }
 
 /** First accessible cluster item (landing redirect target, §3). */
@@ -73,10 +75,15 @@ export function isClusterActive(
   cluster: ClusterConfig,
   pathname: string,
 ): boolean {
-  if (cluster.path && pathname.startsWith(cluster.path)) return true;
-  return cluster.items.some(
-    (item) => item.href && pathname.startsWith(item.href),
-  );
+  const matches = (prefix: string) => {
+    const clean = prefix.replace(/\/$/, '') || '/';
+    return (
+      pathname === clean ||
+      (clean === '/' ? pathname.startsWith('/') : pathname.startsWith(`${clean}/`))
+    );
+  };
+  if (cluster.path && matches(cluster.path)) return true;
+  return cluster.items.some((item) => item.href && matches(item.href));
 }
 
 export function Cluster<Row = unknown>({
@@ -85,6 +92,7 @@ export function Cluster<Row = unknown>({
   onItemSelect,
   onLandingRedirect,
   subNavigation,
+  subNavigationPosition = 'start',
   heading,
   children,
   ...page
@@ -97,29 +105,76 @@ export function Cluster<Row = unknown>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeItemId, first?.id]);
 
-  const fallbackNav = (
-    <Tabs label={cluster.label ?? 'Cluster'} contained>
-      {items.map((item) => (
-        <TabsItem
-          key={item.id}
-          active={item.id === activeItemId}
-          icon={item.icon}
-          badge={item.badge}
-          {...(item.href && !onItemSelect
-            ? { href: item.href }
-            : { onClick: () => onItemSelect?.(item) })}
-        >
-          {item.label}
-        </TabsItem>
-      ))}
-    </Tabs>
-  );
+  const fallbackNav =
+    subNavigationPosition === 'top' ? (
+      <Tabs
+        label={cluster.label ?? 'Cluster'}
+        className="fi-page-sub-navigation-tabs"
+      >
+        {items.map((item) => (
+          <TabsItem
+            key={item.id}
+            active={item.id === activeItemId}
+            icon={item.icon}
+            badge={item.badge}
+            aria-current={item.id === activeItemId ? 'page' : undefined}
+            {...(item.href && !onItemSelect
+              ? { href: item.href }
+              : { onClick: () => onItemSelect?.(item) })}
+          >
+            {item.label}
+          </TabsItem>
+        ))}
+      </Tabs>
+    ) : (
+      <div className="fi-page-sub-navigation-sidebar-ctn">
+        <ul className="fi-page-sub-navigation-sidebar">
+          <li className="fi-sidebar-group">
+            <ul className="fi-sidebar-group-items">
+              {items.map((item) => (
+                <li
+                  key={item.id}
+                  className={`fi-sidebar-item${item.id === activeItemId ? ' fi-active' : ''}${item.href ? ' fi-sidebar-item-has-url' : ''}`}
+                >
+                  {item.href && !onItemSelect ? (
+                    <a
+                      href={item.href}
+                      className="fi-sidebar-item-btn"
+                      aria-current={
+                        item.id === activeItemId ? 'page' : undefined
+                      }
+                    >
+                      <span className="fi-sidebar-item-label">
+                        {item.label}
+                      </span>
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      className="fi-sidebar-item-btn"
+                      aria-current={
+                        item.id === activeItemId ? 'page' : undefined
+                      }
+                      onClick={() => onItemSelect?.(item)}
+                    >
+                      <span className="fi-sidebar-item-label">
+                        {item.label}
+                      </span>
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </li>
+        </ul>
+      </div>
+    );
 
   return (
     <PanelPage<Row>
       heading={heading ?? cluster.label}
       subNavigation={subNavigation ?? fallbackNav}
-      subNavigationPosition="top"
+      subNavigationPosition={subNavigationPosition}
       {...page}
     >
       {children}

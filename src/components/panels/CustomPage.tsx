@@ -15,8 +15,11 @@
  * Demo (§11): dashboards + Auth/Login custom page + RegisterTeam —
  * no Demo screens are built here (Phase 6); this is the template only.
  *
- * TODO-VERIFY: SimpleLayout exact card width/padding (simple-layout
- * CSS unread in spec) — token-scale values only, see panels.css.
+ * SimpleLayout geometry verified (layout.css + simple blade):
+ * flex min-h-dvh flex-col items-center; header absolute end-0 top-0
+ * h-16; main-ctn flex grow center; main my-16 w-full px-6 py-12
+ * sm:rounded-xl sm:px-12, max width Width::Large (32rem) unless
+ * simplePageMaxContentWidth overrides.
  */
 
 import type { ReactNode } from 'react';
@@ -52,10 +55,17 @@ export function CustomPage<Row = unknown>({
 export interface SimpleLayoutProps {
   /** Logo slot; falls back to the panel brand logo/name. */
   logo?: ReactNode;
+  /**
+   * Authenticated simple-layout header slot (PANEL_LAYOUT.md §1:
+   * database notifications + simple user menu above the card).
+   */
+  header?: ReactNode;
   heading?: ReactNode;
   subheading?: ReactNode;
   /** Footer links slot (register/login/password-reset cross-links). */
   footer?: ReactNode;
+  /** simplePageMaxContentWidth override (CSS length; default 32rem). */
+  maxContentWidth?: string;
   className?: string;
   children?: ReactNode;
 }
@@ -66,30 +76,49 @@ export interface SimpleLayoutProps {
  */
 export function SimpleLayout({
   logo,
+  header,
   heading,
   subheading,
   footer,
+  maxContentWidth,
   className = '',
   children,
 }: SimpleLayoutProps) {
   const panel = usePanel();
   const brand = logo ?? panel?.brandLogo ?? panel?.brandName;
+  const width =
+    maxContentWidth ?? panel?.simplePageMaxContentWidth ?? undefined;
   return (
-    <div className={`fi-simple-layout ${className}`.trim()}>
-      <div className="fi-simple-layout-inner">
-        <div className="fi-simple-card">
-          {brand && <div className="fi-simple-logo">{brand}</div>}
-          {(heading || subheading) && (
+    <div
+      className={`fi-simple-layout ${className}`.trim()}
+      data-theme={panel?.themeVariant ?? 'production'}
+    >
+      {header && <div className="fi-simple-layout-header">{header}</div>}
+      <div className="fi-simple-main-ctn">
+        <main
+          id="fi-main-content"
+          tabIndex={-1}
+          className="fi-simple-main fi-simple-layout-inner fi-simple-card"
+          style={width ? { maxWidth: width } : undefined}
+        >
+          {(brand || heading || subheading) && (
             <div className="fi-simple-header">
-              {heading && <h1 className="fi-simple-heading">{heading}</h1>}
+              {brand && <div className="fi-simple-logo">{brand}</div>}
+              {heading && (
+                <h1 className="fi-simple-header-heading fi-simple-heading">
+                  {heading}
+                </h1>
+              )}
               {subheading && (
-                <p className="fi-simple-subheading">{subheading}</p>
+                <p className="fi-simple-header-subheading fi-simple-subheading">
+                  {subheading}
+                </p>
               )}
             </div>
           )}
           {children}
-        </div>
-        {footer && <div className="fi-simple-footer">{footer}</div>}
+          {footer && <div className="fi-simple-footer">{footer}</div>}
+        </main>
       </div>
     </div>
   );

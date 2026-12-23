@@ -13,8 +13,8 @@
  * - Supports rows, cols, autosize, length constraints, readOnly, autoComplete, disableGrammarly.
  * - Cursor: browser text cursor.
  *
- * INFERRED / TODO-VERIFY:
- * - Default rows value (3) is not extracted from embedded HTML per spec §13.
+ * - rows defaults to null upstream (Textarea.php:32); the wrapper height is
+ *   ((rows ?? 2) * 1.5) + 0.75 rem (Textarea.php:93).
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only.
@@ -34,7 +34,7 @@ export interface TextareaProps extends BaseFieldProps {
   onChange?: (value: string) => void;
   /** Initial value when uncontrolled / schema-bound */
   defaultValue?: string | null;
-  /** Visible text rows (default 3 — TODO-VERIFY original default per spec §13) */
+  /** Visible text rows; unset matches upstream rows=null (height uses 2) */
   rows?: number;
   /** Visible character columns */
   cols?: number;
@@ -50,6 +50,10 @@ export interface TextareaProps extends BaseFieldProps {
   disableGrammarly?: boolean;
   /** Loading state on wrapper */
   loading?: boolean;
+  /** Trim whitespace on blur (CanTrimState) */
+  trim?: boolean;
+  /** Characters stripped from input as typed (CanStripCharactersFromState) */
+  stripCharacters?: string;
   onBlur?: () => void;
 }
 
@@ -59,7 +63,7 @@ export function Textarea({
   value: valueProp,
   onChange: onChangeProp,
   defaultValue,
-  rows = 3,
+  rows,
   cols,
   autosize = false,
   minLength,
@@ -67,6 +71,8 @@ export function Textarea({
   autoComplete,
   disableGrammarly = false,
   loading = false,
+  trim = false,
+  stripCharacters,
   label,
   hiddenLabel,
   disableLabel,
@@ -227,10 +233,26 @@ export function Textarea({
           data-enable-grammarly={disableGrammarly ? 'false' : undefined}
           aria-invalid={isInvalid || undefined}
           aria-describedby={describedBy}
+          style={
+            autosize
+              ? undefined
+              : { height: `${((rows ?? 2) * 1.5 + 0.75).toFixed(2)}rem` }
+          }
           className={`fi-input ${autosize ? 'fi-autosizable' : ''}`.trim()}
-          onBlur={onBlur}
+          onBlur={() => {
+            if (trim && displayValue !== displayValue.trim()) {
+              onChange(displayValue.trim());
+            }
+            onBlur?.();
+          }}
           onChange={(event) => {
-            onChange(event.target.value);
+            const raw = stripCharacters
+              ? event.target.value
+                  .split('')
+                  .filter((ch) => !stripCharacters.includes(ch))
+                  .join('')
+              : event.target.value;
+            onChange(raw);
           }}
         />
         </SmoothCaret>

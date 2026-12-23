@@ -32,7 +32,11 @@ Server mode: dataSource={createTableDataSource({ url: '/api/products', headers }
 | dataSource | `TableDataSource<Row>` | — |
 | totalRecords | `number` | — |
 | onDataSourceError | `(error: Error) => void` | — |
+| onDataSourceSuccess | `( result: TableDataResult<Row>, query: TableQueryState, ) => void` | — |
+| initialQuery | `Partial<TableQueryState>` | — |
+| reloadKey | `string \| number` | — |
 | serverSide | `boolean` | — |
+| serverSummaries | `TableSummaries` | — |
 | columns * | `ColumnDef<Row>[]` | — |
 | getRecordId | `(record: Row) => RowId` | — |
 | heading | `ReactNode` | — |
@@ -67,6 +71,8 @@ Server mode: dataSource={createTableDataSource({ url: '/api/products', headers }
 | isLoading | `boolean` | — |
 | emptyState | `{ heading?: string; description?: string; icon?: IconName; actions?: ActionDef<Row>[]; }` | — |
 | recordUrl | `(record: Row) => string \| undefined` | — |
+| recordUrlNewTab | `boolean` | — |
+| deferColumnManager | `boolean` | — |
 | recordClasses | `(record: Row) => string \| undefined` | — |
 | onRecordClick | `(record: Row) => void` | — |
 | onRecordUpdate | `(record: Row, column: string, value: unknown) => void` | — |

@@ -22,12 +22,12 @@
 import { useId } from 'react';
 import { InputRadio } from '../primitives/InputRadio';
 import { resolveDirectionColProps, resolveGridProps } from '../schemas/gridUtils';
-import { resolveDisabled, useSchema } from '../schemas/schema';
+import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import type { ColumnsConfig } from '../schemas/types';
 import { FieldWrapper } from './FieldWrapper';
 import {
   buildDescribedBy,
-  resolveErrorList,
+  useFieldErrors,
   type BaseFieldProps,
   type FieldKey,
   type FieldOption,
@@ -35,9 +35,11 @@ import {
 
 export interface RadioProps extends Omit<BaseFieldProps, 'placeholder' | 'readOnly'> {
   /** Controlled scalar key or boolean value */
-  value: FieldKey | boolean | null;
+  value?: FieldKey | boolean | null;
   /** Change callback */
-  onChange: (value: FieldKey | boolean) => void;
+  onChange?: (value: FieldKey | boolean) => void;
+  /** Initial value when uncontrolled / schema-bound by name */
+  defaultValue?: FieldKey | boolean | null;
   /** Option definitions */
   options?: readonly FieldOption[];
   /** Boolean Yes/No preset when options omitted */
@@ -61,8 +63,9 @@ export interface RadioProps extends Omit<BaseFieldProps, 'placeholder' | 'readOn
 export function Radio({
   id: providedId,
   name,
-  value,
-  onChange,
+  value: valueProp,
+  onChange: onChangeProp,
+  defaultValue,
   options,
   boolean = false,
   trueLabel = 'Yes',
@@ -87,6 +90,7 @@ export function Radio({
   requiredDescription,
   disabled,
   disabledOn,
+  autofocus,
   error,
   showAllValidationMessages,
   aboveLabel,
@@ -116,6 +120,14 @@ export function Radio({
   const id = providedId ?? `fi-field-${name.replace(/[^a-zA-Z0-9_-]/g, '-')}-${autoId}`;
 
   const schema = useSchema();
+  const [boundValue, setBoundValue] = useSchemaField<FieldKey | boolean | null>(
+    name,
+    valueProp,
+    onChangeProp ? (next) => { if (next !== null) onChangeProp(next); } : undefined,
+    defaultValue
+  );
+  const value: FieldKey | boolean | null = boundValue ?? null;
+  const onChange = (next: FieldKey | boolean) => setBoundValue(next);
   const isDisabled = resolveDisabled({
     disabled,
     disabledOn,
@@ -123,7 +135,7 @@ export function Radio({
     utilities: schema.utilities,
   });
 
-  const errors = resolveErrorList(error);
+  const errors = useFieldErrors(name, error);
   const isInvalid = errors.length > 0;
   const showRequiredDescription =
     (Boolean(required) || Boolean(markAsRequired)) &&
@@ -222,8 +234,11 @@ export function Radio({
         className={listClasses}
         style={listStyle}
       >
-        {resolvedOptions.map((opt) => {
+        {resolvedOptions.map((opt, optIndex) => {
           const optDisabled = isDisabled || Boolean(opt.disabled || disableOptionWhen?.(opt));
+          const firstEnabledIndex = resolvedOptions.findIndex(
+            (o) => !isDisabled && !o.disabled && !disableOptionWhen?.(o)
+          );
           const desc = descriptions?.[String(opt.value)] ?? opt.description;
           const optId = `${id}-opt-${String(opt.value).replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 
@@ -239,6 +254,7 @@ export function Radio({
                   value={String(opt.value)}
                   checked={isChecked(opt)}
                   disabled={optDisabled}
+                  autoFocus={autofocus && optIndex === firstEnabledIndex}
                   required={required}
                   valid={!isInvalid}
                   className="fi-fo-radio-input"

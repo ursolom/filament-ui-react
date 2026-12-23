@@ -13,16 +13,16 @@
  * Placeholder value text-3xl font-medium gray (§7). Polling 5s where used
  * (§8 — trait use in class still to verify per spec; honoured via Widget).
  *
- * Sparkline is inline SVG (no chart library; see types.ts TODO-VERIFY on
+ * Sparkline is inline SVG (no chart library; see types.ts Resolved (pinned source) on
  * Chart.js version/defaults). Colours come from token CSS vars only.
  */
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { FilamentColor } from '../primitives/colors';
+import { getSemanticColorStyle, type FilamentColor } from '../primitives/colors';
 import { Icon } from '../primitives/Icon';
 import { resolveGridProps } from '../schemas/gridUtils';
 import { Widget } from './Widget';
-import type { StatDef, StatsOverviewWidgetProps } from './types';
+import type { ColumnsConfig, StatDef, StatsOverviewWidgetProps } from './types';
 
 type ColorVars = CSSProperties & { [key: `--${string}`]: string };
 
@@ -39,28 +39,27 @@ export function chartColorVars(color: FilamentColor): ColorVars {
 function Sparkline({ data, color }: { data: number[]; color: FilamentColor }) {
   const width = 100;
   const height = 24; // h-6 canvas (VERIFIED)
-  const min = Math.min(...data);
-  const max = Math.max(...data);
-  const range = max - min;
-  // Degenerate series (all-equal buckets, e.g. seed dates outside the
-  // trailing window, or a single point) must still read as the
-  // official wavy sparkline pinned to the card bottom — never a flat
-  // filled bar. Fall back to a deterministic wave across the strip.
-  const wave = [0.68, 0.42, 0.6, 0.3, 0.52, 0.22, 0.46, 0.34];
-  const series =
-    range === 0 || data.length < 2
-      ? wave.map((fraction) => min + fraction)
-      : data;
+  const series = data.filter((value) => Number.isFinite(value));
+  if (series.length === 0) return null;
   const seriesMin = Math.min(...series);
   const seriesRange = Math.max(...series) - seriesMin;
-  const points = series.map((value, i) => {
-    const x = (i / (series.length - 1)) * width;
-    // Small inset so the stroke is not clipped at the extremes; the
-    // normalised amplitude spans nearly the full h-6 strip.
-    const y =
-      2 + (1 - (value - seriesMin) / seriesRange) * (height - 4);
-    return [x, y] as const;
-  });
+  // Degenerate series (all-equal or single point) render as the flat
+  // line they are — never fabricate a wave the data does not contain.
+  const points =
+    series.length < 2
+      ? [
+          [0, height / 2],
+          [width, height / 2],
+        ] as const
+      : series.map((value, i) => {
+          const x = (i / (series.length - 1)) * width;
+          // Small inset so the stroke is not clipped at the extremes.
+          const y =
+            seriesRange === 0
+              ? height / 2
+              : 2 + (1 - (value - seriesMin) / seriesRange) * (height - 4);
+          return [x, y] as const;
+        });
   // Smooth path through every point (Chart.js-style tension), pinned to
   // the card bottom by .fi-wi-stats-overview-stat-chart (absolute
   // inset-x-0 bottom-0); the area path closes along the bottom edge.
@@ -203,7 +202,9 @@ export function Stat({
 }: StatDef) {
   const sparklineColor = chartColor ?? color ?? 'primary';
   const descriptionStyle =
-    color && color !== 'gray' ? chartColorVars(color) : undefined;
+    color && color !== 'gray'
+      ? { ...chartColorVars(color), ...getSemanticColorStyle(color, 'text') }
+      : undefined;
   const classes = [
     'fi-wi-stats-overview-stat',
     chart?.length ? 'fi-wi-stats-overview-stat-has-chart' : '',
@@ -227,7 +228,7 @@ export function Stat({
         <div
           className={`fi-wi-stats-overview-stat-value${placeholder ? ' fi-wi-stats-overview-stat-value-placeholder' : ''}`}
         >
-          <AnimatedStatValue value={value} />
+          {placeholder ? value : <AnimatedStatValue value={value} />}
         </div>
         {description != null || descriptionIcon ? (
           <div
@@ -267,6 +268,13 @@ export function Stat({
   return <div className={classes}>{content}</div>;
 }
 
+/** StatsOverviewWidget::getColumns() (StatsOverviewWidget.php:65-82):
+ *  3 columns, except counts ≡ 1 (mod 3) and >= 4 use 4 — at the @xl
+ *  container breakpoint (source also sets !@lg to the same count). */
+export function statsDefaultColumns(count: number): ColumnsConfig {
+  return { '@xl': count >= 4 && count % 3 === 1 ? 4 : 3 };
+}
+
 /**
  * Stats overview widget (WIDGET-003): columnSpan 'full' by default, optional
  * heading/description above the inner stat grid.
@@ -279,10 +287,7 @@ export function StatsOverviewWidget({
   columnSpan = 'full',
   ...widgetProps
 }: StatsOverviewWidgetProps) {
-  // TODO-VERIFY: original default inner columns not in spec.
-  const grid = resolveGridProps(
-    columns ?? { default: 1, sm: Math.min(2, stats.length) || 1, lg: stats.length || 1 },
-  );
+  const grid = resolveGridProps(columns ?? statsDefaultColumns(stats.length));
 
   return (
     <Widget columnSpan={columnSpan} {...widgetProps}>

@@ -22,13 +22,13 @@
  * here imports src/components/widgets or src/components/navigation —
  * those areas are ReactNode slots supplied by the host (parallel work).
  *
- * Verified shell values shared by all 13 specs (§5): sidebar 20rem /
- * 4.5rem collapsed, content max-width configurable (HasMaxContentWidth,
- * default null), production Amber/Zinc/Inter vs demo admin
- * Blue/Albert Sans/topbar off/database notifications.
- * Page-header exact CSS is UNVERIFIED in every spec — see TODO-VERIFY
- * notes in Page.tsx / panels.css; no values are invented beyond the
- * token scale.
+ * Verified shell values (pinned 5a081a5): sidebar 20rem / 4.5rem
+ * collapsed, content max-width configurable (HasMaxContentWidth,
+ * default null → layout falls back to Width::SevenExtraLarge 80rem;
+ * simple pages Width::Large 32rem). Production defaults are
+ * Amber/Zinc/Inter with topbar; the Demo admin overrides
+ * (Blue/Albert Sans/topbar off/database notifications/Cmd+K) are
+ * opt-in config, never package defaults.
  */
 
 import type { ReactNode } from 'react';
@@ -42,10 +42,10 @@ import type { IconName } from '../primitives/Icon';
 /* ------------------------------------------------------------------ */
 
 /**
- * Dark-mode variant (PANEL-001 §6: "Dark mode default/system/forced").
- * `true` = toggle available, `'system'` = follows OS, `'forced'` =
- * always dark, `false` = disabled.
- * TODO-VERIFY: exact original enum/argument shape (darkMode() concern).
+ * Dark-mode variant: source darkMode(condition = true, isForced =
+ * false) + themeSwitcher() (HasDarkMode). `true` = available with
+ * switcher, `'system'` = follows OS, `'forced'` = always dark,
+ * `false` = disabled. Production default: true.
  */
 export type PanelDarkMode = boolean | 'system' | 'forced';
 
@@ -113,8 +113,9 @@ export interface PanelPlugin {
 }
 
 /**
- * Sub-navigation placement (PANEL-003..008 §6 "Sub-navigation position").
- * TODO-VERIFY: exact original position enum values.
+ * Sub-navigation placement: SubNavigationPosition enum
+ * (Pages/Enums/SubNavigationPosition.php) — start | end | top,
+ * panel default Start (HasSubNavigation).
  */
 export type SubNavigationPosition = 'start' | 'end' | 'top';
 
@@ -143,8 +144,17 @@ export interface PanelConfig {
    * color. Token application is the theme layer's job (src/tokens).
    */
   colors?: Partial<Record<FilamentColor, string>>;
-  /** ->font('Albert Sans') */
+  /** ->font('Albert Sans') — production default 'Inter Variable'. */
   font?: string;
+  /**
+   * Theme variant isolation: 'production' (Amber/Zinc/Inter, the
+   * default) or 'demo' (Blue/Albert Sans, Demo admin panel only).
+   * PanelShell stamps data-theme so demo tokens never leak into a
+   * production panel.
+   */
+  themeVariant?: 'production' | 'demo';
+  /** ->breadcrumbs() — production default true. */
+  breadcrumbs?: boolean;
   darkMode?: PanelDarkMode;
   auth?: PanelAuthConfig;
   discovery?: PanelDiscoveryConfig;
@@ -166,13 +176,24 @@ export interface PanelConfig {
   /** HasSidebar widths; defaults 20rem / 4.5rem collapsed (§5). */
   sidebarWidth?: string;
   sidebarCollapsedWidth?: string;
-  /** HasMaxContentWidth; default null = unconstrained (§5). */
+  /** HasMaxContentWidth; default null → layout Width::SevenExtraLarge
+   * (80rem). A width token ('7xl') or CSS length. */
   maxContentWidth?: string | null;
+  /** simplePageMaxContentWidth(); default null → Width::Large (32rem). */
+  simplePageMaxContentWidth?: string | null;
   /** ->databaseNotifications() (demo admin enabled, §11). */
   databaseNotifications?: boolean;
   broadcasting?: boolean;
-  /** GlobalSearch concern (demo: Cmd+K, §11). */
+  /** GlobalSearch concern; production default enabled, topbar
+   * position when the panel has a topbar, else sidebar. */
   globalSearch?: boolean;
+  /** globalSearchKeyBindings([...]) — production default none;
+   * Demo admin passes ['command+k', 'ctrl+k']. */
+  globalSearchKeyBindings?: readonly string[];
+  /** globalSearchFieldKeyBindingSuffix() — production default off. */
+  globalSearchFieldKeyBindingSuffix?: boolean;
+  /** globalSearchDebounce() in ms — production default 500. */
+  globalSearchDebounceMs?: number;
   /** ->spa() (wire:navigate) (§6). */
   spa?: boolean;
   tenancy?: {
@@ -187,8 +208,9 @@ export interface PanelConfig {
   middleware?: string[];
   plugins?: PanelPlugin[];
   /**
-   * RenderHooks concern — arbitrary hook-name → node map rendered by
-   * PanelShell around the content. TODO-VERIFY: exact hook names.
+   * RenderHooks concern — hook-name → node map rendered by
+   * PanelShell. Names are the PanelsRenderHook constants
+   * (PANELS_RENDER_HOOKS below), e.g. 'panels::body.start'.
    */
   renderHooks?: Record<string, ReactNode>;
   /** Assets/Components/Routes concerns — host manifest payloads. */
@@ -196,14 +218,57 @@ export interface PanelConfig {
   routes?: { path: string; name?: string }[];
 }
 
-/** Fill PANEL-001 defaults without inventing unverified values. */
+/** PanelsRenderHook constant values (View/PanelsRenderHook.php). */
+export const PANELS_RENDER_HOOKS = {
+  bodyStart: 'panels::body.start',
+  bodyEnd: 'panels::body.end',
+  contentBefore: 'panels::content.before',
+  contentStart: 'panels::content.start',
+  contentEnd: 'panels::content.end',
+  contentAfter: 'panels::content.after',
+  footer: 'panels::footer',
+  globalSearchStart: 'panels::global-search.start',
+  globalSearchEnd: 'panels::global-search.end',
+  layoutStart: 'panels::layout.start',
+  layoutEnd: 'panels::layout.end',
+  pageStart: 'panels::page.start',
+  pageEnd: 'panels::page.end',
+  sidebarStart: 'panels::sidebar.start',
+  sidebarFooter: 'panels::sidebar.footer',
+  simpleLayoutStart: 'panels::simple-layout.start',
+  simpleLayoutEnd: 'panels::simple-layout.end',
+  topbarBefore: 'panels::topbar.before',
+  topbarAfter: 'panels::topbar.after',
+} as const;
+
+/**
+ * Fill production panel defaults (pinned source): topbar on,
+ * Amber primary, Inter Variable, dark mode available, breadcrumbs
+ * on, global search on with no key bindings / no suffix / 500ms
+ * debounce, database notifications off, max content width null
+ * (layout 7xl fallback). Demo values are explicit opt-ins.
+ */
 export function definePanel(config: PanelConfig): PanelConfig {
   const path = config.path.startsWith('/')
     ? config.path
     : `/${config.path}`;
   let resolved: PanelConfig = {
     maxContentWidth: null,
+    simplePageMaxContentWidth: null,
     topbar: true,
+    themeVariant: 'production',
+    colors: { primary: 'amber', gray: 'zinc' },
+    font: 'Inter Variable',
+    darkMode: true,
+    breadcrumbs: true,
+    globalSearch: true,
+    globalSearchKeyBindings: [],
+    globalSearchFieldKeyBindingSuffix: false,
+    globalSearchDebounceMs: 500,
+    databaseNotifications: false,
+    spa: false,
+    sidebarWidth: '20rem',
+    sidebarCollapsedWidth: '4.5rem',
     ...config,
     path: path === '/' ? path : path.replace(/\/$/, ''),
   };
@@ -225,6 +290,8 @@ export function panelUrl(panel: PanelConfig, subPath = ''): string {
 
 /** Whether a pathname belongs to this panel (multi-panel routing). */
 export function isPanelPath(panel: PanelConfig, pathname: string): boolean {
+  // A root panel (path '/') owns every pathname.
+  if (panel.path === '/') return pathname.startsWith('/');
   return pathname === panel.path || pathname.startsWith(`${panel.path}/`);
 }
 
@@ -233,8 +300,8 @@ export function isPanelPath(panel: PanelConfig, pathname: string): boolean {
 /* ------------------------------------------------------------------ */
 
 /**
- * Page header (§4 of PANEL-003..008: breadcrumbs, heading, header
- * actions). Exact header CSS UNVERIFIED (§5) — TODO-VERIFY in Page.tsx.
+ * Page header (header/index.blade.php + header.css): breadcrumbs,
+ * heading, subheading, header actions.
  */
 export interface PageHeaderProps<Row = unknown> {
   heading?: ReactNode;
@@ -253,14 +320,18 @@ export interface PanelPageProps<Row = unknown> extends PageHeaderProps<Row> {
   maxContentWidth?: string | null;
   /** Sub-navigation slot (navigation section owns the component). */
   subNavigation?: ReactNode;
+  /** Mobile sub-navigation menu slot, rendered before the header
+   * (page/index.blade.php mobile-menu position). */
+  subNavigationMobile?: ReactNode;
   subNavigationPosition?: SubNavigationPosition;
   /** Header/footer widget slots (widgets section owns components). */
   headerWidgets?: ReactNode;
   footerWidgets?: ReactNode;
   /**
    * Authorization result (CanAuthorizeResourceAccess, §8). `false`
-   * renders the unauthorized state instead of children (§12: 403 /
-   * redirect as original). TODO-VERIFY: exact 403 page composition.
+   * renders the unauthorized state instead of children. Source
+   * aborts with a 403 response (authorizeAccess); the host owns the
+   * error page, this surface is the in-shell fallback.
    */
   authorized?: boolean;
   unauthorizedHeading?: ReactNode;

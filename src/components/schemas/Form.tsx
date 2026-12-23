@@ -10,8 +10,8 @@
  * - flex flex-col gap-6 (24px); dense gap-3 (12px). Zero card/border chrome.
  * - Enter-to-submit triggers configured onSubmit handler.
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact header/footer rendering order and wrapper markup (§13).
+ * Verified against pinned 5a081a5:
+ * - Verified (Form.php): header()/footer() child schemas around the main schema inside .fi-sc-form; livewireSubmitHandler() for submit.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.
@@ -36,6 +36,7 @@ export type {
 import { resolveGridProps } from './gridUtils';
 import {
   MaybeSchemaCol,
+  deriveSchemaContext,
   resolveDisabled,
   resolveVisibility,
   SchemaContext,
@@ -83,7 +84,7 @@ export function Form({
   onSubmitError,
   header,
   footer,
-  dense = false,
+  dense,
   columns,
   noValidate = true,
   statePath,
@@ -103,6 +104,8 @@ export function Form({
   children,
 }: SchemaFormProps) {
   const parent = useSchema();
+  const [submitting, setSubmitting] = useState(false);
+  const effectiveDense = dense ?? parent.dense;
 
   const isVisible = resolveVisibility({
     hidden,
@@ -126,21 +129,19 @@ export function Form({
     : parent.statePath;
 
   const childContext = useMemo(
-    () => ({
-      ...parent,
-      statePath: nextStatePath,
-      disabled: isDisabled,
-      columns: columns ?? parent.columns,
-      dense,
-    }),
-    [parent, nextStatePath, isDisabled, columns, dense]
+    () =>
+      deriveSchemaContext(parent, {
+        statePath: nextStatePath,
+        disabled: isDisabled,
+        columns: columns ?? parent.columns,
+        dense: effectiveDense,
+      }),
+    [parent, nextStatePath, isDisabled, columns, effectiveDense]
   );
 
   if (!isVisible) {
     return null;
   }
-
-  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -202,7 +203,7 @@ export function Form({
   const classes = [
     'fi-sc',
     'fi-sc-form',
-    dense ? 'fi-dense' : '',
+    effectiveDense ? 'fi-dense' : '',
     className,
   ]
     .filter(Boolean)
@@ -230,7 +231,7 @@ export function Form({
           {header}
           <div className="fi-grid-ctn">
             <div
-              className={`fi-sc fi-grid fi-sc-has-gap ${dense ? 'fi-sc-dense' : ''} ${gridConfig.className}`.trim()}
+              className={`fi-sc fi-grid fi-sc-has-gap ${effectiveDense ? 'fi-sc-dense' : ''} ${gridConfig.className}`.trim()}
               style={gridConfig.style}
             >
               {children}

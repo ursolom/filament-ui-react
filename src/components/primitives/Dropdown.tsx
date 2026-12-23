@@ -20,15 +20,19 @@
  *
  * INFERRED — NOT EXPLICITLY DEFINED IN SOURCE:
  * - Close on Escape and outside pointerdown, returning focus to trigger.
- * - TODO-VERIFY: Exact Alpine arrow-key roving keyboard navigation model and
- *   close-on-item-click rules (UNVERIFIED — REQUIRES SOURCE INSPECTION per §8 & §13).
+ * - Verified (pinned 5a081a5 support dropdown.js): menu ArrowDown/
+ *   ArrowUp rove between items wrapping, ArrowRight opens submenu,
+ *   ArrowLeft returns to trigger, trigger ArrowUp opens focusing
+ *   last item / ArrowDown first.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Icons via @heroicons/react (Icon PRIM-012-001) only. Tokens only.
  */
 
 import {
+  cloneElement,
   createContext,
+  isValidElement,
   useCallback,
   useContext,
   useEffect,
@@ -37,6 +41,8 @@ import {
   useState,
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactElement,
   type ReactNode,
 } from 'react';
 import { FloatingPortal, isInsideFloatingPortal, type FloatingPlacement } from './FloatingPortal';
@@ -78,6 +84,8 @@ export type DropdownWidth =
 
 interface DropdownContextValue {
   menu: boolean;
+  /** True inside an open Dropdown panel (role=menu ancestor exists). */
+  inPanel?: boolean;
   close: () => void;
 }
 
@@ -121,9 +129,9 @@ export function Dropdown({
   trigger,
   placement = 'bottom-start',
   offset = 8,
-  flip: _flip = true,
-  shift: _shift = false,
-  sizePadding: _sizePadding = 16,
+  flip = true,
+  shift = false,
+  sizePadding = 16,
   width,
   maxHeight,
   menu = true,
@@ -202,6 +210,52 @@ export function Dropdown({
     };
   }, [isOpen, close]);
 
+  // Menu keyboard model (APG): arrows/Home/End move between enabled
+  // items, wrapping at the ends (verified vs pinned dropdown.js).
+  const focusMenuItem = useCallback((which: 'first' | 'last') => {
+    requestAnimationFrame(() => {
+      const items = panelRef.current?.querySelectorAll<HTMLElement>(
+        '[role="menuitem"]:not([aria-disabled="true"]):not([disabled])'
+      );
+      if (!items || items.length === 0) return;
+      (which === 'first' ? items[0] : items[items.length - 1]).focus();
+    });
+  }, []);
+
+  const handlePanelKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!menu) return;
+    const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+    if (!keys.includes(event.key)) return;
+    const items = Array.from(
+      panelRef.current?.querySelectorAll<HTMLElement>(
+        '[role="menuitem"]:not([aria-disabled="true"]):not([disabled])'
+      ) ?? []
+    );
+    if (items.length === 0) return;
+    event.preventDefault();
+    const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+    let nextIndex: number;
+    if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = items.length - 1;
+    else if (event.key === 'ArrowDown')
+      nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length;
+    else
+      nextIndex =
+        currentIndex < 0
+          ? items.length - 1
+          : (currentIndex - 1 + items.length) % items.length;
+    items[nextIndex].focus();
+  };
+
+  const handleTriggerKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (!menu || isOpen) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpen(true);
+      focusMenuItem(event.key === 'ArrowDown' ? 'first' : 'last');
+    }
+  };
+
   const panelClasses = [
     'fi-dropdown-panel',
     width ? `fi-width-${width}` : '',
@@ -215,28 +269,37 @@ export function Dropdown({
       ref={panelRef}
       id={panelId}
       role={menu ? 'menu' : undefined}
+      onKeyDown={handlePanelKeyDown}
       style={maxHeight ? { maxHeight } : undefined}
       className={panelClasses}
     >
       <DropdownContext.Provider
-        value={{ menu, close: () => close(true) }}
+        value={{ menu, inPanel: true, close: () => close(true) }}
       >
         {children}
       </DropdownContext.Provider>
     </div>
   ) : null;
 
+  // aria-haspopup/expanded/controls belong on the focusable trigger
+  // element itself; on the wrapper div they are invisible to AT.
+  const triggerNode = isValidElement(trigger)
+    ? cloneElement(trigger as ReactElement<Record<string, unknown>>, {
+        'aria-haspopup': menu ? 'menu' : undefined,
+        'aria-expanded': isOpen,
+        'aria-controls': isOpen ? panelId : undefined,
+      })
+    : trigger;
+
   return (
     <div className={`fi-dropdown ${className}`.trim()}>
       <div
         ref={triggerRef}
         className="fi-dropdown-trigger"
-        aria-haspopup={menu ? 'menu' : undefined}
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? panelId : undefined}
         onClick={() => setOpen(!isOpen)}
+        onKeyDown={handleTriggerKeyDown}
       >
-        {trigger}
+        {triggerNode}
       </div>
 
       {panelNode &&
@@ -245,6 +308,9 @@ export function Dropdown({
             anchorRef={triggerRef}
             placement={placement as FloatingPlacement}
             offset={offset}
+            flip={flip}
+            shift={shift}
+            padding={sizePadding}
           >
             {panelNode}
           </FloatingPortal>
@@ -272,11 +338,13 @@ export function DropdownHeader({
   className = '',
   children,
 }: DropdownHeaderProps) {
+  const { menu } = useContext(DropdownContext);
   const isColored = Boolean(color && color !== 'gray');
   const style = isColored ? getSemanticColorStyle(color, 'text') : undefined;
 
   return (
     <div
+      role={menu ? 'presentation' : undefined}
       className={`fi-dropdown-header ${isColored ? 'fi-color' : ''} ${className}`.trim()}
       style={style}
     >
@@ -297,8 +365,15 @@ export function DropdownList({
   className = '',
   children,
 }: DropdownListProps) {
+  const { menu, inPanel } = useContext(DropdownContext);
   return (
-    <div className={`fi-dropdown-list ${className}`.trim()}>{children}</div>
+    <div
+      // Standalone list is its own menu; inside a panel the panel is.
+      role={menu ? (inPanel ? 'presentation' : 'menu') : undefined}
+      className={`fi-dropdown-list ${className}`.trim()}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -319,7 +394,7 @@ interface DropdownListItemBaseProps {
   disabled?: boolean;
   /** Swaps icon/image for LoadingIndicator (PRIM-021-001) */
   loading?: boolean;
-  /** Close panel automatically on item activation (TODO-VERIFY exact Alpine rule) */
+  /** Close panel automatically on item activation (host-controlled; upstream item click handling is Alpine/Livewire-owned) */
   closeOnClick?: boolean;
   /** Optional className */
   className?: string;
@@ -402,15 +477,17 @@ export function DropdownListItem({
     } = rest as {
       tag?: 'a';
     } & AnchorHTMLAttributes<HTMLAnchorElement>;
+    const { href: itemHref, ...restAnchorProps } = anchorProps;
     return (
       <a
         role={menu ? 'menuitem' : undefined}
         aria-disabled={disabled || undefined}
+        aria-busy={loading || undefined}
         tabIndex={disabled ? -1 : undefined}
         className={classes}
         style={style}
         onClick={(e) => {
-          if (disabled) {
+          if (disabled || loading) {
             e.preventDefault();
             return;
           }
@@ -419,7 +496,8 @@ export function DropdownListItem({
             close();
           }
         }}
-        {...anchorProps}
+        {...restAnchorProps}
+        href={disabled ? undefined : itemHref}
       >
         {inner}
       </a>
@@ -439,10 +517,15 @@ export function DropdownListItem({
     <button
       type={type}
       role={menu ? 'menuitem' : undefined}
+      aria-busy={loading || undefined}
       disabled={disabled}
       className={classes}
       style={style}
       onClick={(e) => {
+        if (loading) {
+          e.preventDefault();
+          return;
+        }
         onClick?.(e);
         if (closeOnClick) {
           close();

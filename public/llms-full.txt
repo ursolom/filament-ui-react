@@ -83,10 +83,10 @@ bodies (Laravel/Rails/DRF/FastAPI shapes) map onto fields.
 ## Icons
 
 Heroicons by name: <Icon name="o-check" /> (outline), bare names
-are solid. Only referenced glyphs are bundled (generated named-
-import registries). Add your own:
-registerIcons({ outline: { RocketLaunchIcon } }) from
-'filament-ui-react/components/primitives'.
+are solid. Components bundle only their own hard-coded glyphs;
+names you pass in must be registered: registerIcons({ outline:
+{ RocketLaunchIcon } }) from 'filament-ui-react/components/primitives',
+or opt into every library glyph with import 'filament-ui-react/icons'.
 
 ## Rules for agents
 
@@ -261,7 +261,7 @@ Presentational building block: props in, events out; no data fetching.
 | Prop | Type | Default |
 | --- | --- | --- |
 | items * | `readonly BreadcrumbItem[]` | — |
-| ariaLabel | `string` | 'Breadcrumbs' |
+| ariaLabel | `string` | 'Breadcrumb' |
 | className | `string` | '' |
 
 ---
@@ -316,6 +316,7 @@ Presentational building block: props in, events out; no data fetching.
 | processing | `boolean` | false |
 | pressed | `boolean` | — |
 | tooltip | `string` | — |
+| keyBindings | `string[]` | — |
 | labeledFrom | `ButtonBreakpoint` | — |
 | labelSrOnly | `boolean` | false |
 | ariaLabel | `string` | — |
@@ -715,6 +716,9 @@ Presentational building block: props in, events out; no data fetching.
 | anchorRef * | `RefObject<HTMLElement \| null>` | — |
 | placement | `FloatingPlacement` | 'bottom-start' |
 | offset | `number` | 8 |
+| flip | `boolean` | true |
+| shift | `boolean` | true |
+| padding | `number` | 8 |
 | matchWidth | `boolean` | false |
 | className | `string` | '' |
 | id | `string` | — |
@@ -729,7 +733,7 @@ Presentational building block: props in, events out; no data fetching.
 
 # Icon (Primitives)
 
-Icons resolve through the generated registry (only referenced glyphs are imported, so bundlers tree-shake the rest); consumers add their own with registerIcons.
+Icons resolve through a runtime registry that starts (almost) empty: every library module registers exactly the glyphs it hard-codes (generated blocks, scripts/generate-icon-registry.mjs), so importing Button no longer bundles ~100 Heroicons. Names a
 
 - Docs: /docs/components/primitives-icon
 - Markdown: /ai/primitives-icon.md
@@ -926,6 +930,11 @@ Presentational building block: props in, events out; no data fetching.
 | name | `string` | — |
 | id | `string` | — |
 | className | `string` | '' |
+| readOnly | `boolean` | false |
+| placeholder | `string` | — |
+| ariaDescribedBy | `string` | — |
+| ariaInvalid | `boolean` | — |
+| ariaLabelledBy | `string` | — |
 
 ---
 
@@ -1264,6 +1273,7 @@ Presentational building block: props in, events out; no data fetching.
 | restoresFocus | `boolean` | true |
 | id | `string` | — |
 | ariaLabelledBy | `string` | — |
+| ariaLabel | `string` | — |
 | contentClassName | `string` | '' |
 | trigger | `ReactNode` | — |
 | children | `ReactNode` | — |
@@ -1345,7 +1355,7 @@ Presentational building block: props in, events out; no data fetching.
 
 # Pagination (Primitives)
 
-Pagination & PaginationItem — (@container; @4xl overview + numbered strip; @md full vs compact per-page select). aria-current="page", disabled ellipsis items.
+Laravel UrlWindow with onEachSide (Filament tables use 0): all pages when total <= onEachSide*2 + 8, else first/last plus current ± onEachSide with ellipses over gaps.
 
 - Docs: /docs/components/pagination
 - Markdown: /ai/pagination.md
@@ -1390,7 +1400,7 @@ Presentational building block: props in, events out; no data fetching.
 
 # PaginationItem (Primitives)
 
-Pagination & PaginationItem — (@container; @4xl overview + numbered strip; @md full vs compact per-page select). aria-current="page", disabled ellipsis items.
+Laravel UrlWindow with onEachSide (Filament tables use 0): all pages when total <= onEachSide*2 + 8, else first/last plus current ± onEachSide with ellipses over gaps.
 
 - Docs: /docs/components/pagination-item
 - Markdown: /ai/pagination-item.md
@@ -1429,7 +1439,7 @@ Presentational building block: props in, events out; no data fetching.
 
 # Section (Primitives)
 
-Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md. using namespaced `filament:section:${persistId}:collapsed`.
+Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md.
 
 - Docs: /docs/components/primitives-section
 - Markdown: /ai/primitives-section.md
@@ -1483,7 +1493,7 @@ Presentational building block: props in, events out; no data fetching.
 
 # SectionDescription (Primitives)
 
-Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md. using namespaced `filament:section:${persistId}:collapsed`.
+Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md.
 
 - Docs: /docs/components/section-description
 - Markdown: /ai/section-description.md
@@ -1518,7 +1528,7 @@ Presentational building block: props in, events out; no data fetching.
 
 # SectionHeading (Primitives)
 
-Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md. using namespaced `filament:section:${persistId}:collapsed`.
+Section, SectionHeading & SectionDescription — shadow-sm, ring-1 ring-gray-950/5 dark:ring-white/10. footer border-t px-6 py-4 (compact px-4 py-2.5). contentBefore reverses order at md.
 
 - Docs: /docs/components/section-heading
 - Markdown: /ai/section-heading.md
@@ -1671,7 +1681,12 @@ Presentational building block: props in, events out; no data fetching.
 | offIcon | `IconName` | — |
 | disabled | `boolean` | false |
 | ariaLabel | `string` | — |
+| ariaLabelledBy | `string` | — |
 | id | `string` | — |
+| name | `string` | — |
+| autoFocus | `boolean` | false |
+| ariaDescribedBy | `string` | — |
+| ariaInvalid | `boolean` | — |
 | className | `string` | '' |
 
 ### Forms
@@ -1749,8 +1764,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `BuilderBlockItem[]` | — |
-| onChange * | `(value: BuilderBlockItem[]) => void` | — |
+| value | `BuilderBlockItem[]` | — |
+| onChange | `(value: BuilderBlockItem[]) => void` | — |
+| defaultValue | `BuilderBlockItem[]` | — |
 | blocks * | `readonly BuilderBlockDef[]` | — |
 | addable | `boolean` | true |
 | deletable | `boolean` | true |
@@ -1765,6 +1781,8 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | blockPreviews | `boolean` | false |
 | truncateBlockLabel | `boolean` | false |
 | searchablePicker | `boolean` | false |
+| searchPrompt | `string` | 'Search blocks...' |
+| noSearchResultsMessage | `string` | 'No blocks match your search.' |
 | pickerColumns | `1 \| 2 \| 3` | 2 |
 | addActionLabel | `string` | 'Add to builder' |
 | addActionAlignment | `'start' \| 'center' \| 'end'` | 'center' |
@@ -1772,6 +1790,10 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | minItems | `number` | — |
 | maxItems | `number` | — |
 | inset | `boolean` | false |
+| blockPickerWidth | `string` | — |
+| searchDebounce | `number` | 0 |
+| extraItemActions | `readonly BuilderItemAction[]` | — |
+| editAction | `boolean \| { label?: string; modalHeading?: string }` | true |
 
 ---
 
@@ -1848,8 +1870,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| checked * | `boolean` | — |
-| onChange * | `(checked: boolean) => void` | — |
+| checked | `boolean` | — |
+| onChange | `(checked: boolean) => void` | — |
+| defaultChecked | `boolean` | — |
 | indeterminate | `boolean` | false |
 | inline | `boolean` | true |
 | accepted | `boolean` | false |
@@ -1858,7 +1881,7 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 
 # CheckboxList (Forms)
 
-Checkbox List form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
+(checkbox-list.js matchesSearch + normalize-search-string.js). CheckboxList renders flat options only, grouping is a React extension sharing the FieldOptionGroup shape Select already uses.
 
 - Docs: /docs/components/checkbox-list
 - Markdown: /ai/checkbox-list.md
@@ -1929,9 +1952,10 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `FieldKey[]` | — |
-| onChange * | `(value: FieldKey[]) => void` | — |
-| options * | `readonly FieldOption[]` | — |
+| value | `FieldKey[]` | — |
+| onChange | `(value: FieldKey[]) => void` | — |
+| defaultValue | `FieldKey[]` | — |
+| options * | `readonly FieldOptionsEntry[]` | — |
 | descriptions | `Record<string, string>` | — |
 | columns | `ColumnsConfig` | 1 |
 | gridDirection | `'row' \| 'column'` | 'row' |
@@ -1940,6 +1964,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | noSearchResultsMessage | `string` | 'No options match your search.' |
 | bulkToggleable | `boolean` | false |
 | maxItems | `number` | — |
+| minItems | `number` | — |
+| allowHtml | `boolean` | false |
+| searchDebounce | `number` | 0 |
 | disableOptionWhen | `(option: FieldOption) => boolean` | — |
 
 ---
@@ -2019,10 +2046,13 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string) => void` | — |
+| defaultValue | `string \| null` | — |
 | language | `CodeEditorLanguage` | — |
 | wrap | `boolean` | false |
+| theme | `CodeEditorTheme` | 'auto' |
+| lineNumbers | `boolean` | true |
 | tabSize | `number` | 2 |
 
 ---
@@ -2102,8 +2132,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string \| null) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string \| null) => void` | — |
+| defaultValue | `string \| null` | — |
 | format | `ColorPickerFormat` | 'hex' |
 | prefix | `ReactNode` | — |
 | suffix | `ReactNode` | — |
@@ -2194,8 +2225,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string \| null) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string \| null) => void` | — |
+| defaultValue | `string \| null` | — |
 | minDate | `string` | — |
 | maxDate | `string` | — |
 | disabledDates | `readonly string[]` | — |
@@ -2206,8 +2238,10 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | secondsStep | `number` | — |
 | closeOnDateSelection | `boolean` | — |
 | displayFormat | `string` | — |
+| format | `string` | — |
 | locale | `string` | — |
 | timezone | `string` | — |
+| datalist | `readonly string[]` | — |
 | native | `boolean` | — |
 | icon | `IconName \| false` | — |
 | prefix | `ReactNode` | — |
@@ -2299,8 +2333,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string \| null) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string \| null) => void` | — |
+| defaultValue | `string \| null` | — |
 | mode | `DateTimePickerMode` | 'datetime' |
 | seconds | `boolean` | true |
 | minDate | `string` | — |
@@ -2313,8 +2348,10 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | secondsStep | `number` | 1 |
 | closeOnDateSelection | `boolean` | false |
 | displayFormat | `string` | — |
+| format | `string` | — |
 | locale | `string` | — |
 | timezone | `string` | — |
+| datalist | `readonly string[]` | — |
 | native | `boolean` | false |
 | icon | `IconName \| false` | — |
 | prefix | `ReactNode` | — |
@@ -2486,13 +2523,28 @@ Upload adapter: upload={{ url: '/api/uploads', fieldName: 'image', headers, data
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `UploadedFileItem \| UploadedFileItem[] \| null` | — |
-| onChange * | `(value: UploadedFileItem \| UploadedFileItem[] \| null) => void` | — |
+| value | `UploadedFileItem \| UploadedFileItem[] \| null` | — |
+| onChange | `(value: UploadedFileItem \| UploadedFileItem[] \| null) => void` | — |
+| defaultValue | `UploadedFileItem \| UploadedFileItem[] \| null` | — |
 | multiple | `boolean` | false |
 | accept | `readonly string[]` | — |
 | maxSizeKb | `number` | — |
 | minSizeKb | `number` | — |
 | maxFiles | `number` | — |
+| minFiles | `number` | — |
+| appendFiles | `boolean` | false |
+| maxParallelUploads | `number` | — |
+| imageEditor | `boolean` | false |
+| circleCropper | `boolean` | false |
+| imageEditorAspectRatioOptions | `readonly (string \| null)[]` | — |
+| imageEditorViewportWidth | `number` | — |
+| imageEditorViewportHeight | `number` | — |
+| imageAspectRatio | `string` | — |
+| automaticallyCropImagesToAspectRatio | `boolean` | false |
+| automaticallyResizeImagesToWidth | `number` | — |
+| automaticallyResizeImagesToHeight | `number` | — |
+| automaticallyResizeImagesMode | `ImageResizeMode` | — |
+| automaticallyUpscaleImagesWhenResizing | `boolean` | false |
 | image | `boolean` | false |
 | avatar | `boolean` | false |
 | panelLayout | `FileUploadPanelLayout` | — |
@@ -2546,7 +2598,8 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | --- | --- | --- |
 | name * | `string` | — |
 | id | `string` | — |
-| value * | `string \| number \| boolean \| null \| undefined` | — |
+| value | `string \| number \| boolean \| null \| undefined` | — |
+| defaultValue | `string \| number \| boolean \| null` | — |
 
 ---
 
@@ -2624,8 +2677,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `T` | — |
-| onChange * | `(value: T) => void` | — |
+| value | `T` | — |
+| onChange | `(value: T) => void` | — |
+| defaultValue | `T` | — |
 | configuration | `Record<string, unknown>` | — |
 | render | `(ctx: JsFieldRenderContext<T>) => ReactNode` | — |
 | renderer | `ComponentType<JsFieldRenderContext<T>>` | — |
@@ -2634,7 +2688,7 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 
 # KeyValue (Forms)
 
-Key Value form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
+Cursor contract: both rows in state and the last wins when read as an object.
 
 - Docs: /docs/components/key-value
 - Markdown: /ai/key-value.md
@@ -2706,8 +2760,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `Record<string, string>` | — |
-| onChange * | `(value: Record<string, string>) => void` | — |
+| value | `Record<string, string>` | — |
+| onChange | `(value: Record<string, string>) => void` | — |
+| defaultValue | `Record<string, string>` | — |
 | keyLabel | `string` | 'Key' |
 | valueLabel | `string` | 'Value' |
 | keyPlaceholder | `string` | '' |
@@ -2797,8 +2852,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `T` | — |
-| onChange * | `(value: T) => void` | — |
+| value | `T` | — |
+| onChange | `(value: T) => void` | — |
+| defaultValue | `T` | — |
 | componentName | `string` | — |
 | component | `ComponentType<LivewireFieldMountProps<T>>` | — |
 | data | `Record<string, unknown>` | — |
@@ -2881,21 +2937,28 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string) => void` | — |
+| defaultValue | `string \| null` | — |
 | toolbarButtons | `readonly (readonly MarkdownToolbarButton[])[]` | DEFAULT_TOOLBAR |
+| disableToolbarButtons | `readonly MarkdownToolbarButton[]` | — |
+| enableToolbarButtons | `readonly MarkdownToolbarButton[]` | — |
 | onUploadAttachment | `(file: File) => Promise<string>` | — |
 | fileAttachmentsAcceptedFileTypes | `readonly string[]` | — |
 | fileAttachmentsMaxSize | `number` | 12288 |
 | minHeight | `string \| null` | '10rem' |
 | maxHeight | `string \| null` | — |
 | maxLength | `number` | — |
+| renderingConfig | `{ singleLineBreaks?: boolean; codeSyntaxHighlighting?: boolean; sanitizerFunction?: (html: string) => string` | — |
+| markedOptions | `Record<string, unknown>` | — |
+| previewRender | `(plainText: string) => string` | — |
+| onSetup | `(editor: unknown) => void \| (() => void)` | — |
 
 ---
 
 # ModalTableSelect (Forms)
 
-PLACEHOLDER CONTRACT (aligns with EmbeddedTable: documented Callout placeholder contract when omitted (no invented table behavior).
+Modal Table Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 
 - Docs: /docs/components/modal-table-select
 - Markdown: /ai/modal-table-select.md
@@ -2967,15 +3030,28 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
 | placeholder | `string` | 'None selected' |
-| value * | `FieldKey \| FieldKey[] \| null` | — |
-| onChange * | `(value: FieldKey \| FieldKey[] \| null) => void` | — |
+| columns | `readonly TableSelectColumn<Row>[]` | — |
+| rows | `readonly Row[]` | — |
+| loadRows | `TableSelectLoader<Row>` | — |
+| getRowKey | `(row: Row) => FieldKey` | — |
+| getRowLabel | `(row: Row) => string` | — |
+| perPage | `number` | — |
+| searchable | `boolean` | — |
+| searchPrompt | `string` | — |
+| emptyMessage | `string` | — |
+| excludeKeys | `readonly FieldKey[]` | — |
+| isRowDisabled | `(row: Row) => boolean` | — |
+| value | `FieldKey \| FieldKey[] \| null` | — |
+| onChange | `(value: FieldKey \| FieldKey[] \| null) => void` | — |
+| defaultValue | `FieldKey \| FieldKey[] \| null` | — |
 | multiple | `boolean` | false |
 | maxItems | `number` | — |
+| minItems | `number` | — |
 | selectedLabels | `Record<FieldKey, string>` | {} |
 | badge | `boolean` | — |
 | badgeColor | `FilamentColor` | 'primary' |
 | actionLabel | `string` | 'Select' |
-| modalHeading | `string` | 'Select record' |
+| modalHeading | `string` | — |
 | renderTable | `(ctx: ModalTableSelectRenderContext) => ReactNode` | — |
 | tableName | `string` | — |
 
@@ -3054,12 +3130,15 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `MorphToSelectValue \| null` | — |
-| onChange * | `(value: MorphToSelectValue \| null) => void` | — |
+| value | `MorphToSelectValue \| null` | — |
+| onChange | `(value: MorphToSelectValue \| null) => void` | — |
+| defaultValue | `MorphToSelectValue \| null` | — |
 | types * | `readonly MorphToSelectType[]` | — |
 | typeAsToggleButtons | `boolean` | false |
 | searchable | `boolean` | false |
 | native | `boolean` | true |
+| optionsLimit | `number` | — |
+| allowHtml | `boolean` | false |
 | clearable | `boolean` | true |
 | typeLabel | `string` | 'Type' |
 | typePlaceholder | `string` | 'Select type' |
@@ -3150,6 +3229,9 @@ Same async options contract as Select (optionsEndpoint / loadOptions); value is 
 | searchLabels | `boolean` | — |
 | searchValues | `boolean` | — |
 | searchDebounce | `number` | — |
+| boolean | `boolean` | — |
+| trueLabel | `string` | — |
+| falseLabel | `string` | — |
 | clearable | `boolean` | — |
 | reorderable | `boolean` | — |
 | allowHtml | `boolean` | — |
@@ -3176,6 +3258,11 @@ Same async options contract as Select (optionsEndpoint / loadOptions); value is 
 | onCreateOption | `() => void` | — |
 | createOptionModalHeading | `string` | — |
 | createOptionForm | `(helpers: { close: () => void }) => ReactNode` | — |
+| preload | `boolean` | — |
+| onEditOption | `(option: FieldOption) => void` | — |
+| editOptionModalHeading | `string` | — |
+| editOptionForm | `(helpers: { close: () => void; option: FieldOption; }) => ReactNode` | — |
+| manageOptionForm | `(helpers: { close: () => void; option: FieldOption \| null; }) => ReactNode` | — |
 
 ---
 
@@ -3253,10 +3340,13 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
-| value * | `string` | — |
-| onChange * | `(value: string) => void` | — |
+| placeholder | `string` | — |
+| value | `string` | — |
+| onChange | `(value: string) => void` | — |
+| defaultValue | `string` | — |
 | length | `number` | 6 |
 | onComplete | `(code: string) => void` | — |
+| submitOnCompletion | `boolean` | false |
 
 ---
 
@@ -3406,8 +3496,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `FieldKey \| boolean \| null` | — |
-| onChange * | `(value: FieldKey \| boolean) => void` | — |
+| value | `FieldKey \| boolean \| null` | — |
+| onChange | `(value: FieldKey \| boolean) => void` | — |
+| defaultValue | `FieldKey \| boolean \| null` | — |
 | options | `readonly FieldOption[]` | — |
 | boolean | `boolean` | false |
 | trueLabel | `string` | 'Yes' |
@@ -3456,7 +3547,7 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 
 # Repeater (Forms)
 
-Repeater form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
+Cursor contract: rows: content flex-1 + inline actions, no card/header (repeater.css:121).
 
 - Docs: /docs/components/repeater
 - Markdown: /ai/repeater.md
@@ -3485,8 +3576,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | Prop | Type | Default |
 | --- | --- | --- |
 | id * | `string` | — |
-| value * | `T[]` | — |
-| onChange * | `(value: T[]) => void` | — |
+| value | `T[]` | — |
+| onChange | `(value: T[]) => void` | — |
+| defaultValue | `T[]` | — |
 | createItem * | `() => T` | — |
 | renderItem * | `( item: T, index: number, updateItem: (patch: Partial<T>) => void` | — |
 | tableColumns | `readonly RepeaterTableColumn[]` | — |
@@ -3506,11 +3598,16 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | addActionLabel | `string` | — |
 | addActionAlignment | `'start' \| 'center' \| 'end'` | — |
 | minItems | `number` | — |
+| defaultItems | `number` | — |
 | maxItems | `number` | — |
 | inset | `boolean` | — |
 | compact | `boolean` | — |
 | gridColumns | `1 \| 2` | — |
+| simple | `boolean` | — |
+| extraItemActions | `readonly RepeaterItemAction<T>[]` | — |
 | relationship | `string` | — |
+| onSaveRelationship | `(items: T[]) => void` | — |
+| orderColumn | `string` | — |
 
 ---
 
@@ -3589,8 +3686,12 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string) => void` | — |
+| value | `string \| RichEditorDocument \| null` | — |
+| onChange | `(value: string \| RichEditorDocument) => void` | — |
+| defaultValue | `string \| RichEditorDocument \| null` | — |
+| json | `boolean` | false |
+| mentions | `readonly RichEditorMentionProvider[]` | — |
+| plugins | `readonly RichEditorPlugin[]` | — |
 | toolbarButtons | `readonly (readonly RichEditorToolbarItem[])[]` | — |
 | floatingToolbars | `Readonly<Record<string, readonly RichEditorToolbarItem[]>> \| false` | — |
 | mergeTags | `readonly string[] \| Readonly<Record<string, string>>` | — |
@@ -3684,13 +3785,14 @@ Async options: optionsEndpoint={{ url: '/api/brands', queryParam: 'search', para
 | markAsRequired | `boolean` | — |
 | requiredDescription | `string` | — |
 | disabled | `boolean` | — |
-| readOnly | `boolean` | — |
+| readOnly | `boolean` | false |
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
 | placeholder | `string` | 'Select an option' |
-| value * | `FieldKey \| FieldKey[] \| null` | — |
-| onChange * | `(value: FieldKey \| FieldKey[] \| null) => void` | — |
+| value | `FieldKey \| FieldKey[] \| boolean \| null` | — |
+| onChange | `(value: FieldKey \| FieldKey[] \| boolean \| null) => void` | — |
+| defaultValue | `FieldKey \| FieldKey[] \| boolean \| null` | — |
 | options | `SelectOptionsSource` | — |
 | loadOptions | `SelectOptionsLoader` | — |
 | optionsEndpoint | `string \| SelectOptionsEndpoint` | — |
@@ -3698,8 +3800,11 @@ Async options: optionsEndpoint={{ url: '/api/brands', queryParam: 'search', para
 | searchable | `boolean` | false |
 | searchLabels | `boolean` | true |
 | searchValues | `boolean` | false |
-| searchDebounce | `number` | 500 |
+| searchDebounce | `number` | 1000 |
 | native | `boolean` | false |
+| boolean | `boolean` | false |
+| trueLabel | `string` | 'Yes' |
+| falseLabel | `string` | 'No' |
 | clearable | `boolean` | true |
 | reorderable | `boolean` | false |
 | allowHtml | `boolean` | false |
@@ -3726,6 +3831,11 @@ Async options: optionsEndpoint={{ url: '/api/brands', queryParam: 'search', para
 | onCreateOption | `() => void` | — |
 | createOptionModalHeading | `string` | 'Create option' |
 | createOptionForm | `(helpers: { close: () => void }) => ReactNode` | — |
+| preload | `boolean` | false |
+| onEditOption | `(option: FieldOption) => void` | — |
+| editOptionModalHeading | `string` | 'Edit option' |
+| editOptionForm | `(helpers: { close: () => void; option: FieldOption; }) => ReactNode` | — |
+| manageOptionForm | `(helpers: { close: () => void; option: FieldOption \| null; }) => ReactNode` | — |
 
 ---
 
@@ -3803,8 +3913,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
-| value * | `number \| number[]` | — |
-| onChange * | `(value: number \| number[]) => void` | — |
+| value | `number \| number[]` | — |
+| onChange | `(value: number \| number[]) => void` | — |
+| defaultValue | `number \| number[]` | — |
 | min * | `number` | — |
 | max * | `number` | — |
 | step | `number` | — |
@@ -3818,6 +3929,8 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | maxDifference | `number` | — |
 | behavior | `string` | — |
 | rtl | `boolean` | — |
+| nonLinearPoints | `Record<string, number \| [number, number?]>` | — |
+| rangePadding | `number \| [number, number]` | — |
 
 ---
 
@@ -3857,7 +3970,7 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 
 # TableSelect (Forms)
 
-PLACEHOLDER CONTRACT (aligns with EmbeddedTable: inventing table filtering/sorting/pagination behavior.
+Table Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 
 - Docs: /docs/components/table-select
 - Markdown: /ai/table-select.md
@@ -3928,10 +4041,23 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `FieldKey \| FieldKey[] \| null` | — |
-| onChange * | `(value: FieldKey \| FieldKey[] \| null) => void` | — |
+| columns | `readonly TableSelectColumn<Row>[]` | — |
+| rows | `readonly Row[]` | — |
+| loadRows | `TableSelectLoader<Row>` | — |
+| getRowKey | `(row: Row) => FieldKey` | — |
+| getRowLabel | `(row: Row) => string` | — |
+| perPage | `number` | — |
+| searchable | `boolean` | — |
+| searchPrompt | `string` | — |
+| emptyMessage | `string` | — |
+| excludeKeys | `readonly FieldKey[]` | — |
+| isRowDisabled | `(row: Row) => boolean` | — |
+| value | `FieldKey \| FieldKey[] \| null` | — |
+| onChange | `(value: FieldKey \| FieldKey[] \| null) => void` | — |
+| defaultValue | `FieldKey \| FieldKey[] \| null` | — |
 | multiple | `boolean` | false |
 | maxItems | `number` | — |
+| minItems | `number` | — |
 | selectedLabels | `Record<FieldKey, string>` | {} |
 | renderTable | `(ctx: TableSelectRenderContext) => ReactNode` | — |
 | tableName | `string` | — |
@@ -4013,8 +4139,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
 | placeholder | `string` | — |
-| value * | `string[]` | — |
-| onChange * | `(value: string[]) => void` | — |
+| value | `string[]` | — |
+| onChange | `(value: string[]) => void` | — |
+| defaultValue | `string[]` | — |
 | separator | `string` | ' |
 | splitKeys | `readonly string[]` | [] |
 | suggestions | `readonly string[]` | — |
@@ -4038,7 +4165,7 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 
 # TextInput (Forms)
 
-Text Input form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
+Alpine x-mask formatter: 9/# digit, a alpha, * alphanumeric.
 
 - Docs: /docs/components/text-input
 - Markdown: /ai/text-input.md
@@ -4141,6 +4268,8 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | autoCapitalize | `string` | — |
 | inputMode | `InputHTMLAttributes<HTMLInputElement>['inputMode']` | — |
 | pattern | `string` | — |
+| trim | `boolean` | false |
+| stripCharacters | `string` | — |
 | onBlur | `() => void` | — |
 
 ---
@@ -4223,7 +4352,7 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | value | `string \| null` | — |
 | onChange | `(value: string) => void` | — |
 | defaultValue | `string \| null` | — |
-| rows | `number` | 3 |
+| rows | `number` | — |
 | cols | `number` | — |
 | autosize | `boolean` | false |
 | minLength | `number` | — |
@@ -4231,6 +4360,8 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | autoComplete | `string` | — |
 | disableGrammarly | `boolean` | false |
 | loading | `boolean` | false |
+| trim | `boolean` | false |
+| stripCharacters | `string` | — |
 | onBlur | `() => void` | — |
 
 ---
@@ -4310,8 +4441,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string \| null) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string \| null) => void` | — |
+| defaultValue | `string \| null` | — |
 | seconds | `boolean` | — |
 | minDate | `string` | — |
 | maxDate | `string` | — |
@@ -4323,8 +4455,10 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | secondsStep | `number` | — |
 | closeOnDateSelection | `boolean` | — |
 | displayFormat | `string` | — |
+| format | `string` | — |
 | locale | `string` | — |
 | timezone | `string` | — |
+| datalist | `readonly string[]` | — |
 | native | `boolean` | — |
 | icon | `IconName \| false` | — |
 | prefix | `ReactNode` | — |
@@ -4414,8 +4548,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| checked * | `boolean` | — |
-| onChange * | `(checked: boolean) => void` | — |
+| checked | `boolean` | — |
+| onChange | `(checked: boolean) => void` | — |
+| defaultChecked | `boolean` | — |
 | onColor | `FilamentColor` | 'primary' |
 | offColor | `FilamentColor` | 'gray' |
 | onIcon | `IconName` | — |
@@ -4498,8 +4633,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `FieldKey \| FieldKey[] \| boolean \| null` | — |
-| onChange * | `(value: FieldKey \| FieldKey[] \| boolean \| null) => void` | — |
+| value | `FieldKey \| FieldKey[] \| boolean \| null` | — |
+| onChange | `(value: FieldKey \| FieldKey[] \| boolean \| null) => void` | — |
+| defaultValue | `FieldKey \| FieldKey[] \| boolean \| null` | — |
 | options | `readonly FieldOption[]` | — |
 | boolean | `boolean` | false |
 | trueLabel | `string` | 'Yes' |
@@ -4511,6 +4647,7 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | hiddenButtonLabels | `boolean` | false |
 | size | `ButtonSize` | 'md' |
 | disableOptionWhen | `(option: FieldOption) => boolean` | — |
+| columns | `number` | — |
 
 ---
 
@@ -4588,8 +4725,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `T` | — |
-| onChange * | `(value: T) => void` | — |
+| value | `T` | — |
+| onChange | `(value: T) => void` | — |
+| defaultValue | `T` | — |
 | render | `(ctx: CustomFieldRenderContext<T>) => ReactNode` | — |
 | component | `ComponentType<CustomFieldRenderContext<T>>` | — |
 
@@ -4726,7 +4864,7 @@ Layout/state container inside <Schema>: fields bind to schema state by name; sub
 
 # EmbeddedTable (Schemas)
 
-Embedded Table schema layout component for composing forms, infolists and page content.
+(mount DataTable via component/TableRegistryProvider).
 
 - Docs: /docs/components/embedded-table
 - Markdown: /ai/embedded-table.md
@@ -5004,7 +5142,7 @@ Submit adapter: endpoint={{ url, method, headers, mapData, mapErrors }} sends sc
 | onSubmitError | `(error: Error, data: Record<string, unknown>) => void` | — |
 | header | `ReactNode` | — |
 | footer | `ReactNode` | — |
-| dense | `boolean` | false |
+| dense | `boolean` | — |
 | columns | `ColumnsConfig` | — |
 | noValidate | `boolean` | true |
 
@@ -5546,7 +5684,7 @@ Layout/state container inside <Schema>: fields bind to schema state by name; sub
 
 # Schema (Schemas)
 
-Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).
+Derives a child schema context, rebasing get/set/utilities onto the child's statePath. Without this, fields inside a statePath/relationship container (Group, Section, Grid…) read and write at the root path
 
 - Docs: /docs/components/schema
 - Markdown: /ai/schema.md
@@ -5597,7 +5735,7 @@ Owns form state: state + onStateChange (controlled) or defaultState; errors map 
 
 # SchemaCol (Schemas)
 
-Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).
+Derives a child schema context, rebasing get/set/utilities onto the child's statePath. Without this, fields inside a statePath/relationship container (Group, Section, Grid…) read and write at the root path
 
 - Docs: /docs/components/schema-col
 - Markdown: /ai/schema-col.md
@@ -5641,7 +5779,7 @@ Layout/state container inside <Schema>: fields bind to schema state by name; sub
 
 # SchemaContext (Schemas)
 
-Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).
+Derives a child schema context, rebasing get/set/utilities onto the child's statePath. Without this, fields inside a statePath/relationship container (Group, Section, Grid…) read and write at the root path
 
 - Docs: /docs/components/schema-context
 - Markdown: /ai/schema-context.md
@@ -5762,7 +5900,7 @@ Layout/state container inside <Schema>: fields bind to schema state by name; sub
 
 # TableRegistryProvider (Schemas)
 
-Table Registry Provider schema layout component for composing forms, infolists and page content.
+(mount DataTable via component/TableRegistryProvider).
 
 - Docs: /docs/components/table-registry-provider
 - Markdown: /ai/table-registry-provider.md
@@ -6155,10 +6293,11 @@ Read-only: pass the record/entry values from your API; compose with schema layou
 | className | `string` | — |
 | code * | `string \| number \| boolean \| object \| null \| undefined` | — |
 | language | `string` | — |
+| grammar | `string` | — |
 | jsonSpaces | `number` | 2 |
 | copyable | `boolean` | false |
 | copyMessage | `string` | 'Copied' |
-| showLanguageBadge | `boolean` | true |
+| showLanguageBadge | `boolean` | false |
 
 ---
 
@@ -6378,8 +6517,8 @@ Read-only: pass the record/entry values from your API; compose with schema layou
 | className | `string` | — |
 | value * | `IconEntryValue` | — |
 | boolean | `boolean` | false |
-| trueIcon | `IconName` | 'o-check-circle' |
-| falseIcon | `IconName` | 'o-x-circle' |
+| trueIcon | `IconName \| false` | 'o-check-circle' |
+| falseIcon | `IconName \| false` | 'o-x-circle' |
 | trueColor | `FilamentColor` | 'success' |
 | falseColor | `FilamentColor` | 'danger' |
 | iconForValue | `(item: boolean \| string \| number) => IconName \| undefined` | — |
@@ -6451,9 +6590,9 @@ Read-only: pass the record/entry values from your API; compose with schema layou
 | alt | `string \| ((src: string, index: number) => string)` | '' |
 | circular | `boolean` | false |
 | square | `boolean` | false |
-| size | `string` | — |
-| width | `string` | — |
-| height | `string` | — |
+| size | `string \| number` | — |
+| width | `string \| number` | — |
+| height | `string \| number` | — |
 | stacked | `boolean` | false |
 | overlap | `ImageEntryOverlap` | 2 |
 | ring | `ImageEntryRing` | — |
@@ -6561,7 +6700,7 @@ Read-only: pass the record/entry values from your API; compose with schema layou
 | data * | `Record<string, unknown> \| null \| undefined` | — |
 | keyLabel | `string` | 'Key' |
 | valueLabel | `string` | 'Value' |
-| emptyMessage | `string` | 'No entries' |
+| emptyMessage | `string` | — |
 
 ---
 
@@ -7016,6 +7155,7 @@ Actions are data (ActionDef). Backend call: request={{url, method, noBody, mapDa
 | disabled | `boolean` | false |
 | onChange * | `(value: string \| null) => void` | — |
 | className | `string` | '' |
+| showLabel | `boolean` | — |
 
 ### Tables
 
@@ -7053,7 +7193,11 @@ Server mode: dataSource={createTableDataSource({ url: '/api/products', headers }
 | dataSource | `TableDataSource<Row>` | — |
 | totalRecords | `number` | — |
 | onDataSourceError | `(error: Error) => void` | — |
+| onDataSourceSuccess | `( result: TableDataResult<Row>, query: TableQueryState, ) => void` | — |
+| initialQuery | `Partial<TableQueryState>` | — |
+| reloadKey | `string \| number` | — |
 | serverSide | `boolean` | — |
+| serverSummaries | `TableSummaries` | — |
 | columns * | `ColumnDef<Row>[]` | — |
 | getRecordId | `(record: Row) => RowId` | — |
 | heading | `ReactNode` | — |
@@ -7088,6 +7232,8 @@ Server mode: dataSource={createTableDataSource({ url: '/api/products', headers }
 | isLoading | `boolean` | — |
 | emptyState | `{ heading?: string; description?: string; icon?: IconName; actions?: ActionDef<Row>[]; }` | — |
 | recordUrl | `(record: Row) => string \| undefined` | — |
+| recordUrlNewTab | `boolean` | — |
+| deferColumnManager | `boolean` | — |
 | recordClasses | `(record: Row) => string \| undefined` | — |
 | onRecordClick | `(record: Row) => void` | — |
 | onRecordUpdate | `(record: Row, column: string, value: unknown) => void` | — |
@@ -7273,6 +7419,9 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | onFilterChange | `(value: string) => void` | — |
 | filterLabel | `string` | — |
 | filtersForm | `ReactNode` | — |
+| hasDeferredFilters | `boolean` | — |
+| onFiltersApply | `() => void` | — |
+| onFiltersReset | `() => void` | — |
 | emptyState | `ChartEmptyState` | — |
 | assistiveContent | `ReactNode` | — |
 | onDataPointClick | `(info: { datasetIndex: number; index: number; label?: string; value: number \| ChartPoint; }) => void` | — |
@@ -7334,6 +7483,9 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | onFilterChange | `(value: string) => void` | — |
 | filterLabel | `string` | — |
 | filtersForm | `ReactNode` | — |
+| hasDeferredFilters | `boolean` | — |
+| onFiltersApply | `() => void` | — |
+| onFiltersReset | `() => void` | — |
 | emptyState | `ChartEmptyState` | — |
 | assistiveContent | `ReactNode` | — |
 | onDataPointClick | `(info: { datasetIndex: number; index: number; label?: string; value: number \| ChartPoint; }) => void` | — |
@@ -7434,6 +7586,9 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | onFilterChange | `(value: string) => void` | — |
 | filterLabel | `string` | — |
 | filtersForm | `ReactNode` | — |
+| hasDeferredFilters | `boolean` | — |
+| onFiltersApply | `() => void` | — |
+| onFiltersReset | `() => void` | — |
 | emptyState | `ChartEmptyState` | — |
 | assistiveContent | `ReactNode` | — |
 | onDataPointClick | `(info: { datasetIndex: number; index: number; label?: string; value: number \| ChartPoint; }) => void` | — |
@@ -7495,6 +7650,9 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | onFilterChange | `(value: string) => void` | — |
 | filterLabel | `string` | — |
 | filtersForm | `ReactNode` | — |
+| hasDeferredFilters | `boolean` | — |
+| onFiltersApply | `() => void` | — |
+| onFiltersReset | `() => void` | — |
 | emptyState | `ChartEmptyState` | — |
 | assistiveContent | `ReactNode` | — |
 | onDataPointClick | `(info: { datasetIndex: number; index: number; label?: string; value: number \| ChartPoint; }) => void` | — |
@@ -7503,7 +7661,7 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 
 # FilamentInfoWidget (Widgets)
 
-Filament version + links (docs/GitHub), panels package, $sort=-2, kept for demo parity . placeholders pending that read; version is host-supplied (original reads the installed package version,).
+Filament version + links (docs/GitHub), panels package, $sort=-2, kept for demo parity . https://filamentphp.com, version line under it, links Documentation (filamentphp.com/docs, Heroicon::BookOpen) and GitHub
 
 - Docs: /docs/components/filament-info-widget
 - Markdown: /ai/filament-info-widget.md
@@ -7601,6 +7759,9 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | onFilterChange | `(value: string) => void` | — |
 | filterLabel | `string` | — |
 | filtersForm | `ReactNode` | — |
+| hasDeferredFilters | `boolean` | — |
+| onFiltersApply | `() => void` | — |
+| onFiltersReset | `() => void` | — |
 | emptyState | `ChartEmptyState` | — |
 | assistiveContent | `ReactNode` | — |
 | onDataPointClick | `(info: { datasetIndex: number; index: number; label?: string; value: number \| ChartPoint; }) => void` | — |
@@ -7662,6 +7823,9 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | onFilterChange | `(value: string) => void` | — |
 | filterLabel | `string` | — |
 | filtersForm | `ReactNode` | — |
+| hasDeferredFilters | `boolean` | — |
+| onFiltersApply | `() => void` | — |
+| onFiltersReset | `() => void` | — |
 | emptyState | `ChartEmptyState` | — |
 | assistiveContent | `ReactNode` | — |
 | onDataPointClick | `(info: { datasetIndex: number; index: number; label?: string; value: number \| ChartPoint; }) => void` | — |
@@ -7723,6 +7887,9 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | onFilterChange | `(value: string) => void` | — |
 | filterLabel | `string` | — |
 | filtersForm | `ReactNode` | — |
+| hasDeferredFilters | `boolean` | — |
+| onFiltersApply | `() => void` | — |
+| onFiltersReset | `() => void` | — |
 | emptyState | `ChartEmptyState` | — |
 | assistiveContent | `ReactNode` | — |
 | onDataPointClick | `(info: { datasetIndex: number; index: number; label?: string; value: number \| ChartPoint; }) => void` | — |
@@ -7784,6 +7951,9 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | onFilterChange | `(value: string) => void` | — |
 | filterLabel | `string` | — |
 | filtersForm | `ReactNode` | — |
+| hasDeferredFilters | `boolean` | — |
+| onFiltersApply | `() => void` | — |
+| onFiltersReset | `() => void` | — |
 | emptyState | `ChartEmptyState` | — |
 | assistiveContent | `ReactNode` | — |
 | onDataPointClick | `(info: { datasetIndex: number; index: number; label?: string; value: number \| ChartPoint; }) => void` | — |
@@ -7845,6 +8015,9 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | onFilterChange | `(value: string) => void` | — |
 | filterLabel | `string` | — |
 | filtersForm | `ReactNode` | — |
+| hasDeferredFilters | `boolean` | — |
+| onFiltersApply | `() => void` | — |
+| onFiltersReset | `() => void` | — |
 | emptyState | `ChartEmptyState` | — |
 | assistiveContent | `ReactNode` | — |
 | onDataPointClick | `(info: { datasetIndex: number; index: number; label?: string; value: number \| ChartPoint; }) => void` | — |
@@ -7988,7 +8161,11 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | dataSource | `TableDataSource<Row>` | — |
 | totalRecords | `number` | — |
 | onDataSourceError | `(error: Error) => void` | — |
+| onDataSourceSuccess | `( result: TableDataResult<Row>, query: TableQueryState, ) => void` | — |
+| initialQuery | `Partial<TableQueryState>` | — |
+| reloadKey | `string \| number` | — |
 | serverSide | `boolean` | — |
+| serverSummaries | `TableSummaries` | — |
 | columns * | `ColumnDef<Row>[]` | — |
 | getRecordId | `(record: Row) => RowId` | — |
 | heading | `ReactNode` | — |
@@ -8023,6 +8200,8 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | isLoading | `boolean` | — |
 | emptyState | `{ heading?: string; description?: string; icon?: IconName; actions?: ActionDef<Row>[]; }` | — |
 | recordUrl | `(record: Row) => string \| undefined` | — |
+| recordUrlNewTab | `boolean` | — |
+| deferColumnManager | `boolean` | — |
 | recordClasses | `(record: Row) => string \| undefined` | — |
 | onRecordClick | `(record: Row) => void` | — |
 | onRecordUpdate | `(record: Row, column: string, value: unknown) => void` | — |
@@ -8163,7 +8342,7 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 
 # GlobalSearch (Navigation)
 
-Field suffix hint: "⌘K" (spec + live official), plain text rather than a kbd chip. The command+k / ctrl+k bindings themselves still both open search.
+Field suffix from the first key binding, mirroring globalSearchFieldKeyBindingSuffix: Mac glyphs (⌘ ⌃ ⌥ ⇧), otherwise meta/alt words, uppercased.
 
 - Docs: /docs/components/global-search
 - Markdown: /ai/global-search.md
@@ -8192,14 +8371,19 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | Prop | Type | Default |
 | --- | --- | --- |
 | groups | `GlobalSearchGroupDef[]` | — |
-| onSearch | `( query: string, ) => GlobalSearchGroupDef[] \| Promise<GlobalSearchGroupDef[]>` | — |
+| onSearch | `GlobalSearchHandler` | — |
+| onSearchError | `(error: Error) => void` | — |
+| errorMessage | `string` | 'Search has not completed. Reload the page to try again.' |
 | onSelect | `(result: GlobalSearchResultDef, group: GlobalSearchGroupDef) => void` | — |
 | placeholder | `string` | 'Search' |
-| emptyMessage | `string` | 'No results found.' |
-| keyBindings | `readonly string[]` | DEFAULT_KEY_BINDINGS |
-| showKeyBindingSuffix | `boolean` | true |
-| limitPerGroup | `number` | — |
-| debounceMs | `number` | 0 |
+| emptyMessage | `string` | 'No search results found.' |
+| label | `string` | 'Global search' |
+| keyBindings | `readonly string[]` | [] |
+| showKeyBindingSuffix | `boolean` | false |
+| suffix | `string` | — |
+| limitPerGroup | `number` | 50 |
+| debounceMs | `number` | 500 |
+| position | `'topbar' \| 'sidebar'` | — |
 | trigger | `'field' \| 'icon' \| 'none'` | 'field' |
 | open | `boolean` | — |
 | onOpenChange | `(open: boolean) => void` | — |
@@ -8330,9 +8514,12 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | mobileOpen | `boolean` | — |
 | onMobileClose | `() => void` | — |
 | logo | `ReactNode` | — |
+| hasTopbar | `boolean` | false |
+| collapsibleNavigationGroups | `boolean` | — |
 | header | `ReactNode` | — |
 | footer | `ReactNode` | — |
-| ariaLabel | `string` | 'Sidebar' |
+| ariaLabel | `string` | 'Navigation' |
+| id | `string` | — |
 | className | `string` | '' |
 | onNavigate | `(item: NavigationItemDef, event: MouseEvent) => void` | — |
 
@@ -8340,7 +8527,7 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 
 # SidebarNavigationGroup (Navigation)
 
-Labelled, optionally collapsible section with optional group icon/badge/); collapsed hides items and rotates the chevron . Collapsed state is remembered per group — says persistence is
+Persisted collapsed groups: localStorage ['filament:sidebar:collapsed_groups'] holds a JSON array of group default; the Alpine sidebar store toggles labels in the array). Sub-navigation groups persist under a `sub_navigation_` label
 
 - Docs: /docs/components/sidebar-navigation-group
 - Markdown: /ai/sidebar-navigation-group.md
@@ -8381,6 +8568,8 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | currentUrl | `string` | — |
 | activeHref | `string` | — |
 | sidebarCollapsed | `boolean` | — |
+| collapsibleNavigationGroups | `boolean` | — |
+| subNavigation | `boolean` | — |
 | collapsed | `boolean` | — |
 | onCollapsedChange | `(collapsed: boolean) => void` | — |
 | persistCollapsed | `boolean` | — |
@@ -8426,6 +8615,7 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | onClick | `() => void` | — |
 | badge | `NavigationBadge` | — |
 | badgeColor | `NavigationColor` | — |
+| badgeTooltip | `string` | — |
 | childItems | `NavigationItemDef[]` | — |
 | openUrlInNewTab | `boolean` | — |
 | sort | `number` | — |
@@ -8438,6 +8628,11 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | activeHref | `string` | — |
 | sidebarCollapsed | `boolean` | — |
 | depth | `number` | — |
+| grouped | `boolean` | — |
+| subGrouped | `boolean` | — |
+| first | `boolean` | — |
+| last | `boolean` | — |
+| hideIcon | `boolean` | — |
 | onNavigate | `(item: NavigationItemDef, event: MouseEvent) => void` | — |
 
 ---
@@ -8472,11 +8667,13 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| items * | `NavigationItemDef[]` | — |
+| groups | `NavigationGroupDef[]` | — |
+| items | `NavigationItemDef[]` | — |
 | position | `SubNavigationPosition` | 'start' |
 | currentUrl | `string` | — |
 | ariaLabel | `string` | 'Sub-navigation' |
 | className | `string` | '' |
+| variant | `'auto' \| 'desktop' \| 'mobile'` | 'auto' |
 | onNavigate | `(item: NavigationItemDef, event: MouseEvent) => void` | — |
 
 ---
@@ -8576,6 +8773,7 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | logo | `ReactNode` | — |
 | breadcrumbs | `ReactNode` | — |
 | items | `NavigationItemDef[]` | — |
+| groups | `NavigationGroupDef[]` | — |
 | currentUrl | `string` | — |
 | search | `ReactNode` | — |
 | notifications | `ReactNode` | — |
@@ -8628,6 +8826,7 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | onClick | `() => void` | — |
 | badge | `NavigationBadge` | — |
 | badgeColor | `NavigationColor` | — |
+| badgeTooltip | `string` | — |
 | childItems | `NavigationItemDef[]` | — |
 | openUrlInNewTab | `boolean` | — |
 | sort | `number` | — |
@@ -8637,6 +8836,7 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | active | `NavigationActiveState` | — |
 | disabled | `boolean` | — |
 | currentUrl | `string` | — |
+| activeHref | `string` | — |
 | onNavigate | `(item: NavigationItemDef, event: MouseEvent) => void` | — |
 
 ---
@@ -8856,6 +9056,9 @@ Toast via useNotifications() inside <NotificationProvider>; database notificatio
 | footer | `ReactNode` | — |
 | onMouseEnter | `() => void` | — |
 | onMouseLeave | `() => void` | — |
+| onFocus | `() => void` | — |
+| onBlur | `() => void` | — |
+| closeLabel | `string` | 'Close notification' |
 | transitionClassName | `string` | '' |
 | progressMs | `number \| null` | — |
 | className | `string` | '' |
@@ -8892,7 +9095,7 @@ Toast via useNotifications() inside <NotificationProvider>; database notificatio
 
 | Prop | Type | Default |
 | --- | --- | --- |
-| defaultAlignment | `NotificationAlignment` | 'end' |
+| defaultAlignment | `NotificationAlignment` | 'right' |
 | defaultVerticalAlignment | `NotificationVerticalAlignment` | 'start' |
 | mailbox | `NotificationMailbox` | defaultNotificationMailbox |
 | children * | `ReactNode` | — |
@@ -8969,6 +9172,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | onItemSelect | `(item: ClusterItem) => void` | — |
 | onLandingRedirect | `(firstItem: ClusterItem) => void` | — |
 | subNavigation | `ReactNode` | — |
+| subNavigationPosition | `'start' \| 'end' \| 'top'` | — |
 
 ---
 
@@ -9006,7 +9210,8 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | children | `ReactNode` | — |
 | wizardSteps | `WizardStepDefinition[]` | — |
 | wizardSkippable | `boolean` | — |
-| onSubmit | `(options: { createAnother: boolean }) => void \| Promise<void>` | — |
+| onSubmit | `(options: { createAnother: boolean; redirectTo?: string; }) => void \| Promise<void>` | — |
+| onRedirect | `(redirectTo: string) => void` | — |
 | submitLabel | `string` | — |
 | cancelLabel | `string` | — |
 | onCancel | `() => void` | — |
@@ -9061,6 +9266,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | actions | `ReactNode` | — |
 | maxContentWidth | `string \| null` | — |
 | subNavigation | `ReactNode` | — |
+| subNavigationMobile | `ReactNode` | — |
 | subNavigationPosition | `SubNavigationPosition` | — |
 | headerWidgets | `ReactNode` | — |
 | footerWidgets | `ReactNode` | — |
@@ -9111,6 +9317,8 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | headerWidgets | `ReactNode` | — |
 | footerWidgets | `ReactNode` | — |
 | columns | `number` | — |
+| headerWidgetsColumns | `number` | — |
+| footerWidgetsColumns | `number` | — |
 | navigation | `PageNavigationConfig` | — |
 | children | `ReactNode` | — |
 
@@ -9194,7 +9402,9 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | children | `ReactNode` | — |
 | wizardSteps | `WizardStepDefinition[]` | — |
 | wizardSkippable | `boolean` | — |
-| onSubmit | `(options: { createAnother: boolean }) => void \| Promise<void>` | — |
+| onSubmit | `(options: { createAnother: boolean; redirectTo?: string; }) => void \| Promise<void>` | — |
+| onRedirect | `(redirectTo: string) => void` | — |
+| redirectTo | `string` | — |
 | submitLabel | `string` | — |
 | cancelLabel | `string` | — |
 | onCancel | `() => void` | — |
@@ -9474,7 +9684,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 
 # ManageRelatedRecordsPage (Panels)
 
-(alternative to relation manager tab). template only, no Demo screens (Phase 6). Composes the same modal-CRUD table as ManageRecords, scoped by the host to the parent record's relationship; associate /
+(alternative to relation manager tab). The parent record is handed to header actions as `record`, the relationship names the page (heading fallback) and the table, and both are stamped as data attributes for host scoping/tests.
 
 - Docs: /docs/components/manage-related-records-page
 - Markdown: /ai/manage-related-records-page.md
@@ -9540,7 +9750,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | Prop | Type | Default |
 | --- | --- | --- |
 | logo | `ReactNode` | — |
-| heading | `ReactNode` | 'Two-factor authentication' |
+| heading | `ReactNode` | 'Verify your identity' |
 | subheading | `ReactNode` | — |
 | footer | `ReactNode` | — |
 | error | `ReactNode` | — |
@@ -9555,7 +9765,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 
 # MfaSetupPage (Panels)
 
-SetUpRequiredMultiFactorAuthentication surface : enroll a provider, confirm with a one-time code, store recovery codes.
+EmailVerification/Profile/MFA) Register, RequestPasswordReset + ResetPassword, EmailVerificationPrompt, EditProfile (profile page), MFA setup/challenge (app TOTP + email providers). (register/login/password-reset cross-links).
 
 - Docs: /docs/components/mfa-setup-page
 - Markdown: /ai/mfa-setup-page.md
@@ -9635,7 +9845,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 
 # PageHeader (Panels)
 
-Breadcrumbs + heading/subheading + header actions .
+Breadcrumbs + heading/subheading + header actions subheading) +.fi-header-actions-ctn.
 
 - Docs: /docs/components/page-header
 - Markdown: /ai/page-header.md
@@ -9674,7 +9884,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 
 # PanelPage (Panels)
 
-Full page template frame: header → header widgets → sub-navigation + content → footer widgets, with unauthorized / loading states.
+.fi-page-header-main-ctn > [mobile sub-nav, header,.fi-page-main > (sub-nav start/top,.fi-page-content, sub-nav end)]. Header/footer widgets render inside.fi-page-content around the children, like the source render hooks.
 
 - Docs: /docs/components/panel-page
 - Markdown: /ai/panel-page.md
@@ -9710,6 +9920,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | actions | `ReactNode` | — |
 | maxContentWidth | `string \| null` | — |
 | subNavigation | `ReactNode` | — |
+| subNavigationMobile | `ReactNode` | — |
 | subNavigationPosition | `SubNavigationPosition` | — |
 | headerWidgets | `ReactNode` | — |
 | footerWidgets | `ReactNode` | — |
@@ -9836,7 +10047,9 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | children | `ReactNode` | — |
 | wizardSteps | `WizardStepDefinition[]` | — |
 | wizardSkippable | `boolean` | — |
-| onSubmit | `(options: { createAnother: boolean }) => void \| Promise<void>` | — |
+| onSubmit | `(options: { createAnother: boolean; redirectTo?: string; }) => void \| Promise<void>` | — |
+| onRedirect | `(redirectTo: string) => void` | — |
+| redirectTo | `string` | — |
 | submitLabel | `string` | — |
 | cancelLabel | `string` | — |
 | onCancel | `() => void` | — |
@@ -9929,6 +10142,8 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | title | `ReactNode` | — |
 | icon | `IconName` | — |
 | badge | `ReactNode` | — |
+| badgeColor | `string` | — |
+| badgeTooltip | `string` | — |
 | table * | `DataTableProps<Row>` | — |
 | modelLabel | `string` | — |
 | modelLabelPlural | `string` | — |
@@ -10020,7 +10235,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | Prop | Type | Default |
 | --- | --- | --- |
 | logo | `ReactNode` | — |
-| heading | `ReactNode` | 'Reset your password' |
+| heading | `ReactNode` | 'Forgot password?' |
 | subheading | `ReactNode` | — |
 | footer | `ReactNode` | — |
 | error | `ReactNode` | — |
@@ -10065,7 +10280,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | Prop | Type | Default |
 | --- | --- | --- |
 | logo | `ReactNode` | — |
-| heading | `ReactNode` | 'Reset your password' |
+| heading | `ReactNode` | 'Forgot password?' |
 | subheading | `ReactNode` | — |
 | footer | `ReactNode` | — |
 | error | `ReactNode` | — |
@@ -10108,9 +10323,11 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | Prop | Type | Default |
 | --- | --- | --- |
 | logo | `ReactNode` | — |
+| header | `ReactNode` | — |
 | heading | `ReactNode` | — |
 | subheading | `ReactNode` | — |
 | footer | `ReactNode` | — |
+| maxContentWidth | `string` | — |
 | className | `string` | '' |
 | children | `ReactNode` | — |
 
@@ -10147,9 +10364,11 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | Prop | Type | Default |
 | --- | --- | --- |
 | logo | `ReactNode` | — |
+| header | `ReactNode` | — |
 | heading | `ReactNode` | — |
 | subheading | `ReactNode` | — |
 | footer | `ReactNode` | — |
+| maxContentWidth | `string` | — |
 | className | `string` | — |
 | children | `ReactNode` | — |
 

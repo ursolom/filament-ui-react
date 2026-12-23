@@ -44,6 +44,18 @@ export interface InputOneTimeCodeProps {
   id?: string;
   /** Optional container className */
   className?: string;
+  /** Read-only: boxes stay focusable/selectable but cannot be edited
+   *  (distinct from disabled, which removes them from tab order) */
+  readOnly?: boolean;
+  /** Placeholder shown in empty boxes; a multi-char string is
+   *  distributed one character per box */
+  placeholder?: string;
+  /** Id of helper/error text describing the group */
+  ariaDescribedBy?: string;
+  /** Marks the group invalid (aria-invalid on group + boxes) */
+  ariaInvalid?: boolean;
+  /** Id of the element labelling the group (alternative to ariaLabel) */
+  ariaLabelledBy?: string;
 }
 
 function sanitizeDigits(raw: string): string {
@@ -60,6 +72,11 @@ export function InputOneTimeCode({
   name,
   id,
   className = '',
+  readOnly = false,
+  placeholder,
+  ariaDescribedBy,
+  ariaInvalid,
+  ariaLabelledBy,
 }: InputOneTimeCodeProps) {
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
   // Ctrl/Cmd+A selects the whole code (all boxes highlighted);
@@ -100,6 +117,7 @@ export function InputOneTimeCode({
     index: number,
     event: ChangeEvent<HTMLInputElement>
   ) => {
+    if (readOnly) return;
     const rawDigits = sanitizeDigits(event.target.value);
 
     if (allSelected && rawDigits) {
@@ -141,6 +159,13 @@ export function InputOneTimeCode({
     index: number,
     event: KeyboardEvent<HTMLInputElement>
   ) => {
+    if (
+      readOnly &&
+      ['Backspace', 'Delete'].includes(event.key)
+    ) {
+      event.preventDefault();
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
       event.preventDefault();
       setAllSelected(true);
@@ -216,6 +241,7 @@ export function InputOneTimeCode({
     event: ClipboardEvent<HTMLInputElement>
   ) => {
     event.preventDefault();
+    if (readOnly) return;
     const pasted = sanitizeDigits(event.clipboardData.getData('text'));
     if (!pasted) {
       return;
@@ -235,12 +261,15 @@ export function InputOneTimeCode({
     <div
       id={id}
       role="group"
-      aria-label={ariaLabel}
+      aria-label={ariaLabelledBy ? undefined : ariaLabel}
+      aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid || undefined}
       className={`fi-one-time-code-input-ctn ${className}`.trim()}
     >
-      <input type="hidden" name={name} value={normalizedValue} />
+      <input type="hidden" name={name} value={digits.join('')} />
 
-      {digits.map((digit, index) => (
+      {Array.from({ length }, (_, index) => digits[index] ?? '').map((digit, index) => (
         <input
           key={index}
           ref={(node) => {
@@ -252,10 +281,19 @@ export function InputOneTimeCode({
           maxLength={1}
           value={digit}
           disabled={disabled}
+          readOnly={readOnly}
+          placeholder={
+            placeholder
+              ? placeholder.length > 1
+                ? placeholder[index]
+                : placeholder
+              : undefined
+          }
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={ariaInvalid || undefined}
           autoFocus={autoFocus && index === 0}
           aria-label={`Digit ${index + 1} of ${length}`}
           className={`fi-one-time-code-input-digit${allSelected ? ' fi-selected' : ''}`}
-          aria-selected={allSelected || undefined}
           onChange={(event) => handleDigitChange(index, event)}
           onKeyDown={(event) => handleKeyDown(index, event)}
           onPaste={(event) => handlePaste(index, event)}
