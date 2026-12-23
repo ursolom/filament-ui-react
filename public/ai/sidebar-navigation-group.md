@@ -1,6 +1,6 @@
 # SidebarNavigationGroup (Navigation)
 
-Labelled, optionally collapsible section with optional group icon/badge/); collapsed hides items and rotates the chevron . Collapsed state is remembered per group — says persistence is
+Persisted collapsed groups: localStorage ['filament:sidebar:collapsed_groups'] holds a JSON array of group default; the Alpine sidebar store toggles labels in the array). Sub-navigation groups persist under a `sub_navigation_` label
 
 - Docs: /docs/components/sidebar-navigation-group
 - Markdown: /ai/sidebar-navigation-group.md
@@ -41,6 +41,8 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | currentUrl | `string` | — |
 | activeHref | `string` | — |
 | sidebarCollapsed | `boolean` | — |
+| collapsibleNavigationGroups | `boolean` | — |
+| subNavigation | `boolean` | — |
 | collapsed | `boolean` | — |
 | onCollapsedChange | `(collapsed: boolean) => void` | — |
 | persistCollapsed | `boolean` | — |

@@ -29,5 +29,5 @@ Presentational building block: props in, events out; no data fetching.
 | Prop | Type | Default |
 | --- | --- | --- |
 | items * | `readonly BreadcrumbItem[]` | — |
-| ariaLabel | `string` | 'Breadcrumbs' |
+| ariaLabel | `string` | 'Breadcrumb' |
 | className | `string` | '' |

@@ -30,4 +30,5 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | --- | --- | --- |
 | name * | `string` | — |
 | id | `string` | — |
-| value * | `string \| number \| boolean \| null \| undefined` | — |
+| value | `string \| number \| boolean \| null \| undefined` | — |
+| defaultValue | `string \| number \| boolean \| null` | — |

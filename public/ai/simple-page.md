@@ -29,8 +29,10 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | Prop | Type | Default |
 | --- | --- | --- |
 | logo | `ReactNode` | — |
+| header | `ReactNode` | — |
 | heading | `ReactNode` | — |
 | subheading | `ReactNode` | — |
 | footer | `ReactNode` | — |
+| maxContentWidth | `string` | — |
 | className | `string` | — |
 | children | `ReactNode` | — |

@@ -71,8 +71,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `BuilderBlockItem[]` | — |
-| onChange * | `(value: BuilderBlockItem[]) => void` | — |
+| value | `BuilderBlockItem[]` | — |
+| onChange | `(value: BuilderBlockItem[]) => void` | — |
+| defaultValue | `BuilderBlockItem[]` | — |
 | blocks * | `readonly BuilderBlockDef[]` | — |
 | addable | `boolean` | true |
 | deletable | `boolean` | true |
@@ -87,6 +88,8 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | blockPreviews | `boolean` | false |
 | truncateBlockLabel | `boolean` | false |
 | searchablePicker | `boolean` | false |
+| searchPrompt | `string` | 'Search blocks...' |
+| noSearchResultsMessage | `string` | 'No blocks match your search.' |
 | pickerColumns | `1 \| 2 \| 3` | 2 |
 | addActionLabel | `string` | 'Add to builder' |
 | addActionAlignment | `'start' \| 'center' \| 'end'` | 'center' |
@@ -94,3 +97,7 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | minItems | `number` | — |
 | maxItems | `number` | — |
 | inset | `boolean` | false |
+| blockPickerWidth | `string` | — |
+| searchDebounce | `number` | 0 |
+| extraItemActions | `readonly BuilderItemAction[]` | — |
+| editAction | `boolean \| { label?: string; modalHeading?: string }` | true |

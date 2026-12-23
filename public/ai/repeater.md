@@ -1,6 +1,6 @@
 # Repeater (Forms)
 
-Repeater form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
+Cursor contract: rows: content flex-1 + inline actions, no card/header (repeater.css:121).
 
 - Docs: /docs/components/repeater
 - Markdown: /ai/repeater.md
@@ -29,8 +29,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | Prop | Type | Default |
 | --- | --- | --- |
 | id * | `string` | — |
-| value * | `T[]` | — |
-| onChange * | `(value: T[]) => void` | — |
+| value | `T[]` | — |
+| onChange | `(value: T[]) => void` | — |
+| defaultValue | `T[]` | — |
 | createItem * | `() => T` | — |
 | renderItem * | `( item: T, index: number, updateItem: (patch: Partial<T>) => void` | — |
 | tableColumns | `readonly RepeaterTableColumn[]` | — |
@@ -50,8 +51,13 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | addActionLabel | `string` | — |
 | addActionAlignment | `'start' \| 'center' \| 'end'` | — |
 | minItems | `number` | — |
+| defaultItems | `number` | — |
 | maxItems | `number` | — |
 | inset | `boolean` | — |
 | compact | `boolean` | — |
 | gridColumns | `1 \| 2` | — |
+| simple | `boolean` | — |
+| extraItemActions | `readonly RepeaterItemAction<T>[]` | — |
 | relationship | `string` | — |
+| onSaveRelationship | `(items: T[]) => void` | — |
+| orderColumn | `string` | — |

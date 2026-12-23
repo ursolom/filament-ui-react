@@ -8,15 +8,15 @@
  * - Zero chrome of its own; outputs registered hook content in place.
  * - Unregistered hooks render null (plugin-optional UI must not break layout).
  *
- * UNVERIFIED / TODO-VERIFY:
- * - Exact scope matching semantics (§13).
+ * - Scope matching (ViewManager.php:49-119): unscoped entries always
+ *   render; scoped entries render only when a requested scope matches.
  *
  * Target: Production Filament 5.x (Amber/Zinc/Inter) + Demo overrides (Blue/Albert Sans).
  * Tokens only — zero hard-coded hex/px values.
  */
 
 import { createContext, Fragment, useContext, type ReactNode } from 'react';
-import { MaybeSchemaCol, resolveVisibility, useSchema } from './schema';
+import { MaybeSchemaCol, resolveDisabled, resolveVisibility, useSchema } from './schema';
 import type { SchemaComponentBaseProps } from './types';
 
 export interface RenderHookEntry {
@@ -59,7 +59,7 @@ function matchesScope(
   entryScopes: string[] | undefined,
   requestedScopes: string[]
 ): boolean {
-  // TODO-VERIFY: exact Filament render-hook scope matching semantics (§13)
+  // ViewManager.php:106 — '' (unscoped) plus requested scopes render.
   if (!entryScopes || entryScopes.length === 0) {
     return true;
   }
@@ -72,6 +72,10 @@ function matchesScope(
 export function RenderHook({
   name,
   scopes,
+  id,
+  className,
+  disabled,
+  disabledOn,
   hidden,
   visible,
   hiddenOn,
@@ -84,7 +88,7 @@ export function RenderHook({
   growable,
   liberatedFromContainerGrid,
 }: RenderHookProps) {
-  const { utilities } = useSchema();
+  const { utilities, disabled: parentDisabled } = useSchema();
   const registry = useContext(RenderHookRegistryContext);
 
   const isVisible = resolveVisibility({
@@ -124,6 +128,9 @@ export function RenderHook({
       maxWidth={maxWidth}
       growable={growable}
       liberatedFromContainerGrid={liberatedFromContainerGrid}
+      id={id}
+      className={className}
+      disabled={resolveDisabled({ disabled, disabledOn, parentDisabled, utilities })}
     >
       {matching.map((entry, idx) => (
         <Fragment key={idx}>{entry.render({ scopes: requestedScopes })}</Fragment>

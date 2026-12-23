@@ -38,7 +38,16 @@ export interface RecordFormPageProps<Row = unknown>
    * failure; field errors stay inline in the form slot (§7), summary
    * errors via `errors`.
    */
-  onSubmit?: (options: { createAnother: boolean }) => void | Promise<void>;
+  onSubmit?: (options: {
+    createAnother: boolean;
+    /** CreateRecord redirect intent, when set by CreateRecordPage. */
+    redirectTo?: string;
+  }) => void | Promise<void>;
+  /** Called after a successful submit that is not create-another,
+   * with the redirect intent (host router performs navigation). */
+  onRedirect?: (redirectTo: string) => void;
+  /** Redirect intent passed to onSubmit/onRedirect. */
+  redirectTo?: string;
   submitLabel?: string;
   cancelLabel?: string;
   onCancel?: () => void;
@@ -66,6 +75,8 @@ export function RecordFormPage<Row = unknown>({
   wizardSteps,
   wizardSkippable,
   onSubmit,
+  onRedirect,
+  redirectTo,
   submitLabel = 'Save',
   cancelLabel = 'Cancel',
   onCancel,
@@ -90,7 +101,10 @@ export function RecordFormPage<Row = unknown>({
     if (!onSubmit || submitting) return;
     setInternalSubmitting(true);
     try {
-      await onSubmit({ createAnother: createAnotherUsed });
+      await onSubmit({ createAnother: createAnotherUsed, redirectTo });
+      if (!createAnotherUsed && redirectTo) {
+        onRedirect?.(redirectTo);
+      }
       if (successNotificationTitle) {
         notifications?.toast({
           title: successNotificationTitle,

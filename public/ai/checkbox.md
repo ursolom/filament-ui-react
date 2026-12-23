@@ -71,8 +71,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| checked * | `boolean` | — |
-| onChange * | `(checked: boolean) => void` | — |
+| checked | `boolean` | — |
+| onChange | `(checked: boolean) => void` | — |
+| defaultChecked | `boolean` | — |
 | indeterminate | `boolean` | false |
 | inline | `boolean` | true |
 | accepted | `boolean` | false |

@@ -73,8 +73,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string \| null) => void` | — |
+| value | `string \| null` | — |
+| onChange | `(value: string \| null) => void` | — |
+| defaultValue | `string \| null` | — |
 | mode | `DateTimePickerMode` | 'datetime' |
 | seconds | `boolean` | true |
 | minDate | `string` | — |
@@ -87,8 +88,10 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | secondsStep | `number` | 1 |
 | closeOnDateSelection | `boolean` | false |
 | displayFormat | `string` | — |
+| format | `string` | — |
 | locale | `string` | — |
 | timezone | `string` | — |
+| datalist | `readonly string[]` | — |
 | native | `boolean` | false |
 | icon | `IconName \| false` | — |
 | prefix | `ReactNode` | — |

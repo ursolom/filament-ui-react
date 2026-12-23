@@ -29,7 +29,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | Prop | Type | Default |
 | --- | --- | --- |
 | logo | `ReactNode` | — |
-| heading | `ReactNode` | 'Reset your password' |
+| heading | `ReactNode` | 'Forgot password?' |
 | subheading | `ReactNode` | — |
 | footer | `ReactNode` | — |
 | error | `ReactNode` | — |

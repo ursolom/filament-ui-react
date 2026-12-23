@@ -53,6 +53,6 @@ Submit adapter: endpoint={{ url, method, headers, mapData, mapErrors }} sends sc
 | onSubmitError | `(error: Error, data: Record<string, unknown>) => void` | — |
 | header | `ReactNode` | — |
 | footer | `ReactNode` | — |
-| dense | `boolean` | false |
+| dense | `boolean` | — |
 | columns | `ColumnsConfig` | — |
 | noValidate | `boolean` | true |

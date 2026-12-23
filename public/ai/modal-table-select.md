@@ -1,6 +1,6 @@
 # ModalTableSelect (Forms)
 
-PLACEHOLDER CONTRACT (aligns with EmbeddedTable: documented Callout placeholder contract when omitted (no invented table behavior).
+Modal Table Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 
 - Docs: /docs/components/modal-table-select
 - Markdown: /ai/modal-table-select.md
@@ -72,14 +72,27 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
 | placeholder | `string` | 'None selected' |
-| value * | `FieldKey \| FieldKey[] \| null` | — |
-| onChange * | `(value: FieldKey \| FieldKey[] \| null) => void` | — |
+| columns | `readonly TableSelectColumn<Row>[]` | — |
+| rows | `readonly Row[]` | — |
+| loadRows | `TableSelectLoader<Row>` | — |
+| getRowKey | `(row: Row) => FieldKey` | — |
+| getRowLabel | `(row: Row) => string` | — |
+| perPage | `number` | — |
+| searchable | `boolean` | — |
+| searchPrompt | `string` | — |
+| emptyMessage | `string` | — |
+| excludeKeys | `readonly FieldKey[]` | — |
+| isRowDisabled | `(row: Row) => boolean` | — |
+| value | `FieldKey \| FieldKey[] \| null` | — |
+| onChange | `(value: FieldKey \| FieldKey[] \| null) => void` | — |
+| defaultValue | `FieldKey \| FieldKey[] \| null` | — |
 | multiple | `boolean` | false |
 | maxItems | `number` | — |
+| minItems | `number` | — |
 | selectedLabels | `Record<FieldKey, string>` | {} |
 | badge | `boolean` | — |
 | badgeColor | `FilamentColor` | 'primary' |
 | actionLabel | `string` | 'Select' |
-| modalHeading | `string` | 'Select record' |
+| modalHeading | `string` | — |
 | renderTable | `(ctx: ModalTableSelectRenderContext) => ReactNode` | — |
 | tableName | `string` | — |

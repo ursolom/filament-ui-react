@@ -6,13 +6,11 @@
  * (alternative to relation manager tab).
  * §9 protected static string $relationship.
  * §10 React translation: <ManageRelatedPage parent relationship table>.
- * Demo (§11): usage unverified via grep — TODO-VERIFY demo usage;
- * template only, no Demo screens (Phase 6).
- *
- * Composes the same modal-CRUD table as ManageRecords (PANEL-007),
- * scoped by the host to the parent record's relationship; associate /
- * detach style actions are supplied via table actions by the host
- * (actions presets) since they depend on the relationship kind.
+ * The parent record is handed to header actions as `record`, the
+ * relationship names the page (heading fallback) and the table, and
+ * both are stamped as data attributes for host scoping/tests.
+ * Associate/detach actions are supplied via table actions by the
+ * host since they depend on the relationship kind.
  */
 
 import type { ReactNode } from 'react';
@@ -33,19 +31,36 @@ export interface ManageRelatedRecordsPageProps<
   children?: ReactNode;
 }
 
+function relationshipTitle(relationship: string): string {
+  return relationship
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .replace(/^./, (char) => char.toUpperCase());
+}
+
 export function ManageRelatedRecordsPage<
   Parent = unknown,
   Row = Record<string, unknown>,
 >({
-  parent: _parent,
-  relationship: _relationship,
+  parent,
+  relationship,
   table,
+  heading,
   children,
   ...page
 }: ManageRelatedRecordsPageProps<Parent, Row>) {
   return (
-    <PanelPage<Row> {...page}>
-      <DataTable<Row> {...table} />
+    <PanelPage<Row>
+      heading={heading ?? relationshipTitle(relationship)}
+      record={parent as unknown as Row}
+      {...page}
+    >
+      <div data-relationship={relationship}>
+        <DataTable<Row>
+          heading={relationshipTitle(relationship)}
+          {...table}
+        />
+      </div>
       {children}
     </PanelPage>
   );

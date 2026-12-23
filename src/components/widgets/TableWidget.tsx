@@ -8,8 +8,9 @@
  * in a widget grid cell with heading — composes the existing tables engine
  * unchanged (TABLE-001..004 etc.).
  *
- * TODO-VERIFY: default columnSpan not stated in spec; 'full' assumed
- * (dashboard tables span the grid) — override via columnSpan.
+ * Defaults from source: columnSpan 1 (Widget.php:28, TableWidget does
+ * not override it) and simple pagination (TableWidget.php makeTable()
+ * ->paginationMode(PaginationMode::Simple)).
  */
 
 import { DataTable } from '../tables/DataTable';
@@ -22,7 +23,7 @@ export interface TableWidgetProps<Row = Record<string, unknown>>
     DataTableProps<Row> {}
 
 export function TableWidget<Row = Record<string, unknown>>({
-  columnSpan = 'full',
+  columnSpan = 1,
   columnStart,
   sort,
   lazy,
@@ -31,6 +32,7 @@ export function TableWidget<Row = Record<string, unknown>>({
   pollingInterval,
   onPoll,
   className,
+  paginationMode = 'simple',
   ...tableProps
 }: TableWidgetProps<Row>) {
   return (
@@ -46,7 +48,7 @@ export function TableWidget<Row = Record<string, unknown>>({
       className={className}
     >
       <div className="fi-wi-table">
-        <DataTable<Row> {...tableProps} />
+        <DataTable<Row> paginationMode={paginationMode} {...tableProps} />
       </div>
     </Widget>
   );

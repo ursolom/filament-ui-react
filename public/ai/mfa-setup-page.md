@@ -1,6 +1,6 @@
 # MfaSetupPage (Panels)
 
-SetUpRequiredMultiFactorAuthentication surface : enroll a provider, confirm with a one-time code, store recovery codes.
+EmailVerification/Profile/MFA) Register, RequestPasswordReset + ResetPassword, EmailVerificationPrompt, EditProfile (profile page), MFA setup/challenge (app TOTP + email providers). (register/login/password-reset cross-links).
 
 - Docs: /docs/components/mfa-setup-page
 - Markdown: /ai/mfa-setup-page.md

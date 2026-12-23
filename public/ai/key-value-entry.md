@@ -57,4 +57,4 @@ Read-only: pass the record/entry values from your API; compose with schema layou
 | data * | `Record<string, unknown> \| null \| undefined` | — |
 | keyLabel | `string` | 'Key' |
 | valueLabel | `string` | 'Value' |
-| emptyMessage | `string` | 'No entries' |
+| emptyMessage | `string` | — |

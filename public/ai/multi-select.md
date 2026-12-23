@@ -80,6 +80,9 @@ Same async options contract as Select (optionsEndpoint / loadOptions); value is 
 | searchLabels | `boolean` | — |
 | searchValues | `boolean` | — |
 | searchDebounce | `number` | — |
+| boolean | `boolean` | — |
+| trueLabel | `string` | — |
+| falseLabel | `string` | — |
 | clearable | `boolean` | — |
 | reorderable | `boolean` | — |
 | allowHtml | `boolean` | — |
@@ -106,3 +109,8 @@ Same async options contract as Select (optionsEndpoint / loadOptions); value is 
 | onCreateOption | `() => void` | — |
 | createOptionModalHeading | `string` | — |
 | createOptionForm | `(helpers: { close: () => void }) => ReactNode` | — |
+| preload | `boolean` | — |
+| onEditOption | `(option: FieldOption) => void` | — |
+| editOptionModalHeading | `string` | — |
+| editOptionForm | `(helpers: { close: () => void; option: FieldOption; }) => ReactNode` | — |
+| manageOptionForm | `(helpers: { close: () => void; option: FieldOption \| null; }) => ReactNode` | — |

@@ -39,8 +39,11 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | mobileOpen | `boolean` | — |
 | onMobileClose | `() => void` | — |
 | logo | `ReactNode` | — |
+| hasTopbar | `boolean` | false |
+| collapsibleNavigationGroups | `boolean` | — |
 | header | `ReactNode` | — |
 | footer | `ReactNode` | — |
-| ariaLabel | `string` | 'Sidebar' |
+| ariaLabel | `string` | 'Navigation' |
+| id | `string` | — |
 | className | `string` | '' |
 | onNavigate | `(item: NavigationItemDef, event: MouseEvent) => void` | — |

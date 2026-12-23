@@ -103,38 +103,70 @@ describe('Action modal lifecycle', () => {
   });
 });
 
+// Source (global-search.blade.php / global-search.js at 5a081a5): an
+// inline field with an anchored results dropdown — no modal palette.
+// Key bindings are opt-in (HasGlobalSearch::$globalSearchKeyBindings
+// defaults to []) and only focus the field; ArrowDown from the field
+// focuses the first result link, Enter activates that link, and
+// Escape (with a query) dismisses the dropdown, keeping the field.
 describe('GlobalSearch keyboard', () => {
   const groups = [
     {
       label: 'Products',
       results: [
-        { id: '1', title: 'Alpha Widget', url: '/admin/shop/products/1' },
-        { id: '2', title: 'Beta Widget', url: '/admin/shop/products/2' },
+        { id: '1', title: 'Alpha Widget', href: '/admin/shop/products/1' },
+        { id: '2', title: 'Beta Widget', href: '/admin/shop/products/2' },
       ],
     },
   ];
 
-  it('opens with Ctrl+K, filters, arrows + Enter select', async () => {
+  it('opt-in Ctrl+K focuses the field, filters, ArrowDown + Enter select', async () => {
     const onSelect = vi.fn();
-    render(<GlobalSearch groups={groups} onSelect={onSelect} />);
+    render(
+      <GlobalSearch
+        groups={groups}
+        onSelect={onSelect}
+        keyBindings={['ctrl+k']}
+      />,
+    );
+    // Inline field is always rendered; no results before a query.
+    const input = screen.getByPlaceholderText(/search/i);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText('Beta Widget')).not.toBeInTheDocument();
+
     await userEvent.keyboard('{Control>}k{/Control}');
-    const input = await screen.findByPlaceholderText(/search/i);
+    await waitFor(() => expect(input).toHaveFocus());
     await userEvent.type(input, 'beta');
     expect(await screen.findByText('Beta Widget')).toBeInTheDocument();
     expect(screen.queryByText('Alpha Widget')).not.toBeInTheDocument();
-    await userEvent.keyboard('{ArrowDown}{Enter}');
-    await waitFor(() => expect(onSelect).toHaveBeenCalled());
+
+    // ArrowDown moves focus to the first (only) result link; Enter
+    // then activates it natively, which reports the selection.
+    await userEvent.keyboard('{ArrowDown}');
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: /Beta Widget/ })).toHaveFocus(),
+    );
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(onSelect).toHaveBeenCalledTimes(1));
     expect(onSelect.mock.calls[0][0].title).toBe('Beta Widget');
   });
 
-  it('Escape closes the palette', async () => {
+  it('Escape dismisses the dropdown but keeps the field and query', async () => {
     render(<GlobalSearch groups={groups} />);
-    await userEvent.keyboard('{Control>}k{/Control}');
-    const input = await screen.findByPlaceholderText(/search/i);
-    await waitFor(() => expect(input).toHaveFocus());
+    const input = screen.getByPlaceholderText(/search/i);
+    await userEvent.type(input, 'beta');
+    expect(await screen.findByText('Beta Widget')).toBeInTheDocument();
+
     await userEvent.keyboard('{Escape}');
     await waitFor(() =>
-      expect(screen.queryByPlaceholderText(/search/i)).not.toBeInTheDocument(),
+      expect(
+        document.querySelector('.fi-global-search-results-ctn'),
+      ).toHaveAttribute('hidden'),
     );
+    // The field is not a palette: it stays mounted, focused, with
+    // the query intact (source dismiss() only closes the results).
+    expect(screen.getByPlaceholderText(/search/i)).toBe(input);
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue('beta');
   });
 });

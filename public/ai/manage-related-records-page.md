@@ -1,6 +1,6 @@
 # ManageRelatedRecordsPage (Panels)
 
-(alternative to relation manager tab). template only, no Demo screens (Phase 6). Composes the same modal-CRUD table as ManageRecords, scoped by the host to the parent record's relationship; associate /
+(alternative to relation manager tab). The parent record is handed to header actions as `record`, the relationship names the page (heading fallback) and the table, and both are stamped as data attributes for host scoping/tests.
 
 - Docs: /docs/components/manage-related-records-page
 - Markdown: /ai/manage-related-records-page.md

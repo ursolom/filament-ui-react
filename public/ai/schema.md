@@ -1,6 +1,6 @@
 # Schema (Schemas)
 
-Validation errors for a field from schema state (server errors mapped by Form/useForm land here, keyed by field name/path).
+Derives a child schema context, rebasing get/set/utilities onto the child's statePath. Without this, fields inside a statePath/relationship container (Group, Section, Grid…) read and write at the root path
 
 - Docs: /docs/components/schema
 - Markdown: /ai/schema.md

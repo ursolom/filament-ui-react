@@ -34,6 +34,24 @@
     @apply items-end;
   }
 
+  /* Physical alignment (Alignment::Left/Right): cross-axis start/end
+     flip with direction, so pin them per-dir. Default is Right. */
+  .fi-no-align-right {
+    @apply items-end;
+  }
+
+  .fi-no-align-left {
+    @apply items-start;
+  }
+
+  [dir='rtl'] .fi-no-align-right {
+    @apply items-start;
+  }
+
+  [dir='rtl'] .fi-no-align-left {
+    @apply items-end;
+  }
+
   .fi-no-valign-start {
     @apply flex-col justify-start;
   }
@@ -91,6 +109,15 @@
 
   [dir='rtl'] .fi-no-notification-enter-end-edge {
     @apply -translate-x-12;
+  }
+
+  /* Physical edges: no RTL flip. */
+  .fi-no-notification-enter-left-edge {
+    @apply -translate-x-12 opacity-0;
+  }
+
+  .fi-no-notification-enter-right-edge {
+    @apply translate-x-12 opacity-0;
   }
 
   .fi-no-notification-visible {

@@ -1,6 +1,6 @@
 # PanelPage (Panels)
 
-Full page template frame: header → header widgets → sub-navigation + content → footer widgets, with unauthorized / loading states.
+.fi-page-header-main-ctn > [mobile sub-nav, header,.fi-page-main > (sub-nav start/top,.fi-page-content, sub-nav end)]. Header/footer widgets render inside.fi-page-content around the children, like the source render hooks.
 
 - Docs: /docs/components/panel-page
 - Markdown: /ai/panel-page.md
@@ -36,6 +36,7 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | actions | `ReactNode` | — |
 | maxContentWidth | `string \| null` | — |
 | subNavigation | `ReactNode` | — |
+| subNavigationMobile | `ReactNode` | — |
 | subNavigationPosition | `SubNavigationPosition` | — |
 | headerWidgets | `ReactNode` | — |
 | footerWidgets | `ReactNode` | — |

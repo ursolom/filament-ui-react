@@ -71,12 +71,15 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `MorphToSelectValue \| null` | — |
-| onChange * | `(value: MorphToSelectValue \| null) => void` | — |
+| value | `MorphToSelectValue \| null` | — |
+| onChange | `(value: MorphToSelectValue \| null) => void` | — |
+| defaultValue | `MorphToSelectValue \| null` | — |
 | types * | `readonly MorphToSelectType[]` | — |
 | typeAsToggleButtons | `boolean` | false |
 | searchable | `boolean` | false |
 | native | `boolean` | true |
+| optionsLimit | `number` | — |
+| allowHtml | `boolean` | false |
 | clearable | `boolean` | true |
 | typeLabel | `string` | 'Type' |
 | typePlaceholder | `string` | 'Select type' |

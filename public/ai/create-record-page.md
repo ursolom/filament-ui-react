@@ -32,7 +32,8 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | children | `ReactNode` | — |
 | wizardSteps | `WizardStepDefinition[]` | — |
 | wizardSkippable | `boolean` | — |
-| onSubmit | `(options: { createAnother: boolean }) => void \| Promise<void>` | — |
+| onSubmit | `(options: { createAnother: boolean; redirectTo?: string; }) => void \| Promise<void>` | — |
+| onRedirect | `(redirectTo: string) => void` | — |
 | submitLabel | `string` | — |
 | cancelLabel | `string` | — |
 | onCancel | `() => void` | — |

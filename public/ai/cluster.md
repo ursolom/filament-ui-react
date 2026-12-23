@@ -33,3 +33,4 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | onItemSelect | `(item: ClusterItem) => void` | — |
 | onLandingRedirect | `(firstItem: ClusterItem) => void` | — |
 | subNavigation | `ReactNode` | — |
+| subNavigationPosition | `'start' \| 'end' \| 'top'` | — |

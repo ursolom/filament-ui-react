@@ -1,6 +1,6 @@
 # TextInput (Forms)
 
-Text Input form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
+Alpine x-mask formatter: 9/# digit, a alpha, * alphanumeric.
 
 - Docs: /docs/components/text-input
 - Markdown: /ai/text-input.md
@@ -103,4 +103,6 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | autoCapitalize | `string` | — |
 | inputMode | `InputHTMLAttributes<HTMLInputElement>['inputMode']` | — |
 | pattern | `string` | — |
+| trim | `boolean` | false |
+| stripCharacters | `string` | — |
 | onBlur | `() => void` | — |

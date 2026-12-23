@@ -1,6 +1,6 @@
 # KeyValue (Forms)
 
-Key Value form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
+Cursor contract: both rows in state and the last wins when read as an object.
 
 - Docs: /docs/components/key-value
 - Markdown: /ai/key-value.md
@@ -72,8 +72,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `Record<string, string>` | — |
-| onChange * | `(value: Record<string, string>) => void` | — |
+| value | `Record<string, string>` | — |
+| onChange | `(value: Record<string, string>) => void` | — |
+| defaultValue | `Record<string, string>` | — |
 | keyLabel | `string` | 'Key' |
 | valueLabel | `string` | 'Value' |
 | keyPlaceholder | `string` | '' |

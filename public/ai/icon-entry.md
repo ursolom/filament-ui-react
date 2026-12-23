@@ -56,8 +56,8 @@ Read-only: pass the record/entry values from your API; compose with schema layou
 | className | `string` | — |
 | value * | `IconEntryValue` | — |
 | boolean | `boolean` | false |
-| trueIcon | `IconName` | 'o-check-circle' |
-| falseIcon | `IconName` | 'o-x-circle' |
+| trueIcon | `IconName \| false` | 'o-check-circle' |
+| falseIcon | `IconName \| false` | 'o-x-circle' |
 | trueColor | `FilamentColor` | 'success' |
 | falseColor | `FilamentColor` | 'danger' |
 | iconForValue | `(item: boolean \| string \| number) => IconName \| undefined` | — |

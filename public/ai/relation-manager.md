@@ -32,6 +32,8 @@ Page/shell surfaces composed from tables, forms, infolists and actions; wire dat
 | title | `ReactNode` | — |
 | icon | `IconName` | — |
 | badge | `ReactNode` | — |
+| badgeColor | `string` | — |
+| badgeTooltip | `string` | — |
 | table * | `DataTableProps<Row>` | — |
 | modelLabel | `string` | — |
 | modelLabelPlural | `string` | — |

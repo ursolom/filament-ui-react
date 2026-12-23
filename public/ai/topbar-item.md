@@ -36,6 +36,7 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | onClick | `() => void` | — |
 | badge | `NavigationBadge` | — |
 | badgeColor | `NavigationColor` | — |
+| badgeTooltip | `string` | — |
 | childItems | `NavigationItemDef[]` | — |
 | openUrlInNewTab | `boolean` | — |
 | sort | `number` | — |
@@ -45,4 +46,5 @@ Presentational shell pieces driven by config objects (items, user, tenant); Glob
 | active | `NavigationActiveState` | — |
 | disabled | `boolean` | — |
 | currentUrl | `string` | — |
+| activeHref | `string` | — |
 | onNavigate | `(item: NavigationItemDef, event: MouseEvent) => void` | — |

@@ -68,13 +68,14 @@ Async options: optionsEndpoint={{ url: '/api/brands', queryParam: 'search', para
 | markAsRequired | `boolean` | — |
 | requiredDescription | `string` | — |
 | disabled | `boolean` | — |
-| readOnly | `boolean` | — |
+| readOnly | `boolean` | false |
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
 | placeholder | `string` | 'Select an option' |
-| value * | `FieldKey \| FieldKey[] \| null` | — |
-| onChange * | `(value: FieldKey \| FieldKey[] \| null) => void` | — |
+| value | `FieldKey \| FieldKey[] \| boolean \| null` | — |
+| onChange | `(value: FieldKey \| FieldKey[] \| boolean \| null) => void` | — |
+| defaultValue | `FieldKey \| FieldKey[] \| boolean \| null` | — |
 | options | `SelectOptionsSource` | — |
 | loadOptions | `SelectOptionsLoader` | — |
 | optionsEndpoint | `string \| SelectOptionsEndpoint` | — |
@@ -82,8 +83,11 @@ Async options: optionsEndpoint={{ url: '/api/brands', queryParam: 'search', para
 | searchable | `boolean` | false |
 | searchLabels | `boolean` | true |
 | searchValues | `boolean` | false |
-| searchDebounce | `number` | 500 |
+| searchDebounce | `number` | 1000 |
 | native | `boolean` | false |
+| boolean | `boolean` | false |
+| trueLabel | `string` | 'Yes' |
+| falseLabel | `string` | 'No' |
 | clearable | `boolean` | true |
 | reorderable | `boolean` | false |
 | allowHtml | `boolean` | false |
@@ -110,3 +114,8 @@ Async options: optionsEndpoint={{ url: '/api/brands', queryParam: 'search', para
 | onCreateOption | `() => void` | — |
 | createOptionModalHeading | `string` | 'Create option' |
 | createOptionForm | `(helpers: { close: () => void }) => ReactNode` | — |
+| preload | `boolean` | false |
+| onEditOption | `(option: FieldOption) => void` | — |
+| editOptionModalHeading | `string` | 'Edit option' |
+| editOptionForm | `(helpers: { close: () => void; option: FieldOption; }) => ReactNode` | — |
+| manageOptionForm | `(helpers: { close: () => void; option: FieldOption \| null; }) => ReactNode` | — |

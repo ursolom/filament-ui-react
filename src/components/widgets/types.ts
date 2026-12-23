@@ -9,13 +9,10 @@
  * Specs: 03-components/widgets/*.md. Original: PHP/Blade/Livewire widgets
  * (packages/widgets + panels built-ins) rendered with Chart.js.
  *
- * TODO-VERIFY: the spec names Chart.js (react-chartjs-2 or direct canvas in
- * WIDGET-004 §10) but no Chart.js version or JS-renderer option defaults were
- * extracted (§13 of every widget spec: "Chart.js option defaults in JS
- * renderer not fully extracted"; type-specific scales UNVERIFIED). Per task
- * rule, charts are therefore rendered client-side as SVG with the same data
- * shape ({ datasets, labels }) and the verified colour/aspect rules; swap in
- * Chart.js once its version + defaults are verified against source.
+ * Charts render with real Chart.js (pinned ^4.4.7 in filament
+ * package.json:81; legend position bottom, chart.js:24) via ChartJs.tsx,
+ * with ChartSvg as the no-canvas fallback. Unknown Chart.js options pass
+ * through (deep-merged over Filament defaults).
  */
 
 import type { ReactNode } from 'react';
@@ -98,9 +95,8 @@ export interface WidgetDefinition {
 
 export interface WidgetGridProps {
   /**
-   * Grid columns per page (dashboard getColumns, WIDGET-001 §6).
-   * TODO-VERIFY: dashboard default column count is not in the spec;
-   * defaults to 1 column, 2 from lg — pass `columns` to override.
+   * Grid columns per page. Dashboard::getColumns() = 2
+   * (panels Pages/Dashboard.php:72-75).
    */
   columns?: ColumnsConfig;
   /** Registry form: sorted by `sort`, canView-filtered, span-wrapped. */
@@ -151,9 +147,8 @@ export interface StatsOverviewWidgetProps extends WidgetProps {
   heading?: ReactNode;
   description?: ReactNode;
   /**
-   * Inner grid columns config (WIDGET-003 §6 `columns(int|array)`).
-   * TODO-VERIFY: original default column count not in spec; defaults to
-   * 1 / sm:2 / lg:one per stat.
+   * Inner grid columns config. Default per StatsOverviewWidget::
+   * getColumns(): @xl 3, or 4 when count >= 4 and count % 3 === 1.
    */
   columns?: ColumnsConfig;
 }
@@ -177,7 +172,7 @@ export type ChartType =
 export interface ChartPoint {
   x: number;
   y: number;
-  /** Bubble radius dimension (WIDGET-012 §3). TODO-VERIFY: Chart.js treats r as px radius. */
+  /** Bubble radius in px (Chart.js bubble r). */
   r?: number;
 }
 
@@ -190,9 +185,8 @@ export interface ChartDataset {
    * color-500 / dark color-400 (WIDGET-004 §5 VERIFIED); widget-level
    * `color` defaults to 'primary' (§6). Per-slice colours for pie-like
    * charts may pass an array.
-   * TODO-VERIFY: default multi-dataset/slice palette order (Chart.js
-   * defaults not extracted) — semantic ramps cycle in FILAMENT_COLORS order
-   * minus gray when no colour is given.
+   * When no colour is given, semantic ramps cycle primary-first
+   * (widget color, then success/info/warning/danger/gray).
    */
   color?: FilamentColor | FilamentColor[];
   /** Line area fill (filled variant via dataset fill, WIDGET-005 §3). */
@@ -200,6 +194,9 @@ export interface ChartDataset {
   /** Dashed stroke (e.g. prior-period comparison series), SVG dash array. */
   borderDash?: number[];
   hidden?: boolean;
+  /** Extra Chart.js dataset options (tension, pointRadius, …) pass
+   *  through and win over renderer defaults. */
+  [key: string]: unknown;
 }
 
 /** getData(): { datasets, labels } (WIDGET-004 §9 VERIFIED). */
@@ -209,15 +206,15 @@ export interface ChartData {
 }
 
 /**
- * Subset of Chart.js options the SVG renderer honours.
- * TODO-VERIFY: full options(array|RawJs) passthrough (WIDGET-004 §6) and
- * Chart.js option defaults were not extracted — unknown keys are accepted
- * and ignored until the Chart.js renderer is verified.
+ * Chart.js options: known keys are typed; every other key passes
+ * through to Chart.js deep-merged over the Filament defaults
+ * (options() passthrough, WIDGET-004 §6). The SVG fallback honours
+ * indexAxis/cutout/stacked/legend/legendPosition.
  */
 export interface ChartOptions {
   /** Bar horizontal mode (WIDGET-006 §3 indexAxis option). */
   indexAxis?: 'x' | 'y';
-  /** Doughnut cutout, e.g. '50%'. TODO-VERIFY Chart.js default cutout. */
+  /** Doughnut cutout, e.g. '50%' (Chart.js doughnut default). */
   cutout?: string;
   stacked?: boolean;
   legend?: boolean;
@@ -258,12 +255,18 @@ export interface ChartWidgetProps extends WidgetProps {
   onFilterChange?: (value: string) => void;
   filterLabel?: string;
   /**
-   * filtersForm(Schema) alternative (WIDGET-004 §6): host-rendered form node
-   * shown in the header. TODO-VERIFY: dropdown chrome + deferred
-   * apply/reset behaviour (filter dropdown content grid gap-y-4 p-6,
-   * actions flex gap-3 — §5 VERIFIED measurements, container unverified).
+   * filtersForm(Schema) alternative: host-rendered form node shown in
+   * the header. With hasDeferredFilters, edits stay in the host's
+   * draft state until Apply (applyFilters) / Reset (resetFilters) —
+   * HasFiltersForm.php. Without it the form is live.
    */
   filtersForm?: ReactNode;
+  /** Deferred filters (hasDeferredFilters): show Apply/Reset actions. */
+  hasDeferredFilters?: boolean;
+  /** applyFilters(): commit the draft filter state. */
+  onFiltersApply?: () => void;
+  /** resetFilters(): restore default filter state (and apply if deferred). */
+  onFiltersReset?: () => void;
   /** Empty-data state (HasEmptyState, WIDGET-004 §7). */
   emptyState?: ChartEmptyState;
   /**

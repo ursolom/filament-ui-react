@@ -72,8 +72,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `T` | — |
-| onChange * | `(value: T) => void` | — |
+| value | `T` | — |
+| onChange | `(value: T) => void` | — |
+| defaultValue | `T` | — |
 | configuration | `Record<string, unknown>` | — |
 | render | `(ctx: JsFieldRenderContext<T>) => ReactNode` | — |
 | renderer | `ComponentType<JsFieldRenderContext<T>>` | — |

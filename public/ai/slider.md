@@ -72,8 +72,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
-| value * | `number \| number[]` | — |
-| onChange * | `(value: number \| number[]) => void` | — |
+| value | `number \| number[]` | — |
+| onChange | `(value: number \| number[]) => void` | — |
+| defaultValue | `number \| number[]` | — |
 | min * | `number` | — |
 | max * | `number` | — |
 | step | `number` | — |
@@ -87,3 +88,5 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | maxDifference | `number` | — |
 | behavior | `string` | — |
 | rtl | `boolean` | — |
+| nonLinearPoints | `Record<string, number \| [number, number?]>` | — |
+| rangePadding | `number \| [number, number]` | — |

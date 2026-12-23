@@ -27,34 +27,47 @@ export interface DashboardPageProps<Row = unknown>
   headerWidgets?: ReactNode;
   /** getFooterWidgets() */
   footerWidgets?: ReactNode;
-  /** getColumns() — widget grid column count at wide widths. */
+  /** getColumns() — main widget grid columns (source default 2).
+   * Header/footer grids have their own column counts in the source
+   * (getHeaderWidgetsColumns()/getFooterWidgetsColumns(), also 2). */
   columns?: number;
-  /** Custom-dashboard navigation registration (§6). */
+  headerWidgetsColumns?: number;
+  footerWidgetsColumns?: number;
+  /** Custom-dashboard navigation registration (§6): canAccess drives
+   * the 403 state; navigationLabel is the heading fallback. */
   navigation?: PageNavigationConfig;
   children?: ReactNode;
 }
 
 export function DashboardPage<Row = unknown>({
-  heading = 'Dashboard',
+  heading,
   widgets,
   headerWidgets,
   footerWidgets,
-  columns,
-  navigation: _navigation,
+  columns = 2,
+  headerWidgetsColumns = 2,
+  footerWidgetsColumns = 2,
+  navigation,
+  authorized,
   children,
   ...page
 }: DashboardPageProps<Row>) {
   return (
     <PanelPage<Row>
-      heading={heading}
+      heading={heading ?? navigation?.navigationLabel ?? 'Dashboard'}
+      authorized={authorized ?? navigation?.canAccess ?? true}
       headerWidgets={
         headerWidgets ? (
-          <WidgetGrid columns={columns}>{headerWidgets}</WidgetGrid>
+          <WidgetGrid columns={headerWidgetsColumns}>
+            {headerWidgets}
+          </WidgetGrid>
         ) : undefined
       }
       footerWidgets={
         footerWidgets ? (
-          <WidgetGrid columns={columns}>{footerWidgets}</WidgetGrid>
+          <WidgetGrid columns={footerWidgetsColumns}>
+            {footerWidgets}
+          </WidgetGrid>
         ) : undefined
       }
       {...page}

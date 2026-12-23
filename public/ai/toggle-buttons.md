@@ -71,8 +71,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `FieldKey \| FieldKey[] \| boolean \| null` | — |
-| onChange * | `(value: FieldKey \| FieldKey[] \| boolean \| null) => void` | — |
+| value | `FieldKey \| FieldKey[] \| boolean \| null` | — |
+| onChange | `(value: FieldKey \| FieldKey[] \| boolean \| null) => void` | — |
+| defaultValue | `FieldKey \| FieldKey[] \| boolean \| null` | — |
 | options | `readonly FieldOption[]` | — |
 | boolean | `boolean` | false |
 | trueLabel | `string` | 'Yes' |
@@ -84,3 +85,4 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | hiddenButtonLabels | `boolean` | false |
 | size | `ButtonSize` | 'md' |
 | disableOptionWhen | `(option: FieldOption) => boolean` | — |
+| columns | `number` | — |

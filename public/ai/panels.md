@@ -16,12 +16,12 @@
 - [ListRecordsPage](/ai/list-records-page.md) — Header-action helper type re-export for list page authors.
 - [LoginPage](/ai/login-page.md) — EmailVerification/Profile/MFA) Register, RequestPasswordReset + ResetPassword, EmailVerificationPrompt, EditProfile (profile page), MFA setup/challenge (app TOTP + email providers). (register/login/password-reset cross-links).
 - [ManageRecordsPage](/ai/manage-records-page.md) — Manage Records Page panel surface from the Filament panel system (pages, shell and record screens).
-- [ManageRelatedRecordsPage](/ai/manage-related-records-page.md) — (alternative to relation manager tab). template only, no Demo screens (Phase 6). Composes the same modal-CRUD table as ManageRecords, scoped by the host to the parent record's relationship; associate /
+- [ManageRelatedRecordsPage](/ai/manage-related-records-page.md) — (alternative to relation manager tab). The parent record is handed to header actions as `record`, the relationship names the page (heading fallback) and the table, and both are stamped as data attributes for host scoping/tests.
 - [MfaChallengePage](/ai/mfa-challenge-page.md) — EmailVerification/Profile/MFA) Register, RequestPasswordReset + ResetPassword, EmailVerificationPrompt, EditProfile (profile page), MFA setup/challenge (app TOTP + email providers). (register/login/password-reset cross-links).
-- [MfaSetupPage](/ai/mfa-setup-page.md) — SetUpRequiredMultiFactorAuthentication surface : enroll a provider, confirm with a one-time code, store recovery codes.
+- [MfaSetupPage](/ai/mfa-setup-page.md) — EmailVerification/Profile/MFA) Register, RequestPasswordReset + ResetPassword, EmailVerificationPrompt, EditProfile (profile page), MFA setup/challenge (app TOTP + email providers). (register/login/password-reset cross-links).
 - [PageFormErrors](/ai/page-form-errors.md) — Inline validation-error summary (: validation errors inline).
-- [PageHeader](/ai/page-header.md) — Breadcrumbs + heading/subheading + header actions .
-- [PanelPage](/ai/panel-page.md) — Full page template frame: header → header widgets → sub-navigation + content → footer widgets, with unauthorized / loading states.
+- [PageHeader](/ai/page-header.md) — Breadcrumbs + heading/subheading + header actions subheading) +.fi-header-actions-ctn.
+- [PanelPage](/ai/panel-page.md) — .fi-page-header-main-ctn > [mobile sub-nav, header,.fi-page-main > (sub-nav start/top,.fi-page-content, sub-nav end)]. Header/footer widgets render inside.fi-page-content around the children, like the source render hooks.
 - [PanelProvider](/ai/panel-provider.md) — Current panel config, or null outside a PanelProvider/PanelShell.
 - [PanelShell](/ai/panel-shell.md) — Current panel config, or null outside a PanelProvider/PanelShell.
 - [RecordFormPage](/ai/record-form-page.md) — Shared record-form frame for (CreateRecord) and footer widgets. The template owns the schema <Form> element; the `form` slot / children are field & schema fragments (Section, Grid, fields) — nesting a second <form> inside is invalid HTML.

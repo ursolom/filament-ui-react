@@ -73,8 +73,9 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | false |
 | placeholder | `string` | — |
-| value * | `string[]` | — |
-| onChange * | `(value: string[]) => void` | — |
+| value | `string[]` | — |
+| onChange | `(value: string[]) => void` | — |
+| defaultValue | `string[]` | — |
 | separator | `string` | ' |
 | splitKeys | `readonly string[]` | [] |
 | suggestions | `readonly string[]` | — |

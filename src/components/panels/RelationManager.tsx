@@ -15,9 +15,10 @@
  * modal CRUD. Demo (§11): 12 relation managers under Edit/View pages —
  * template only, no Demo screens (Phase 6).
  *
- * TODO-VERIFY: tab badge exact composition (§5) and RelationGroup
- * labelled-group rendering; group label is shown above the tab strip
- * for the active manager until verified.
+ * Tab composition verified (RelationManager::getTabComponent):
+ * title, badge + badgeColor + badgeTooltip, icon. A RelationGroup
+ * is a single tab labelled with the group label whose content
+ * stacks all grouped managers (HasRelationManagers).
  */
 
 import { useState, type ReactNode } from 'react';
@@ -48,8 +49,10 @@ export interface RelationManagerProps<Row = Record<string, unknown>> {
   relationship: string;
   title?: ReactNode;
   icon?: IconName;
-  /** Record-count badge option (§5, TODO-VERIFY composition). */
+  /** Tab badge (RelationManager::$badge). */
   badge?: ReactNode;
+  badgeColor?: string;
+  badgeTooltip?: string;
   table: DataTableProps<Row>;
   modelLabel?: string;
   modelLabelPlural?: string;
@@ -82,7 +85,7 @@ export interface RelationManagerProps<Row = Record<string, unknown>> {
  * (§8) is expressed through can* flags and ActionDef.authorized.
  */
 export function RelationManager<Row = Record<string, unknown>>({
-  relationship: _relationship,
+  relationship,
   title,
   table,
   modelLabel,
@@ -174,9 +177,15 @@ export function RelationManager<Row = Record<string, unknown>>({
   );
 
   return (
-    <div className="fi-relation-manager">
+    <div className="fi-relation-manager" data-relationship={relationship}>
       <DataTable<Row>
-        heading={title}
+        heading={
+          title ??
+          relationship
+            .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+            .replace(/[_-]+/g, ' ')
+            .replace(/^./, (char) => char.toUpperCase())
+        }
         {...table}
         headerActions={headerActions}
         recordActions={recordActions}
@@ -191,6 +200,8 @@ export interface RelationManagerTab {
   title: ReactNode;
   icon?: IconName;
   badge?: ReactNode;
+  badgeColor?: string;
+  badgeTooltip?: string;
   /** isLazy (§6): content mounts only after first activation (§7). */
   isLazy?: boolean;
   content: ReactNode | (() => ReactNode);
@@ -199,6 +210,10 @@ export interface RelationManagerTab {
 /** RelationGroup (§6): labelled group of managers. */
 export interface RelationGroup {
   label: ReactNode;
+  icon?: IconName;
+  badge?: ReactNode;
+  badgeColor?: string;
+  badgeTooltip?: string;
   managers: RelationManagerTab[];
 }
 
@@ -228,27 +243,43 @@ export function RelationManagers({
   onActiveChange,
   className = '',
 }: RelationManagersProps) {
-  const flat: { tab: RelationManagerTab; groupLabel?: ReactNode }[] = [];
-  for (const entry of managers) {
-    if (isGroup(entry)) {
-      for (const tab of entry.managers) {
-        flat.push({ tab, groupLabel: entry.label });
-      }
-    } else {
-      flat.push({ tab: entry });
-    }
-  }
+  // Source: each entry is one tab; a RelationGroup tab stacks all
+  // its managers in the tab content.
+  const tabs: RelationManagerTab[] = managers.map((entry, index) =>
+    isGroup(entry)
+      ? {
+          id: `group-${index}-${String(entry.label)}`,
+          title: entry.label,
+          icon: entry.icon,
+          badge: entry.badge,
+          badgeColor: entry.badgeColor,
+          badgeTooltip: entry.badgeTooltip,
+          isLazy: entry.managers.some((manager) => manager.isLazy),
+          content: () => (
+            <div className="fi-relation-group-managers">
+              {entry.managers.map((manager) => (
+                <div key={manager.id}>
+                  {typeof manager.content === 'function'
+                    ? manager.content()
+                    : manager.content}
+                </div>
+              ))}
+            </div>
+          ),
+        }
+      : entry,
+  );
 
   const [uncontrolledActive, setUncontrolledActive] = useState(
-    defaultActiveId ?? flat[0]?.tab.id,
+    defaultActiveId ?? tabs[0]?.id,
   );
   const [visited, setVisited] = useState<ReadonlySet<string>>(
     () => new Set(defaultActiveId ? [defaultActiveId] : []),
   );
   const active = activeId ?? uncontrolledActive;
-  const activeEntry = flat.find((entry) => entry.tab.id === active) ?? flat[0];
+  const activeTab = tabs.find((tab) => tab.id === active) ?? tabs[0];
 
-  if (flat.length === 0) return null;
+  if (tabs.length === 0) return null;
 
   const select = (id: string) => {
     setUncontrolledActive(id);
@@ -263,29 +294,28 @@ export function RelationManagers({
     return typeof tab.content === 'function' ? tab.content() : tab.content;
   };
 
-  if (flat.length === 1) {
+  if (tabs.length === 1) {
     return (
       <div className={`fi-relation-managers ${className}`.trim()}>
-        {renderContent(flat[0].tab)}
+        {renderContent(tabs[0])}
       </div>
     );
   }
 
   return (
     <div className={`fi-relation-managers ${className}`.trim()}>
-      {activeEntry?.groupLabel && (
-        <div className="fi-relation-group-label">
-          {activeEntry.groupLabel}
-        </div>
-      )}
       <div className="fi-relation-tabs">
         <Tabs label="Relation managers">
-          {flat.map(({ tab }) => (
+          {tabs.map((tab) => (
             <TabsItem
               key={tab.id}
-              active={tab.id === activeEntry?.tab.id}
+              active={tab.id === activeTab?.id}
               icon={tab.icon}
               badge={tab.badge}
+              badgeColor={
+                tab.badgeColor as Parameters<typeof TabsItem>[0]['badgeColor']
+              }
+              title={tab.badgeTooltip}
               onClick={() => select(tab.id)}
             >
               {tab.title}
@@ -293,9 +323,9 @@ export function RelationManagers({
           ))}
         </Tabs>
       </div>
-      {activeEntry && (
+      {activeTab && (
         <div className="fi-relation-tab-panel">
-          {renderContent(activeEntry.tab)}
+          {renderContent(activeTab)}
         </div>
       )}
     </div>

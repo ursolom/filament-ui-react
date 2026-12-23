@@ -73,8 +73,12 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
 | placeholder | `string` | — |
-| value * | `string \| null` | — |
-| onChange * | `(value: string) => void` | — |
+| value | `string \| RichEditorDocument \| null` | — |
+| onChange | `(value: string \| RichEditorDocument) => void` | — |
+| defaultValue | `string \| RichEditorDocument \| null` | — |
+| json | `boolean` | false |
+| mentions | `readonly RichEditorMentionProvider[]` | — |
+| plugins | `readonly RichEditorPlugin[]` | — |
 | toolbarButtons | `readonly (readonly RichEditorToolbarItem[])[]` | — |
 | floatingToolbars | `Readonly<Record<string, readonly RichEditorToolbarItem[]>> \| false` | — |
 | mergeTags | `readonly string[] \| Readonly<Record<string, string>>` | — |

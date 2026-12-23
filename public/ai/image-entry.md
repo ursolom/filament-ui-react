@@ -58,9 +58,9 @@ Read-only: pass the record/entry values from your API; compose with schema layou
 | alt | `string \| ((src: string, index: number) => string)` | '' |
 | circular | `boolean` | false |
 | square | `boolean` | false |
-| size | `string` | — |
-| width | `string` | — |
-| height | `string` | — |
+| size | `string \| number` | — |
+| width | `string \| number` | — |
+| height | `string \| number` | — |
 | stacked | `boolean` | false |
 | overlap | `ImageEntryOverlap` | 2 |
 | ring | `ImageEntryRing` | — |

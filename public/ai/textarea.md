@@ -76,7 +76,7 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | value | `string \| null` | — |
 | onChange | `(value: string) => void` | — |
 | defaultValue | `string \| null` | — |
-| rows | `number` | 3 |
+| rows | `number` | — |
 | cols | `number` | — |
 | autosize | `boolean` | false |
 | minLength | `number` | — |
@@ -84,4 +84,6 @@ Controlled field: value + onChange owned by you (or schema-bound by name inside 
 | autoComplete | `string` | — |
 | disableGrammarly | `boolean` | false |
 | loading | `boolean` | false |
+| trim | `boolean` | false |
+| stripCharacters | `string` | — |
 | onBlur | `() => void` | — |

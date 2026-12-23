@@ -1,6 +1,6 @@
 # FilamentInfoWidget (Widgets)
 
-Filament version + links (docs/GitHub), panels package, $sort=-2, kept for demo parity . placeholders pending that read; version is host-supplied (original reads the installed package version,).
+Filament version + links (docs/GitHub), panels package, $sort=-2, kept for demo parity . https://filamentphp.com, version line under it, links Documentation (filamentphp.com/docs, Heroicon::BookOpen) and GitHub
 
 - Docs: /docs/components/filament-info-widget
 - Markdown: /ai/filament-info-widget.md

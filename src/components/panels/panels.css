@@ -2,13 +2,14 @@
  * Panels — PANEL-001..013 (13/13 specs)
  *
  * Token vars only (src/tokens/tokens.css) — no hard-coded hex.
- * Verified shell values (all 13 specs §5): sidebar 20rem / 4.5rem
- * collapsed (--sidebar-width / --sidebar-collapsed-width tokens),
- * content max-width configurable, default null (HasMaxContentWidth).
- * Page-header exact CSS is UNVERIFIED (§5, header.css unread) and
- * SimpleLayout card measurements are INFERRED (PANEL-009 §5):
- * TODO-VERIFY both; spacing below stays on the token/Tailwind scale
- * (1 unit = 4px, text-sm 14/20, rounded-xl 12px per spec conversions).
+ * Geometry transcribed from the pinned panels CSS (layout.css,
+ * header.css, page.css, topbar.css, sidebar.css): sidebar 20rem /
+ * 4.5rem collapsed, topbar 4rem above the layout, main px-4 md:px-6
+ * lg:px-8 with 7xl (80rem) default max width, page header/main
+ * gap-y-8 py-8, simple main my-16 px-6 py-12 sm:px-12 max-w-lg.
+ * Measured Demo values (514px card, warm tint, Albert Sans, 40px
+ * auth controls) are scoped under [data-theme='demo'] at the end —
+ * production defaults never carry Demo branding.
  * Cursor contract: interactive triggers pointer, disabled default.
  * Focus-visible ring: primary-600 light / primary-500 dark via
  * --role-focus-ring (§12 acceptance criteria).
@@ -19,47 +20,121 @@
 /* PANEL-001 — Panel shell frame                                       */
 /* ------------------------------------------------------------------ */
 
+/* .fi-body: min-h-dvh bg-gray-50 dark:bg-gray-950. Column so the
+   topbar sits above .fi-layout (layout/index.blade.php). */
 .fi-panel {
   display: flex;
+  flex-direction: column;
   min-height: 100dvh;
-  background-color: var(--role-body-bg);
+  background-color: var(--gray-50);
   color: var(--role-text);
 }
 
+.dark .fi-panel {
+  background-color: var(--gray-950);
+}
+
+/* Skip link: sr-only until focus (fi-skip-link fi-sr-only). */
+.fi-panel-skip-link,
+.fi-skip-link {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fi-panel-skip-link:focus-visible,
+.fi-skip-link:focus-visible {
+  position: absolute;
+  top: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 50;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  overflow: visible;
+  clip: auto;
+  border-radius: var(--radius-control);
+  background-color: white;
+  color: var(--gray-950);
+  box-shadow: 0 0 0 2px var(--role-focus-ring);
+}
+
+/* .fi-topbar-ctn: sticky top-0 z-30 overflow-x-clip. The topbar
+   itself (bg/ring/shadow) is navigation.css .fi-topbar. */
+.fi-panel-topbar,
+.fi-topbar-ctn {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
+  overflow-x: clip;
+}
+
+/* .fi-layout: flex h-full w-full overflow-x-clip. */
+.fi-layout {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow-x: clip;
+}
+
+/* Sidebar slot: the Sidebar component owns its width/surface; the
+   wrapper must not add a second fixed width or border (double-320
+   risk). Collapsed frame state is forwarded via the token. */
 .fi-panel-sidebar {
-  flex: 0 0 var(--fi-sidebar-width, var(--sidebar-width));
-  inline-size: var(--fi-sidebar-width, var(--sidebar-width));
-  background-color: var(--role-sidebar-bg);
-  border-inline-end: 1px solid var(--role-border);
-  overflow-y: auto;
+  display: flex;
+  flex-shrink: 0;
+  min-height: 0;
 }
 
-.fi-panel-sidebar-collapsed .fi-panel-sidebar {
-  flex-basis: var(--fi-sidebar-collapsed-width, var(--sidebar-collapsed-width));
-  inline-size: var(--fi-sidebar-collapsed-width, var(--sidebar-collapsed-width));
+.fi-panel-sidebar > .fi-sidebar {
+  height: 100%;
 }
 
+.fi-panel-sidebar-collapsed .fi-panel-sidebar > .fi-sidebar {
+  width: var(--fi-sidebar-collapsed-width, var(--sidebar-collapsed-width));
+}
+
+/* .fi-main-ctn: min-w-0 flex-1 flex-col. */
+.fi-main-ctn,
 .fi-panel-main {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  min-inline-size: 0;
+  min-width: 0;
 }
 
-.fi-panel-topbar {
-  min-block-size: var(--topbar-height);
-  background-color: var(--role-topbar-bg);
-  border-block-end: 1px solid var(--role-border);
-}
-
+/* .fi-main: mx-auto h-full w-full px-4 md:px-6 lg:px-8, max width
+   fi-width-7xl (80rem) by default. */
+.fi-main,
 .fi-panel-content {
   flex: 1 1 auto;
-  padding: 1rem;
+  width: 100%;
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  max-width: var(--fi-page-max-width, 80rem);
+  outline: none;
 }
 
 @media (min-width: 48rem) {
+  .fi-main,
   .fi-panel-content {
-    padding: 1.5rem;
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .fi-main,
+  .fi-panel-content {
+    padding-inline: 2rem;
   }
 }
 
@@ -67,85 +142,157 @@
 /* Page template frame (PANEL-002..010)                                */
 /* ------------------------------------------------------------------ */
 
+/* .fi-page: no own gap/padding; .fi-page-header-main-ctn carries
+   flex flex-col gap-y-8 py-8 (page.css). */
 .fi-page {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  /* Page header container py-8; the main container has no block
-     padding of its own (CONTENT_CONTAINERS). */
-  padding-block: var(--page-padding-block, 2rem);
-  inline-size: 100%;
-  max-inline-size: var(--fi-page-max-width, none);
+  width: 100%;
+  max-width: var(--fi-page-max-width, none);
   margin-inline: auto;
 }
 
+.fi-page-header-main-ctn {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-block: 2rem;
+}
+
+/* .fi-header: flex flex-col gap-4 sm:flex-row sm:flex-wrap
+   sm:items-center sm:justify-between; breadcrumbs mb-2 hidden
+   sm:block; first column max-w-full sm:w-max. */
+.fi-header,
 .fi-page-header {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-}
-
-.fi-page-header-main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
   gap: 1rem;
 }
 
-.fi-page-header-text {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-inline-size: 0;
+@media (min-width: 40rem) {
+  .fi-header,
+  .fi-page-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
 }
 
-/* Source fi-header-heading is text-2xl sm:text-3xl (24/30) bold;
-   measured official titles render larger/wider in Albert Sans, so
-   sm+ is 2rem/32 weight 700 with Albert Sans named explicitly. */
+.fi-header > div:first-child:not(.fi-header-actions-ctn),
+.fi-page-header-text {
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .fi-header > div:first-child:not(.fi-header-actions-ctn),
+  .fi-page-header-text {
+    width: max-content;
+  }
+}
+
+.fi-header .fi-breadcrumbs,
+.fi-page-header .fi-breadcrumbs {
+  display: none;
+  margin-bottom: 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .fi-header .fi-breadcrumbs,
+  .fi-page-header .fi-breadcrumbs {
+    display: block;
+  }
+}
+
+/* .fi-header-heading: text-2xl sm:text-3xl font-bold tracking-tight. */
+.fi-header-heading,
 .fi-page-heading {
-  font-family: 'Albert Sans', var(--font-family), ui-sans-serif, system-ui,
-    sans-serif;
+  margin: 0;
   font-size: 1.5rem;
   line-height: 2rem;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: var(--role-text);
+  color: var(--gray-950);
+}
+
+.dark .fi-header-heading,
+.dark .fi-page-heading {
+  color: white;
 }
 
 @media (min-width: 40rem) {
+  .fi-header-heading,
   .fi-page-heading {
-    font-size: 1.875rem; /* 30px text-3xl source; width 459->~430 */
+    font-size: 1.875rem;
     line-height: 2.25rem;
   }
 }
 
+/* .fi-header-subheading: mt-2 max-w-2xl text-lg text-gray-600
+   dark:text-gray-400. */
+.fi-header-subheading,
 .fi-page-subheading {
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: var(--role-muted);
+  margin: 0.5rem 0 0;
+  max-width: 42rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  color: var(--gray-600);
 }
 
+.dark .fi-header-subheading,
+.dark .fi-page-subheading {
+  color: var(--gray-400);
+}
+
+/* .fi-header-actions-ctn: flex max-w-full shrink-0 items-center
+   gap-3 sm:self-end; with subheading sm:self-center. */
+.fi-header-actions-ctn,
 .fi-page-header-actions {
   display: flex;
+  max-width: 100%;
+  flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  flex-shrink: 0;
 }
 
+@media (min-width: 40rem) {
+  .fi-header-actions-ctn,
+  .fi-page-header-actions {
+    align-self: flex-end;
+  }
+
+  .fi-header-has-subheading .fi-header-actions-ctn,
+  .fi-header-has-subheading .fi-page-header-actions {
+    align-self: center;
+  }
+}
+
+/* .fi-page-main: with sub-navigation flex flex-col gap-8;
+   start/end md:flex-row md:items-start. Without sub-navigation it
+   is a plain block wrapper around .fi-page-content. */
+.fi-page-main,
 .fi-page-body {
   display: flex;
-  align-items: flex-start;
-  gap: 1.5rem;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 0;
 }
 
+@media (min-width: 48rem) {
+  .fi-page-has-sub-navigation-start .fi-page-main,
+  .fi-page-has-sub-navigation-end .fi-page-main {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+/* .fi-page-content: grid flex-1 auto-cols-fr gap-y-8. */
 .fi-page-content {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  display: grid;
   flex: 1 1 auto;
-  min-inline-size: 0;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2rem;
+  min-width: 0;
 }
 
 .fi-page-sub-nav {
@@ -153,11 +300,12 @@
 }
 
 .fi-page-sub-nav-top {
-  inline-size: 100%;
+  width: 100%;
 }
 
 .fi-page-widgets {
-  inline-size: 100%;
+  width: 100%;
+  min-width: 0;
 }
 
 .fi-page-error-list {
@@ -165,7 +313,8 @@
   padding-inline-start: 1.25rem;
 }
 
-/* PANEL-002 widget grid (getColumns) */
+/* Widget grid (getColumns default 2): schema Grid columns apply
+   from the md breakpoint in the source grid component. */
 .fi-widget-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -203,35 +352,100 @@
 /* PANEL-009 SimpleLayout / PANEL-011 auth                             */
 /* ------------------------------------------------------------------ */
 
-/* Measured official login card 514px, padding-inline 48px >=640px.
-   Root cause of 297px card: .fi-demo-auth is a flex row and this
-   layout shrink-wrapped as its item; explicit width + flex:none on
-   the inner column below pins 514. The >=640 padding media query
-   must come AFTER the base .fi-simple-card padding shorthand or the
-   shorthand wins the cascade (it previously sat before it). */
+/* Production simple layout (layout.css): .fi-simple-layout flex
+   min-h-dvh flex-col items-center on the body surface (gray-50 /
+   gray-950); header absolute end-0 top-0 h-16; main-ctn flex grow
+   center; .fi-simple-main my-16 w-full bg-white px-6 py-12
+   shadow-xs ring-1 sm:rounded-xl sm:px-12, max-w-lg (32rem).
+   Demo measured values live under [data-theme='demo'] below. */
 .fi-simple-layout {
+  position: relative;
   display: flex;
-  inline-size: 100%;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
   flex: 1 1 auto;
   min-height: 100dvh;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  background-color: oklch(0.985 0.005 85); /* warm beige-gray tint, official */
+  background-color: var(--gray-50);
   color: var(--role-text);
 }
 
-.fi-simple-layout-inner {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1.5rem;
-  inline-size: min(32.125rem, calc(100vw - 2rem));
-  max-inline-size: 32.125rem; /* measured official card 514px (max-w-lg+ring) */
+.dark .fi-simple-layout {
+  background-color: var(--gray-950);
 }
 
-.dark .fi-simple-layout { background-color: var(--gray-950); }
+.fi-simple-layout-header {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  display: flex;
+  height: 4rem;
+  align-items: center;
+  gap: 1rem;
+  padding-inline-end: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .fi-simple-layout-header {
+    padding-inline-end: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .fi-simple-layout-header {
+    padding-inline-end: 2rem;
+  }
+}
+
+.fi-simple-main-ctn {
+  display: flex;
+  width: 100%;
+  flex-grow: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.fi-simple-main,
+.fi-simple-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 32rem;
+  margin-block: 4rem;
+  padding: 3rem 1.5rem;
+  border-radius: 0;
+  background-color: white;
+  box-shadow:
+    0 1px 2px 0 color-mix(in oklch, var(--gray-950) 5%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--gray-950) 5%, transparent);
+  outline: none;
+}
+
+.dark .fi-simple-main,
+.dark .fi-simple-card {
+  background-color: var(--gray-900);
+  box-shadow:
+    0 1px 2px 0 color-mix(in oklch, var(--gray-950) 5%, transparent),
+    0 0 0 1px color-mix(in oklch, white 10%, transparent);
+}
+
+@media (min-width: 40rem) {
+  .fi-simple-main,
+  .fi-simple-card {
+    padding-inline: 3rem;
+    border-radius: 0.75rem;
+  }
+}
+
+/* .fi-simple-header: flex flex-col items-center; logo mb-4. */
+.fi-simple-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
 .fi-simple-logo {
   display: flex;
   justify-content: center;
@@ -242,43 +456,34 @@
   color: var(--role-text);
 }
 
-.fi-simple-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  margin-block: 4rem;
-  padding: 3rem 1.5rem;
-  border-radius: 0;
-  background-color: var(--role-surface-bg);
-  box-shadow:
-    0 0 0 1px var(--role-ring-surface),
-    0 1px 2px 0 color-mix(in oklch, var(--gray-950) 5%, transparent);
-}
-
-/* After the base shorthand above, or padding:3rem 1.5rem wins. */
-@media (min-width: 40rem) {
-  .fi-simple-card { padding-inline: 3rem; /* 48px, content 418px */ border-radius: 0.75rem; }
-}
-
-.fi-simple-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  text-align: center;
-}
-
+.fi-simple-header-heading,
 .fi-simple-heading {
+  margin: 0;
+  text-align: center;
   font-size: 1.5rem;
   line-height: 2rem;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: var(--role-text);
+  color: var(--gray-950);
 }
 
+.dark .fi-simple-header-heading,
+.dark .fi-simple-heading {
+  color: white;
+}
+
+.fi-simple-header-subheading,
 .fi-simple-subheading {
+  margin: 0.5rem 0 0;
+  text-align: center;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  color: var(--role-muted);
+  color: var(--gray-500);
+}
+
+.dark .fi-simple-header-subheading,
+.dark .fi-simple-subheading {
+  color: var(--gray-400);
 }
 
 .fi-simple-footer {
@@ -348,6 +553,12 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.fi-relation-group-managers {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
 }
 
 .fi-relation-group-label {
@@ -522,36 +733,54 @@
   outline-offset: 2px;
 }
 
-/* Round-2 measured login (1600x1009): card 514x448 p48 content418,
+/* Demo-theme measured overrides (data-theme='demo' only): login
+   card 514x448 p48 content418, warm tint, Albert Sans wordmark,
+   40px auth controls. Production panels never see these values.
+   Round-2 measured login (1600x1009):
    logo 122x28 inside, heading 24, gaps 28/25, eye segment 46. */
-.fi-simple-layout { overflow: hidden; }
-.fi-simple-card { box-shadow: 0 1px 3px color-mix(in oklch, var(--gray-950) 10%, transparent), 0 0 0 1px var(--role-ring-surface); }
-.dark .fi-simple-card { background-color: var(--gray-900); }
-.fi-auth-form { gap: 1.5rem; } /* round-5: card 498->~449 */
-.fi-simple-card { gap: 1rem; padding-block: 2.71875rem; } /* round-6: 442->449, +3.5 top/bottom */
-.fi-auth-form .fi-fo-field-label { font-size: 0.8125rem; line-height: 1.25rem; }
-.fi-auth-form .fi-fo-field-label { font-weight: 500; color: var(--gray-800); }
-.dark .fi-auth-form .fi-fo-field-label { color: var(--gray-200); }
-.fi-auth-form .fi-input-wrp { box-shadow: 0 1px 2px color-mix(in oklch, var(--gray-950) 6%, transparent), inset 0 0 0 1px var(--role-ring-control); }
+.fi-simple-layout[data-theme='demo'],
+[data-theme='demo'] .fi-simple-layout {
+  overflow: hidden;
+  background-color: oklch(0.985 0.005 85); /* warm beige-gray tint, demo */
+}
+
+.dark .fi-simple-layout[data-theme='demo'],
+.dark [data-theme='demo'] .fi-simple-layout {
+  background-color: var(--gray-950);
+}
+
+[data-theme='demo'] .fi-simple-main,
+.fi-simple-layout[data-theme='demo'] .fi-simple-main {
+  max-width: 32.125rem; /* measured demo card 514px */
+}
+[data-theme='demo'] .fi-simple-card, [data-theme='demo'].fi-simple-card { box-shadow: 0 1px 3px color-mix(in oklch, var(--gray-950) 10%, transparent), 0 0 0 1px var(--role-ring-surface); }
+.dark [data-theme='demo'] .fi-simple-card { background-color: var(--gray-900); }
+[data-theme='demo'] .fi-auth-form, .fi-simple-layout[data-theme='demo'] .fi-auth-form { gap: 1.5rem; } /* round-5: card 498->~449 */
+[data-theme='demo'] .fi-simple-card, [data-theme='demo'].fi-simple-card { gap: 1rem; padding-block: 2.71875rem; } /* round-6: 442->449, +3.5 top/bottom */
+[data-theme='demo'] .fi-auth-form .fi-fo-field-label, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-fo-field-label { font-size: 0.8125rem; line-height: 1.25rem; }
+[data-theme='demo'] .fi-auth-form .fi-fo-field-label, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-fo-field-label { font-weight: 500; color: var(--gray-800); }
+.dark [data-theme='demo'] .fi-auth-form .fi-fo-field-label { color: var(--gray-200); }
+[data-theme='demo'] .fi-auth-form .fi-input-wrp, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input-wrp { box-shadow: 0 1px 2px color-mix(in oklch, var(--gray-950) 6%, transparent), inset 0 0 0 1px var(--role-ring-control); }
 /* Round-6: the unlayered auth box-shadow above overrides the layered
    primitives focus-within ring, so autofocus showed no blue ring.
    Restore the shared 2px primary ring in the auth context. */
-.fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-600); }
-.dark .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-500); }
-.fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-600); }
-.dark .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-500); }
-.dark .fi-auth-form .fi-input-wrp { background-color: var(--gray-800); }
-.fi-simple-logo { margin-bottom: 0; }
-.fi-simple-header { margin-top: -0.5rem; }
-.fi-auth-form .fi-icon-btn { inline-size: 2.875rem; block-size: 2.25rem; }
-.fi-auth-form .fi-icon-btn .fi-icon { inline-size: 1.25rem; block-size: 1.25rem; }
+[data-theme='demo'] .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled), .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-600); }
+.dark [data-theme='demo'] .fi-auth-form .fi-input-wrp:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--primary-500); }
+[data-theme='demo'] .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled), .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-600); }
+.dark [data-theme='demo'] .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-500); }
+.dark [data-theme='demo'] .fi-auth-form .fi-input-wrp { background-color: var(--gray-800); }
+[data-theme='demo'] .fi-simple-logo, [data-theme='demo'].fi-simple-logo { margin-bottom: 0; }
+[data-theme='demo'] .fi-simple-header, [data-theme='demo'].fi-simple-header { margin-top: -0.5rem; }
+[data-theme='demo'] .fi-auth-form .fi-icon-btn, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-icon-btn { inline-size: 2.875rem; block-size: 2.25rem; }
+[data-theme='demo'] .fi-auth-form .fi-icon-btn .fi-icon, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-icon-btn .fi-icon { inline-size: 1.25rem; block-size: 1.25rem; }
 
 /* Login wordmark (~120x27, same as sidebar): the demo span
    .fi-demo-auth-logo was rendering ~75x19 white. Higher-specificity
    rule here (demo.css loads last) pins the measured box and themes
    it — dark olive in light mode, amber/orange gradient in dark. */
-.fi-simple-logo .fi-demo-auth-logo,
-.fi-layout-simple-header-logo .fi-demo-auth-logo {
+[data-theme='demo'] .fi-simple-logo .fi-demo-auth-logo,
+.fi-simple-layout[data-theme='demo'] .fi-simple-logo .fi-demo-auth-logo,
+[data-theme='demo'] .fi-layout-simple-header-logo .fi-demo-auth-logo {
   display: inline-block;
   inline-size: 7.5rem; /* 120px box */
   block-size: 1.875rem; /* 30px */
@@ -567,31 +796,35 @@
   -webkit-background-clip: text;
   background-clip: text;
 }
-.dark .fi-simple-logo .fi-demo-auth-logo,
-.dark .fi-layout-simple-header-logo .fi-demo-auth-logo {
+.dark [data-theme='demo'] .fi-simple-logo .fi-demo-auth-logo,
+.dark [data-theme='demo'] .fi-layout-simple-header-logo .fi-demo-auth-logo {
   background-image: linear-gradient(90deg, #fb923c, #f97316); /* muted orange, round-6 measured */
 }
 
-/* Auth controls are 40px in the simple/auth context only (official
-   login inputs/button h40 vs 36px elsewhere); profile form and all
-   other panels keep the standard 36px control height. */
-.fi-simple-layout .fi-auth-form .fi-input-wrp,
-.fi-layout-simple .fi-auth-form .fi-input-wrp {
+/* Demo auth controls are 40px in the simple/auth context only
+   (measured demo login inputs/button h40 vs 36px production). */
+[data-theme='demo'] .fi-simple-layout .fi-auth-form .fi-input-wrp,
+.fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input-wrp,
+[data-theme='demo'] .fi-layout-simple .fi-auth-form .fi-input-wrp {
   min-block-size: 2.5rem;
 }
-.fi-simple-layout .fi-auth-form .fi-input,
-.fi-simple-layout .fi-auth-form .fi-select-input,
-.fi-layout-simple .fi-auth-form .fi-input,
-.fi-layout-simple .fi-auth-form .fi-select-input {
+[data-theme='demo'] .fi-simple-layout .fi-auth-form .fi-input,
+.fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input,
+[data-theme='demo'] .fi-simple-layout .fi-auth-form .fi-select-input,
+.fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-select-input,
+[data-theme='demo'] .fi-layout-simple .fi-auth-form .fi-input,
+[data-theme='demo'] .fi-layout-simple .fi-auth-form .fi-select-input {
   min-block-size: 2.5rem;
   padding-block: 0.5rem;
 }
-.fi-simple-layout .fi-auth-form .fi-icon-btn,
-.fi-layout-simple .fi-auth-form .fi-icon-btn {
+[data-theme='demo'] .fi-simple-layout .fi-auth-form .fi-icon-btn,
+.fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-icon-btn,
+[data-theme='demo'] .fi-layout-simple .fi-auth-form .fi-icon-btn {
   block-size: 2.5rem;
 }
-.fi-simple-layout .fi-auth-submit,
-.fi-layout-simple .fi-auth-submit {
+[data-theme='demo'] .fi-simple-layout .fi-auth-submit,
+.fi-simple-layout[data-theme='demo'] .fi-auth-submit,
+[data-theme='demo'] .fi-layout-simple .fi-auth-submit {
   min-block-size: 2.5rem;
   padding-block: 0.5rem;
 }

@@ -72,13 +72,28 @@ Upload adapter: upload={{ url: '/api/uploads', fieldName: 'image', headers, data
 | error | `FieldError` | — |
 | showAllValidationMessages | `boolean` | — |
 | autofocus | `boolean` | — |
-| value * | `UploadedFileItem \| UploadedFileItem[] \| null` | — |
-| onChange * | `(value: UploadedFileItem \| UploadedFileItem[] \| null) => void` | — |
+| value | `UploadedFileItem \| UploadedFileItem[] \| null` | — |
+| onChange | `(value: UploadedFileItem \| UploadedFileItem[] \| null) => void` | — |
+| defaultValue | `UploadedFileItem \| UploadedFileItem[] \| null` | — |
 | multiple | `boolean` | false |
 | accept | `readonly string[]` | — |
 | maxSizeKb | `number` | — |
 | minSizeKb | `number` | — |
 | maxFiles | `number` | — |
+| minFiles | `number` | — |
+| appendFiles | `boolean` | false |
+| maxParallelUploads | `number` | — |
+| imageEditor | `boolean` | false |
+| circleCropper | `boolean` | false |
+| imageEditorAspectRatioOptions | `readonly (string \| null)[]` | — |
+| imageEditorViewportWidth | `number` | — |
+| imageEditorViewportHeight | `number` | — |
+| imageAspectRatio | `string` | — |
+| automaticallyCropImagesToAspectRatio | `boolean` | false |
+| automaticallyResizeImagesToWidth | `number` | — |
+| automaticallyResizeImagesToHeight | `number` | — |
+| automaticallyResizeImagesMode | `ImageResizeMode` | — |
+| automaticallyUpscaleImagesWhenResizing | `boolean` | false |
 | image | `boolean` | false |
 | avatar | `boolean` | false |
 | panelLayout | `FileUploadPanelLayout` | — |

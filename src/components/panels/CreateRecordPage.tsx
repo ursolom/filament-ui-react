@@ -8,10 +8,14 @@
  * getSteps(). §10 React translation: <CreatePage form onSubmit> with
  * wizard option.
  *
- * Redirect-after-create is the host router's job: `onSubmit` receives
- * `{ createAnother }` and `redirectTo` records the intended target
- * ('list' | 'edit' | 'view' | custom path) for the host to honor.
- * TODO-VERIFY: default redirect target when unspecified in original.
+ * Redirect-after-create: `onSubmit` receives `{ createAnother,
+ * redirectTo }` and `onRedirect(redirectTo)` fires after a
+ * successful non-create-another submit for the host router.
+ * Source default (CreateRecord::getRedirectUrl): panel
+ * resourceCreatePageRedirect if set and permitted, else 'view' if
+ * the resource has a view page the user can access, else 'edit',
+ * else the list. The host knows page availability, so the default
+ * intent here is 'view' and hosts override with 'edit'/'list'/path.
  */
 
 import {
@@ -29,7 +33,7 @@ export function CreateRecordPage<Row = unknown>({
   heading = 'Create',
   submitLabel = 'Create',
   createAnother = true,
-  redirectTo: _redirectTo,
+  redirectTo = 'view',
   ...props
 }: CreateRecordPageProps<Row>) {
   return (
@@ -37,6 +41,7 @@ export function CreateRecordPage<Row = unknown>({
       heading={heading}
       submitLabel={submitLabel}
       createAnother={createAnother}
+      redirectTo={redirectTo}
       {...props}
     />
   );
