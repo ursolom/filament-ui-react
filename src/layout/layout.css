@@ -552,10 +552,10 @@
   flex-direction: column;
 }
 
-/* Inside the user-menu dropdown the theme + motion controls are
-   two labeled segmented rows (Theme: Light/Dark/System, Motion:
-   Classic/Smooth). Five icon-only buttons in one 14rem row read
-   as cramped and unclear, especially in dark mode. */
+/* Inside the user-menu dropdown the theme controls are a labeled
+   segmented row (Theme: Light/Dark/System). Icon-only buttons in
+   one 14rem row read as cramped and unclear, especially in dark
+   mode. */
 .fi-user-menu-theme-switcher .fi-layout-theme-controls.fi-labeled {
   flex-direction: column;
   align-items: stretch;

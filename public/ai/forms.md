@@ -28,7 +28,6 @@
 - [RichEditor](/ai/rich-editor.md) — Rebuilt to match Filament production (pinned source read as text): getDefaultToolbarButtons: [['bold','italic','underline','strike', 'subscript','superscript','link'],['h2','h3'],['alignStart','alignCenter',
 - [Select](/ai/select.md) — Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 - [Slider](/ai/slider.md) — Filament bundles noUiSlider (package.json: "nouislider": "^15.8.1") and creates it directly on the field element; this component does the same with the exact pinned version (15.8.1) instead of hand-drawing a track.
-- [SmoothCaret](/ai/smooth-caret.md) — Wraps a single <input>/<textarea> (or the Input primitive) and overlays the gliding caret in Smooth mode.
 - [TableSelect](/ai/table-select.md) — Table Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 - [TagsInput](/ai/tags-input.md) — Tags Input form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 - [TextInput](/ai/text-input.md) — Alpine x-mask formatter: 9/# digit, a alpha, * alphanumeric.

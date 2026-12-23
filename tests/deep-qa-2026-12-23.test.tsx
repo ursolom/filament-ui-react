@@ -315,7 +315,7 @@ import { UserMenu } from '../src/components/navigation/UserMenu';
 import { ThemeControls } from '../src/layout/ThemeControls';
 
 describe('sidebar user menu / theme controls', () => {
-  it('labeled controls show Theme/Motion group labels and button text', async () => {
+  it('labeled controls show Theme group label and button text', async () => {
     render(
       <UserMenu
         user={{ name: 'Soliman Ramadan' }}
@@ -327,8 +327,7 @@ describe('sidebar user menu / theme controls', () => {
     expect(document.querySelector('.fi-user-menu.fi-variant-sidebar')).not.toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /soliman ramadan/i }));
     expect(await screen.findByText('Theme')).toBeInTheDocument();
-    expect(screen.getByText('Motion')).toBeInTheDocument();
-    for (const label of ['Light', 'Dark', 'System', 'Classic', 'Smooth']) {
+    for (const label of ['Light', 'Dark', 'System']) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
   });

@@ -118,7 +118,7 @@ describe('docs sidebar active state', () => {
 });
 
 describe('dropdown/menu animation', () => {
-  it('classic enter is Filament 75ms scale-95 fade', () => {
+  it('dropdown enter is Filament 75ms scale-95 fade', () => {
     const css = read('src/components/primitives/primitives.css');
     expect(css).toContain('@keyframes fi-dropdown-in');
     expect(css).toMatch(
@@ -126,12 +126,6 @@ describe('dropdown/menu animation', () => {
     );
     // --motion-fast is the 75ms token.
     expect(read('src/tokens/tokens.css')).toContain('--motion-fast: 75ms;');
-  });
-
-  it('smooth menus also enter in 75ms', () => {
-    expect(read('src/layout/motion.css')).toMatch(
-      /animation: fi-motion-dropdown 75ms var\(--fi-motion-spring\) backwards;/,
-    );
   });
 
   it('portal measures the untransformed panel box', () => {

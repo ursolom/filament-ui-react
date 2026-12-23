@@ -788,11 +788,6 @@
   outline-offset: -2px;
 }
 
-/* Smooth-mode exiting rows are visual ghosts: never intercept clicks. */
-.fi-ta-row-exit {
-  pointer-events: none;
-}
-
 /* Reorder drag handle: cursor-move (TABLE-004 §5 handle rule applied
    to row reordering, TABLE-001 §8) */
 .fi-ta-reorder-handle {

@@ -1456,49 +1456,6 @@ export const EXAMPLE_MANIFEST: Record<string, ExampleManifestEntry> = {
    "wrap"
   ]
  },
- "smooth-caret": {
-  "variants": false,
-  "more": [],
-  "usedProps": [
-   "aria",
-   "between",
-   "caret",
-   "components",
-   "const",
-   "demo",
-   "div",
-   "ex",
-   "filament",
-   "forms",
-   "from",
-   "glides",
-   "header",
-   "here",
-   "import",
-   "in",
-   "keeps",
-   "label",
-   "marginTop",
-   "mode",
-   "native",
-   "nimport",
-   "onChange",
-   "positions",
-   "primitives",
-   "react",
-   "return",
-   "setValue",
-   "smooth",
-   "style",
-   "target",
-   "the",
-   "toggle",
-   "ui",
-   "useState",
-   "value",
-   "wrap"
-  ]
- },
  "table-select": {
   "variants": false,
   "more": [],
@@ -3042,17 +2999,14 @@ export const EXAMPLE_MANIFEST: Record<string, ExampleManifestEntry> = {
   "more": [
    {
     "id": "with-actions",
-    "title": "Notification with actions and progress"
+    "title": "Notification with actions"
    }
   ],
   "usedProps": [
    "actions",
    "again",
    "almost",
-   "and",
    "at",
-   "auto",
-   "bar",
    "be",
    "body",
    "buttons",
@@ -3103,8 +3057,6 @@ export const EXAMPLE_MANIFEST: Record<string, ExampleManifestEntry> = {
    "onClose",
    "package",
    "products",
-   "progress",
-   "progressMs",
    "react",
    "ready",
    "report",
@@ -6675,44 +6627,6 @@ export const EXAMPLE_MANIFEST: Record<string, ExampleManifestEntry> = {
    "wrap"
   ]
  },
- "animated-stat-value": {
-  "variants": false,
-  "more": [],
-  "usedProps": [
-   "alignItems",
-   "animated",
-   "center",
-   "color",
-   "components",
-   "const",
-   "display",
-   "div",
-   "ex",
-   "filament",
-   "flex",
-   "fontSize",
-   "fontWeight",
-   "from",
-   "gap",
-   "gray",
-   "import",
-   "onClick",
-   "orders",
-   "react",
-   "return",
-   "setValue",
-   "size",
-   "sm",
-   "span",
-   "stat",
-   "style",
-   "toLocaleString",
-   "ui",
-   "useState",
-   "value",
-   "widgets"
-  ]
- },
  "bar-chart-widget": {
   "variants": false,
   "more": [],
@@ -7249,6 +7163,6 @@ export const EXAMPLE_MANIFEST: Record<string, ExampleManifestEntry> = {
  }
 };
 
-export const CURATED_EXAMPLE_COUNT = 185;
+export const CURATED_EXAMPLE_COUNT = 183;
 export const VARIANTS_EXAMPLE_COUNT = 10;
 export const CURATED_MORE_COUNT = 21;

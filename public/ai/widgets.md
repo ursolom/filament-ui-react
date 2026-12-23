@@ -5,7 +5,6 @@
 `filament-ui-react/components/widgets`.
 
 - [AccountWidget](/ai/account-widget.md) — Account Widget dashboard widget from the Filament widgets system.
-- [AnimatedStatValue](/ai/animated-stat-value.md) — StatsOverviewWidget + Stat — font-medium gray-500/400 with icon gray-400/500 gap-x-2; value text-3xl (30/36) font-semibold tracking-tight tabular-nums gray-950/white; description text-sm gray-500/400 flex gap-x-1, coloured variant --text +
 - [BarChartWidget](/ai/bar-chart-widget.md) — ChartWidget (base) + typed subclasses —..012 specs (line/bar/pie/doughnut/polar-area/radar/scatter/bubble), each fixing only getType. React guidance : `<ChartWidget type=…>`; typed wrappers below keep the subclass names available for parity.
 - [BubbleChartWidget](/ai/bubble-chart-widget.md) — ChartWidget (base) + typed subclasses —..012 specs (line/bar/pie/doughnut/polar-area/radar/scatter/bubble), each fixing only getType. React guidance : `<ChartWidget type=…>`; typed wrappers below keep the subclass names available for parity.
 - [ChartSvg](/ai/chart-svg.md) — ChartSvg — client-side SVG renderer for..012. The original is Chart.js-backed/), but the spec does not pin a Chart.js version and its JS-renderer option defaults / type-specific

@@ -148,8 +148,8 @@ describe('docs coverage', () => {
     expect(subgroupSlugs.sort()).toEqual(
       COMPONENT_DOCS.map((c) => c.slug).sort(),
     );
-    expect(ORDERED_COMPONENTS).toHaveLength(187);
-    expect(new Set(ORDERED_COMPONENTS.map((c) => c.slug)).size).toBe(187);
+    expect(ORDERED_COMPONENTS).toHaveLength(185);
+    expect(new Set(ORDERED_COMPONENTS.map((c) => c.slug)).size).toBe(185);
     for (const category of CATEGORY_ORDER) {
       const grouped = subgroupsInCategory(category).flatMap((g) => g.items);
       expect(grouped.length, category).toBe(

@@ -146,10 +146,13 @@ export function ManageRecordsPage<Row = Record<string, unknown>>({
         {...table}
         recordActions={recordActions}
         // Manage records have no view/edit route: clicking a row
-        // opens the edit modal, like the row Edit action.
+        // opens the edit modal, like the row Edit action. An
+        // explicit table.recordUrl / onRecordClick always wins.
         onRecordClick={
           table.onRecordClick ??
-          (canEdit ? (record) => setEditingRecord(record) : undefined)
+          (canEdit && !table.recordUrl
+            ? (record) => setEditingRecord(record)
+            : undefined)
         }
       />
       {canEdit && editingRecord ? (

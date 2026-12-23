@@ -224,51 +224,15 @@ Rules of thumb:
 - New **seed data** → `src/demo/lib/seed.ts` only; never back into
   `src/state/`.
 
-## Motion modes: Classic vs Smooth (وضع سلس)
+## Appearance
 
-Two dashboard modes, toggled in the user-menu dropdown (next to
-the theme switcher) and in the gallery docs top nav, persisted
-in `localStorage['filament:motion:mode']` and applied as
-`data-motion="classic|smooth"` on `<html>`
-(`src/layout/motion.ts`, `MotionControls.tsx`, `motion.css`).
-
-- **Classic (default)** — the pixel-parity Filament behaviour,
-  unchanged. Every smooth rule is scoped under
-  `html[data-motion='smooth']`, and `motion.css` is imported
-  last, so Classic rendering is byte-identical.
-- **Smooth** — everything animated: page transitions via the
-  View Transitions API (`document.startViewTransition`, instant
-  fallback), sliding tab/sidebar active indicator (FLIP + WAAPI
-  in `initSlidingIndicators`), modal/dropdown/toast enter-exit,
-  table-row stagger + hover, skeleton shimmer, input focus
-  lift/caret/label, button press, sidebar group expand, chart
-  draw-in. Transform/opacity only — no layout shift, RTL-safe
-  (physical rects + `[dir='rtl']` keyframe variants).
-- **Smooth, deepened** — Word-style gliding caret in text
-  inputs/textareas (`components/forms/SmoothCaret.tsx`: canvas
-  measurement, mask dots for passwords, wrap/scroll/RTL, native
-  fallback); mobile-app directional page slides (forward from
-  inline-end with parallax background, back reversed, siblings
-  crossfade — `navDirection` + history stack in `router.ts`,
-  named `fi-main` element, WAAPI fallback); shared-element
-  morph from table row title/image into the page header
-  (`initSharedElementMorph`); KPI numbers count up/down
-  (`AnimatedStatValue`); theme toggle circular reveal from the
-  button (`withThemeTransition` clip-path circle); command
-  palette morphs expanding from the sidebar search box; search
-  results (global + table) fade out, stagger in, height FLIP,
-  shimmer while loading; tab panels slide by index direction;
-  badge counts pop on change; deleted rows collapse with an
-  undo-toast progress bar; skeletons blur-morph into content;
-  drag-reorder rows lift with shadow while siblings FLIP-slide.
-- **Reduced motion** — `prefers-reduced-motion: reduce` always
-  wins: smooth animations/transitions and view transitions are
-  disabled even when Smooth is selected.
-
-Implementation choice: pure CSS + WAAPI + View Transitions.
-framer-motion (~35–50 kB gzip) and GSAP (~25 kB gzip) were
-evaluated and rejected — the same effects cost ~0 kB JS here,
-keeping the code-split initial bundle unchanged.
+Pixel-parity Filament behaviour only. Light/dark/system theme is
+toggled in the user-menu dropdown and the docs top nav, persisted
+in `localStorage['filament:theme:mode']` and applied pre-paint
+(`src/tokens/theme.ts`, `ThemeControls.tsx`). Filament's own
+transitions (75ms hover/focus, 200ms toggle, 300ms overlay) come
+from the `--motion-*` design tokens, and
+`prefers-reduced-motion: reduce` disables them.
 
 ## Next.js + Go + Prisma layout (2026-12-21)
 
@@ -283,5 +247,5 @@ Monorepo-style areas in one repo (no workspace tooling needed yet):
 | Prisma | `prisma/` | schema (23 models), migrations, seed |
 | Design/summary | `docs/NEXTJS_GO_PRISMA_DESIGN.md`, `docs/OVERNIGHT_SUMMARY.md` | decisions + per-page status |
 
-Both modes: Classic = pixel parity surface; Smooth = motion layer
-scoped under `html[data-motion='smooth']`, documented at /docs/modes.
+Pixel parity is the only surface; light/dark/system theming is
+documented with the theme controls.

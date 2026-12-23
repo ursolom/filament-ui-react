@@ -15,7 +15,8 @@
  * - Simple mode shows prev/next buttons at all widths.
  *
  * - Page window: Laravel paginator elements with onEachSide(0)
- *   (tables CanPaginateRecords.php:70) — first, current, last + ellipses.
+ *   (tables CanPaginateRecords.php:70) through Illuminate UrlWindow:
+ *   e.g. page 1 of 42 renders 1 2 3 4 ... 41 42, not 1 ... 42.
  * - Overview copy lang/en/components/pagination.php: 'Showing 1 result' /
  *   'Showing :first to :last of :total results'; per-page label 'Per page'.
  *
@@ -149,29 +150,54 @@ export interface PaginationProps {
   className?: string;
 }
 
-/** Laravel UrlWindow with onEachSide (Filament tables use 0):
- *  all pages when total <= onEachSide*2 + 8, else first/last plus
- *  current ± onEachSide with ellipses over gaps. */
+/**
+ * Laravel UrlWindow, ported 1:1 (Illuminate\Pagination\UrlWindow).
+ * Filament tables paginate with onEachSide(0)
+ * (CanPaginateRecords::paginateTableQuery), which is NOT just
+ * first/current/last: the caps are two pages wide and the
+ * beginning/ending sliders are window-sized, so page 1 of 42 is
+ * 1 2 3 4 ... 41 42 and a middle page is 1 2 ... 21 ... 41 42.
+ */
 export function buildPageWindow(
   current: number,
   totalPages: number,
   onEachSide = 0,
 ): Array<number | 'ellipsis'> {
-  if (totalPages <= onEachSide * 2 + 8) {
-    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  const lastPage = Math.max(1, Math.floor(totalPages));
+  const currentPage = Math.max(1, Math.min(lastPage, Math.floor(current)));
+  const side = Math.max(0, Math.floor(onEachSide));
+  const range = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+  // getSmallSlider: not enough pages to slide.
+  if (lastPage < side * 2 + 8) {
+    return range(1, lastPage);
   }
-  const pages = new Set<number>([1, totalPages]);
-  for (let offset = -onEachSide; offset <= onEachSide; offset += 1) {
-    const page = current + offset;
-    if (page >= 1 && page <= totalPages) pages.add(page);
+
+  const window = side + 4;
+  // getSliderTooCloseToBeginning
+  if (currentPage <= window) {
+    return [...range(1, window + side), 'ellipsis', lastPage - 1, lastPage];
   }
-  const sorted = [...pages].sort((a, b) => a - b);
-  const items: Array<number | 'ellipsis'> = [];
-  for (let i = 0; i < sorted.length; i += 1) {
-    if (i > 0 && sorted[i] - sorted[i - 1] > 1) items.push('ellipsis');
-    items.push(sorted[i]);
+  // getSliderTooCloseToEnding
+  if (currentPage > lastPage - window) {
+    return [
+      1,
+      2,
+      'ellipsis',
+      ...range(lastPage - (window + (side - 1)), lastPage),
+    ];
   }
-  return items;
+  // getFullSlider: start cap, adjacent range, finish cap.
+  return [
+    1,
+    2,
+    'ellipsis',
+    ...range(currentPage - side, currentPage + side),
+    'ellipsis',
+    lastPage - 1,
+    lastPage,
+  ];
 }
 
 export function Pagination({

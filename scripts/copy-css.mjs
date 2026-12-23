@@ -10,7 +10,7 @@
  *
  *   filament-ui-react/styles.css               aggregate sheet
  *   filament-ui-react/tokens.css
- *   filament-ui-react/layout.css / motion.css
+ *   filament-ui-react/layout.css
  *   filament-ui-react/components/<category>.css
  *   filament-ui-react/components/forms/filepond-upstream.css
  *   filament-ui-react/components/forms/nouislider-upstream.css
@@ -52,7 +52,6 @@ const CATEGORIES = [
 const SHEETS = [
   ['tokens/tokens.css', 'tokens.css'],
   ['layout/layout.css', 'layout.css'],
-  ['layout/motion.css', 'motion.css'],
   ...CATEGORIES.map((category) => [
     `components/${category}/${category}.css`,
     `components/${category}.css`,
@@ -73,7 +72,6 @@ const SHEETS = [
 const AGGREGATE_REWRITES = new Map([
   ['./tokens/tokens.css', './tokens.css'],
   ['./layout/layout.css', './layout.css'],
-  ['./layout/motion.css', './motion.css'],
   ...CATEGORIES.map((category) => [
     `./components/${category}/${category}.css`,
     `./components/${category}.css`,

@@ -264,7 +264,6 @@ function cssFor(files) {
     if (match) css.add(`components/${match[1]}/${match[1]}.css`);
     if (file.startsWith('layout/')) {
       css.add('layout/layout.css');
-      css.add('layout/motion.css');
     }
     if (file.endsWith('.css')) css.add(file);
   }

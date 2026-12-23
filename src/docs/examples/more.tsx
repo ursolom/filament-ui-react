@@ -920,9 +920,9 @@ const [file, setFile] = useState<UploadedFileItem | null>(
   notification: [
     {
       id: 'with-actions',
-      title: 'Notification with actions and progress',
+      title: 'Notification with actions',
       description:
-        'Action buttons inside the toast and the auto-dismiss progress bar.',
+        'Action buttons inside the toast.',
       demo: () => {
         const [log, setLog] = useState('Waiting…');
         return (
@@ -931,7 +931,6 @@ const [file, setFile] = useState<UploadedFileItem | null>(
               title="Import finished"
               body="128 products imported, 2 skipped."
               status="success"
-              progressMs={8000}
               actions={[
                 { id: 'view', label: 'View products', onClick: () => setLog('View products') },
                 { id: 'report', label: 'Download report', onClick: () => setLog('Download report') },

@@ -354,39 +354,6 @@ export function GlobalSearch({
     return () => window.clearTimeout(timer);
   }, [loading]);
 
-  // Smooth mode: old results fade/slide out, then new results
-  // stagger in (motion.css keys off .fi-global-search-exiting).
-  const groupsSignature = JSON.stringify(
-    groups.map((g) => [
-      g.label,
-      g.results.map((r) => [r.id, r.title, r.details ?? null, r.href ?? null]),
-    ]),
-  );
-  const [shownGroups, setShownGroups] = useState<GlobalSearchGroupDef[]>([]);
-  const [exiting, setExiting] = useState(false);
-  const shownSignatureRef = useRef('');
-
-  useEffect(() => {
-    const smooth =
-      document.documentElement.dataset.motion === 'smooth' &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!smooth || shownSignatureRef.current === '' || shownGroups.length === 0) {
-      shownSignatureRef.current = groupsSignature;
-      setShownGroups(groups);
-      setExiting(false);
-      return;
-    }
-    if (shownSignatureRef.current === groupsSignature) return;
-    setExiting(true);
-    const timer = window.setTimeout(() => {
-      shownSignatureRef.current = groupsSignature;
-      setShownGroups(groups);
-      setExiting(false);
-    }, 130);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groupsSignature]);
-
   useEffect(() => {
     setActiveIndex(-1);
   }, [trimmedQuery]);
@@ -553,7 +520,7 @@ export function GlobalSearch({
       aria-hidden={!open || undefined}
       inert={!open}
       hidden={!open}
-      className={`fi-global-search-results-ctn${exiting ? ' fi-global-search-exiting' : ''}`}
+      className="fi-global-search-results-ctn"
       onMouseDown={(event) => {
         // Keep focus in the field while clicking results (source
         // x-on:mousedown.prevent); link click still fires.
@@ -566,13 +533,13 @@ export function GlobalSearch({
         <p className="fi-global-search-error" role="alert">
           {searchError}
         </p>
-      ) : shownGroups.length === 0 ? (
+      ) : groups.length === 0 ? (
         <p className="fi-global-search-no-results-message fi-global-search-empty">
           {emptyMessage}
         </p>
       ) : (
         <ul className="fi-global-search-results">
-          {shownGroups.map((group, groupIndex) => {
+          {groups.map((group, groupIndex) => {
             const groupHeadingId = `${resultsId}-group-${groupIndex}`;
             return (
               <li key={group.label} className="fi-global-search-result-group fi-global-search-group">

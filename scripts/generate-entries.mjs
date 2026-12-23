@@ -19,7 +19,7 @@
  * same dist file is also emitted for every slug that is unique
  * across categories (docs slugs already disambiguate the nine
  * names exported by two categories with a category prefix, e.g.
- * `forms-toggle` vs `primitives-toggle`, so today all 187 slugs
+ * `forms-toggle` vs `primitives-toggle`, so today all 185 slugs
  * get the flat alias).
  *
  * The script also rewrites the `exports` map in package.json from
@@ -33,7 +33,7 @@
  *      lazy wrappers in forms/lazy-*.tsx;
  *   2. a scan of the category's modules for a direct
  *      `export function/const/class <Name>` (covers components
- *      the barrel does not re-export, e.g. SmoothCaret).
+ *      the barrel does not re-export).
  *
  * Props types: every exported `*Props` type belonging to the
  * component (NameProps, SchemaNameProps, PanelNameProps, …) found
@@ -322,7 +322,6 @@ function buildExports(inventory) {
   exportsMap['./tokens.css'] = './dist/tokens.css';
   exportsMap['./layout.css'] = './dist/layout.css';
   exportsMap['./layout/layout.css'] = './dist/layout.css';
-  exportsMap['./motion.css'] = './dist/motion.css';
   for (const category of CATEGORIES) {
     exportsMap[`./components/${category}.css`] = `./dist/components/${category}.css`;
     exportsMap[`./components/${category}/${category}.css`] =

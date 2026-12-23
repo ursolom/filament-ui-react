@@ -1,8 +1,8 @@
 /**
  * Generated examples: the second and third live example on every
  * component page, derived from the component's real props metadata
- * so all 187 pages show multiple examples — not one — without
- * hand-writing 374 demos that would drift from the API.
+ * so all 185 pages show multiple examples — not one — without
+ * hand-writing 370 demos that would drift from the API.
  *
  * - "Variants & states" renders the actual component once per value
  *   of its most meaningful variant prop (color/size/alignment/…),
@@ -118,8 +118,6 @@ function valueStub(doc: ComponentDoc, prop: DocProp): unknown {
       return AVATAR_SRC;
     case 'code-entry':
       return 'const total = records.length;';
-    case 'animated-stat-value':
-      return '48,210';
     default:
       break;
   }

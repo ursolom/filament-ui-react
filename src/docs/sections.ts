@@ -13,7 +13,7 @@ export const DOC_SECTIONS: DocSection[] = [
     links: [['Components', '/docs/components'], ['Dashboard', 'https://filament-ui-react-demo.vercel.app/admin']] },
   { slug: 'panels', title: 'Panels', description: 'Admin and app panels: shell, dashboard and record pages, auth, clusters and relation managers.', body: [
     'Two panels ship in the demo: admin (no topbar, Blue/Albert Sans, Cmd+K global search, database notifications) and app (tenancy, topbar, tenant menu).',
-    'Panels are rendered by the layout shell; see them live in the demo repo. Classic mode matches Filament pixel-for-pixel; Smooth mode adds motion.'],
+    'Panels are rendered by the layout shell; see them live in the demo repo. The UI matches Filament pixel-for-pixel.'],
     links: [['Admin panel', 'https://filament-ui-react-demo.vercel.app/admin'], ['App panel', 'https://filament-ui-react-demo.vercel.app/app'], ['Panel components', '/docs/components#panels']] },
   { slug: 'resources', title: 'Resources', description: 'List, Create, Edit and View pages with tables, forms, infolists, actions and relation managers.', body: [
     'Resources mirror a Filament resource class: List/Create/Edit/View pages, relation managers and widgets, as in the live demo.',
@@ -21,7 +21,7 @@ export const DOC_SECTIONS: DocSection[] = [
     links: [['Products', 'https://filament-ui-react-demo.vercel.app/admin/shop/products'], ['Orders', 'https://filament-ui-react-demo.vercel.app/admin/shop/orders'], ['Employees', 'https://filament-ui-react-demo.vercel.app/admin/hr/employees']] },
   { slug: 'forms', title: 'Forms', description: '32 form fields with validation, editors, uploads, repeater and builder.', body: [
     '32 form fields including rich/markdown editors, file upload (FilePond), color picker, date-time picker, slider (noUiSlider), repeater and builder — the same upstream libraries Filament uses.',
-    'Validation runs client-side with inline errors; smooth mode adds the Word-like gliding caret.'],
+    'Validation runs client-side with inline errors.'],
     links: [['Form components', '/docs/components#forms']] },
   { slug: 'tables', title: 'Tables', description: 'Search, sorting, filters, grouping, summarizers, selection, bulk actions and pagination.', body: [
     'The table engine supports search, sorting, filters (including QueryBuilder), grouping, summarizers, column manager, selection, bulk actions, reorder and pagination.',
@@ -42,10 +42,6 @@ export const DOC_SECTIONS: DocSection[] = [
   { slug: 'navigation', title: 'Navigation', description: 'Sidebar, topbar, menus, breadcrumbs and Cmd+K global search.', body: [
     'Sidebar (320/72 collapsed), groups, badges, global search (Cmd+K), breadcrumbs, user and tenant menus, sub-navigation.'],
     links: [['Navigation components', '/docs/components#navigation']] },
-  { slug: 'modes', title: 'Classic & Smooth modes', description: 'Classic pixel parity vs Smooth motion, plus light/dark theming.', body: [
-    'Classic mode is the pixel-parity surface: every value measured against the official Filament demo. Smooth mode layers motion on top — directional page slides, shared-element morphs, gliding caret, count-up stats, theme circular reveal — scoped under html[data-motion=smooth] so classic is untouched.',
-    'Toggle in the user menu; the choice persists. prefers-reduced-motion disables smooth entirely.'],
-    links: [['Dashboard', 'https://filament-ui-react-demo.vercel.app/admin']] },
   { slug: 'backend-adapters', title: 'Backend adapters', description: 'Connect any component to any backend: upload endpoints, table data sources, form submit, async options and action requests.', body: [
     'Every data-driven component accepts an endpoint object or a handler function: FileUpload upload, DataTable dataSource, Form submit/endpoint, Select optionsEndpoint/loadOptions, ActionDef request.',
     'Headers can be a factory for fresh auth tokens; mapResponse/mapData/mapErrors adapt any API shape; validation errors map onto fields automatically.'],

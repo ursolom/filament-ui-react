@@ -1,7 +1,7 @@
 {
   "name": "filament-ui-react",
   "version": "0.1.0",
-  "description": "Filament UI system recreated in React + TypeScript: 187 components across 10 categories, layout shell, design tokens and state layer.",
+  "description": "Filament UI system recreated in React + TypeScript: 185 components across 10 categories, layout shell, design tokens and state layer.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -739,26 +739,6 @@
       "require": {
         "types": "./dist/entries/components/forms/slider.d.cts",
         "default": "./dist/components/forms/slider.cjs"
-      }
-    },
-    "./components/forms/smooth-caret": {
-      "import": {
-        "types": "./dist/entries/components/forms/smooth-caret.d.ts",
-        "default": "./dist/components/forms/smooth-caret.js"
-      },
-      "require": {
-        "types": "./dist/entries/components/forms/smooth-caret.d.cts",
-        "default": "./dist/components/forms/smooth-caret.cjs"
-      }
-    },
-    "./components/smooth-caret": {
-      "import": {
-        "types": "./dist/entries/components/forms/smooth-caret.d.ts",
-        "default": "./dist/components/forms/smooth-caret.js"
-      },
-      "require": {
-        "types": "./dist/entries/components/forms/smooth-caret.d.cts",
-        "default": "./dist/components/forms/smooth-caret.cjs"
       }
     },
     "./components/forms/table-select": {
@@ -3541,26 +3521,6 @@
         "default": "./dist/components/widgets/account-widget.cjs"
       }
     },
-    "./components/widgets/animated-stat-value": {
-      "import": {
-        "types": "./dist/entries/components/widgets/animated-stat-value.d.ts",
-        "default": "./dist/components/widgets/animated-stat-value.js"
-      },
-      "require": {
-        "types": "./dist/entries/components/widgets/animated-stat-value.d.cts",
-        "default": "./dist/components/widgets/animated-stat-value.cjs"
-      }
-    },
-    "./components/animated-stat-value": {
-      "import": {
-        "types": "./dist/entries/components/widgets/animated-stat-value.d.ts",
-        "default": "./dist/components/widgets/animated-stat-value.js"
-      },
-      "require": {
-        "types": "./dist/entries/components/widgets/animated-stat-value.d.cts",
-        "default": "./dist/components/widgets/animated-stat-value.cjs"
-      }
-    },
     "./components/widgets/bar-chart-widget": {
       "import": {
         "types": "./dist/entries/components/widgets/bar-chart-widget.d.ts",
@@ -3955,7 +3915,6 @@
     "./tokens.css": "./dist/tokens.css",
     "./layout.css": "./dist/layout.css",
     "./layout/layout.css": "./dist/layout.css",
-    "./motion.css": "./dist/motion.css",
     "./components/actions.css": "./dist/components/actions.css",
     "./components/actions/actions.css": "./dist/components/actions.css",
     "./components/forms.css": "./dist/components/forms.css",

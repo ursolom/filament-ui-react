@@ -260,4 +260,3 @@ export {
   type ItemStateProviderProps,
 } from './types';
 
-export { SmoothCaret } from './SmoothCaret';

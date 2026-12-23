@@ -44,7 +44,6 @@ import {
   type UploadedFileItem,
 } from '../../components/forms';
 import { Badge, Button, Input, InputWrapper } from '../../components/primitives';
-import { SmoothCaret } from '../../components/forms/SmoothCaret';
 import { Grid } from '../../components/schemas';
 import { ex, type ExampleRegistry } from './types';
 
@@ -448,26 +447,6 @@ export const FORMS_EXAMPLES: ExampleRegistry = {
       );
     },
     `import { Slider } from 'filament-ui-react/components/forms';\n\n<Slider name="volume" label="Volume" value={volume}\n  onChange={setVolume} min={0} max={100} />`,
-  ),
-  'smooth-caret': ex(
-    () => {
-      const [value, setValue] = useState('Type here in Smooth mode');
-      return (
-        <div style={wrap}>
-          <SmoothCaret>
-            <InputWrapper>
-              <Input value={value} onChange={(e) => setValue(e.target.value)}
-                aria-label="Smooth caret demo" />
-            </InputWrapper>
-          </SmoothCaret>
-          <p style={{ marginTop: '0.75rem' }}>
-            In Smooth mode (header toggle) the caret glides Word-style between
-            positions; Classic mode keeps the native caret.
-          </p>
-        </div>
-      );
-    },
-    `import { SmoothCaret } from 'filament-ui-react/components/forms';\nimport { Input, InputWrapper } from 'filament-ui-react/components/primitives';\n\n<SmoothCaret>\n  <InputWrapper><Input value={value} onChange={…} /></InputWrapper>\n</SmoothCaret>`,
   ),
   'table-select': ex(
     () => {

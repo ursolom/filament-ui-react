@@ -1,11 +1,11 @@
 # filament-ui-react — component index
 
-> Filament 5.x UI system recreated in React 19 + TypeScript: 187
+> Filament 5.x UI system recreated in React 19 + TypeScript: 185
 > components (primitives, forms, schemas, infolists, actions,
 > tables, widgets, navigation, notifications, panels), design
 > tokens, backend adapters and hooks. Controlled components,
-> RTL-safe, light/dark, Classic (pixel parity) and Smooth (motion)
-> modes. Works with ANY backend through adapter props.
+> RTL-safe, light/dark/system, pixel-matched to Filament.
+> Works with ANY backend through adapter props.
 
 ## Install (pick one)
 
@@ -166,7 +166,6 @@ or opt into every library glyph with import 'filament-ui-react/icons'.
 - [RichEditor](/ai/rich-editor.md)
 - [Select](/ai/select.md)
 - [Slider](/ai/slider.md)
-- [SmoothCaret](/ai/smooth-caret.md)
 - [TableSelect](/ai/table-select.md)
 - [TagsInput](/ai/tags-input.md)
 - [TextInput](/ai/text-input.md)
@@ -241,7 +240,6 @@ or opt into every library glyph with import 'filament-ui-react/icons'.
 ### Widgets — /ai/widgets.md
 
 - [AccountWidget](/ai/account-widget.md)
-- [AnimatedStatValue](/ai/animated-stat-value.md)
 - [BarChartWidget](/ai/bar-chart-widget.md)
 - [BubbleChartWidget](/ai/bubble-chart-widget.md)
 - [ChartSvg](/ai/chart-svg.md)

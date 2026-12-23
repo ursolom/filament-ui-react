@@ -86,10 +86,13 @@ describe('primitives-a11y', () => {
     expect(screen.getByText('Posts')).toHaveAttribute('aria-current', 'page');
   });
 
-  it('buildPageWindow uses onEachSide(0) Laravel window', () => {
-    expect(buildPageWindow(10, 20)).toEqual([1, 'ellipsis', 10, 'ellipsis', 20]);
-    expect(buildPageWindow(2, 8)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    expect(buildPageWindow(10, 20, 1)).toEqual([1, 'ellipsis', 9, 10, 11, 'ellipsis', 20]);
+  it('buildPageWindow uses onEachSide(0) Laravel UrlWindow', () => {
+    // Two-page caps, window-sized head/tail sliders — see
+    // tests/pagination-window.test.tsx for the full matrix.
+    expect(buildPageWindow(10, 20)).toEqual([1, 2, 'ellipsis', 10, 'ellipsis', 19, 20]);
+    expect(buildPageWindow(1, 42)).toEqual([1, 2, 3, 4, 'ellipsis', 41, 42]);
+    expect(buildPageWindow(2, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(buildPageWindow(10, 20, 1)).toEqual([1, 2, 'ellipsis', 9, 10, 11, 'ellipsis', 19, 20]);
   });
 
   it('Pagination overview singular + Per page label', () => {

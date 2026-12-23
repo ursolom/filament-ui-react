@@ -654,6 +654,15 @@ export interface DataTableProps<Row = Record<string, unknown>> {
     icon?: IconName;
     actions?: ActionDef<Row>[];
   };
+  /**
+   * Filament recordUrl: clicking any cell of a row navigates here
+   * (the resource's view or edit page, per resource), except
+   * interactive elements — selection checkbox, record actions,
+   * links, inline-editable/copyable cells. Ctrl/cmd/shift/middle
+   * click opens a new tab. Return undefined for records that must
+   * not navigate; their rows stay inert. Rows are keyboard
+   * activatable (Enter/Space when the row itself is focused).
+   */
   recordUrl?: (record: Row) => string | undefined;
   /** recordUrl open in a new tab. */
   recordUrlNewTab?: boolean;
@@ -661,6 +670,9 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   deferColumnManager?: boolean;
   /** Extra row classes per record (Filament recordClasses()). */
   recordClasses?: (record: Row) => string | undefined;
+  /** Filament recordAction: row click handler (e.g. open the manage
+   *  modal). Same cell/interactive/keyboard rules as recordUrl;
+   *  takes precedence over recordUrl when both are set. */
   onRecordClick?: (record: Row) => void;
   /** Inline cell update persistence. */
   onRecordUpdate?: (record: Row, column: string, value: unknown) => void;

@@ -22,7 +22,6 @@ import {
   WidgetGrid,
 } from '../../components/widgets';
 import { Button } from '../../components/primitives';
-import { AnimatedStatValue } from '../../components/widgets/StatsOverviewWidget';
 import { NotificationProvider } from '../../components/notifications';
 import { ex, type ExampleRegistry } from './types';
 
@@ -60,22 +59,6 @@ export const WIDGETS_EXAMPLES: ExampleRegistry = {
       );
     },
     `import { AccountWidget } from 'filament-ui-react/components/widgets';\n\n<AccountWidget user={{ name: 'Soliman' }} onLogout={logout} />`,
-  ),
-  'animated-stat-value': ex(
-    () => {
-      const [value, setValue] = useState(1284);
-      return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <span style={{ fontSize: '1.875rem', fontWeight: 700 }}>
-            <AnimatedStatValue value={value.toLocaleString()} />
-          </span>
-          <Button size="sm" color="gray" onClick={() => setValue((v) => v + 137)}>
-            Add orders
-          </Button>
-        </div>
-      );
-    },
-    `import { AnimatedStatValue } from 'filament-ui-react/components/widgets';\n\n<AnimatedStatValue value={orders.toLocaleString()} />`,
   ),
   'bar-chart-widget': ex(
     () => (

@@ -44,12 +44,12 @@ const CATEGORY_ORDER = Object.keys(CATEGORY_LABELS);
 
 const ESSENTIALS = `# filament-ui-react
 
-> Filament 5.x UI system recreated in React 19 + TypeScript: 187
+> Filament 5.x UI system recreated in React 19 + TypeScript: 185
 > components (primitives, forms, schemas, infolists, actions,
 > tables, widgets, navigation, notifications, panels), design
 > tokens, backend adapters and hooks. Controlled components,
-> RTL-safe, light/dark, Classic (pixel parity) and Smooth (motion)
-> modes. Works with ANY backend through adapter props.
+> RTL-safe, light/dark/system, pixel-matched to Filament.
+> Works with ANY backend through adapter props.
 
 ## Install (pick one)
 
@@ -259,7 +259,7 @@ ${CATEGORY_ORDER.map(
 const llmsTxt = `${ESSENTIALS}
 ## Documentation
 
-- [Introduction](/docs): overview, installation, modes
+- [Introduction](/docs): overview, installation
 - [Backend adapters](/docs/backend-adapters): upload/table/form/select/action wiring
 - [Hooks](/docs/hooks): useResource/useTableQuery/useForm/useUpload/useAsyncOptions
 - [CLI](/docs/cli): add only the components you need
