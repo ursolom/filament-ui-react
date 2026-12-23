@@ -8,7 +8,7 @@
  * TextInput/Textarea, DataTable onQueryChange, ActionDef onRun,
  * Select async options loader, widget onPoll/onFilterChange,
  * useNotifications toast, GlobalSearch onSearch, FileUpload
- * UploadedFileItem value). Where a pattern is shared by a whole
+ * UploadedFileItem value + resumable chunked/tus contract). Where a pattern is shared by a whole
  * category rather than unique to the component, the copy says so.
  */
 
@@ -313,7 +313,10 @@ export function Example() {
     });
   }
 
-  if (doc.slug === 'file-upload') sections.push(fileUploadSection(doc));
+  if (doc.slug === 'file-upload') {
+    sections.push(fileUploadSection(doc));
+    sections.push(fileUploadResumableSection(doc));
+  }
   if (doc.slug === 'view-field' || doc.slug === 'js-field') sections.push(customFieldSection(doc));
   return sections;
 }
@@ -543,6 +546,129 @@ async function save() {
       'Validate on both sides: accept / maxSizeKb / maxFiles in the component for instant feedback, and again on the server — client checks are not security.',
       'Deleting: set upload.deleteUrl (or onDelete) and stored files are deleted server-side on removal; without it, send keep_attachment_ids on submit and let the server prune.',
       'Never send the blob: preview url to the API; send the File bytes (FormData) or the path returned by your upload endpoint.',
+    ],
+  };
+}
+
+
+function fileUploadResumableSection(doc: ComponentDoc): IntegrationSection {
+  void doc;
+  return {
+    id: 'resumable-streaming',
+    title: 'Resumable streaming uploads (chunked / tus)',
+    intro: [
+      'For large files, opt into resumable streaming with the resumable prop: the file is sent in chunks (chunkSize bytes each, default 5 MiB), the session is persisted, and an interrupted upload resumes from the server-confirmed offset instead of starting over — including after a page reload, once the same file is re-selected (the browser cannot persist the File itself; FileUpload surfaces interrupted sessions). Per-item pause / resume / cancel / retry controls are built in; cancelling aborts the server session and clears the persisted key, while a failure keeps the session so retry continues where it stopped. Without resumable, the existing single-shot upload above is unchanged.',
+      'Three ways to connect a backend, one controller: (1) resumable + a plain endpoint { url } derives the chunked init/chunk/status/complete/abort routes under that URL; (2) explicit chunked endpoints (initUrl, chunkUrl, statusUrl, completeUrl, abortUrl) or a tus 1.0 endpoint ({ protocol: "tus", endpoint }); (3) a custom adapter object implementing init / uploadChunk / status / complete / abort over any transport (signed URLs, S3 multipart, your API client). A resumable source passed as upload opts in by itself; resumable={false} forces single-shot.',
+    ],
+    code: [
+      {
+        title: 'resumable-upload.tsx',
+        code: `'use client';
+
+import { useState } from 'react';
+import {
+  FileUpload,
+  type UploadedFileItem,
+} from 'filament-ui-react/components/forms/file-upload';
+
+export function VideoField() {
+  const [file, setFile] = useState<UploadedFileItem | null>(null);
+
+  return (
+    <FileUpload
+      name="video"
+      label="Video"
+      accept={['video/*']}
+      value={file}
+      onChange={(next) => setFile(Array.isArray(next) ? next[0] : next)}
+      // Shorthand: derives POST /api/uploads/init,
+      // PUT /api/uploads/{uploadId}/chunks/{index},
+      // GET /api/uploads/{uploadId},
+      // POST /api/uploads/{uploadId}/complete,
+      // DELETE /api/uploads/{uploadId}.
+      resumable
+      upload={{
+        url: '/api/uploads',
+        headers: () => ({ Authorization: 'Bearer ' + getToken() }),
+        deleteUrl: '/api/uploads/files/{id}',
+      }}
+      onResumableProgress={(progress) =>
+        console.log(progress.percent, progress.chunkIndex, '/', progress.totalChunks)
+      }
+      onResumableStatusChange={(status) => console.log('upload', status)}
+      onUploadError={(error) => toast.error(error.message)}
+    />
+  );
+}
+
+// Full control — explicit endpoints, chunk size, checksum,
+// persisted upload key:
+//   resumable={{
+//     chunkSize: 5 * 1024 * 1024,
+//     checksum: true,               // SHA-256 per chunk + whole file
+//     uploadKey: (file) => 'video:' + file.name + ':' + file.size,
+//     // persist: false,            // memory-only session
+//     maxChunkRetries: 3,
+//   }}
+//   upload={{
+//     initUrl: '/api/uploads/init',
+//     chunkUrl: '/api/uploads/{uploadId}/chunks/{index}',
+//     statusUrl: '/api/uploads/{uploadId}',
+//     completeUrl: '/api/uploads/{uploadId}/complete',
+//     abortUrl: '/api/uploads/{uploadId}',
+//   }}
+//
+// Or tus 1.0 against tusd / a tus server:
+//   upload={{ protocol: 'tus', endpoint: '/api/files',
+//             chunkSize: 5 * 1024 * 1024, checksum: true,
+//             completeUrl: '/api/files/finalize' }}`,
+      },
+      {
+        title: 'endpoint-contract.txt',
+        code: `Chunked endpoint contract (JSON unless noted).
+URL templates fill {uploadId} {sessionId} {uploadKey} {index} {offset}.
+Auth headers (upload.headers) are sent on every request.
+
+POST initUrl
+  body: { uploadKey, fileName, size, type, lastModified,
+          fieldName, chunkSize, totalChunks, checksum? }
+  ->    { uploadId, uploadedBytes?, uploadedChunks?,
+          chunkSize?, expiresAt? }
+  Re-POSTing the same uploadKey MUST return the existing session
+  (resume after reload works even if localStorage was cleared).
+
+PUT chunkUrl            (raw chunk bytes, not FormData)
+  headers: X-Upload-Key, X-Chunk-Index, X-Chunk-Offset,
+           X-Chunk-Size, X-Total-Chunks, X-Total-Size,
+           X-Chunk-Sha256 (when checksum is on)
+  -> 200/204, optionally { uploadedBytes, uploadedChunks }
+  -> 409 when the offset does not match the server:
+     the client re-reads status and continues from there.
+  Re-sending the same chunk index must be safe (overwrite).
+
+GET statusUrl
+  -> { uploadedBytes } or { offset }
+     or { uploadedChunks: [0, 1, 3] }  (only missing chunks sent)
+
+POST completeUrl
+  body: { uploadKey, uploadId, fileName, size, type,
+          totalChunks, checksum? }
+  ->    { id, url, path }   (same mapping as single-shot upload;
+                             must be idempotent)
+  Assemble the chunks, verify size/checksum and mime type
+  server-side, store the file, return its id/path/url.
+  The client persists item.path with the record, as usual.
+
+DELETE abortUrl
+  -> discards the partial upload (cancel control).`,
+      },
+    ],
+    bullets: [
+      'Persisted upload key: the session (upload key, server session id, offset, file fingerprint, checksum — never file bytes) is stored in localStorage under filament-ui-react:resumable-upload:<uploadKey> for 7 days by default (sessionTtlMs). The default uploadKey derives from endpoint + field name + file name/size/type/lastModified, so re-selecting the same file resumes; pass resumable.uploadKey when identity must survive renames or image transforms, persist: false for a memory-only session, or resumable.storage to keep sessions in IndexedDB / a server draft record.',
+      'Controls and states: each uploading item shows pause / resume / cancel, and retry after a failure. Statuses are idle → initializing → uploading ⇄ paused → completing → completed, plus failed and cancelled; observe them with onResumableStatusChange and rich progress (loaded/total/percent/chunkIndex/totalChunks) with onResumableProgress. Pause aborts the in-flight chunk and keeps the session; cancel calls the abort endpoint (or tus DELETE) and clears the persisted key; retry/resume re-reads server status first, so only missing chunks are sent. Chunks retry automatically on network/5xx/429 (maxChunkRetries, default 3, exponential backoff).',
+      'Server checklist: make init idempotent by uploadKey and complete idempotent by uploadId; accept chunk re-sends for the same index; return 409 on offset mismatch instead of corrupting the file; expire and clean up abandoned sessions (expiresAt); verify total size, checksum and mime type at complete — client accept/maxSizeKb checks are not security; authenticate every init/chunk/status/complete/abort request, not just init.',
+      'tus notes: creation POST with Upload-Length/Upload-Metadata, HEAD for the offset, PATCH application/offset+octet-stream chunks, DELETE termination on cancel, Upload-Checksum when checksum is on. Cross-origin tus servers must expose Location and Upload-Offset via Access-Control-Expose-Headers. tus has no complete call — pass completeUrl to finalize in your app (POST { uploadKey, uploadUrl, fileName, size, type, checksum? } -> { id, url, path }), otherwise the result is { id: uploadUrl, url: uploadUrl }.',
+      'useUpload accepts the same upload/resumable props headlessly; the returned uploadProps spread onto FileUpload keeps the controls, progress and persistence identical.',
     ],
   };
 }

@@ -300,13 +300,19 @@ export function StatsOverviewWidget({
             ) : null}
           </div>
         ) : null}
-        <div
-          className={`fi-wi-stats-overview-stats fi-grid ${grid.className}`.trim()}
-          style={grid.style}
-        >
-          {stats.map((stat, i) => (
-            <Stat key={i} {...stat} />
-          ))}
+        {/* fi-grid-ctn: default columns are container-query based
+            (@xl), so the grid needs a container ancestor — without
+            one the queries never match and cards stack full-width.
+            Same wrapper Grid/Section/Form render around fi-grid. */}
+        <div className="fi-grid-ctn">
+          <div
+            className={`fi-wi-stats-overview-stats fi-grid ${grid.className}`.trim()}
+            style={grid.style}
+          >
+            {stats.map((stat, i) => (
+              <Stat key={i} {...stat} />
+            ))}
+          </div>
         </div>
       </div>
     </Widget>

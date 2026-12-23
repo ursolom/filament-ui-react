@@ -444,9 +444,17 @@ button.fi-wi-chart-legend-item:focus-visible {
   font-weight: 600;
 }
 
-/* Assistive content (getChartAssistiveContent, WIDGET-004 §8): sr-only */
+/* Assistive content (getChartAssistiveContent, WIDGET-004 §8): sr-only.
+   Fixed, not absolute: the assistive element is a <table>, which
+   ignores the 1px box and keeps its min-content height, so an
+   absolutely positioned one expands the document's scrollable
+   overflow into a huge empty scroll below the page content.
+   Fixed at the viewport corner stays clipped and out of the
+   scroll area while keeping table semantics for assistive tech. */
 .fi-wi-chart-assistive {
-  position: absolute;
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;

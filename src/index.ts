@@ -35,3 +35,39 @@ export {
 
 /* Same type via components + adapters; pin the canonical export. */
 export type { UploadedFileItem } from './adapters';
+
+/* Resumable upload surface is re-exported by both the forms
+ * barrel and hooks; pin the canonical root exports. */
+export {
+  ResumableUploadCancelledError,
+  computeFileChecksum,
+  createLocalStorageResumableUploadStorage,
+  createMemoryResumableUploadStorage,
+  createResumableUpload,
+  createResumableUploadHandler,
+  deriveResumableUploadKey,
+  discardPersistedResumableUpload,
+  isResumableUploadAdapter,
+  isResumableUploadEndpoint,
+  isResumableUploadSource,
+  listPersistedResumableUploads,
+  resolveResumableUpload,
+  resumableEndpointFromUploadEndpoint,
+  uploadFileResumable,
+  DEFAULT_RESUMABLE_CHUNK_SIZE,
+  RESUMABLE_UPLOAD_STORAGE_PREFIX,
+  type ResumableChunkedEndpoint,
+  type ResumableTusEndpoint,
+  type ResumableUploadAdapter,
+  type ResumableUploadController,
+  type ResumableUploadEndpoint,
+  type ResumableUploadOptions,
+  type ResumableUploadProgress,
+  type ResumableUploadProp,
+  type ResumableUploadResult,
+  type ResumableUploadSession,
+  type ResumableUploadSnapshot,
+  type ResumableUploadSource,
+  type ResumableUploadStatus,
+  type ResumableUploadStorage,
+} from './components/forms/resumable-upload';

@@ -22,7 +22,7 @@ Styles: import tokens + the forms sheet once (see /llms.txt).
 
 ## Backend wiring
 
-Upload adapter: upload={{ url: '/api/uploads', fieldName: 'image', headers, data, mapResponse, deleteUrl: '/api/uploads/{id}' }} POSTs multipart FormData with real progress; or upload={async ({file, onProgress, signal}) => ({ id, path, url })}. Persist item.path. onDelete/onUploadError hooks. Without upload: local simulation, send files with the form. useUpload() wraps state+transport.
+Upload adapter: upload={{ url: '/api/uploads', fieldName: 'image', headers, data, mapResponse, deleteUrl: '/api/uploads/{id}' }} POSTs multipart FormData with real progress; or upload={async ({file, onProgress, signal}) => ({ id, path, url })}. Persist item.path. onDelete/onUploadError hooks. Without upload: local simulation, send files with the form. Resumable: resumable + upload={{ url: '/api/uploads' }} derives POST /api/uploads/init, PUT /api/uploads/{uploadId}/chunks/{index} (raw bytes, X-Chunk-* headers), GET /api/uploads/{uploadId} (status), POST /api/uploads/{uploadId}/complete -> {id,url,path}, DELETE /api/uploads/{uploadId} (abort); chunkSize default 5 MiB, checksum/uploadKey/persist/maxChunkRetries options, pause/resume/cancel/retry per item, persisted session under localStorage key filament-ui-react:resumable-upload:<uploadKey>, init idempotent by uploadKey, complete idempotent, 409 on offset mismatch. Explicit endpoints, tus 1.0 ({protocol:'tus',endpoint,completeUrl}) and custom init/uploadChunk/status/complete/abort adapters supported. onResumableProgress/onResumableStatusChange hooks. useUpload() wraps state+transport incl. resumable.
 
 ## Props
 
@@ -108,7 +108,10 @@ Upload adapter: upload={{ url: '/api/uploads', fieldName: 'image', headers, data
 | imagePreviewHeight | `number` | — |
 | itemPanelAspectRatio | `string` | — |
 | panelAspectRatio | `string` | — |
-| upload | `FileUploadAdapter` | — |
+| upload | `FileUploadAdapter \| ResumableUploadSource` | — |
+| resumable | `ResumableUploadProp` | — |
+| onResumableProgress | `( progress: ResumableUploadProgress, file: File, ) => void` | — |
+| onResumableStatusChange | `( status: ResumableUploadStatus, snapshot: ResumableUploadSnapshot, file: File, ) => void` | — |
 | onUpload | `FileUploadHandler` | — |
 | onDelete | `FileDeleteHandler<UploadedFileItem>` | — |
 | onUploadError | `(error: Error, file: File \| UploadedFileItem) => void` | — |

@@ -4,7 +4,7 @@ import {
   CATEGORY_DESCRIPTIONS,
   CATEGORY_LABELS,
   CATEGORY_ORDER,
-  componentsInCategory,
+  subgroupsInCategory,
 } from '../../../../src/docs/nav';
 import { ComponentsFilter, DocsToc } from '../../../../src/docs/ui-client';
 import { PrevNext } from '../../../../src/docs/page-parts';
@@ -21,9 +21,9 @@ export default function ComponentsIndex() {
     category,
     label: CATEGORY_LABELS[category],
     description: CATEGORY_DESCRIPTIONS[category],
-    items: componentsInCategory(category).map((c) => ({
-      name: c.name,
-      slug: c.slug,
+    subgroups: subgroupsInCategory(category).map((subgroup) => ({
+      label: subgroup.label,
+      items: subgroup.items.map((c) => ({ name: c.name, slug: c.slug })),
     })),
   }));
 
@@ -34,9 +34,10 @@ export default function ComponentsIndex() {
         <h1 className="docs-title">Components</h1>
         <p className="docs-lede">
           {COMPONENT_DOCS.length} components across {CATEGORY_ORDER.length}{' '}
-          categories. Every page has a live interactive preview, the code
-          behind it, installation commands, usage and a props table
-          extracted from the TypeScript source.
+          categories, grouped the same way as the sidebar. Every page
+          has multiple live examples, the code behind them, installation
+          commands, usage, state/API integration and a feature matrix
+          generated from the TypeScript source.
         </p>
         <ComponentsFilter groups={groups} />
         <PrevNext href="/docs/components" />

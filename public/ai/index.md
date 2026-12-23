@@ -53,6 +53,13 @@ bodies (Laravel/Rails/DRF/FastAPI shapes) map onto fields.
 - FileUpload: upload={{ url, fieldName, headers, data, mapResponse,
   deleteUrl }} or upload={async ({file, onProgress, signal}) => ({path, url})};
   onDelete, onUploadError. Value items carry id/name/size/type/url/path.
+  Resumable streaming: resumable + upload={{ url }} derives chunked
+  init/chunk/status/complete/abort endpoints (chunkSize default
+  5 MiB, pause/resume/cancel/retry controls, persisted upload key in
+  localStorage, resume after reload by re-selecting the file);
+  explicit initUrl/chunkUrl/statusUrl/completeUrl/abortUrl, tus 1.0
+  ({ protocol: 'tus', endpoint }) and custom adapters also work.
+  onResumableProgress / onResumableStatusChange report progress.
 - DataTable: dataSource={createTableDataSource({ url })} or
   dataSource={async (query) => ({ records, total })}; query has
   search/columnSearch/filters/sortColumn/sortDirection/page/perPage/group/signal.
@@ -75,7 +82,7 @@ bodies (Laravel/Rails/DRF/FastAPI shapes) map onto fields.
 - useForm({ initialValues, endpoint|submit, mapData, validate,
   onSuccess }) -> { values, setValue, errors, submitting, dirty,
   handleSubmit, reset, schemaProps, formProps }
-- useUpload({ upload, onDelete, multiple }) -> { files, paths,
+- useUpload({ upload, resumable, onDelete, multiple }) -> { files, paths,
   uploading, error, uploadProps, uploadFile, remove, clear }
 - useAsyncOptions(url | endpoint | loader) -> { options, loading,
   error, search, setSearch, loadOptions, refetch }

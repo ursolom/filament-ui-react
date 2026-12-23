@@ -217,6 +217,11 @@ export interface FileUploadResult {
   size?: number;
   type?: string;
   meta?: Record<string, unknown>;
+  /** Resumable uploads: the persisted upload key, server session
+   *  id and whole-file SHA-256 (when checksum was enabled). */
+  uploadKey?: string;
+  sessionId?: string;
+  checksum?: string;
 }
 
 export interface FileUploadContext {
@@ -439,6 +444,11 @@ export interface UploadedFileItem {
   progress?: number;
   /** Anything else your endpoint returned, kept verbatim */
   meta?: Record<string, unknown>;
+  /** Resumable uploads: persisted upload key / session id /
+   *  whole-file SHA-256, when the resumable transport was used. */
+  uploadKey?: string;
+  sessionId?: string;
+  checksum?: string;
 }
 
 /* ------------------------------------------------------------------ */

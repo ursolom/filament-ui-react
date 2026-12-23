@@ -1,29 +1,40 @@
 'use client';
 
 /**
- * Live example section for a component page: Preview/Code tabs (and
- * a Variants block when the former gallery had variants), loading
- * only the example module for the component's category.
+ * Live examples for a component page — always multiple examples:
  *
- * Components without a curated example get the generic preview: the
- * actual component rendered with sensible props derived from its
- * real prop names, labelled as generic, with an error-boundary
- * fallback that says so honestly instead of faking a preview.
+ *   1. Basic example (curated demo, or the generic preview for the
+ *      two internal helpers without one)
+ *   2. Curated extra examples for major components (./more)
+ *   3. Curated variants block where one exists
+ *   4. Generated "Variants & feature toggles" (./generated)
+ *   5. Generated "States & composition" (./generated)
+ *
+ * Only the category's example module and component barrel load, and
+ * previews below the first mount lazily as they approach the
+ * viewport, so a page with five live examples stays fast to read.
  */
 
 import {
   Component,
-  Suspense,
   createElement,
-  lazy,
   useEffect,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
 } from 'react';
+import type { ComponentDoc } from '../components-data';
+import type { DocProp } from '../component-meta';
 import { CodeBlock } from '../CodeBlock';
 import { DocsTabs } from '../ui-client';
 import type { ExampleDef, ExampleRegistry } from './types';
+import {
+  GeneratedTiles,
+  basePropsFor,
+  generatedExamples,
+  type ExampleTile,
+} from './generated';
 
 const CATEGORY_LOADERS: Record<string, () => Promise<ExampleRegistry>> = {
   primitives: () => import('./primitives').then((m) => m.PRIMITIVES_EXAMPLES),
@@ -76,219 +87,244 @@ function PreviewFrame({ children }: { children: ReactNode }) {
   );
 }
 
-function ExampleTabs({ example }: { example: ExampleDef }) {
-  const Demo = example.demo;
-  return (
-    <>
-      <DocsTabs labels={['Preview', 'Code']} ariaLabel="Example">
-        <PreviewFrame>
-          <PreviewErrorBoundary
-            fallback={
-              <div className="docs-preview-fallback">
-                This preview failed to render in isolation — the code tab
-                shows the real usage.
-              </div>
-            }
-          >
-            <Demo />
-          </PreviewErrorBoundary>
-        </PreviewFrame>
-        <CodeBlock code={example.code} title="example.tsx" />
-      </DocsTabs>
-      {example.variants ? (
-        <>
-          <h2 id="variants">Variants</h2>
-          <DocsTabs labels={['Preview', 'Code']} ariaLabel="Variants">
-            <PreviewFrame>
-              <PreviewErrorBoundary
-                fallback={
-                  <div className="docs-preview-fallback">
-                    The variants preview failed to render in isolation.
-                  </div>
-                }
-              >
-                {createElement(example.variants.demo)}
-              </PreviewErrorBoundary>
-            </PreviewFrame>
-            <CodeBlock code={example.variants.code} title="variants.tsx" />
-          </DocsTabs>
-        </>
-      ) : null}
-    </>
-  );
-}
-
-/** Sensible values for generic previews, keyed by real prop name. */
-function genericProps(
-  name: string,
-  propNames: string[],
-): Record<string, unknown> {
-  const values: Record<string, unknown> = {
-    label: name,
-    heading: name,
-    title: name,
-    name: 'example',
-    content: 'Example content',
-    description: 'Example description.',
-    children: 'Example content',
-    value: 'Example',
-    checked: true,
-    open: false,
-    items: [],
-    records: [],
-    columns: [],
-    options: [{ value: 'one', label: 'One' }],
-    stats: [{ label: 'Revenue', value: '$48,210' }],
-    data: { labels: ['A', 'B'], datasets: [{ data: [3, 7] }] },
-    src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#2563eb"/></svg>'),
-    alt: 'Example image',
-    icon: 'o-home',
-    href: '#example',
-    placeholder: 'Example',
-    onChange: () => {},
-    onClose: () => {},
-    onClick: () => {},
-    onSubmit: () => {},
-  };
-  const props: Record<string, unknown> = {};
-  for (const prop of propNames) {
-    if (prop in values) props[prop] = values[prop];
-  }
-  if (!('children' in props) && propNames.includes('children')) {
-    props.children = 'Example content';
-  }
-  return props;
-}
-
-function GenericPreview({
-  category,
-  name,
-  propNames,
-  usageCode,
+/** Mount children only when the preview nears the viewport. */
+function LazyPreview({
+  eager,
+  children,
 }: {
-  category: string;
-  name: string;
-  propNames: string[];
-  usageCode: string;
+  eager?: boolean;
+  children: ReactNode;
 }) {
-  const [component, setComponent] = useState<ComponentType<
-    Record<string, unknown>
-  > | null>(null);
-  const [failed, setFailed] = useState(false);
-
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(Boolean(eager));
   useEffect(() => {
-    let cancelled = false;
-    BARREL_LOADERS[category]?.()
-      .then((mod) => {
-        if (cancelled) return;
-        const candidate = mod[name];
-        if (typeof candidate === 'function' || typeof candidate === 'object') {
-          setComponent(() => candidate as ComponentType<Record<string, unknown>>);
-        } else {
-          setFailed(true);
+    if (visible || !ref.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
         }
-      })
-      .catch(() => !cancelled && setFailed(true));
-    return () => {
-      cancelled = true;
-    };
-  }, [category, name]);
-
-  const fallback = (
-    <div className="docs-preview-fallback">
-      {name} needs host data or configuration to render meaningfully, so
-      there is no honest isolated preview for it yet. The usage below is
-      the real API — see the props table for what it expects.
+      },
+      { rootMargin: '600px 0px' },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [visible]);
+  return (
+    <div ref={ref}>
+      {visible ? (
+        children
+      ) : (
+        <PreviewFrame>
+          <span className="docs-muted">Preview loads as you scroll…</span>
+        </PreviewFrame>
+      )}
     </div>
   );
+}
 
+interface ExampleCardData {
+  id: string;
+  title: string;
+  description?: string;
+  badge: string;
+  code: string;
+  preview: ReactNode;
+}
+
+function ExampleCard({
+  card,
+  eager,
+}: {
+  card: ExampleCardData;
+  eager?: boolean;
+}) {
   return (
-    <>
-      <DocsTabs labels={['Preview', 'Code']} ariaLabel="Example">
-        <PreviewFrame>
-          {failed ? (
-            fallback
-          ) : component ? (
-            <PreviewErrorBoundary fallback={fallback}>
-              {createElement(component, genericProps(name, propNames))}
+    <section className="docs-example" id={card.id}>
+      <div className="docs-example-head">
+        <h3 className="docs-example-title">{card.title}</h3>
+        <span className="docs-badge">{card.badge}</span>
+      </div>
+      {card.description ? (
+        <p className="docs-example-description">{card.description}</p>
+      ) : null}
+      <DocsTabs labels={['Preview', 'Code']} ariaLabel={card.title}>
+        <LazyPreview eager={eager}>
+          <PreviewFrame>
+            <PreviewErrorBoundary
+              fallback={
+                <div className="docs-preview-fallback">
+                  This preview failed to render in isolation — the code
+                  tab shows the real usage.
+                </div>
+              }
+            >
+              {card.preview}
             </PreviewErrorBoundary>
-          ) : (
-            <span className="docs-muted">Loading preview…</span>
-          )}
-        </PreviewFrame>
-        <CodeBlock code={usageCode} title="example.tsx" />
+          </PreviewFrame>
+        </LazyPreview>
+        <CodeBlock code={card.code} title="example.tsx" />
       </DocsTabs>
-      <p className="docs-preview-note">
-        Generic preview: the actual {name} component rendered with sensible
-        default props. A curated example has not been written for it yet.
-      </p>
-    </>
+    </section>
   );
 }
 
 export function ExampleSection({
-  category,
-  slug,
-  name,
-  propNames,
+  doc,
+  props,
   usageCode,
   curated,
 }: {
-  category: string;
-  slug: string;
-  name: string;
-  propNames: string[];
+  doc: ComponentDoc;
+  props: DocProp[];
   usageCode: string;
   curated: boolean;
 }) {
   const [example, setExample] = useState<ExampleDef | null>(null);
+  const [more, setMore] = useState<ExampleDef['more']>(undefined);
+  const [component, setComponent] = useState<ComponentType<
+    Record<string, unknown>
+  > | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (!curated) return;
     let cancelled = false;
-    CATEGORY_LOADERS[category]?.()
-      .then((registry) => {
-        if (cancelled) return;
-        setExample(registry[slug] ?? null);
-        setLoaded(true);
-      })
-      .catch(() => !cancelled && setLoaded(true));
+    const jobs: Promise<unknown>[] = [
+      BARREL_LOADERS[doc.category]?.()
+        .then((mod) => {
+          if (cancelled) return;
+          const candidate = mod[doc.name];
+          if (
+            typeof candidate === 'function' ||
+            typeof candidate === 'object'
+          ) {
+            setComponent(
+              () => candidate as ComponentType<Record<string, unknown>>,
+            );
+          }
+        })
+        .catch(() => {}),
+    ];
+    if (curated) {
+      jobs.push(
+        CATEGORY_LOADERS[doc.category]?.()
+          .then((registry) => {
+            if (!cancelled) setExample(registry[doc.slug] ?? null);
+          })
+          .catch(() => {}),
+        import('./more')
+          .then((mod) => {
+            if (!cancelled) setMore(mod.MORE_EXAMPLES[doc.slug]);
+          })
+          .catch(() => {}),
+      );
+    }
+    Promise.all(jobs).finally(() => {
+      if (!cancelled) setLoaded(true);
+    });
     return () => {
       cancelled = true;
     };
-  }, [category, slug, curated]);
+  }, [doc.category, doc.slug, doc.name, curated]);
 
-  if (!curated || (loaded && !example)) {
-    return (
-      <GenericPreview
-        category={category}
-        name={name}
-        propNames={propNames}
-        usageCode={usageCode}
-      />
-    );
-  }
-  if (!example) {
+  if (!loaded) {
     return (
       <PreviewFrame>
-        <span className="docs-muted">Loading preview…</span>
+        <span className="docs-muted">Loading examples…</span>
       </PreviewFrame>
     );
   }
+
+  const cards: ExampleCardData[] = [];
+
+  if (example) {
+    const Demo = example.demo;
+    cards.push({
+      id: 'example-basic',
+      title: 'Basic example',
+      badge: 'Live example',
+      code: example.code,
+      preview: <Demo />,
+    });
+  } else if (component) {
+    cards.push({
+      id: 'example-basic',
+      title: 'Basic example',
+      description: `Generic preview: the actual ${doc.name} component rendered with sensible base props.`,
+      badge: 'Generic preview',
+      code: usageCode,
+      preview: createElement(component, basePropsFor(doc, props)),
+    });
+  }
+
+  for (const extra of [...(example?.more ?? []), ...(more ?? [])]) {
+    const Demo = extra.demo;
+    cards.push({
+      id: `example-${extra.id}`,
+      title: extra.title,
+      description: extra.description,
+      badge: 'Live example',
+      code: extra.code,
+      preview: <Demo />,
+    });
+  }
+
+  if (example?.variants) {
+    const Variants = example.variants.demo;
+    cards.push({
+      id: 'example-curated-variants',
+      title: 'Variants',
+      badge: 'Live example',
+      code: example.variants.code,
+      preview: <Variants />,
+    });
+  }
+
+  if (component) {
+    for (const generated of generatedExamples(doc, props)) {
+      cards.push({
+        id:
+          generated.id === 'variants' ? 'variants' : `example-${generated.id}`,
+        title: generated.title,
+        description: generated.description,
+        badge: 'Generated from props',
+        code: generated.code,
+        preview: (
+          <GeneratedTiles
+            component={component}
+            doc={doc}
+            props={props}
+            tiles={generated.tiles}
+            wrapTile={(tile: ExampleTile, node: ReactNode) => (
+              <figure className="docs-example-tile" key={tile.label}>
+                <figcaption className="docs-example-tile-label">
+                  <code>{tile.label}</code>
+                </figcaption>
+                <div className="docs-example-tile-body">
+                  <PreviewErrorBoundary
+                    fallback={
+                      <span className="docs-muted">
+                        Needs host context to render — see the code tab.
+                      </span>
+                    }
+                  >
+                    {node}
+                  </PreviewErrorBoundary>
+                </div>
+              </figure>
+            )}
+          />
+        ),
+      });
+    }
+  }
+
   return (
-    <Suspense
-      fallback={
-        <PreviewFrame>
-          <span className="docs-muted">Loading preview…</span>
-        </PreviewFrame>
-      }
-    >
-      <ExampleTabs example={example} />
-    </Suspense>
+    <div className="docs-examples">
+      {cards.map((card, index) => (
+        <ExampleCard key={card.id} card={card} eager={index === 0} />
+      ))}
+    </div>
   );
 }
-
-// Referenced so tree-shaking keeps the lazy helper type available for
-// future per-example splitting; category modules are the split unit.
-void lazy;

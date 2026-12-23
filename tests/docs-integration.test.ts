@@ -34,6 +34,33 @@ describe('docs integration guides', () => {
 
     const upload = bySlug('file-upload');
     expect(upload.map((s) => s.id)).toContain('upload-handling');
+    expect(upload.map((s) => s.id)).toContain('resumable-streaming');
+    const resumable = upload.find((s) => s.id === 'resumable-streaming')!;
+    const resumableText = [
+      ...resumable.intro,
+      ...resumable.code.map((c) => c.code),
+      ...(resumable.bullets ?? []),
+    ].join('\n');
+    for (const term of [
+      'resumable',
+      'chunkSize',
+      'initUrl',
+      'chunkUrl',
+      'statusUrl',
+      'completeUrl',
+      'abortUrl',
+      'pause',
+      'resume',
+      'cancel',
+      'retry',
+      'uploadKey',
+      'persisted',
+      'onResumableProgress',
+      'onResumableStatusChange',
+      'tus',
+    ]) {
+      expect(resumableText, term).toContain(term);
+    }
     const uploadCode = upload.flatMap((s) => s.code.map((c) => c.code)).join('\n');
     expect(uploadCode).toContain('FormData');
     expect(uploadCode).toContain('onprogress');
