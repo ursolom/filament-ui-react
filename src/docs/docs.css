@@ -277,7 +277,9 @@
   width: 0.1875rem;
   height: 1rem;
   border-radius: 999px;
-  background: var(--primary-500);
+  /* Neutral bar: the production primary is amber, which read as a
+     yellow active marker in the docs sidebar. */
+  background: var(--role-text);
 }
 .docs-sidebar-count {
   margin-inline-start: auto;
@@ -349,12 +351,10 @@
 }
 .docs-toc a:hover { color: var(--role-text); }
 .docs-toc a[aria-current='true'] {
-  /* primary-700: amber-600 on white is 3.19:1 (axe color-contrast);
-     docs chrome is not Filament parity surface, so darken one shade. */
-  color: var(--primary-700);
+  /* Neutral, not primary: amber active text read yellow. */
+  color: var(--role-text);
   font-weight: 600;
 }
-.dark .docs-toc a[aria-current='true'] { color: var(--primary-400); }
 
 /* ---------- Article typography ---------- */
 .docs-article .docs-eyebrow {
@@ -1018,11 +1018,10 @@ button.docs-badge-button:hover {
   color: var(--role-placeholder);
 }
 .docs-sidebar a[aria-current='page'] {
-  background: color-mix(in oklch, var(--primary-500) 13%, transparent);
+  /* Neutral fill, not a primary tint: amber at 13% read as a
+     yellow wash behind the active docs link. */
+  background: var(--role-hover-fill);
   color: var(--role-text);
-}
-.dark .docs-sidebar a[aria-current='page'] {
-  background: color-mix(in oklch, var(--primary-400) 16%, transparent);
 }
 
 /* Collapsible categories */
@@ -1046,10 +1045,10 @@ button.docs-badge-button:hover {
 }
 .docs-nav-category-button:hover { background: var(--role-hover-fill); }
 .docs-nav-category[data-active] .docs-nav-category-label {
-  color: var(--primary-700);
-}
-.dark .docs-nav-category[data-active] .docs-nav-category-label {
-  color: var(--primary-300, var(--primary-400));
+  /* Neutral + weight, not primary: amber category text was the
+     yellow active text in the docs sidebar. */
+  color: var(--role-text);
+  font-weight: 700;
 }
 .docs-nav-chevron {
   flex: none;

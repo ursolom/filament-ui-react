@@ -111,8 +111,23 @@ export function UserMenu({
   className = '',
 }: UserMenuProps) {
   const showIdentity = variant === 'sidebar' && !collapsed;
+  const isRtl =
+    typeof document !== 'undefined' &&
+    document.documentElement.dir === 'rtl';
   const resolvedPlacement =
-    placement ?? (variant === 'sidebar' ? 'top-end' : 'bottom-end');
+    placement ??
+    (variant === 'sidebar'
+      ? collapsed
+        ? // Collapsed rail: top-end would align the 14rem panel's
+          // end edge with the 72px rail and shift-clamp it against
+          // the viewport edge, detached from the avatar. Open
+          // beside the rail, bottom-aligned with the trigger
+          // (same side placement as the rail group dropdown).
+          isRtl
+          ? 'left-end'
+          : 'right-end'
+        : 'top-end'
+      : 'bottom-end');
   const hasProfileLink = Boolean(profileHref || onProfile);
   const resolvedProfileLabel = profileLabel ?? user.name;
 

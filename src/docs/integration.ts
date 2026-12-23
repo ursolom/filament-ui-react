@@ -316,6 +316,7 @@ export function Example() {
   if (doc.slug === 'file-upload') {
     sections.push(fileUploadSection(doc));
     sections.push(fileUploadResumableSection(doc));
+    sections.push(fileUploadCloudinarySection(doc));
   }
   if (doc.slug === 'view-field' || doc.slug === 'js-field') sections.push(customFieldSection(doc));
   return sections;
@@ -669,6 +670,99 @@ DELETE abortUrl
       'Server checklist: make init idempotent by uploadKey and complete idempotent by uploadId; accept chunk re-sends for the same index; return 409 on offset mismatch instead of corrupting the file; expire and clean up abandoned sessions (expiresAt); verify total size, checksum and mime type at complete — client accept/maxSizeKb checks are not security; authenticate every init/chunk/status/complete/abort request, not just init.',
       'tus notes: creation POST with Upload-Length/Upload-Metadata, HEAD for the offset, PATCH application/offset+octet-stream chunks, DELETE termination on cancel, Upload-Checksum when checksum is on. Cross-origin tus servers must expose Location and Upload-Offset via Access-Control-Expose-Headers. tus has no complete call — pass completeUrl to finalize in your app (POST { uploadKey, uploadUrl, fileName, size, type, checksum? } -> { id, url, path }), otherwise the result is { id: uploadUrl, url: uploadUrl }.',
       'useUpload accepts the same upload/resumable props headlessly; the returned uploadProps spread onto FileUpload keeps the controls, progress and persistence identical.',
+    ],
+  };
+}
+
+function fileUploadCloudinarySection(doc: ComponentDoc): IntegrationSection {
+  void doc;
+  return {
+    id: 'cloudinary-signed-upload',
+    title: 'Cloudinary signed uploads',
+    intro: [
+      'createCloudinaryUploadAdapter uploads file bytes directly from the browser to Cloudinary, authorized by a short-lived signature from your backend — the API secret never reaches the client. The adapter POSTs file metadata to your signing endpoint (default /api/uploads/cloudinary/sign), then POSTs the file to Cloudinary with exactly the signed params your server returned. The asset public_id lands on item.path (persist it) and the secure_url on item.url (preview/download).',
+      'Large files chunk automatically (sequential chunks, one X-Unique-Upload-Id, Content-Range per chunk, per-chunk retry, one re-sign if the one-hour signature expires mid-upload). createCloudinaryResumableAdapter plugs the same transport into the resumable controller for pause/resume/cancel/retry and a persisted session; Cloudinary has no status/abort endpoint for partial uploads, so resume trusts the persisted offset and cancel drops the local session only. Full contract, server checklist and Vercel env setup: docs/CLOUDINARY.md in the package repo.',
+    ],
+    code: [
+      {
+        title: 'cloudinary-upload.tsx',
+        code: `'use client';
+
+import { useState } from 'react';
+import {
+  FileUpload,
+  createCloudinaryResumableAdapter,
+  createCloudinaryUploadAdapter,
+  type UploadedFileItem,
+} from 'filament-ui-react/components/forms';
+
+// Your backend signs; the browser uploads straight to Cloudinary.
+// folder is a requested subfolder — the server scopes it under
+// the caller's tenant and derives the public_id itself.
+const cloudinary = createCloudinaryUploadAdapter({
+  signUrl: '/api/uploads/cloudinary/sign',
+  folder: 'products',
+  tags: ['products'],
+  // resourceType: 'auto' (default: inferred from mime type),
+  // chunked: 'auto' (default), chunkSize: 20_000_000,
+});
+
+export function ProductImageField() {
+  const [file, setFile] = useState<UploadedFileItem | null>(null);
+  return (
+    <FileUpload
+      name="image"
+      image
+      accept={['image/*']}
+      maxSizeKb={10240}
+      value={file}
+      onChange={(next) => setFile(Array.isArray(next) ? next[0] : next)}
+      upload={cloudinary}
+      // Deleting the stored asset is a backend job (signed
+      // destroy / Admin API); without onDelete, removal is local.
+      onDelete={(item) => api.deleteCloudinaryAsset(item.path)}
+    />
+  );
+}
+
+// Large files with pause/resume controls + persisted session:
+//   <FileUpload name="video" accept={['video/*']}
+//     upload={createCloudinaryResumableAdapter({
+//       signUrl: '/api/uploads/cloudinary/sign',
+//     })} />`,
+      },
+      {
+        title: 'signing-endpoint-contract.txt',
+        code: `POST /api/uploads/cloudinary/sign   (your backend, authenticated)
+  body: { fileName, size, mimeType, fieldName, resourceType,
+          uploadId, folder?, tags?, type? }
+  ->    { cloudName, apiKey, timestamp, signature, resourceType,
+          uploadUrl?, expiresAt?,
+          params: { folder, public_id, timestamp, type,
+                    allowed_formats, overwrite, … } }
+
+The client submits params verbatim + file + api_key + signature
+to https://api.cloudinary.com/v1_1/<cloud>/<resource>/upload.
+Signature: SHA-256 hex of the sorted name=value pairs joined
+with &, API secret appended with no separator. Signatures are
+valid for one hour; re-signing the same uploadId must return
+the same folder/public_id (chunk retry + resume rely on it).
+
+Server rules: authenticate + tenant-scope the folder/public_id,
+validate size/mime/extension/folder/tags, reject unknown fields,
+sign allowed_formats, rate-limit issuance, read
+CLOUDINARY_CLOUD_NAME / CLOUDINARY_API_KEY /
+CLOUDINARY_API_SECRET only from server env (never NEXT_PUBLIC_*,
+never returned or logged), answer 503 when unconfigured.
+Reference implementation: demo repo internal/api/cloudinary.go.
+Vercel setup + full checklist: docs/CLOUDINARY.md.`,
+      },
+    ],
+    bullets: [
+      'Persist item.path (the Cloudinary public_id) with your record; item.url is the secure_url for preview/download. meta keeps the full Cloudinary response (asset_id, format, version, resource_type).',
+      'type: "upload" (default) assets are publicly deliverable; private/authenticated assets need signed delivery URLs from your backend before previews load.',
+      'The adapter refuses a signing response containing an API secret and an uploadUrl outside Cloudinary — if either fires, fix the signing endpoint, do not work around it client-side.',
+      'Empty files are rejected client-side (Cloudinary cannot store them); validate accept/maxSizeKb in the component for instant feedback and again on the signing server — client checks are not security.',
     ],
   };
 }

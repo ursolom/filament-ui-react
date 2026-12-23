@@ -130,13 +130,23 @@ export function SidebarNavigationItem(props: SidebarNavigationItemProps) {
       size="md"
       className={`fi-sidebar-item-icon${active ? ' fi-active' : ''}`}
     />
+  ) : sidebarCollapsed ? (
+    // Iconless item in the collapsed rail: the label is hidden, so
+    // without a glyph the rail row is a bare grouped-border dot.
+    // Show the label initial in the icon box instead.
+    <span
+      className="fi-sidebar-item-icon fi-sidebar-item-initial"
+      aria-hidden="true"
+    >
+      {item.label.trim().charAt(0).toUpperCase()}
+    </span>
   ) : null;
   // Grouped-border marker (item.blade.php): shown when the item has no
-  // icon inside a labelled group, or for sub-grouped children. In the
-  // collapsed rail a sub-grouped item with an icon shows the icon
-  // instead of the marker.
+  // icon inside a labelled group, or for sub-grouped children. Never
+  // in the collapsed rail — the icon/initial carries the row there,
+  // and a column of dots read as a dotted rail background.
   const showGroupedBorder =
-    (!icon && grouped) || (subGrouped && !(icon && sidebarCollapsed));
+    !sidebarCollapsed && ((!icon && grouped) || subGrouped);
   const groupedBorder = showGroupedBorder ? (
     <span className="fi-sidebar-item-grouped-border" aria-hidden="true">
       {!first && (

@@ -183,6 +183,79 @@ export const FIXTURES: VisualFixture[] = [
     ),
   },
   {
+    // Collapsed rail: ungrouped item, labelled group with an icon
+    // (rail dropdown trigger), labelled group without one (item
+    // icons stay), and the sidebar user menu pinned below.
+    id: 'navigation-sidebar-collapsed',
+    category: 'navigation',
+    probe: '.fi-sidebar.fi-collapsed',
+    element: (
+      <div style={{ height: 560, display: 'flex' }}>
+        <Sidebar
+          collapsed
+          groups={[
+            {
+              items: [
+                { label: 'Dashboard', icon: 'o-home', href: '/admin' },
+              ],
+            },
+            {
+              label: 'Shop',
+              icon: 'o-shopping-bag',
+              items: [
+                { label: 'Orders', icon: 'o-shopping-cart', href: '/admin/shop/orders', badge: 3 },
+                { label: 'Products', icon: 'o-cube', href: '/admin/shop/products' },
+              ],
+            },
+            {
+              label: 'Content',
+              items: [
+                { label: 'Posts', icon: 'o-document-text', href: '/admin/posts' },
+                { label: 'Authors', icon: 'o-users', href: '/admin/authors' },
+              ],
+            },
+          ]}
+          currentUrl="/admin/shop/orders"
+          logo="f"
+          onCollapsedChange={noop}
+          footer={
+            <UserMenu
+              user={{ name: 'Soliman Ramadan' }}
+              variant="sidebar"
+              collapsed
+              profileHref="#profile"
+              themeSwitcher={<ThemeControls labeled />}
+              onLogout={noop}
+            />
+          }
+          onNavigate={noop}
+        />
+      </div>
+    ),
+  },
+  {
+    // Profile-style form (dark-label report): section + labelled
+    // fields exactly as a profile page composes them.
+    id: 'forms-profile',
+    category: 'forms',
+    probe: '.fi-fo-field-label',
+    element: (
+      <Section heading="Profile" description="Your account details.">
+        <form aria-label="Profile form">
+          <TextInput name="name" label="Name" value="Soliman Ramadan" onChange={noop} required />
+          <TextInput name="email" label="Email" value="soliman@example.com" onChange={noop} required />
+          <Select
+            name="locale"
+            label="Locale"
+            value="en"
+            onChange={noop}
+            options={[{ value: 'en', label: 'English' }]}
+          />
+        </form>
+      </Section>
+    ),
+  },
+  {
     id: 'infolists-text-entry',
     category: 'infolists',
     probe: '.fi-in-text',

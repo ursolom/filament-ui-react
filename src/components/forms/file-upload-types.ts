@@ -48,6 +48,15 @@ export type {
   UploadedFileItem,
 } from '../../adapters';
 
+export type {
+  CloudinaryDeliveryType,
+  CloudinaryResourceType,
+  CloudinarySignedUpload,
+  CloudinarySignRequest,
+  CloudinaryUploadHandler,
+  CloudinaryUploadOptions,
+} from './cloudinary-upload';
+
 export type FileUploadPanelLayout = 'compact' | 'grid' | 'compact circle';
 
 export type FileUploadAlignment = 'start' | 'center' | 'end';
