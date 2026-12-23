@@ -38,6 +38,7 @@ import { ActionRenderer } from '../actions/Action';
 import { BulkAction } from '../actions/BulkAction';
 import { isActionGroup, type ActionDef, type ActionGroupDef } from '../actions/types';
 import { Button } from '../primitives/Button';
+import { normalizeSearchText } from '../forms/types';
 import { Dropdown } from '../primitives/Dropdown';
 import { EmptyState } from '../primitives/EmptyState';
 import { Icon } from '../primitives/Icon';
@@ -159,9 +160,9 @@ function columnValue<Row>(column: ColumnDef<Row>, record: Row): unknown {
 
 /** Split-term match (TABLE-001 §8): every term must appear somewhere. */
 function matchesSearch(haystacks: string[], search: string): boolean {
-  const terms = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = normalizeSearchText(search).split(/\s+/).filter(Boolean);
   if (terms.length === 0) return true;
-  const haystack = haystacks.join(' ').toLowerCase();
+  const haystack = normalizeSearchText(haystacks.join(' '));
   return terms.every((term) => haystack.includes(term));
 }
 
@@ -490,9 +491,20 @@ export function DataTable<Row = Record<string, unknown>>(
   const [page, setPage] = useState(() =>
     Math.max(1, Math.floor(initialQuery?.page ?? 1) || 1)
   );
-  const [perPage, setPerPage] = useState<number | 'all'>(
-    initialQuery?.perPage ?? defaultPerPage ?? pageSizeOptions[0] ?? 10
-  );
+  const [perPage, setPerPage] = useState<number | 'all'>(() => {
+    const candidate =
+      initialQuery?.perPage ?? defaultPerPage ?? pageSizeOptions[0] ?? 10;
+    // A stale URL/restored query with perPage 0/-5/NaN must not
+    // empty the table; fall back to the first page-size option.
+    return candidate === 'all' ||
+      (typeof candidate === 'number' &&
+        Number.isFinite(candidate) &&
+        candidate > 0)
+      ? candidate
+      : (pageSizeOptions.find(
+          (size): size is number => typeof size === 'number' && size > 0,
+        ) ?? 10);
+  });
   const [groupName, setGroupName] = useState<string | undefined>(
     initialQuery?.group ?? defaultGroup
   );
@@ -725,13 +737,16 @@ export function DataTable<Row = Record<string, unknown>>(
   const individuallySearchableLeaves = visibleLeaves.filter(
     (column) => column.individuallySearchable
   );
-  const searchableLeaves = visibleLeaves.filter(
-    (column) => column.searchable
-  );
+  // Search/sort run over every leaf, including toggle-hidden ones:
+  // hiding a column in the manager is a display choice, it must not
+  // change which records match or drop the active sort (the server
+  // query still carries search/sortColumn either way).
+  const allLeaves = useMemo(() => leafColumns(columns), [columns]);
+  const searchableLeaves = allLeaves.filter((column) => column.searchable);
   const showSearch =
     props.searchable ?? searchableLeaves.length > 0;
   const searchColumns =
-    searchableLeaves.length > 0 ? searchableLeaves : visibleLeaves;
+    searchableLeaves.length > 0 ? searchableLeaves : allLeaves;
 
   const activeGroup: GroupDef<Row> | undefined = groups?.find(
     (group) => group.name === groupName
@@ -765,7 +780,7 @@ export function DataTable<Row = Record<string, unknown>>(
     }
     for (const [name, term] of Object.entries(columnSearch)) {
       if (!term.trim()) continue;
-      const column = visibleLeaves.find((leaf) => leaf.name === name);
+      const column = allLeaves.find((leaf) => leaf.name === name);
       if (!column) continue;
       result = result.filter((record) =>
         matchesSearch([stringifyValue(columnValue(column, record))], term)
@@ -779,11 +794,18 @@ export function DataTable<Row = Record<string, unknown>>(
   const sortedRecords = useMemo(() => {
     if (serverMode) return filteredRecords; // backend sorted the page
     if (reordering) return filteredRecords; // manual order wins (§7)
-    const sortLeaf = visibleLeaves.find((leaf) => leaf.name === sortColumn);
+    const sortLeaf = allLeaves.find((leaf) => leaf.name === sortColumn);
     if (!activeGroup && !sortLeaf) return filteredRecords;
     const direction = sortDirection === 'desc' ? -1 : 1;
     const groupDir = groupDirection === 'desc' ? -1 : 1;
     return [...filteredRecords].sort((a, b) => {
+      if (sortLeaf && !activeGroup) {
+        const aValue = columnValue(sortLeaf, a);
+        const bValue = columnValue(sortLeaf, b);
+        const aNull = aValue === null || aValue === undefined;
+        const bNull = bValue === null || bValue === undefined;
+        if (aNull || bNull) return aNull === bNull ? 0 : aNull ? 1 : -1;
+      }
       if (activeGroup) {
         const byGroup =
           compareValues(

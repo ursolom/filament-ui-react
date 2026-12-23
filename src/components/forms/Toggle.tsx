@@ -25,7 +25,9 @@ import type { IconName } from '../primitives/Icon';
 import { Toggle as TogglePrimitive } from '../primitives/Toggle';
 import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
-import { buildDescribedBy, useFieldErrors, type BaseFieldProps } from './types';
+import { buildDescribedBy, useFieldErrors, type BaseFieldProps,
+  toBooleanValue,
+} from './types';
 
 export interface ToggleProps extends Omit<BaseFieldProps, 'placeholder' | 'readOnly'> {
   /** Controlled boolean switch state */
@@ -111,7 +113,7 @@ export function Toggle({
     onChangeProp,
     defaultChecked
   );
-  const checked = boundChecked ?? false;
+  const checked = toBooleanValue(boundChecked);
   const isDisabled = resolveDisabled({
     disabled,
     disabledOn,

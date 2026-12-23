@@ -407,7 +407,7 @@ export function AppShell({
       collapsed={effectiveCollapsed && !panel.topbar}
       // Theme switcher lives inside the user-menu dropdown
       // (user-menu.blade.php), never in the topbar/sidebar chrome.
-      themeSwitcher={<ThemeControls collapsed />}
+      themeSwitcher={<ThemeControls labeled />}
       onLogout={chrome.onLogout ?? (() => onNavigate('/docs'))}
     />
   );

@@ -40,6 +40,7 @@ import { FieldWrapper } from './FieldWrapper';
 import {
   ItemStateProvider,
   buildDescribedBy,
+  cloneItemData,
   useFieldErrors,
   type BaseFieldProps,
 } from './types';
@@ -371,7 +372,7 @@ export function Builder({
     const newItem: BuilderBlockItem = {
       id: generateBlockId(),
       type: def.type,
-      data: { ...(def.defaultData ?? {}) },
+      data: cloneItemData(def.defaultData ?? {}),
     };
     if (pickerTargetIndex === null || pickerTargetIndex === 'end') {
       onChange([...value, newItem]);
@@ -406,7 +407,7 @@ export function Builder({
     const cloned: BuilderBlockItem = {
       id: generateBlockId(),
       type: source.type,
-      data: { ...source.data },
+      data: cloneItemData(source.data),
     };
     const next = [...value];
     next.splice(index + 1, 0, cloned);

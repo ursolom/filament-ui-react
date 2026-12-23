@@ -155,7 +155,11 @@ export function ImageEntry({
                 ]
                   .filter(Boolean)
                   .join(' ')}
-                style={imgStyle}
+                // Failed image: imgStyle may have no width (auto for
+                // non-square entries), which collapses the placeholder
+                // to a tall narrow strip. Fall back to the height so
+                // it keeps the image's footprint.
+                style={{ ...imgStyle, width: resolvedWidth ?? resolvedHeight }}
               >
                 —
               </span>

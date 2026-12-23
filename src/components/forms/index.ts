@@ -224,8 +224,12 @@ export {
 export {
   ItemStateProvider,
   buildDescribedBy,
+  cloneItemData,
   flattenOptions,
   isOptionGroup,
+  normalizeSearchText,
+  sameFieldKey,
+  toBooleanValue,
   resolveDefaultLabel,
   resolveErrorList,
   type BaseFieldProps,

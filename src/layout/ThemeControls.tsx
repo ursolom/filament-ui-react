@@ -69,6 +69,10 @@ const MODES: { mode: ThemeMode; label: string; icon: string }[] = [
 export interface ThemeControlsProps {
   /** Icon-only rendering inside the collapsed 72px rail. */
   collapsed?: boolean;
+  /** Labeled stacked rows for the user-menu dropdown: visible
+   *  "Theme"/"Motion" group labels + text on every button, instead
+   *  of five cramped icon-only buttons in one row. */
+  labeled?: boolean;
   /** RTL direction toggle; off by default (not in the official
       user menu — profile / theme / sign out only). */
   showDirectionToggle?: boolean;
@@ -77,6 +81,7 @@ export interface ThemeControlsProps {
 
 export function ThemeControls({
   collapsed = false,
+  labeled = false,
   showDirectionToggle = false,
   className = '',
 }: ThemeControlsProps) {
@@ -114,8 +119,9 @@ export function ThemeControls({
 
   return (
     <div
-      className={`fi-layout-theme-controls${collapsed ? ' fi-collapsed' : ''} ${className}`.trim()}
+      className={`fi-layout-theme-controls${collapsed ? ' fi-collapsed' : ''}${labeled ? ' fi-labeled' : ''} ${className}`.trim()}
     >
+      {labeled && <span className="fi-layout-controls-label">Theme</span>}
       <div
         className="fi-layout-theme-modes"
         role="group"
@@ -141,11 +147,11 @@ export function ThemeControls({
             }}
           >
             <Icon name={icon} size="md" />
-            {!collapsed && <span>{label}</span>}
+            {(!collapsed || labeled) && <span>{label}</span>}
           </button>
         ))}
       </div>
-      <MotionControls collapsed={collapsed} />
+      <MotionControls collapsed={collapsed} labeled={labeled} />
       {showDirectionToggle && (
       <button
         type="button"

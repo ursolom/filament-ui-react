@@ -279,6 +279,7 @@ export function parseWithPhpFormat(
       case 'P': case 'O': {
         const match = value.slice(cursor).match(/^([+-])(\d{2}):?(\d{2})|^Z/);
         if (!match) return null;
+        if (match[0] !== 'Z' && (Number(match[2]) > 23 || Number(match[3]) > 59)) return null;
         offset = match[0] === 'Z' ? 0 : (match[1] === '-' ? -1 : 1) * (Number(match[2]) * 60 + Number(match[3]));
         cursor += match[0].length;
         break;
@@ -287,8 +288,13 @@ export function parseWithPhpFormat(
     }
   }
   if (value.slice(cursor).trim() !== '') return null;
-  if (meridiem === 'pm') parts.hour += 12;
-  parts.day = Math.min(parts.day, daysInMonth(parts.year, parts.month));
+  // Overflow is invalid, not clamped: 2026-02-30 must not silently
+  // become Feb 28 (PHP createFromFormat reports it as an error),
+  // and a meridiem on a 24h token (13:00 PM) is a mismatch.
+  if (meridiem !== null && parts.hour > 12) return null;
+  if (meridiem === 'pm' && parts.hour < 12) parts.hour += 12;
+  if (meridiem === 'am' && parts.hour === 12) parts.hour = 0;
+  if (parts.day > daysInMonth(parts.year, parts.month)) return null;
 
   if (offset !== null) {
     const instant =

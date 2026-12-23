@@ -61,6 +61,7 @@ import { MultiSelect } from '../forms/MultiSelect';
 import { Select } from '../forms/Select';
 import { TextInput } from '../forms/TextInput';
 import { ToggleButtons } from '../forms/ToggleButtons';
+import { normalizeSearchText } from '../forms/types';
 import { Button } from '../primitives/Button';
 import { IconButton } from '../primitives/IconButton';
 import {
@@ -342,8 +343,8 @@ function evaluateConstraint<Row>(
   // (Resolved (pinned source) against the original query semantics).
   const haystack = recordValue === null || recordValue === undefined ? '' : String(recordValue);
   const needle = String(rule.value ?? '');
-  const left = haystack.toLowerCase();
-  const right = needle.toLowerCase();
+  const left = normalizeSearchText(haystack);
+  const right = normalizeSearchText(needle);
   switch (operator) {
     case 'contains': return left.includes(right);
     case '=': return left === right;

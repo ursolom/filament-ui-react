@@ -28,6 +28,7 @@ import { resolveDisabled, useSchema, useSchemaField } from '../schemas/schema';
 import { FieldWrapper } from './FieldWrapper';
 import {
   buildDescribedBy,
+  sameFieldKey,
   useFieldErrors,
   type BaseFieldProps,
   type FieldKey,
@@ -198,12 +199,12 @@ export function ToggleButtons({
 
   const isSelected = (opt: FieldOption): boolean => {
     if (multiple && Array.isArray(value)) {
-      return value.includes(opt.value);
+      return value.some((key) => sameFieldKey(key, opt.value));
     }
     if (boolean && typeof value === 'boolean') {
       return (value ? '1' : '0') === String(opt.value);
     }
-    return value === opt.value;
+    return sameFieldKey(value as FieldKey | null, opt.value);
   };
 
   const handleToggle = (opt: FieldOption) => {
@@ -211,8 +212,8 @@ export function ToggleButtons({
 
     if (multiple) {
       const current = Array.isArray(value) ? value : [];
-      if (current.includes(opt.value)) {
-        onChange(current.filter((k) => k !== opt.value));
+      if (current.some((k) => sameFieldKey(k, opt.value))) {
+        onChange(current.filter((k) => !sameFieldKey(k, opt.value)));
       } else {
         onChange([...current, opt.value]);
       }
@@ -224,7 +225,7 @@ export function ToggleButtons({
       return;
     }
 
-    onChange(value === opt.value ? null : opt.value);
+    onChange(sameFieldKey(value as FieldKey | null, opt.value) ? null : opt.value);
   };
 
   const firstEnabledIndex = resolvedOptions.findIndex(

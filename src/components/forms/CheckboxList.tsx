@@ -38,6 +38,8 @@ import {
   type BaseFieldProps,
   flattenOptions,
   isOptionGroup,
+  normalizeSearchText,
+  sameFieldKey,
   type FieldKey,
   type FieldOption,
   type FieldOptionsEntry,
@@ -205,9 +207,7 @@ export function CheckboxList({
 
   const filteredEntries = useMemo<readonly FieldOptionsEntry[]>(() => {
     if (!searchable || debouncedQuery.trim().length === 0) return options;
-    // normalize-search-string.js: NFD, strip combining marks, lowercase.
-    const normalize = (text: string) =>
-      text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const normalize = normalizeSearchText;
     const q = normalize(debouncedQuery.trim());
     const matches = (opt: FieldOption) => {
       const desc = descriptions?.[String(opt.value)] ?? opt.description ?? '';
@@ -242,36 +242,48 @@ export function CheckboxList({
     [filteredOptions, disableOptionWhen]
   );
 
+  const hasKey = (key: FieldKey) => value.some((k) => sameFieldKey(k, key));
+  const mergeKeys = (extra: FieldKey[]) => {
+    const merged = [...value];
+    for (const key of extra) {
+      if (!merged.some((k) => sameFieldKey(k, key))) merged.push(key);
+    }
+    return merged;
+  };
+
   const allSelected =
-    selectableKeys.length > 0 && selectableKeys.every((k) => value.includes(k));
+    selectableKeys.length > 0 && selectableKeys.every((k) => hasKey(k));
   const maxReached = maxItems !== undefined && value.length >= maxItems;
 
   const toggleKey = (opt: FieldOption, nextChecked: boolean) => {
     if (isDisabled || opt.disabled || disableOptionWhen?.(opt)) return;
     if (nextChecked) {
-      if (maxReached && !value.includes(opt.value)) return;
-      if (!value.includes(opt.value)) {
+      if (maxReached && !hasKey(opt.value)) return;
+      if (!hasKey(opt.value)) {
         onChange([...value, opt.value]);
       }
     } else {
       if (minItems !== undefined && value.length <= minItems) return;
-      onChange(value.filter((k) => k !== opt.value));
+      onChange(value.filter((k) => !sameFieldKey(k, opt.value)));
     }
   };
 
   const handleSelectAll = () => {
     if (isDisabled) return;
-    const merged = Array.from(new Set([...value, ...selectableKeys]));
+    const merged = mergeKeys(selectableKeys);
     onChange(maxItems !== undefined ? merged.slice(0, maxItems) : merged);
   };
 
   const handleDeselectAll = () => {
     if (isDisabled) return;
-    const removeSet = new Set(selectableKeys);
-    const next = value.filter((k) => !removeSet.has(k));
+    const next = value.filter(
+      (k) => !selectableKeys.some((key) => sameFieldKey(k, key)),
+    );
     // Keep enough selected items to satisfy minItems.
     if (minItems !== undefined && next.length < minItems) {
-      const keep = value.filter((k) => removeSet.has(k)).slice(0, minItems - next.length);
+      const keep = value
+        .filter((k) => selectableKeys.some((key) => sameFieldKey(k, key)))
+        .slice(0, minItems - next.length);
       onChange([...next, ...keep]);
       return;
     }
@@ -413,7 +425,7 @@ export function CheckboxList({
           <div className="fi-fo-checkbox-list-groups">
             {entrySegments.map((entry, entryIndex) => {
               const renderOption = (opt: FieldOption) => {
-                const checked = value.includes(opt.value);
+                const checked = hasKey(opt.value);
                 const optDisabled =
                   isDisabled ||
                   Boolean(opt.disabled || disableOptionWhen?.(opt)) ||
@@ -478,7 +490,7 @@ export function CheckboxList({
                 .filter((opt) => !opt.disabled && !disableOptionWhen?.(opt))
                 .map((opt) => opt.value);
               const groupAllSelected =
-                groupKeys.length > 0 && groupKeys.every((k) => value.includes(k));
+                groupKeys.length > 0 && groupKeys.every((k) => hasKey(k));
               return (
                 <div
                   key={entry.label}
@@ -497,20 +509,19 @@ export function CheckboxList({
                         color="primary"
                         onClick={() => {
                           if (groupAllSelected) {
-                            const remove = new Set(groupKeys);
-                            const next = value.filter((k) => !remove.has(k));
+                            const inGroup = (k: FieldKey) =>
+                              groupKeys.some((key) => sameFieldKey(k, key));
+                            const next = value.filter((k) => !inGroup(k));
                             if (minItems !== undefined && next.length < minItems) {
                               const keep = value
-                                .filter((k) => remove.has(k))
+                                .filter((k) => inGroup(k))
                                 .slice(0, minItems - next.length);
                               onChange([...next, ...keep]);
                             } else {
                               onChange(next);
                             }
                           } else {
-                            const merged = Array.from(
-                              new Set([...value, ...groupKeys])
-                            );
+                            const merged = mergeKeys(groupKeys);
                             onChange(
                               maxItems !== undefined
                                 ? merged.slice(0, maxItems)

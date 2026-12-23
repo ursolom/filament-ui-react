@@ -9,7 +9,7 @@
  * derivation (getDefaultLabel), and accessibility id composition.
  */
 
-import { createElement, useMemo, type ReactNode } from 'react';
+import { createElement, useMemo, useRef, type ReactNode } from 'react';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
 import {
@@ -60,6 +60,47 @@ export function flattenOptions(entries: readonly FieldOptionsEntry[]): FieldOpti
     }
   }
   return flat;
+}
+
+/**
+ * Loose key equality, mirroring PHP/Filament where option keys and
+ * state cross the wire as strings: a numeric option value 2 must
+ * match a stored "2" (and vice versa), or edit forms render with
+ * nothing selected. "01" still does not match 1.
+ */
+export function sameFieldKey(
+  a: FieldKey | boolean | null | undefined,
+  b: FieldKey | boolean | null | undefined,
+): boolean {
+  if (a === b) return true;
+  if (a === null || a === undefined || b === null || b === undefined) return false;
+  if (typeof a === 'boolean' || typeof b === 'boolean') return false;
+  return String(a) === String(b);
+}
+
+/** API boolean coercion: 1/"1"/"true" are true; "false"/"0" are not
+ *  (a bare truthiness check would render "false" as checked). */
+export function toBooleanValue(value: unknown): boolean {
+  return value === true || value === 1 || value === '1' || value === 'true';
+}
+
+/** Diacritic-insensitive search normalization (normalize-search-string.js). */
+export function normalizeSearchText(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+/** Deep clone for Repeater/Builder item data (plain JSON-shaped state). */
+export function cloneItemData<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(cloneItemData) as T;
+  if (value !== null && typeof value === 'object') {
+    if (value instanceof Date) return new Date(value.getTime()) as T;
+    const out: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+      out[key] = cloneItemData(entry);
+    }
+    return out as T;
+  }
+  return value;
 }
 
 export type FieldError = string | string[] | null | undefined;
@@ -187,7 +228,12 @@ function writePath(
   value: unknown
 ): Record<string, unknown> {
   const parts = path.split('.').filter(Boolean);
-  if (parts.length === 0) return root;
+  if (
+    parts.length === 0 ||
+    parts.some((part) => ['__proto__', 'constructor', 'prototype'].includes(part))
+  ) {
+    return root;
+  }
   const next: Record<string, unknown> = { ...root };
   let cursor: Record<string, unknown> = next;
   for (let i = 0; i < parts.length - 1; i++) {
@@ -265,10 +311,20 @@ export function ItemStateProvider({
   children,
 }: ItemStateProviderProps) {
   const parent = useSchema();
+  // Latest-record ref: consecutive set() calls in one tick (a child
+  // filling title + slug together) must compose, not each overwrite
+  // from the same stale render closure — same fix as the root Schema.
+  const recordRef = useRef(record);
+  recordRef.current = record;
+  const onRecordChangeRef = useRef(onRecordChange);
+  onRecordChangeRef.current = onRecordChange;
   const value = useMemo<SchemaContextValue>(() => {
     const get = createItemGet(record);
-    const set = (path: string, next: unknown) =>
-      onRecordChange(writePath(record, path, next));
+    const set = (path: string, next: unknown) => {
+      const updated = writePath(recordRef.current, path, next);
+      recordRef.current = updated;
+      onRecordChangeRef.current(updated);
+    };
     const statePath = [parent.statePath, name, String(index)]
       .filter(Boolean)
       .join('.');

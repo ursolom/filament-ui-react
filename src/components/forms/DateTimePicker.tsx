@@ -193,33 +193,47 @@ function parseValue(
   const trimmed = raw.trim();
 
   if (mode === 'time') {
-    const match = trimmed.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    const match = trimmed.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
     if (!match) return null;
+    const hour = Number(match[1]);
+    const minute = Number(match[2]);
+    const second = match[3] ? Number(match[3]) : 0;
+    if (hour > 23 || minute > 59 || second > 59) return null;
     const now = new Date();
     return {
       year: now.getFullYear(),
       month: now.getMonth(),
       day: now.getDate(),
-      hour: Math.min(23, Number(match[1])),
-      minute: Math.min(59, Number(match[2])),
-      second: Math.min(59, match[3] ? Number(match[3]) : 0),
+      hour,
+      minute,
+      second,
     };
   }
 
   const match = trimmed.match(
-    /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?)?/
+    /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/
   );
   if (match) {
+    // Reject overflow (month 13, Feb 30, hour 24) instead of
+    // clamping to a different date than the stored value.
     const year = Number(match[1]);
-    const month = Math.max(0, Math.min(11, Number(match[2]) - 1));
-    return {
-      year,
-      month,
-      day: clampDay(year, month, Number(match[3])),
-      hour: match[4] ? Math.min(23, Number(match[4])) : 0,
-      minute: match[5] ? Math.min(59, Number(match[5])) : 0,
-      second: match[6] ? Math.min(59, Number(match[6])) : 0,
-    };
+    const monthNumber = Number(match[2]);
+    const day = Number(match[3]);
+    const hour = match[4] ? Number(match[4]) : 0;
+    const minute = match[5] ? Number(match[5]) : 0;
+    const second = match[6] ? Number(match[6]) : 0;
+    if (
+      monthNumber < 1 ||
+      monthNumber > 12 ||
+      day < 1 ||
+      day > daysInMonth(year, monthNumber - 1) ||
+      hour > 23 ||
+      minute > 59 ||
+      second > 59
+    ) {
+      return null;
+    }
+    return { year, month: monthNumber - 1, day, hour, minute, second };
   }
 
   const fallback = new Date(trimmed);
@@ -269,12 +283,6 @@ function formatDisplay(
           ? 'M j, Y H:i:s'
           : 'M j, Y H:i');
   return formatWithPhpFormat(parts, format, { locale });
-}
-
-function extractDateKey(raw: string | undefined): string | null {
-  if (!raw) return null;
-  const parsed = parseValue(raw, 'date');
-  return parsed ? toDateKey(parsed.year, parsed.month, parsed.day) : null;
 }
 
 /** Source watcher semantics: > max wraps to 0, < 0 wraps to max, NaN -> 0. */
@@ -509,16 +517,21 @@ export function DateTimePicker({
       : undefined;
   const describedBy = buildDescribedBy({ helperId, errorId, requiredId });
 
-  const minKey = useMemo(() => extractDateKey(minDate), [minDate]);
-  const maxKey = useMemo(() => extractDateKey(maxDate), [maxDate]);
-  const disabledSet = useMemo(
-    () =>
-      new Set(
-        (disabledDates ?? [])
-          .map((d) => extractDateKey(d))
-          .filter(Boolean) as string[]
-      ),
-    [disabledDates]
+  const boundParts = (raw: string | undefined) =>
+    storedToDisplayParts(raw, {
+      format,
+      timezone: mode === 'datetime' ? timezone : undefined,
+      locale,
+      fallbackParse: (value) => parseValue(value, mode),
+    });
+  const boundKey = (raw: string | undefined): string | null => {
+    const parsed = boundParts(raw);
+    return parsed ? toDateKey(parsed.year, parsed.month, parsed.day) : null;
+  };
+  const minKey = boundKey(minDate);
+  const maxKey = boundKey(maxDate);
+  const disabledSet = new Set(
+    (disabledDates ?? []).map((d) => boundKey(d)).filter(Boolean) as string[],
   );
 
   const isDateDisabled = (year: number, month: number, day: number) => {
@@ -830,8 +843,8 @@ export function DateTimePicker({
     return `${datePart}T${timePart}`;
   };
   const nativeValue = toNativeValue(parsedValue);
-  const nativeMin = toNativeValue(parseValue(minDate, mode)) || undefined;
-  const nativeMax = toNativeValue(parseValue(maxDate, mode)) || undefined;
+  const nativeMin = toNativeValue(boundParts(minDate)) || undefined;
+  const nativeMax = toNativeValue(boundParts(maxDate)) || undefined;
   const showDatalist =
     native && !isDisabled && !readOnly && datalist && datalist.length > 0;
 

@@ -1101,11 +1101,28 @@
   flex-shrink: 0;
 }
 
-/* User trigger, sidebar: flex w-full items-center justify-center
-   gap-x-3 rounded-lg p-2 text-sm font-medium — no hover fill in
+/* Sidebar variant fills the footer width: without this the
+   inline-flex dropdown shrink-wraps the trigger, the chevron sits
+   mid-row, and the top-end panel misaligns with the sidebar edge. */
+.fi-user-menu.fi-variant-sidebar,
+.fi-user-menu.fi-variant-sidebar .fi-dropdown,
+.fi-user-menu.fi-variant-sidebar .fi-dropdown-trigger {
+  display: flex;
+  width: 100%;
+}
+
+.fi-user-menu.fi-variant-sidebar.fi-collapsed,
+.fi-user-menu.fi-variant-sidebar.fi-collapsed .fi-dropdown,
+.fi-user-menu.fi-variant-sidebar.fi-collapsed .fi-dropdown-trigger {
+  width: auto;
+  justify-content: center;
+}
+
+/* User trigger, sidebar: flex w-full items-center gap-x-3
+   rounded-lg p-2 text-sm font-medium — no hover fill in
    user-menu.css, only the chevron darkens. */
 .fi-user-menu-trigger.fi-variant-sidebar {
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.75rem;
   width: 100%;
   padding: 0.5rem;
@@ -1123,6 +1140,7 @@
 }
 
 .fi-user-menu-trigger-text {
+  flex: 1 1 auto;
   display: grid;
   justify-items: start;
   min-width: 0;

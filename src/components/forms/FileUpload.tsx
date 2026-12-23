@@ -181,6 +181,28 @@ const EXTENSION_MIME: Record<string, string> = {
   '.xls': 'application/vnd.ms-excel',
   '.xlsx':
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.mov': 'video/quicktime',
+  '.webm': 'video/webm',
+  '.mkv': 'video/x-matroska',
+  '.avi': 'video/x-msvideo',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.m4a': 'audio/mp4',
+  '.flac': 'audio/flac',
+  '.heic': 'image/heic',
+  '.heif': 'image/heif',
+  '.bmp': 'image/bmp',
+  '.tif': 'image/tiff',
+  '.tiff': 'image/tiff',
+  '.md': 'text/markdown',
+  '.json': 'application/json',
+  '.xml': 'application/xml',
+  '.ppt': 'application/vnd.ms-powerpoint',
+  '.pptx':
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.rtf': 'application/rtf',
+  '.odt': 'application/vnd.oasis.opendocument.text',
+  '.ods': 'application/vnd.oasis.opendocument.spreadsheet',
 };
 
 function toAcceptedFileTypes(accept: readonly string[] | undefined): string[] | undefined {
@@ -265,20 +287,32 @@ export function insertFileUploadMediaPreview(
 export function applyFileUploadMediaItemHeight(item: HTMLElement): void {
   const media = item.querySelector('.fi-fo-file-upload-preview-media');
   if (!media) return;
-  const height = media.tagName === 'AUDIO' ? 112 : 256;
-  item.style.height = `${height}px`;
-  item.style.minHeight = `${height}px`;
+  const heightFor = (el: HTMLElement) => {
+    const childMedia = el.querySelector('.fi-fo-file-upload-preview-media');
+    if (!childMedia) return Math.max(el.getBoundingClientRect().height, 56);
+    return childMedia.tagName === 'AUDIO' ? 112 : 256;
+  };
+  // Each item keeps its own preview height (audio 112, video/PDF
+  // 256); applying this item's height to every sibling squashed
+  // mixed-media lists.
   const list = item.parentElement;
+  if (list) {
+    for (const child of Array.from(list.children)) {
+      const el = child as HTMLElement;
+      if (el.querySelector('.fi-fo-file-upload-preview-media')) {
+        el.style.height = `${heightFor(el)}px`;
+        el.style.minHeight = `${heightFor(el)}px`;
+      }
+    }
+  } else {
+    item.style.height = `${heightFor(item)}px`;
+    item.style.minHeight = `${heightFor(item)}px`;
+  }
   if (!list) return;
-  const total = Array.from(list.children).reduce((sum, child) => {
-    const el = child as HTMLElement;
-    const childHeight = el.querySelector(
-      '.fi-fo-file-upload-preview-media'
-    )
-      ? height
-      : Math.max(el.getBoundingClientRect().height, 56);
-    return sum + childHeight;
-  }, 0);
+  const total = Array.from(list.children).reduce(
+    (sum, child) => sum + heightFor(child as HTMLElement),
+    0,
+  );
   list.style.height = `${total}px`;
   const root = item.closest('.filepond--root') as HTMLElement | null;
   if (root) root.style.height = `${total}px`;
@@ -496,12 +530,14 @@ export function FileUpload({
     upscale: automaticallyUpscaleImagesWhenResizing,
   };
   const latestRef = useRef({
+    files,
     onChange, multiple, openable, downloadable, avatar,
     upload, onUpload, resumable, onResumableProgress,
     onResumableStatusChange, onDelete, onUploadError, name,
     transformOptions, imageEditor, circleCropper,
   });
   latestRef.current = {
+    files,
     onChange, multiple, openable, downloadable, avatar,
     upload, onUpload, resumable, onResumableProgress,
     onResumableStatusChange, onDelete, onUploadError, name,
@@ -509,7 +545,12 @@ export function FileUpload({
   };
 
   const signature = (items: UploadedFileItem[]) =>
-    items.map((item) => `${item.id}:${item.url ?? ''}:${item.name}`).join('|');
+    items
+      .map(
+        (item) =>
+          `${item.id}:${item.url ?? ''}:${item.path ?? ''}:${item.name}:${item.size ?? ''}:${item.type ?? ''}`,
+      )
+      .join('|');
 
   const toPondFiles = (items: UploadedFileItem[]): FilePond.FilePondInitialFile[] =>
     items.map((item) => ({
@@ -726,7 +767,12 @@ export function FileUpload({
       name,
       server: {
         load: (source, load, error) => {
-          const item = files.find((f) => f.id === source || f.url === source);
+          // Read through latestRef: the pond is created once, so a
+          // mount-time `files` closure misses stored files that
+          // arrive later via the value prop (edit-form hydration).
+          const item = latestRef.current.files.find(
+            (f) => f.id === source || f.url === source,
+          );
           if (!item?.url) {
             load(new Blob([], { type: item?.type ?? '' }));
             return;
@@ -951,7 +997,7 @@ export function FileUpload({
           // then endpoint deleteUrl). Removal in the UI is not
           // blocked on the request; failures surface via
           // onUploadError + the field error line.
-          const item = files.find(
+          const item = latestRef.current.files.find(
             (f) => f.id === source || f.url === source || f.path === source,
           );
           if (item) void deleteStoredFile(item);
