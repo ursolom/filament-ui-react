@@ -59,9 +59,6 @@ export const EXAMPLE_MANIFEST: Record<string, { variants: boolean }> = {
  "key-value": {
   "variants": false
  },
- "livewire-field": {
-  "variants": false
- },
  "markdown-editor": {
   "variants": false
  },
@@ -464,9 +461,6 @@ export const EXAMPLE_MANIFEST: Record<string, { variants: boolean }> = {
  "js-component": {
   "variants": false
  },
- "livewire": {
-  "variants": false
- },
  "render-hook": {
   "variants": false
  },
@@ -568,5 +562,5 @@ export const EXAMPLE_MANIFEST: Record<string, { variants: boolean }> = {
  }
 };
 
-export const CURATED_EXAMPLE_COUNT = 187;
+export const CURATED_EXAMPLE_COUNT = 185;
 export const VARIANTS_EXAMPLE_COUNT = 10;

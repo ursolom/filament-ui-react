@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Per-component visual matrix (local only): screenshots + axe-core +
- * computed-style/geometry assertions for all 189 components, using
+ * computed-style/geometry assertions for all 187 components, using
  * the curated docs examples as fixtures
  * (scripts/visual/components-entry.tsx). Writes
  * docs/visual-audit/component-matrix.{json,md} and
@@ -151,7 +151,7 @@ try {
   const lines = [
     '# Per-component visual matrix', '',
     `Generated ${summary.generatedAt} · viewport ${summary.viewport} · ${summary.theme} · Playwright + axe-core (wcag2a/aa, wcag21a/aa).`,
-    'Fixtures: curated docs examples (187) + minimal MaybeSchemaCol/SchemaContext fixtures = 189.',
+    'Fixtures: curated docs examples (185) + minimal MaybeSchemaCol/SchemaContext fixtures = 187.',
     'Pixel-diff is a regression diff vs the previous run (no per-component PHP reference exists in this repo);',
     'page-level ours-vs-official diff: `pixel-diff-report.md`.',
     'Remaining color-contrast nodes are upstream palette parity surfaces',

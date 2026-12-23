@@ -6,7 +6,6 @@ import { Callout } from '../src/components/schemas/Callout';
 import { EmbeddedSchema, SchemaRegistryProvider } from '../src/components/schemas/EmbeddedSchema';
 import { EmbeddedTable, TableRegistryProvider } from '../src/components/schemas/EmbeddedTable';
 import { Html } from '../src/components/schemas/Html';
-import { Livewire } from '../src/components/schemas/Livewire';
 import { RenderHook, RenderHookRegistryProvider } from '../src/components/schemas/RenderHook';
 import { joinStatePath, Schema, SchemaCol, useSchema } from '../src/components/schemas/schema';
 import { Text } from '../src/components/schemas/Text';
@@ -60,17 +59,14 @@ describe('schemas-base', () => {
     expect(c2.textContent).toContain('DataTable');
   });
 
-  it('View + Livewire apply base props and disabled propagates', () => {
+  it('View applies base props and disabled propagates', () => {
     const { container } = render(<>
       <ViewRegistryProvider views={{ card: () => <DisabledProbe /> }}>
         <View name="card" id="view-1" disabled />
       </ViewRegistryProvider>
-      <Livewire component={() => <span>live</span>} id="lw-1" className="my-lw" />
     </>);
     expect(container.querySelector('#view-1')).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByText('disabled')).toBeInTheDocument();
-    expect(container.querySelector('#lw-1')?.className).toContain('my-lw');
-    expect(screen.getByText('live')).toBeInTheDocument();
   });
 
   it('RenderHook scope matching: unscoped always, scoped only on match', () => {

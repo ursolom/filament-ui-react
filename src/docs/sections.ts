@@ -19,8 +19,8 @@ export const DOC_SECTIONS: DocSection[] = [
     'Resources mirror a Filament resource class: List/Create/Edit/View pages, relation managers and widgets, as in the live demo.',
     'List pages provide tabs, header stats, filters, grouping and bulk actions; create/edit use the form engine; view uses infolists.'],
     links: [['Products', 'https://filament-ui-react-demo.vercel.app/admin/shop/products'], ['Orders', 'https://filament-ui-react-demo.vercel.app/admin/shop/orders'], ['Employees', 'https://filament-ui-react-demo.vercel.app/admin/hr/employees']] },
-  { slug: 'forms', title: 'Forms', description: '33 form fields with validation, editors, uploads, repeater and builder.', body: [
-    '33 form fields including rich/markdown editors, file upload (FilePond), color picker, date-time picker, slider (noUiSlider), repeater and builder — the same upstream libraries Filament uses.',
+  { slug: 'forms', title: 'Forms', description: '32 form fields with validation, editors, uploads, repeater and builder.', body: [
+    '32 form fields including rich/markdown editors, file upload (FilePond), color picker, date-time picker, slider (noUiSlider), repeater and builder — the same upstream libraries Filament uses.',
     'Validation runs client-side with inline errors; smooth mode adds the Word-like gliding caret.'],
     links: [['Form components', '/docs/components#forms']] },
   { slug: 'tables', title: 'Tables', description: 'Search, sorting, filters, grouping, summarizers, selection, bulk actions and pagination.', body: [

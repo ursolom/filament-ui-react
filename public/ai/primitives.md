@@ -10,7 +10,7 @@
 - [Breadcrumbs](/ai/breadcrumbs.md) — Breadcrumbs UI primitive from the Filament support components, themed entirely by design tokens.
 - [Button](/ai/button.md) — Polymorphic action button (button default, a when href, label for toggle-button).
 - [ButtonGroup](/ai/button-group.md) — Pure CSS segmented container for adjacent Button primitives. Outer 8px radius, shared ring/shadow-sm, square inner corners, 1px hairline dividers.
-- [Callout](/ai/primitives-callout.md) — (dark bg-gray-900 ring-white/10), shadow NONE (ring only). color-mix(in oklab, var(--gray-900) 90%, var(--color-400)) dark.
+- [Callout](/ai/primitives-callout.md) — (dark bg-gray-900 ring-white/10), shadow NONE (ring only). color-mix(in oklab, var(--gray-900) 90%, var(--color-400)) dark. default slot — only heading/description/footer/controls props. `children` below is a React extension rendered after description.
 - [Card](/ai/card.md) — Card UI primitive from the Filament support components, themed entirely by design tokens.
 - [Dropdown](/ai/dropdown.md) — Dropdown, DropdownHeader, DropdownList & DropdownListItem — shadow-lg, ring-1 ring-gray-950/5 dark:ring-white/10, 75ms transition; non-list divider divide-y divide-gray-100 dark:divide-white/5.
 - [DropdownHeader](/ai/dropdown-header.md) — Dropdown, DropdownHeader, DropdownList & DropdownListItem — shadow-lg, ring-1 ring-gray-950/5 dark:ring-white/10, 75ms transition; non-list divider divide-y divide-gray-100 dark:divide-white/5.

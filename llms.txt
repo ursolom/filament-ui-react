@@ -1,6 +1,6 @@
 # filament-ui-react
 
-> Filament 5.x UI system recreated in React 19 + TypeScript: 189
+> Filament 5.x UI system recreated in React 19 + TypeScript: 187
 > components (primitives, forms, schemas, infolists, actions,
 > tables, widgets, navigation, notifications, panels), design
 > tokens, backend adapters and hooks. Controlled components,
@@ -113,8 +113,8 @@ or opt into every library glyph with import 'filament-ui-react/icons'.
 ## Categories
 
 - [Primitives](/ai/primitives.md): Actions, Avatar, Badge, Breadcrumbs, Button, ButtonGroup, Callout, Card, Dropdown, DropdownHeader, DropdownList, DropdownListItem, EmptyState, Fieldset, FloatingPortal, Icon, IconButton, Input, InputCheckbox, InputOneTimeCode, InputRadio, InputSelect, InputWrapper, Link, LoadingIndicator, LoadingPlaceholder, LoadingSection, Modal, ModalDescription, ModalHeading, Pagination, PaginationItem, Section, SectionDescription, SectionHeading, Tabs, TabsItem, Toggle
-- [Forms](/ai/forms.md): Builder, Checkbox, CheckboxList, CodeEditor, ColorPicker, DatePicker, DateTimePicker, FieldWrapper, FileUpload, Hidden, JsField, KeyValue, LivewireField, MarkdownEditor, ModalTableSelect, MorphToSelect, MultiSelect, OneTimeCodeInput, Placeholder, Radio, RelationshipRepeater, Repeater, RichEditor, Select, Slider, SmoothCaret, TableSelect, TagsInput, TextInput, Textarea, TimePicker, Toggle, ToggleButtons, ViewField
-- [Schemas](/ai/schemas.md): Actions, Callout, EmbeddedSchema, EmbeddedTable, EmptyState, Fieldset, Flex, FlexItem, Form, FusedGroup, Grid, Group, Html, Icon, Image, JsComponent, Livewire, MaybeSchemaCol, RenderHook, RenderHookRegistryProvider, Schema, SchemaCol, SchemaContext, SchemaRegistryProvider, Section, TableRegistryProvider, Tabs, Text, UnorderedList, View, ViewRegistryProvider, Wizard
+- [Forms](/ai/forms.md): Builder, Checkbox, CheckboxList, CodeEditor, ColorPicker, DatePicker, DateTimePicker, FieldWrapper, FileUpload, Hidden, JsField, KeyValue, MarkdownEditor, ModalTableSelect, MorphToSelect, MultiSelect, OneTimeCodeInput, Placeholder, Radio, RelationshipRepeater, Repeater, RichEditor, Select, Slider, SmoothCaret, TableSelect, TagsInput, TextInput, Textarea, TimePicker, Toggle, ToggleButtons, ViewField
+- [Schemas](/ai/schemas.md): Actions, Callout, EmbeddedSchema, EmbeddedTable, EmptyState, Fieldset, Flex, FlexItem, Form, FusedGroup, Grid, Group, Html, Icon, Image, JsComponent, MaybeSchemaCol, RenderHook, RenderHookRegistryProvider, Schema, SchemaCol, SchemaContext, SchemaRegistryProvider, Section, TableRegistryProvider, Tabs, Text, UnorderedList, View, ViewRegistryProvider, Wizard
 - [Infolists](/ai/infolists.md): CodeEntry, ColorEntry, EntryPlaceholder, EntryShell, IconEntry, ImageEntry, Infolist, KeyValueEntry, RepeatableEntry, TextEntry, ViewEntry
 - [Actions](/ai/actions.md): Action, ActionGroup, ActionRenderer, BulkAction, BulkActionGroup, SelectAction
 - [Tables](/ai/tables.md): DataTable, FilterForm

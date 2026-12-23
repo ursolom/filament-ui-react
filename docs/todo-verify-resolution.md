@@ -124,11 +124,11 @@ as documented limitations below instead of code TODOs.
 
 ## Documented limitations (impossible to make identical in React)
 
-1. **Livewire/PHP runtime** — no PHP in browser. Strongest real
-   integration shipped: host-page mount via `window.Livewire` +
-   `window.Alpine` with server-rendered HTML, `$wire` entanglement,
-   event forwarding, `Alpine.destroyTree` teardown; `hostMount`
-   adapter and React host-component fallbacks otherwise.
+1. **Server-component (PHP) fields** — React-only product decision:
+   `LivewireField`, the schemas `Livewire` component and the host
+   bridge were removed entirely (187 components). Custom fields are
+   plain React host components via `ViewField`/`JsField`, bound to
+   schema state by name; there is no PHP/server-component mount.
 2. **Chart.js canvas rendering** — tick generation, arc/line
    geometry and tooltips are Chart.js internals; our SVG matches
    defaults above but is not pixel-identical canvas output.

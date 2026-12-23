@@ -19,7 +19,7 @@
  * same dist file is also emitted for every slug that is unique
  * across categories (docs slugs already disambiguate the nine
  * names exported by two categories with a category prefix, e.g.
- * `forms-toggle` vs `primitives-toggle`, so today all 189 slugs
+ * `forms-toggle` vs `primitives-toggle`, so today all 187 slugs
  * get the flat alias).
  *
  * The script also rewrites the `exports` map in package.json from

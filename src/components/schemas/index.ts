@@ -1,5 +1,5 @@
 /**
- * Phase 3 — Schemas Complete Inventory Barrel Export (24 Specs: SCHEMA-OVERVIEW + 23 Components)
+ * Phase 3 — Schemas Complete Inventory Barrel Export (23 Specs: SCHEMA-OVERVIEW + 22 Components)
  *
  * Batch 1 (12 files):
  * - Schema / SchemaCol    (SCHEMA-OVERVIEW)
@@ -15,7 +15,7 @@
  * - Form                  (SCHEMA-014-001)
  * - Text                  (SCHEMA-015-001)
  *
- * Batch 2 (12 files):
+ * Batch 2 (11 files):
  * - Callout               (SCHEMA-009-001)
  * - EmptyState            (SCHEMA-010-001)
  * - EmbeddedSchema        (SCHEMA-012-001)
@@ -25,7 +25,6 @@
  * - UnorderedList         (SCHEMA-018-001)
  * - Html                  (SCHEMA-019-001)
  * - View                  (SCHEMA-020-001)
- * - Livewire              (SCHEMA-021-001)
  * - RenderHook            (SCHEMA-022-001)
  * - JsComponent           (SCHEMA-023-001)
  */
@@ -77,7 +76,6 @@ export {
   type JsComponentProps,
   type JsComponentRendererProps,
 } from './JsComponent';
-export { Livewire, type SchemaLivewireProps } from './Livewire';
 export {
   RenderHook,
   RenderHookRegistryProvider,

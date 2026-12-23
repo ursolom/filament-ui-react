@@ -314,28 +314,32 @@ export function Example() {
   }
 
   if (doc.slug === 'file-upload') sections.push(fileUploadSection(doc));
-  if (doc.slug === 'livewire-field') sections.push(livewireFieldSection(doc));
+  if (doc.slug === 'view-field' || doc.slug === 'js-field') sections.push(customFieldSection(doc));
   return sections;
 }
 
-function livewireFieldSection(doc: ComponentDoc): IntegrationSection {
+function customFieldSection(doc: ComponentDoc): IntegrationSection {
+  const isJs = doc.slug === 'js-field';
+  const hostProp = isJs ? 'renderer' : 'component';
+  const ctxType = isJs ? 'JsFieldRenderContext' : 'CustomFieldRenderContext';
   return {
-    id: 'host-component-bridge',
-    title: 'Host Livewire mount + React adapter bridge',
+    id: 'react-host-component',
+    title: 'Custom React host component',
     intro: [
-      'Upstream LivewireField mounts a PHP Livewire component with { record, wire:model[.modifiers]: statePath, lazy?, ...data }. There is no PHP/Livewire runtime in the browser and this package does not bundle one — but on a host Laravel/Livewire page that already loaded window.Livewire + window.Alpine, pass livewireHtml (the server-rendered component HTML with wire:id/wire:snapshot) and the real component mounts: Alpine.initTree binds it, statePath entangles via $wire.$watch/$set, livewireEvents forward to onHostEvent, and unmount runs Alpine.destroyTree. Without a host runtime, hostMount(el, ctx) is the adapter fallback, then the React equivalent via component/render/children with the same property bag — record, statePath (= name), data — plus value/onChange.',
-      'stateBinding mirrors the wire:model modifiers: "live" (default) commits every onChange immediately, "debounce" waits debounceMs (default 500), and "blur"/"deferred" buffer edits locally — the host still sees its own value — until the host calls commit() or onBlur(). Validation errors arrive as error/errors (and render under the field via the wrapper), disabled/readOnly are passed through and enforced by the bridge (onChange commits are dropped while locked), and emit(event, payload) dispatches to onHostEvent, the analogue of Livewire dispatch. lazyLoaded renders the loading placeholder instead of mounting the host.',
+      'This package is React-only: there is no server-component mount or bridge. For a field Filament does not ship, write a plain React component and hand it to ' + doc.name + ' via the ' + hostProp + ' prop (or a render function). The field wrapper still owns the label, helper text, hint actions and validation chrome; your component owns only the control itself.',
+      'Your component receives the field context — { id, name, value, onChange, disabled, readOnly, error, errors, describedBy }' + (isJs ? ' plus configuration and onBlur' : '') + '. Inside a <Schema>, omit value/onChange on the field and it binds to schema state by name, so edits land in the same state object every other field writes to; outside a schema, pass controlled value/onChange (or defaultValue) like any other field.',
     ],
     code: [
       {
-        title: 'host-component.tsx',
+        title: 'custom-field.tsx',
         code: `'use client';
 
 import { useState } from 'react';
 ${imp(doc)}
-import type { LivewireFieldMountProps } from 'filament-ui-react/components/forms';
+import type { ${ctxType} } from 'filament-ui-react/components/forms';
+import { Schema } from 'filament-ui-react/components/schemas';
 
-function AddressPicker({ value, onChange, onBlur, emit, record, data, disabled, readOnly, errors, describedBy }: LivewireFieldMountProps<string, Order>) {
+function AddressPicker({ value, onChange, disabled, readOnly, errors, describedBy }: ${ctxType}<string>) {
   return (
     <div aria-describedby={describedBy}>
       <input
@@ -344,40 +348,29 @@ function AddressPicker({ value, onChange, onBlur, emit, record, data, disabled, 
         readOnly={readOnly}
         aria-invalid={errors.length > 0 || undefined}
         onChange={(e) => onChange(e.target.value)}
-        onBlur={onBlur}
       />
-      <button type="button" onClick={() => emit('address-verified', { orderId: record?.id })}>
-        Verify
-      </button>
-      <span>{String(data.country ?? '')}</span>
     </div>
   );
 }
 
-export function Example({ order }: { order: Order }) {
-  const [address, setAddress] = useState(order.address ?? '');
+export function Example({ order }: { order: { address?: string } }) {
+  const [data, setData] = useState({ address: order.address ?? '' });
   return (
-    <LivewireField<string, Order>
-      name="address"
-      label="Address"
-      componentName="address-picker"
-      component={AddressPicker}
-      record={order}
-      data={{ country: 'EG' }}
-      value={address}
-      onChange={setAddress}
-      stateBinding="blur"
-      error={undefined}
-      onHostEvent={(event, payload) => console.log(event, payload)}
-    />
+    <Schema state={data} onStateChange={setData}>
+      <${doc.name}<string>
+        name="address"
+        label="Address"
+        ${hostProp}={AddressPicker}
+      />
+    </Schema>
   );
 }`,
       },
     ],
     bullets: [
-      'Honest limit: a PHP Livewire component cannot mount on a page with no Livewire runtime — livewireHtml only works where the host server rendered it and loaded Livewire/Alpine JS. Elsewhere port the component to React (or iframe/embed it yourself) and keep state in value/onChange. Host HTML is trusted markup containing a server-issued snapshot; never pass unsanitised user HTML.',
-      'Typed props win over data keys; upstream spreads data last so it could override record/lazy, but here data stays a separate bag for type safety.',
-      'Inside a Schema, omit value/onChange and the bridge binds to schema state by name, like other fields.',
+      'Schema binding is by name: the field reads and writes data[name] (nested paths like "address.city" work too), and validation errors passed to <Schema errors={...}> arrive in the context as error/errors and render under the field.',
+      'disabled/readOnly propagate from the schema and the field props into the context — honour them in your control instead of re-deriving them.',
+      'Need extra per-field options? Close over them in a wrapper component or pass them as ordinary React props to your host component; keep the persisted value JSON-serializable so it can go straight to your API.',
     ],
   };
 }

@@ -1,13 +1,13 @@
 # Forms components
 
-34 components. Install the category with
+33 components. Install the category with
 `npx filament-ui-react add forms` or import from
 `filament-ui-react/components/forms`.
 
 - [Builder](/ai/builder.md) — Builder form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 - [Checkbox](/ai/checkbox.md) — Checkbox form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 - [CheckboxList](/ai/checkbox-list.md) — (checkbox-list.js matchesSearch + normalize-search-string.js). CheckboxList renders flat options only, grouping is a React extension sharing the FieldOptionGroup shape Select already uses.
-- [CodeEditor](/ai/code-editor.md) — Code Editor form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
+- [CodeEditor](/ai/code-editor.md) — Syntax-highlighted code editing field powered by CodeMirror 6, with language selection, line wrapping and dark-theme support matching Filament's production behaviour.
 - [ColorPicker](/ai/color-picker.md) — Pinned source (read as plain text): (role="combobox", aria-haspopup="dialog", aria-controls="{id}-panel") followed by preview dot div (aria-hidden, size-5 rounded-full me-3 my-auto shrink-0 select-none, fi-empty ring when no state, background =
 - [DatePicker](/ai/date-picker.md) — Date Picker form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 - [DateTimePicker](/ai/date-time-picker.md) — Pinned source (read as plain text): hasTime and hasSeconds all true; shouldCloseOnDateSelection false; firstDayOfWeek 1 (Monday); display formats 'M j, Y' / 'M j, Y H:i' / 'M j, Y H:i:s' / 'H:i' / 'H:i:s'. Non-native trigger is a single
@@ -16,7 +16,6 @@
 - [Hidden](/ai/hidden.md) — Hidden form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 - [JsField](/ai/js-field.md) — Js Field form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 - [KeyValue](/ai/key-value.md) — Cursor contract: both rows in state and the last wins when read as an object.
-- [LivewireField](/ai/livewire-field.md) — Livewire Field form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 - [MarkdownEditor](/ai/markdown-editor.md) — Rebuilt to match Filament production (pinned source read as text): getDefaultToolbarButtons: [['bold','italic','strike','link'],['heading'], ['blockquote','codeBlock','bulletList','orderedList'],['table','attachFiles'],
 - [ModalTableSelect](/ai/modal-table-select.md) — Modal Table Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
 - [MorphToSelect](/ai/morph-to-select.md) — Morph To Select form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.

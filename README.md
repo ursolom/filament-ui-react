@@ -1,7 +1,7 @@
 # filament-ui-react
 
 Filament 5.x production UI system recreated in React 19 + TypeScript:
-189 components, layout shell, design tokens, state layer, backend
+187 components, layout shell, design tokens, state layer, backend
 adapters, hooks and a shadcn-style CLI. This repo is the **package +
 docs only**.
 
@@ -76,7 +76,7 @@ processed by your Tailwind pipeline (`@tailwindcss/vite` or
 ```
 
 Import a single component, a whole category, or everything —
-each of the 189 components has its own subpath:
+each of the 187 components has its own subpath:
 
 ```tsx
 import { Button } from 'filament-ui-react/components/primitives/button';

@@ -1,7 +1,7 @@
 {
   "name": "filament-ui-react",
   "version": "0.1.0",
-  "description": "Filament UI system recreated in React + TypeScript: 189 components across 10 categories, layout shell, design tokens and state layer.",
+  "description": "Filament UI system recreated in React + TypeScript: 187 components across 10 categories, layout shell, design tokens and state layer.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -499,26 +499,6 @@
       "require": {
         "types": "./dist/entries/components/forms/key-value.d.cts",
         "default": "./dist/components/forms/key-value.cjs"
-      }
-    },
-    "./components/forms/livewire-field": {
-      "import": {
-        "types": "./dist/entries/components/forms/livewire-field.d.ts",
-        "default": "./dist/components/forms/livewire-field.js"
-      },
-      "require": {
-        "types": "./dist/entries/components/forms/livewire-field.d.cts",
-        "default": "./dist/components/forms/livewire-field.cjs"
-      }
-    },
-    "./components/livewire-field": {
-      "import": {
-        "types": "./dist/entries/components/forms/livewire-field.d.ts",
-        "default": "./dist/components/forms/livewire-field.js"
-      },
-      "require": {
-        "types": "./dist/entries/components/forms/livewire-field.d.cts",
-        "default": "./dist/components/forms/livewire-field.cjs"
       }
     },
     "./components/forms/markdown-editor": {
@@ -3199,26 +3179,6 @@
       "require": {
         "types": "./dist/entries/components/schemas/js-component.d.cts",
         "default": "./dist/components/schemas/js-component.cjs"
-      }
-    },
-    "./components/schemas/livewire": {
-      "import": {
-        "types": "./dist/entries/components/schemas/livewire.d.ts",
-        "default": "./dist/components/schemas/livewire.js"
-      },
-      "require": {
-        "types": "./dist/entries/components/schemas/livewire.d.cts",
-        "default": "./dist/components/schemas/livewire.cjs"
-      }
-    },
-    "./components/livewire": {
-      "import": {
-        "types": "./dist/entries/components/schemas/livewire.d.ts",
-        "default": "./dist/components/schemas/livewire.js"
-      },
-      "require": {
-        "types": "./dist/entries/components/schemas/livewire.d.cts",
-        "default": "./dist/components/schemas/livewire.cjs"
       }
     },
     "./components/schemas/maybe-schema-col": {

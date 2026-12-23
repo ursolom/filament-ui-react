@@ -1,6 +1,6 @@
 /**
  * Per-component visual fixture entry: renders the curated docs
- * example for every one of the 189 components (187 curated in
+ * example for every one of the 187 components (185 curated in
  * src/docs/examples/*, plus MaybeSchemaCol/SchemaContext which have
  * no curated example and get an honest minimal fixture here).
  * Driven by scripts/visual/component-matrix.mjs via

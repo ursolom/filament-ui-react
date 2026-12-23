@@ -15,7 +15,6 @@ import {
   Hidden,
   JsField,
   KeyValue,
-  LivewireField,
   MarkdownEditor,
   ModalTableSelect,
   MorphToSelect,
@@ -259,27 +258,6 @@ export const FORMS_EXAMPLES: ExampleRegistry = {
       );
     },
     `import { KeyValue } from 'filament-ui-react/components/forms';\n\n<KeyValue name="settings" label="Settings"\n  value={settings} onChange={setSettings} />`,
-  ),
-  'livewire-field': ex(
-    () => {
-      const [value, setValue] = useState('Synced note');
-      return (
-        <div style={wrap}>
-          <LivewireField<string> name="note" label="Mounted widget"
-            componentName="app.forms.note-widget"
-            value={value} onChange={setValue}
-            component={({ value: current, onChange, disabled, readOnly, errors }) => (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                <Badge color="info" size="sm">React translation mount</Badge>
-                <TextInput name="note_inner" label="Note" hiddenLabel value={current}
-                  disabled={disabled} readOnly={readOnly} error={errors[0]}
-                  onChange={(v) => onChange(String(v ?? ''))} />
-              </div>
-            )} />
-        </div>
-      );
-    },
-    `import { LivewireField } from 'filament-ui-react/components/forms';\n\n<LivewireField<string> name="note" label="Mounted widget"\n  componentName="app.forms.note-widget"\n  component={NoteWidget} value={note} onChange={setNote} />`,
   ),
   'markdown-editor': ex(
     () => {

@@ -1261,8 +1261,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "code-editor": {
-  "description": "Code Editor form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.",
-  "descriptionSource": "category",
+  "description": "Syntax-highlighted code editing field powered by CodeMirror 6, with language selection, line wrapping and dark-theme support matching Filament's production behaviour.",
+  "descriptionSource": "source",
   "source": "src/components/forms/CodeEditor.tsx",
   "props": [
    {
@@ -3951,269 +3951,6 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "required": false,
     "type": "string",
     "default": "'Reorder row'"
-   }
-  ],
-  "propsSource": "extracted"
- },
- "livewire-field": {
-  "description": "Livewire Field form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.",
-  "descriptionSource": "category",
-  "source": "src/components/forms/LivewireField.tsx",
-  "props": [
-   {
-    "name": "id",
-    "required": false,
-    "type": "string"
-   },
-   {
-    "name": "className",
-    "required": false,
-    "type": "string"
-   },
-   {
-    "name": "hidden",
-    "required": false,
-    "type": "SchemaVisibilityProp"
-   },
-   {
-    "name": "visible",
-    "required": false,
-    "type": "SchemaVisibilityProp"
-   },
-   {
-    "name": "hiddenOn",
-    "required": false,
-    "type": "SchemaOperation | SchemaOperation[]"
-   },
-   {
-    "name": "visibleOn",
-    "required": false,
-    "type": "SchemaOperation | SchemaOperation[]"
-   },
-   {
-    "name": "disabledOn",
-    "required": false,
-    "type": "SchemaOperation | SchemaOperation[]"
-   },
-   {
-    "name": "columnSpan",
-    "required": false,
-    "type": "ColumnSpan"
-   },
-   {
-    "name": "columnSpanFull",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "columnStart",
-    "required": false,
-    "type": "ColumnStart"
-   },
-   {
-    "name": "columnOrder",
-    "required": false,
-    "type": "ColumnOrder"
-   },
-   {
-    "name": "maxWidth",
-    "required": false,
-    "type": "SchemaWidth"
-   },
-   {
-    "name": "growable",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "liberatedFromContainerGrid",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "statePath",
-    "required": false,
-    "type": "string"
-   },
-   {
-    "name": "hint",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "hintIcon",
-    "required": false,
-    "type": "IconName"
-   },
-   {
-    "name": "hintIconTooltip",
-    "required": false,
-    "type": "string"
-   },
-   {
-    "name": "hintColor",
-    "required": false,
-    "type": "FilamentColor"
-   },
-   {
-    "name": "hintActions",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "aboveLabel",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "belowLabel",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "beforeLabel",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "afterLabel",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "aboveContent",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "belowContent",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "beforeContent",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "afterContent",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "aboveErrorMessage",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "belowErrorMessage",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "name",
-    "required": true,
-    "type": "string"
-   },
-   {
-    "name": "label",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "hiddenLabel",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "disableLabel",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "inlineLabel",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "helperText",
-    "required": false,
-    "type": "ReactNode"
-   },
-   {
-    "name": "required",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "markAsRequired",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "requiredDescription",
-    "required": false,
-    "type": "string"
-   },
-   {
-    "name": "disabled",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "readOnly",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "error",
-    "required": false,
-    "type": "FieldError"
-   },
-   {
-    "name": "showAllValidationMessages",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "autofocus",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "value",
-    "required": false,
-    "type": "T"
-   },
-   {
-    "name": "onChange",
-    "required": false,
-    "type": "(value: T) => void"
-   },
-   {
-    "name": "defaultValue",
-    "required": false,
-    "type": "T"
-   },
-   {
-    "name": "componentName",
-    "required": false,
-    "type": "string"
-   },
-   {
-    "name": "component",
-    "required": false,
-    "type": "ComponentType<LivewireFieldMountProps<T>>"
-   },
-   {
-    "name": "data",
-    "required": false,
-    "type": "Record<string, unknown>"
-   },
-   {
-    "name": "lazy",
-    "required": false,
-    "type": "boolean"
    }
   ],
   "propsSource": "extracted"
@@ -15844,7 +15581,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "primitives-callout": {
-  "description": "(dark bg-gray-900 ring-white/10), shadow NONE (ring only). color-mix(in oklab, var(--gray-900) 90%, var(--color-400)) dark.",
+  "description": "(dark bg-gray-900 ring-white/10), shadow NONE (ring only). color-mix(in oklab, var(--gray-900) 90%, var(--color-400)) dark. default slot — only heading/description/footer/controls props. `children` below is a React extension rendered after description.",
   "descriptionSource": "source",
   "source": "src/components/primitives/Callout.tsx",
   "props": [
@@ -16847,7 +16584,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "label",
     "required": false,
     "type": "string",
-    "default": "'Loading…'"
+    "default": "'Loading...'"
    },
    {
     "name": "centered",
@@ -16859,7 +16596,7 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "size",
     "required": false,
     "type": "FilamentIconSize",
-    "default": "'md'"
+    "default": "'sm'"
    },
    {
     "name": "className",
@@ -17986,8 +17723,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsNote": "Also accepts FieldsetHTMLAttributes<HTMLFieldSetElement>."
  },
  "flex": {
-  "description": "Flex schema layout component for composing forms, infolists and page content.",
-  "descriptionSource": "category",
+  "description": "+ alignStart/Center/End/Justify/Between/Left/Right, verticalAlignment + verticallyAlignStart/Center/End.",
+  "descriptionSource": "source",
   "source": "src/components/schemas/Flex.tsx",
   "props": [
    {
@@ -18101,8 +17838,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "flex-item": {
-  "description": "Flex Item schema layout component for composing forms, infolists and page content.",
-  "descriptionSource": "category",
+  "description": "+ alignStart/Center/End/Justify/Between/Left/Right, verticalAlignment + verticallyAlignStart/Center/End.",
+  "descriptionSource": "source",
   "source": "src/components/schemas/Flex.tsx",
   "props": [
    {
@@ -19013,116 +18750,6 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   ],
   "propsSource": "extracted"
  },
- "livewire": {
-  "description": "(via React.Suspense fallback using LoadingPlaceholder.",
-  "descriptionSource": "source",
-  "source": "src/components/schemas/Livewire.tsx",
-  "props": [
-   {
-    "name": "id",
-    "required": false,
-    "type": "string"
-   },
-   {
-    "name": "className",
-    "required": false,
-    "type": "string"
-   },
-   {
-    "name": "hidden",
-    "required": false,
-    "type": "SchemaVisibilityProp"
-   },
-   {
-    "name": "visible",
-    "required": false,
-    "type": "SchemaVisibilityProp"
-   },
-   {
-    "name": "hiddenOn",
-    "required": false,
-    "type": "SchemaOperation | SchemaOperation[]"
-   },
-   {
-    "name": "visibleOn",
-    "required": false,
-    "type": "SchemaOperation | SchemaOperation[]"
-   },
-   {
-    "name": "disabled",
-    "required": false,
-    "type": "SchemaDisabledProp"
-   },
-   {
-    "name": "disabledOn",
-    "required": false,
-    "type": "SchemaOperation | SchemaOperation[]"
-   },
-   {
-    "name": "columnSpan",
-    "required": false,
-    "type": "ColumnSpan"
-   },
-   {
-    "name": "columnSpanFull",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "columnStart",
-    "required": false,
-    "type": "ColumnStart"
-   },
-   {
-    "name": "columnOrder",
-    "required": false,
-    "type": "ColumnOrder"
-   },
-   {
-    "name": "maxWidth",
-    "required": false,
-    "type": "SchemaWidth"
-   },
-   {
-    "name": "growable",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "liberatedFromContainerGrid",
-    "required": false,
-    "type": "boolean"
-   },
-   {
-    "name": "statePath",
-    "required": false,
-    "type": "string"
-   },
-   {
-    "name": "component",
-    "required": true,
-    "type": "ComponentType<Record<string, unknown>>"
-   },
-   {
-    "name": "data",
-    "required": false,
-    "type": "Record<string, unknown>",
-    "default": "{}"
-   },
-   {
-    "name": "lazy",
-    "required": false,
-    "type": "boolean",
-    "default": "false"
-   },
-   {
-    "name": "fallback",
-    "required": false,
-    "type": "ReactNode"
-   }
-  ],
-  "propsSource": "extracted"
- },
  "maybe-schema-col": {
   "description": "Internal helper used by schema layout components to optionally wrap themselves in.fi-grid-col only when grid placement props or maxWidth/liberated/growable are passed.",
   "descriptionSource": "source",
@@ -19618,8 +19245,8 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
   "propsSource": "extracted"
  },
  "text": {
-  "description": "Text schema layout component for composing forms, infolists and page content.",
-  "descriptionSource": "category",
+  "description": "$tooltip(copyMessage, {theme, timeout: copyMessageDuration}); non-badge span role=button tabindex=0, Enter/Space activate.",
+  "descriptionSource": "source",
   "source": "src/components/schemas/Text.tsx",
   "props": [
    {

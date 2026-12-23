@@ -1,6 +1,6 @@
 # CodeEditor (Forms)
 
-Code Editor form field from the Filament forms system, with label, helper text, validation state and hint actions handled by the field wrapper.
+Syntax-highlighted code editing field powered by CodeMirror 6, with language selection, line wrapping and dark-theme support matching Filament's production behaviour.
 
 - Docs: /docs/components/code-editor
 - Markdown: /ai/code-editor.md

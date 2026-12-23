@@ -3,7 +3,7 @@
   "generatedAt": "2026-12-23T14:22:16.283Z",
   "viewport": "1440x900",
   "theme": "light (production tokens)",
-  "components": 189,
+  "components": 187,
   "fixtureErrors": [],
   "axeViolationNodes": 5,
   "axeByRule": {
@@ -675,43 +675,6 @@
    "regressionDiff": {
     "differingPx": 0,
     "totalPx": 347600,
-    "differingPct": 0
-   }
-  },
-  {
-   "slug": "livewire-field",
-   "fixtureError": null,
-   "category": "forms",
-   "bbox": {
-    "w": 1100,
-    "h": 216
-   },
-   "overflowX": false,
-   "probeClass": "fi-fo-field",
-   "fontFamily": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
-   "fontSize": "16px",
-   "color": "oklch(0.141 0.005 285.823)",
-   "backgroundColor": "rgba(0, 0, 0, 0)",
-   "borderRadius": "0px",
-   "tokens": {
-    "primary600": "oklch(0.666 0.179 58.318)",
-    "gray950": "oklch(0.141 0.005 285.823)",
-    "radiusControl": "0.5rem"
-   },
-   "assertions": {
-    "rendered": true,
-    "tokensPresent": true,
-    "fontInter": true,
-    "fontOnScale": true,
-    "noOverflowX": true
-   },
-   "axe": [],
-   "consoleErrors": [],
-   "screenshot": "components/livewire-field.png",
-   "screenshotBytes": 11269,
-   "regressionDiff": {
-    "differingPx": 0,
-    "totalPx": 237600,
     "differingPct": 0
    }
   },
@@ -5732,43 +5695,6 @@
    "regressionDiff": {
     "differingPx": 0,
     "totalPx": 132000,
-    "differingPct": 0
-   }
-  },
-  {
-   "slug": "livewire",
-   "fixtureError": null,
-   "category": "schemas",
-   "bbox": {
-    "w": 1100,
-    "h": 178
-   },
-   "overflowX": false,
-   "probeClass": "fi-badge fi-color fi-size-sm",
-   "fontFamily": "\"Inter Variable\", Inter, ui-sans-serif, system-ui, sans-serif",
-   "fontSize": "12px",
-   "color": "oklch(0.546 0.245 262.881)",
-   "backgroundColor": "oklch(0.97 0.014 254.604)",
-   "borderRadius": "6px",
-   "tokens": {
-    "primary600": "oklch(0.666 0.179 58.318)",
-    "gray950": "oklch(0.141 0.005 285.823)",
-    "radiusControl": "0.5rem"
-   },
-   "assertions": {
-    "rendered": true,
-    "tokensPresent": true,
-    "fontInter": true,
-    "fontOnScale": true,
-    "noOverflowX": true
-   },
-   "axe": [],
-   "consoleErrors": [],
-   "screenshot": "components/livewire.png",
-   "screenshotBytes": 10998,
-   "regressionDiff": {
-    "differingPx": 0,
-    "totalPx": 195800,
     "differingPct": 0
    }
   },

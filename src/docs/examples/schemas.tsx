@@ -19,7 +19,6 @@ import {
   Icon,
   Image,
   JsComponent,
-  Livewire,
   RenderHook,
   RenderHookRegistryProvider,
   Schema,
@@ -266,21 +265,6 @@ export const SCHEMAS_EXAMPLES: ExampleRegistry = {
       );
     },
     `import { JsComponent } from 'filament-ui-react/components/schemas';\n\n<JsComponent value={score} onChange={setScore}\n  config={{ max: 5 }} renderer={ScoreRenderer} />`,
-  ),
-  livewire: ex(
-    () => (
-      <div style={wrap}>
-        <Livewire
-          component={() => (
-            <div style={box}>
-              <Badge color="info" size="sm">Mounted React translation</Badge>
-              <p style={{ margin: '0.5rem 0 0' }}>Stands in for a Livewire component mount.</p>
-            </div>
-          )}
-        />
-      </div>
-    ),
-    `import { Livewire } from 'filament-ui-react/components/schemas';\n\n<Livewire component={MountedWidget} data={{ recordId: 42 }} />`,
   ),
   'render-hook': ex(
     () => (

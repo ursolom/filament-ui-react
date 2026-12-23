@@ -22,7 +22,7 @@
  * - image.css          (SCHEMA-017-001)
  * - unordered-list.css (SCHEMA-018-001)
  * - async-component.css(SCHEMA-023-001, JsComponent)
- * - EmbeddedSchema / EmbeddedTable / Html / View / Livewire / RenderHook: zero own chrome
+ * - EmbeddedSchema / EmbeddedTable / Html / View / RenderHook: zero own chrome
  *
  * Tokens only — zero hard-coded hex/px values.
  */

@@ -1,14 +1,14 @@
 # Per-component visual matrix
 
 Generated 2026-12-23T14:22:16.283Z · viewport 1440x900 · light (production tokens) · Playwright + axe-core (wcag2a/aa, wcag21a/aa).
-Fixtures: curated docs examples (187) + minimal MaybeSchemaCol/SchemaContext fixtures = 189.
+Fixtures: curated docs examples (185) + minimal MaybeSchemaCol/SchemaContext fixtures = 187.
 Pixel-diff is a regression diff vs the previous run (no per-component PHP reference exists in this repo);
 page-level ours-vs-official diff: `pixel-diff-report.md`.
 Remaining color-contrast nodes are upstream palette parity surfaces
 (gray-400 placeholder, gray-500 notification body, primary-600 active
 topbar label) — see docs/todo-verify-resolution.md.
 
-- Components: 189
+- Components: 187
 - Fixture errors: 0
 - Axe violation nodes: 5 {"color-contrast":5}
 - Computed-style/geometry assertion failures: 0
@@ -33,7 +33,6 @@ topbar label) — see docs/todo-verify-resolution.md.
 | hidden | forms | 1100x138 | 16px | 0 | components/hidden.png |
 | js-field | forms | 1100x180 | 16px | 0 | components/js-field.png |
 | key-value | forms | 1100x316 | 16px | 0 | components/key-value.png |
-| livewire-field | forms | 1100x216 | 16px | 0 | components/livewire-field.png |
 | markdown-editor | forms | 1100x112 | 14px | 0 | components/markdown-editor.png |
 | modal-table-select | forms | 1100x152 | 16px | 0 | components/modal-table-select.png |
 | morph-to-select | forms | 1100x272 | 16px | 0 | components/morph-to-select.png |
@@ -168,7 +167,6 @@ topbar label) — see docs/todo-verify-resolution.md.
 | schemas-icon | schemas | 1100x122 | 16px | 0 | components/schemas-icon.png |
 | image | schemas | 1100x168 | 16px | 0 | components/image.png |
 | js-component | schemas | 1100x120 | 16px | 0 | components/js-component.png |
-| livewire | schemas | 1100x178 | 12px | 0 | components/livewire.png |
 | maybe-schema-col | schemas | 1100x112 | 16px | 0 | components/maybe-schema-col.png |
 | render-hook | schemas | 1100x182 | 12px | 0 | components/render-hook.png |
 | render-hook-registry-provider | schemas | 1100x114 | 12px | 0 | components/render-hook-registry-provider.png |

@@ -1,6 +1,6 @@
 # Callout (Primitives)
 
-(dark bg-gray-900 ring-white/10), shadow NONE (ring only). color-mix(in oklab, var(--gray-900) 90%, var(--color-400)) dark.
+(dark bg-gray-900 ring-white/10), shadow NONE (ring only). color-mix(in oklab, var(--gray-900) 90%, var(--color-400)) dark. default slot — only heading/description/footer/controls props. `children` below is a React extension rendered after description.
 
 - Docs: /docs/components/primitives-callout
 - Markdown: /ai/primitives-callout.md
