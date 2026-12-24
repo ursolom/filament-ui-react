@@ -71,7 +71,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the layer rules.
 
 Open a GitHub issue with a minimal reproduction (component, props,
 expected vs actual, browser/React/Tailwind versions). For security
-issues, please email the maintainer instead of filing publicly.
+issues, see [SECURITY.md](SECURITY.md).
 
 ## License
 
