@@ -2,6 +2,7 @@
 
 ## 0.1.9
 
+- FileUpload image preview: compact/integrated panels now use FilePond's own preview sizing — panel height follows the image aspect, capped by the natural height and 256px (an 80x80 stored thumb gets an 80px panel), and the image is contained and centered at natural size on the #222 preview background instead of stretched/cover-cropped across the full panel width into an oversized blurred banner. The plugin canvas is no longer forced to 100%x100% either.
 - Docs site: production security headers on every route — Content-Security-Policy (same-origin scripts/styles/fonts/fetches, badge/screenshot image hosts only), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, restrictive `Permissions-Policy`, HSTS, COOP/CORP, and no `X-Powered-By` header. The existing `/docs` cache header is unchanged.
 - Panels CSS: removed a demo-specific auth wordmark rule (fixed 7.5rem gradient box) that clipped consumer brand logos on simple-layout auth pages; the logo slot now sizes to its content.
 - README/docs: describe the live demo accurately as Prisma Postgres-ready — the public instance currently runs on seeded in-memory data until its `DATABASE_URL` is configured.

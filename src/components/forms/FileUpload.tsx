@@ -220,6 +220,84 @@ function toAcceptedFileTypes(accept: readonly string[] | undefined): string[] | 
  * the thumbnail visibly covers the panel like Filament. Exported for
  * DOM tests (FilePond's add pipeline does not run under jsdom).
  */
+export interface FileUploadPreviewSize {
+  panelHeight: number;
+  displayWidth: number;
+  displayHeight: number;
+}
+
+/**
+ * FilePond image-preview sizing (plugin defaults, as Filament
+ * configures them: imagePreviewHeight null unless the field sets
+ * it). Panel height follows the image aspect at panel width, capped
+ * by the natural height and the 256px plugin max (44px floor on the
+ * cap) — a stored 80x80 thumb gets an 80px panel, not a 256px one.
+ * The image itself is contained and centered without upscaling past
+ * its natural size (imagePreviewUpscale defaults false), on the
+ * plugin's #222 preview background; it is never stretched or
+ * cover-cropped across the full panel width. Exported for tests.
+ */
+export function computeFileUploadPreviewSize(options: {
+  naturalWidth: number;
+  naturalHeight: number;
+  panelWidth: number;
+  fixedHeight?: number;
+  upscale?: boolean;
+}): FileUploadPreviewSize {
+  const { naturalWidth, naturalHeight, panelWidth, fixedHeight } = options;
+  const aspect = naturalHeight / naturalWidth;
+  const panelHeight =
+    fixedHeight ??
+    Math.min(
+      panelWidth > 0 ? panelWidth * aspect : Number.POSITIVE_INFINITY,
+      Math.max(44, Math.min(naturalHeight, 256)),
+    );
+  const scale = Math.min(
+    options.upscale ? Number.POSITIVE_INFINITY : 1,
+    panelWidth > 0 ? panelWidth / naturalWidth : 1,
+    panelHeight / naturalHeight,
+  );
+  return {
+    panelHeight,
+    displayWidth: naturalWidth * scale,
+    displayHeight: naturalHeight * scale,
+  };
+}
+
+function sizeFileUploadPreviewImage(
+  item: HTMLElement,
+  img: HTMLImageElement,
+): void {
+  const root = item.closest('.filepond--root') as HTMLElement | null;
+  const layout = root?.dataset.stylePanelLayout;
+  if (layout === 'grid' || layout === 'compact circle') return;
+  if (!img.naturalWidth || !img.naturalHeight) return;
+  const fixedHeight =
+    parseFloat(
+      getComputedStyle(item).getPropertyValue(
+        '--fi-file-upload-preview-height',
+      ),
+    ) || undefined;
+  const size = computeFileUploadPreviewSize({
+    naturalWidth: img.naturalWidth,
+    naturalHeight: img.naturalHeight,
+    panelWidth: item.clientWidth || root?.clientWidth || 0,
+    fixedHeight,
+    // SVG previews upscale to the bounding box in the plugin.
+    upscale: /\.svg($|[?#])/i.test(img.src) || img.src.startsWith('data:image/svg'),
+  });
+  item.style.setProperty(
+    '--fi-file-upload-item-preview-height',
+    `${size.panelHeight}px`,
+  );
+  img.style.width = `${size.displayWidth}px`;
+  img.style.height = `${size.displayHeight}px`;
+  img.dataset.previewHeight = String(size.panelHeight);
+  img.style.marginTop = `${(size.panelHeight - size.displayHeight) / 2}px`;
+  img.style.marginBottom = `${(size.panelHeight - size.displayHeight) / 2}px`;
+  applyFileUploadMediaItemHeight(item);
+}
+
 export function insertFileUploadPreviewImage(
   item: HTMLElement,
   src: string,
@@ -227,10 +305,12 @@ export function insertFileUploadPreviewImage(
   if (!src || item.querySelector('.fi-fo-file-upload-preview-img')) return null;
   const img = document.createElement('img');
   img.className = 'fi-fo-file-upload-preview-img';
-  img.src = src;
   img.alt = '';
   img.setAttribute('aria-hidden', 'true');
+  img.addEventListener('load', () => sizeFileUploadPreviewImage(item, img));
+  img.src = src;
   item.prepend(img);
+  if (img.complete) sizeFileUploadPreviewImage(item, img);
   applyFileUploadMediaItemHeight(item);
   return img;
 }
@@ -316,17 +396,28 @@ export function applyFileUploadMediaItemHeight(item: HTMLElement): void {
   const previewSelector =
     '.fi-fo-file-upload-preview-media, .fi-fo-file-upload-preview-img';
   if (!item.querySelector(previewSelector)) return;
-  const imageHeight =
+  const fixedHeight =
     parseFloat(
       getComputedStyle(item).getPropertyValue(
         '--fi-file-upload-preview-height',
       ),
-    ) || 256;
+    ) || undefined;
   const heightFor = (el: HTMLElement) => {
     const childMedia = el.querySelector(previewSelector);
     if (!childMedia) return Math.max(el.getBoundingClientRect().height, 56);
     if (childMedia.classList.contains('fi-fo-file-upload-preview-img')) {
-      return imageHeight;
+      // Computed from the natural size on load (plugin sizing);
+      // before that, the fixed height or the 56px compact row.
+      return (
+        parseFloat(
+          (childMedia as HTMLElement).dataset.previewHeight ?? '',
+        ) ||
+        parseFloat(
+          el.style.getPropertyValue('--fi-file-upload-item-preview-height'),
+        ) ||
+        fixedHeight ||
+        56
+      );
     }
     return childMedia.tagName === 'AUDIO' ? 112 : 256;
   };
@@ -338,8 +429,15 @@ export function applyFileUploadMediaItemHeight(item: HTMLElement): void {
     for (const child of Array.from(list.children)) {
       const el = child as HTMLElement;
       if (el.querySelector(previewSelector)) {
-        el.style.height = `${heightFor(el)}px`;
-        el.style.minHeight = `${heightFor(el)}px`;
+        const height = heightFor(el);
+        // FilePond rewrites the item style attribute on remeasure,
+        // wiping the custom property the CSS height reads.
+        el.style.setProperty(
+          '--fi-file-upload-item-preview-height',
+          `${height}px`,
+        );
+        el.style.height = `${height}px`;
+        el.style.minHeight = `${height}px`;
       }
     }
   } else {
@@ -352,7 +450,67 @@ export function applyFileUploadMediaItemHeight(item: HTMLElement): void {
     0,
   );
   list.style.height = `${total}px`;
-  if (root) root.style.height = `${total}px`;
+  // The list sits below the drop label inside the root, so the
+  // root must cover that offset plus the items or the last
+  // preview is clipped by the root's overflow.
+  if (root) {
+    const listOffset =
+      list.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    root.style.height = `${total + Math.max(0, listOffset)}px`;
+  }
+  observeFileUploadPreviewHeights(root, list);
+}
+
+const previewHeightObservers = new WeakMap<HTMLElement, MutationObserver>();
+
+/**
+ * FilePond's write loop rewrites item/list/root inline styles from
+ * its own (56px-row) measurement after our sizing runs, wiping the
+ * preview heights. Watch for that and re-assert; the check is a
+ * no-op once heights match, so our own writes don't loop.
+ */
+function observeFileUploadPreviewHeights(
+  root: HTMLElement | null,
+  list: HTMLElement,
+): void {
+  if (!root || previewHeightObservers.has(root)) return;
+  if (typeof MutationObserver === 'undefined') return;
+  const observer = new MutationObserver(() => {
+    if (!root.isConnected) {
+      observer.disconnect();
+      previewHeightObservers.delete(root);
+      return;
+    }
+    const item = list.querySelector(
+      '.filepond--item:has(> .fi-fo-file-upload-preview-img, > .fi-fo-file-upload-preview-media)',
+    ) as HTMLElement | null;
+    if (!item) return;
+    const expected = Array.from(list.children).reduce((sum, child) => {
+      const media = (child as HTMLElement).querySelector(
+        '.fi-fo-file-upload-preview-img, .fi-fo-file-upload-preview-media',
+      ) as HTMLElement | null;
+      if (!media) return sum + Math.max((child as HTMLElement).getBoundingClientRect().height, 56);
+      if (media.classList.contains('fi-fo-file-upload-preview-img')) {
+        return sum + (parseFloat(media.dataset.previewHeight ?? '') || 56);
+      }
+      return sum + (media.tagName === 'AUDIO' ? 112 : 256);
+    }, 0);
+    const listOffset =
+      list.getBoundingClientRect().top - root.getBoundingClientRect().top;
+    const rootExpected = expected + Math.max(0, listOffset);
+    if (
+      Math.abs(parseFloat(root.style.height) - rootExpected) > 1 ||
+      Math.abs(parseFloat(list.style.height) - expected) > 1
+    ) {
+      applyFileUploadMediaItemHeight(item);
+    }
+  });
+  observer.observe(root, {
+    attributes: true,
+    attributeFilter: ['style'],
+    subtree: true,
+  });
+  previewHeightObservers.set(root, observer);
 }
 
 export function FileUpload({
