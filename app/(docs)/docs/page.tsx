@@ -66,7 +66,9 @@ export default function DocsIntroduction() {
             live demo
           </a>{' '}
           is the official Filament Demo rebuilt with this package —
-          Next.js front end, Go API routes, Prisma Postgres — consuming{' '}
+          Next.js front end, Go API routes, Prisma Postgres-ready (the
+          public instance currently runs on seeded in-memory data until
+          its DATABASE_URL is configured) — consuming{' '}
           <code>filament-ui-react</code> from npm like any external user.
         </p>
         {/* eslint-disable-next-line @next/next/no-img-element */}

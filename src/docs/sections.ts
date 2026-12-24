@@ -8,7 +8,7 @@ export interface DocSection {
 export const DOC_SECTIONS: DocSection[] = [
   { slug: 'installation', title: 'Installation', description: 'Install filament-ui-react, import the token and component styles, and render your first component.', body: [
     'Install the package with your package manager, or copy single components in with the CLI: npx filament-ui-react add button.',
-    'This repo is the package + docs only. The live demo (Next.js + Go API + Prisma Postgres) is the separate filament-ui-react-demo repo.',
+    'This repo is the package + docs only. The live demo (Next.js + Go API, Prisma Postgres-ready; the public instance currently runs on seeded in-memory data until its DATABASE_URL is configured) is the separate filament-ui-react-demo repo.',
     'Run bun run dev for development, bun run build && bun run start for production.'],
     links: [['Components', '/docs/components'], ['Dashboard', 'https://filament-ui-react-demo.vercel.app/admin']] },
   { slug: 'panels', title: 'Panels', description: 'Admin and app panels: shell, dashboard and record pages, auth, clusters and relation managers.', body: [
@@ -57,7 +57,7 @@ export const DOC_SECTIONS: DocSection[] = [
     'Components name icons the Filament way (o-bolt, heroicon-m-pencil, s-eye) and resolve them through a small registry. Library modules register the Heroicons they hard-code, so bundles stay small; names you pass yourself are yours to register — from @heroicons/react, or from any other icon package.',
     'registerIcons maps a component from any package onto a Filament icon name, and registering under a built-in name replaces that glyph everywhere. Prefer zero setup? Import filament-ui-react/icons once to register every glyph the library references.'],
     links: [['Icon component', '/docs/components/primitives-icon'], ['Installation', '/docs/installation']] },
-  { slug: 'demo', title: 'Live demo', description: 'The full Filament Demo rebuilt with this package: Next.js + Go API + Prisma Postgres.', body: [
+  { slug: 'demo', title: 'Live demo', description: 'The full Filament Demo rebuilt with this package: Next.js + Go API, Prisma Postgres-ready (public demo currently on seeded in-memory data).', body: [
     'The demo is a separate repo (filament-ui-react-demo) consuming this package as an external consumer would.',
     'Per-resource REST endpoints, server-side search/filter/sort/pagination, relation labels resolved on the server.'],
     links: [['Open demo', 'https://filament-ui-react-demo.vercel.app/admin']] },
