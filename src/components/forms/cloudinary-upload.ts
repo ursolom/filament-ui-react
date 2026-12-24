@@ -17,8 +17,10 @@
  *      a signature whose submitted fields differ from the signed
  *      ones.
  *   3. Cloudinary's JSON response maps onto the usual
- *      FileUploadResult: `id`/`path` are the `public_id` (persist
- *      that), `url` is the `secure_url` (preview/download), and
+ *      FileUploadResult: `id`/`path` are the `public_id`, `url` is the `secure_url`
+ *      (preview/download). Persist the `url` (or resolve the
+ *      public_id back to a delivery URL server-side): persisting
+ *      the bare public_id alone loses preview/name/mime on reload, and
  *      the full response is kept in `meta`.
  *
  * Large files use Cloudinary's chunked upload: sequential chunks

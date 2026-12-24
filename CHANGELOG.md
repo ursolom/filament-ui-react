@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6
+
+- FileUpload stored preview: items persisted as an https URL in `path` (direct-to-cloud secure_url) are normalized to `url` with a name fallback, and image fields preview stored items that come back without a mime type instead of a generic file row. Cloudinary adapter docs now warn to persist the secure_url (or resolve the public_id server-side), never the bare public_id alone.
+- Includes the 0.1.5 README fix (absolute URLs + README metadata in the publish tarball).
+
 ## 0.1.5
 
 - README: absolute screenshot/license/changelog URLs so images render on npm; publish tarball carries README metadata for the npm page.

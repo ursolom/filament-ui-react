@@ -21,7 +21,7 @@ the shadcn-style CLI.
   https://filament-ui-react-demo.vercel.app
 - 🐙 **GitHub:** https://github.com/ursolom/filament-ui-react
 - 📦 **npm:** https://www.npmjs.com/package/filament-ui-react
-  · current version **0.1.5** · [changelog](https://github.com/ursolom/filament-ui-react/blob/main/CHANGELOG.md)
+  · current version **0.1.6** · [changelog](https://github.com/ursolom/filament-ui-react/blob/main/CHANGELOG.md)
 
 > Independent React recreation of the Filament design system.
 > Not affiliated with the Filament team; if you run Laravel, use
