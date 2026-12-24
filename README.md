@@ -21,11 +21,30 @@ the shadcn-style CLI.
   https://filament-ui-react-demo.vercel.app
 - 🐙 **GitHub:** https://github.com/ursolom/filament-ui-react
 - 📦 **npm:** https://www.npmjs.com/package/filament-ui-react
-  · current version **0.1.0** · [changelog](CHANGELOG.md)
+  · current version **0.1.3** · [changelog](CHANGELOG.md)
 
 > Independent React recreation of the Filament design system.
 > Not affiliated with the Filament team; if you run Laravel, use
 > [Filament](https://filamentphp.com) itself.
+
+## Screenshots
+
+The live demo — the official Filament Demo rebuilt with this package
+(Next.js + Go API routes + Prisma Postgres), consuming
+`filament-ui-react` from npm exactly like any external user:
+**https://filament-ui-react-demo.vercel.app/admin**
+
+![filament-ui-react demo dashboard in light mode with sidebar, welcome widget and features overview](public/screenshots/dashboard-light.webp)
+
+| Dark mode dashboard | Products table (server search, filters, sort, pagination) |
+|---|---|
+| ![Demo dashboard in dark mode](public/screenshots/dashboard-dark.webp) | ![Products list table with stat widgets, search and sortable columns](public/screenshots/products-table-light.webp) |
+
+| Create form (rich editor, file upload, sections) | Orders table in dark mode |
+|---|---|
+| ![Create product form with rich text editor, image upload and status sidebar](public/screenshots/product-form-light.webp) | ![Orders table in dark mode](public/screenshots/orders-table-dark.webp) |
+
+![HR dashboard with charts and widgets](public/screenshots/hr-dashboard-light.webp)
 
 ## Why
 
@@ -261,18 +280,101 @@ registerIcons({
 
 Guide: https://filament-ui-react.vercel.app/docs/icons
 
-## For AI agents
+## For AI agents 🤖
 
-Machine-readable docs ship with the package and the docs site —
-fetch these instead of guessing APIs:
+Built AI-first: your coding agent can learn the whole library from
+machine-readable docs instead of guessing APIs. Point it at any of
+these — they are generated from the same source metadata as the
+human docs, so they never drift:
 
-- [`SKILL.md`](SKILL.md) — agent skill: install, backend wiring,
-  conventions
-- https://filament-ui-react.vercel.app/llms.txt — essentials + index
-- https://filament-ui-react.vercel.app/llms-full.txt — every
-  component, props, backend wiring
-- `https://filament-ui-react.vercel.app/ai/<slug>.md` — one
-  component (e.g. `/ai/file-upload.md`)
+| File | What it is | Use it when |
+|---|---|---|
+| [`SKILL.md`](SKILL.md) (also in the npm tarball) | Agent skill: install, CSS setup, backend wiring patterns, conventions, gotchas | Drop it in your repo / agent skills folder before asking for a dashboard |
+| [`llms.txt`](https://filament-ui-react.vercel.app/llms.txt) | Essentials + index of everything | First fetch — small, orients the agent |
+| [`llms-full.txt`](https://filament-ui-react.vercel.app/llms-full.txt) | Every component, props, examples, backend wiring (~300 KB) | Agent has a big context window and you want zero guessing |
+| `https://filament-ui-react.vercel.app/ai/<slug>.md` | One component per file, e.g. [`/ai/file-upload.md`](https://filament-ui-react.vercel.app/ai/file-upload.md), `/ai/data-table.md` | Targeted work on a single component |
+| Copy for AI button (docs site) | Same per-component markdown, one click | Pasting into ChatGPT/Claude by hand |
+
+Example prompt that works well:
+
+> Read https://filament-ui-react.vercel.app/llms.txt and
+> https://filament-ui-react.vercel.app/ai/data-table.md, then build
+> me a products admin page with filament-ui-react: server-side
+> search/filter/pagination against `GET /api/products`, create/edit
+> in a form modal, delete with confirmation. Install only the
+> components you use.
+
+Tips for agents (also in `SKILL.md`): import per-component
+subpaths, add the Tailwind `@source` line for `node_modules`, wire
+data through adapter props/hooks instead of client-side filtering,
+and register any icon names you pass yourself.
+
+## How it was built
+
+- **Evidence-based recreation** — every component, token and
+  interaction was measured against the pinned Filament 5.x
+  production sources and the official Demo (DOM/computed-CSS
+  comparisons at the same viewport), not eyeballed. Production
+  defaults (Amber/Zinc/Inter) and Demo overrides (Blue/Albert Sans,
+  no admin topbar) are separate theme variants.
+- **React translation, not a port** — PHP fluent builders become
+  typed props and composition; Livewire round-trips become
+  controlled state + adapter props/hooks; Alpine behaviors become
+  keyboard/focus models in React. No Livewire, no PHP at runtime.
+- **Server-first data** — tables, selects, uploads and actions
+  never filter/sort/paginate client-side over a dumped dataset:
+  search, filters, sorting and pagination are query parameters your
+  backend answers over the whole dataset (the demo's Go API does
+  exactly this, per-resource, with DTO projection and relations
+  included in the same query — no N+1, no over-fetching).
+- **Verified like a product** — 400+ unit tests, consumer smoke
+  tests (Vite + Next.js), axe accessibility checks, Playwright
+  visual comparisons against the official demo, and bundle budgets
+  per entry point (heavy editors load lazily).
+
+## Architecture & structure
+
+```
+src/
+  components/   185 components in 10 categories
+                (primitives, forms, tables, schemas, actions,
+                 infolists, widgets, navigation, panels,
+                 notifications) — each with its own subpath export
+  layout/       admin/app shells: sidebar, global search,
+                database notifications, user menu, theme controls
+  tokens/       design tokens + theme variants (production/demo)
+                and light/dark/system mode, applied before first paint
+  state/        optional versioned store (server-safe core,
+                React bindings in state/react)
+  adapters.ts   any-backend contracts (endpoint objects / handlers)
+  hooks.ts      useResource, useTableQuery, useForm, useUpload,
+                useAsyncOptions
+  docs/         this documentation site's data + live examples
+app/            Next.js docs site (SSG + ISR), /llms.txt, /ai/*.md
+registry/       shadcn-style CLI registry (copy-in source)
+bin/cli.mjs     npx filament-ui-react init | add | list
+```
+
+Two repos, one direction of dependency:
+
+| Repo | What | Stack |
+|---|---|---|
+| `filament-ui-react` (this one) | npm package + docs + CLI | React 19, TypeScript, Tailwind CSS v4, tsup (ESM+CJS+types) |
+| [`filament-ui-react-demo`](https://github.com/ursolom/filament-ui-react-demo) | the live demo, external consumer | Next.js, Go `route.go` API, Prisma Postgres, real auth |
+
+The demo never imports library source relatively — it installs the
+published package from npm, so if it works in the demo, it works in
+your app.
+
+## Requirements
+
+- **React 18 or 19** (peer dependency) + ReactDOM
+- **Tailwind CSS v4** in your pipeline (`@tailwindcss/vite` or
+  `@tailwindcss/postcss`) — styles ship as Tailwind source sheets
+- TypeScript optional (declarations included); Node/Bun/pnpm/yarn
+  all work for install
+- A backend of any kind for data-driven components — or none at
+  all: every component also works controlled with local state
 
 ## Development
 
