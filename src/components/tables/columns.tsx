@@ -401,6 +401,7 @@ function TextCell<Row>({
             key={index}
             type="button"
             title="Click to copy"
+            data-copyable-cell
             onClick={() => void handleCopy(item)}
             className="cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 dark:focus-visible:ring-primary-500"
           >
@@ -487,6 +488,7 @@ function TextCell<Row>({
           key={index}
           type="button"
           title="Click to copy"
+          data-copyable-cell
           onClick={() => void handleCopy(item)}
           className={`${itemClasses} cursor-pointer rounded-md text-start hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 dark:focus-visible:ring-primary-500`}
           style={textStyle}
@@ -619,6 +621,7 @@ function ColorCell<Row>({ column, ctx }: { column: ColumnDef<Row>; ctx: ColumnCo
             type="button"
             title={colorValue}
             aria-label={`Copy ${colorValue}`}
+            data-copyable-cell
             onClick={() => void copyText(colorValue)}
             className="cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 dark:focus-visible:ring-primary-500"
           >

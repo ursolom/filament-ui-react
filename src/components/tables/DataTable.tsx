@@ -1399,6 +1399,10 @@ export function DataTable<Row = Record<string, unknown>>(
       // click; an ancestor outside the row must not.
       if (
         interactive &&
+        // Copyable cells copy AND still activate the record: the
+        // official record link wraps the whole cell, so a copyable
+        // number/name must not swallow row navigation.
+        !interactive.closest('[data-copyable-cell]') &&
         (!event.currentTarget ||
           (event.currentTarget instanceof Element &&
             event.currentTarget.contains(interactive)))
@@ -1406,7 +1410,13 @@ export function DataTable<Row = Record<string, unknown>>(
         return;
       }
     }
-    if (onRecordClick) {
+    // Ctrl/cmd/shift-click opens the record URL in a new tab even
+    // when the host handles plain clicks via onRecordClick (SPA
+    // router), matching link semantics.
+    if (
+      onRecordClick &&
+      !(event.ctrlKey || event.metaKey || event.shiftKey)
+    ) {
       onRecordClick(record);
       return;
     }
