@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  computeFileUploadPreviewSize,
   FileUpload,
   insertFileUploadMediaPreview,
   insertFileUploadPreviewImage,
@@ -159,6 +160,43 @@ describe('FileUpload image preview', () => {
     // Idempotent: a second call does not stack another img.
     expect(insertFileUploadPreviewImage(item, 'blob:other')).toBeNull();
     item.remove();
+  });
+
+  it('preview sizing matches FilePond plugin (no full-width stretch)', () => {
+    // Stored 80x80 thumb in a 748px panel: 80px panel, natural size.
+    expect(
+      computeFileUploadPreviewSize({
+        naturalWidth: 80,
+        naturalHeight: 80,
+        panelWidth: 748,
+      }),
+    ).toEqual({ panelHeight: 80, displayWidth: 80, displayHeight: 80 });
+    // Large 800x600: height capped at 256, contained + centered.
+    const large = computeFileUploadPreviewSize({
+      naturalWidth: 800,
+      naturalHeight: 600,
+      panelWidth: 748,
+    });
+    expect(large.panelHeight).toBe(256);
+    expect(large.displayHeight).toBe(256);
+    expect(large.displayWidth).toBeCloseTo(341.33, 1);
+    // Panorama fills the width at its aspect height.
+    expect(
+      computeFileUploadPreviewSize({
+        naturalWidth: 4000,
+        naturalHeight: 500,
+        panelWidth: 748,
+      }),
+    ).toEqual({ panelHeight: 93.5, displayWidth: 748, displayHeight: 93.5 });
+    // Fixed imagePreviewHeight: panel is fixed, image not upscaled.
+    expect(
+      computeFileUploadPreviewSize({
+        naturalWidth: 80,
+        naturalHeight: 80,
+        panelWidth: 748,
+        fixedHeight: 250,
+      }),
+    ).toEqual({ panelHeight: 250, displayWidth: 80, displayHeight: 80 });
   });
 
   it('media preview: video player, PDF viewer, other types none', () => {
