@@ -88,9 +88,7 @@ export interface SubNavigationProps {
 const MD_QUERY = '(min-width: 48rem)';
 
 function useIsMdUp(): boolean {
-  const [isMdUp, setIsMdUp] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.matchMedia(MD_QUERY).matches : true,
-  );
+  const [isMdUp, setIsMdUp] = useState<boolean>(true); // hydration-safe
   useEffect(() => {
     const media = window.matchMedia(MD_QUERY);
     const onChange = () => setIsMdUp(media.matches);

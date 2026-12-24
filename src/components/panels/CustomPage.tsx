@@ -55,12 +55,17 @@ registerIcons({
  * local state, so dark chosen on the login page reverted to
  * light on reload/open. */
 export function SimpleThemeSwitcher() {
-  const [mode, setMode] = useState<ThemeMode>(() =>
-    typeof window !== 'undefined' ? readStoredThemeMode('system') : 'system',
-  );
+  // Hydration-safe: SSR-matching initial mode, stored sync on mount.
+  const [mode, setMode] = useState<ThemeMode>('system');
+  const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
+    setMode(readStoredThemeMode('system'));
+    setHydrated(true);
+  }, []);
+  useEffect(() => {
+    if (!hydrated) return;
     applyThemeMode(mode, false); // mount/sync only; persist on click
-  }, [mode]);
+  }, [mode, hydrated]);
   // Follow choices made by another switcher or another tab.
   useEffect(() => subscribeThemeMode(setMode, 'system'), []);
   // System mode follows the OS preference live, like ThemeControls.

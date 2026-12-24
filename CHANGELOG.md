@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3
+
+- Fix React #418 hydration mismatch for stored collapsed sidebar / theme / nav groups that wiped the pre-paint dark class (dashboard opened light, menu click flipped dark, refresh reverted).
+- apiSync: resetBaseline/resetApiBaseline after external store reload; cross-tenant id conflicts (PATCH 404 / POST 409) no longer retry forever.
+
+## 0.1.2
+
+- Collapsed sidebar: logo top padding, notifications badge overlay, working search overlay.
+
 ## 0.1.1
 
 - Theme default is now `system`: OS dark/light respected before first paint, opening the user menu never changes theme, explicit choice persists.

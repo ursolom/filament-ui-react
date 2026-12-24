@@ -23,7 +23,7 @@
  * without a group icon the item icons stay in the rail.
  */
 
-import { useId, useState, type MouseEvent } from 'react';
+import { useEffect, useId, useState, type MouseEvent } from 'react';
 import { Badge } from '../primitives/Badge';
 import {
   Dropdown,
@@ -174,14 +174,17 @@ export function SidebarNavigationGroup(props: SidebarNavigationGroupProps) {
       : group.label
     : undefined;
 
+  // Hydration-safe: SSR-matching default first, stored sync on mount.
   const [uncontrolledCollapsed, setUncontrolledCollapsed] = useState<boolean>(
-    () =>
-      (persistCollapsed && storageLabel
-        ? readStoredCollapsed(storageLabel)
-        : undefined) ??
-      group.defaultCollapsed ??
-      false,
+    group.defaultCollapsed ?? false,
   );
+  useEffect(() => {
+    if (persistCollapsed && storageLabel) {
+      const stored = readStoredCollapsed(storageLabel);
+      if (stored !== undefined) setUncontrolledCollapsed(stored);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const collapsed = controlledCollapsed ?? uncontrolledCollapsed;
 
   if (!resolveVisibility(group.visible) || items.length === 0) {

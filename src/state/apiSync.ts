@@ -126,6 +126,14 @@ export interface ApiClient {
   flushMutations(): Promise<void>;
   /** Drop cached reads (next load refetches). */
   clearCache(): void;
+  /**
+   * Re-take the diff baseline from the current store. Call after
+   * an external reload/hydration (localStorage envelope, seed
+   * rebuild) so reloaded records are not diffed against the
+   * pre-reload snapshot and PATCHed en masse — including records
+   * from another tenant, which 404/409 forever.
+   */
+  resetBaseline(): void;
   /** Flush pending mutations and unsubscribe from the store. */
   stop(): void;
 }
@@ -183,20 +191,7 @@ class ResourceApiClient implements ApiClient {
     this.debounceMs = options.debounceMs ?? DEFAULT_DEBOUNCE_MS;
     this.now = options.now ?? (() => Date.now());
 
-    // Baseline = whatever the store already holds (seed/localStorage).
-    // Only changes from here on are mutations; server loads advance
-    // the baseline as they merge (see applyServerRecords).
-    const state = store.getState();
-    for (const name of COLLECTION_NAMES) {
-      const map = new Map<string, string>();
-      for (const record of Object.values(state.entities[name])) {
-        map.set(record.id, JSON.stringify(record));
-      }
-      this.snapshot.set(name, map);
-    }
-    for (const record of Object.values(state.databaseNotifications)) {
-      this.notificationSnapshot.set(record.id, JSON.stringify(record));
-    }
+    this.resetBaseline();
 
     this.unsubscribe = store.subscribe(() => {
       if (this.applying || this.stopped) return;
@@ -312,6 +307,27 @@ class ResourceApiClient implements ApiClient {
 
   clearCache(): void {
     this.cache.clear();
+  }
+
+  resetBaseline(): void {
+    // Baseline = whatever the store already holds (seed/localStorage).
+    // Only changes from here on are mutations; server loads advance
+    // the baseline as they merge (see applyServerRecords).
+    const state = this.store.getState();
+    for (const name of COLLECTION_NAMES) {
+      const map = new Map<string, string>();
+      for (const record of Object.values(state.entities[name])) {
+        map.set(record.id, JSON.stringify(record));
+      }
+      this.snapshot.set(name, map);
+    }
+    this.notificationSnapshot.clear();
+    for (const record of Object.values(state.databaseNotifications)) {
+      this.notificationSnapshot.set(record.id, JSON.stringify(record));
+    }
+    clearTimeout(this.debounceTimer);
+    clearTimeout(this.retryTimer);
+    this.retryAttempt = 0;
   }
 
   /* ---------------------------------------------------------------- */
@@ -432,12 +448,24 @@ class ResourceApiClient implements ApiClient {
     // a POST; POST of an id the server already has becomes a PATCH.
     if (mutation.kind === 'update' && status === 404) {
       status = await this.send('POST', `/api/collections/${collection}`, json);
+      if (status === 409) {
+        // Id exists but is not visible to this tenant (e.g. the
+        // seeded team_2 while signed in as team_1): PATCH would
+        // 404 again. Mark synced so it does not retry forever
+        // with 404/409 noise on every load.
+        synced.set(record.id, json);
+        return true;
+      }
     } else if (mutation.kind === 'create' && status === 409) {
       status = await this.send(
         'PATCH',
         `/api/collections/${collection}/${encodeURIComponent(record.id)}`,
         json,
       );
+      if (status === 404) {
+        synced.set(record.id, json);
+        return true;
+      }
     }
     if (status === null || status >= 300) return false;
     synced.set(record.id, json);
@@ -773,4 +801,9 @@ export function loadNotifications(
  */
 export function flushMutations(): Promise<void> {
   return activeClient ? activeClient.flushMutations() : Promise.resolve();
+}
+
+/** Re-baseline the active client after an external store reload. */
+export function resetApiBaseline(): void {
+  activeClient?.resetBaseline();
 }
