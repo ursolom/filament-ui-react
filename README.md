@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/filament-ui-react.svg)](https://www.npmjs.com/package/filament-ui-react)
 [![npm downloads](https://img.shields.io/npm/dm/filament-ui-react.svg)](https://www.npmjs.com/package/filament-ui-react)
-[![license](https://img.shields.io/npm/l/filament-ui-react.svg)](LICENSE)
+[![license](https://img.shields.io/npm/l/filament-ui-react.svg)](https://github.com/ursolom/filament-ui-react/blob/main/LICENSE)
 [![types](https://img.shields.io/npm/types/filament-ui-react.svg)](https://www.npmjs.com/package/filament-ui-react)
 [![CI](https://github.com/ursolom/filament-ui-react/actions/workflows/ci.yml/badge.svg)](https://github.com/ursolom/filament-ui-react/actions/workflows/ci.yml)
 
@@ -21,7 +21,7 @@ the shadcn-style CLI.
   https://filament-ui-react-demo.vercel.app
 - 🐙 **GitHub:** https://github.com/ursolom/filament-ui-react
 - 📦 **npm:** https://www.npmjs.com/package/filament-ui-react
-  · current version **0.1.3** · [changelog](CHANGELOG.md)
+  · current version **0.1.5** · [changelog](https://github.com/ursolom/filament-ui-react/blob/main/CHANGELOG.md)
 
 > Independent React recreation of the Filament design system.
 > Not affiliated with the Filament team; if you run Laravel, use
@@ -34,17 +34,17 @@ The live demo — the official Filament Demo rebuilt with this package
 `filament-ui-react` from npm exactly like any external user:
 **https://filament-ui-react-demo.vercel.app/admin**
 
-![filament-ui-react demo dashboard in light mode with sidebar, welcome widget and features overview](public/screenshots/dashboard-light.webp)
+![filament-ui-react demo dashboard in light mode with sidebar, welcome widget and features overview](https://raw.githubusercontent.com/ursolom/filament-ui-react/main/public/screenshots/dashboard-light.webp)
 
 | Dark mode dashboard | Products table (server search, filters, sort, pagination) |
 |---|---|
-| ![Demo dashboard in dark mode](public/screenshots/dashboard-dark.webp) | ![Products list table with stat widgets, search and sortable columns](public/screenshots/products-table-light.webp) |
+| ![Demo dashboard in dark mode](https://raw.githubusercontent.com/ursolom/filament-ui-react/main/public/screenshots/dashboard-dark.webp) | ![Products list table with stat widgets, search and sortable columns](https://raw.githubusercontent.com/ursolom/filament-ui-react/main/public/screenshots/products-table-light.webp) |
 
 | Create form (rich editor, file upload, sections) | Orders table in dark mode |
 |---|---|
-| ![Create product form with rich text editor, image upload and status sidebar](public/screenshots/product-form-light.webp) | ![Orders table in dark mode](public/screenshots/orders-table-dark.webp) |
+| ![Create product form with rich text editor, image upload and status sidebar](https://raw.githubusercontent.com/ursolom/filament-ui-react/main/public/screenshots/product-form-light.webp) | ![Orders table in dark mode](https://raw.githubusercontent.com/ursolom/filament-ui-react/main/public/screenshots/orders-table-dark.webp) |
 
-![HR dashboard with charts and widgets](public/screenshots/hr-dashboard-light.webp)
+![HR dashboard with charts and widgets](https://raw.githubusercontent.com/ursolom/filament-ui-react/main/public/screenshots/hr-dashboard-light.webp)
 
 ## Why
 
@@ -397,7 +397,7 @@ No environment variables are needed. Architecture and layer rules:
 
 ## License
 
-[MIT](LICENSE) © Soliman Ramadan.
+[MIT](https://github.com/ursolom/filament-ui-react/blob/main/LICENSE) © Soliman Ramadan.
 
 Filament is a trademark of its respective owners; Heroicons are by
 the Tailwind CSS team. This project is an independent recreation and

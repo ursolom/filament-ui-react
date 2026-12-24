@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.5
+
+- README: absolute screenshot/license/changelog URLs so images render on npm; publish tarball carries README metadata for the npm page.
+
 ## 0.1.4
 
 - DataTable: `recordActionsGrouped` prop (boolean or trigger options) wraps flat record actions in one ellipsis ActionGroup dropdown; ManageRecordsPage/RelationManager defaults land inside the group, and a pre-grouped single ActionGroup is never re-wrapped.
