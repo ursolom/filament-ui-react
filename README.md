@@ -17,11 +17,13 @@ the shadcn-style CLI.
 
 - 📚 **Documentation:** https://filament-ui-react.vercel.app/docs
 - 🚀 **Live demo** (the official Filament Demo rebuilt with this
-  package — Next.js + Go API + Prisma Postgres):
+  package — Next.js + Go API, Prisma Postgres-ready; the public
+  demo currently runs on seeded in-memory data until its
+  `DATABASE_URL` is configured):
   https://filament-ui-react-demo.vercel.app
 - 🐙 **GitHub:** https://github.com/ursolom/filament-ui-react
 - 📦 **npm:** https://www.npmjs.com/package/filament-ui-react
-  · current version **0.1.8** · [changelog](https://github.com/ursolom/filament-ui-react/blob/main/CHANGELOG.md)
+  · current version **0.1.9** · [changelog](https://github.com/ursolom/filament-ui-react/blob/main/CHANGELOG.md)
 
 > Independent React recreation of the Filament design system.
 > Not affiliated with the Filament team; if you run Laravel, use
@@ -30,7 +32,9 @@ the shadcn-style CLI.
 ## Screenshots
 
 The live demo — the official Filament Demo rebuilt with this package
-(Next.js + Go API routes + Prisma Postgres), consuming
+(Next.js + Go API routes, Prisma Postgres-ready — the public
+instance currently runs on seeded in-memory data until its
+`DATABASE_URL` is configured), consuming
 `filament-ui-react` from npm exactly like any external user:
 **https://filament-ui-react-demo.vercel.app/admin**
 
@@ -360,7 +364,7 @@ Two repos, one direction of dependency:
 | Repo | What | Stack |
 |---|---|---|
 | `filament-ui-react` (this one) | npm package + docs + CLI | React 19, TypeScript, Tailwind CSS v4, tsup (ESM+CJS+types) |
-| [`filament-ui-react-demo`](https://github.com/ursolom/filament-ui-react-demo) | the live demo, external consumer | Next.js, Go `route.go` API, Prisma Postgres, real auth |
+| [`filament-ui-react-demo`](https://github.com/ursolom/filament-ui-react-demo) | the live demo, external consumer | Next.js, Go `route.go` API, Prisma Postgres-ready (public demo currently on seeded in-memory data), real auth |
 
 The demo never imports library source relatively — it installs the
 published package from npm, so if it works in the demo, it works in

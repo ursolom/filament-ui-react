@@ -780,33 +780,6 @@
 [data-theme='demo'] .fi-auth-form .fi-icon-btn, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-icon-btn { inline-size: 2.875rem; block-size: 2.25rem; }
 [data-theme='demo'] .fi-auth-form .fi-icon-btn .fi-icon, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-icon-btn .fi-icon { inline-size: 1.25rem; block-size: 1.25rem; }
 
-/* Login wordmark (~120x27, same as sidebar): the demo span
-   .fi-demo-auth-logo was rendering ~75x19 white. Higher-specificity
-   rule here (demo.css loads last) pins the measured box and themes
-   it — dark olive in light mode, amber/orange gradient in dark. */
-[data-theme='demo'] .fi-simple-logo .fi-demo-auth-logo,
-.fi-simple-layout[data-theme='demo'] .fi-simple-logo .fi-demo-auth-logo,
-[data-theme='demo'] .fi-layout-simple-header-logo .fi-demo-auth-logo {
-  display: inline-block;
-  inline-size: 7.5rem; /* 120px box */
-  block-size: 1.875rem; /* 30px */
-  font-family: var(--font-sans);
-  font-size: 1.875rem;
-  line-height: 1.875rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-align: center;
-  white-space: nowrap;
-  color: transparent;
-  background-image: linear-gradient(90deg, #44403c, #78350f); /* dark olive-brown -> amber-900 (light) */
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-:is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-simple-logo .fi-demo-auth-logo,
-:is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-layout-simple-header-logo .fi-demo-auth-logo {
-  background-image: linear-gradient(90deg, #fb923c, #f97316); /* muted orange, round-6 measured */
-}
-
 /* Demo auth controls are 36px, same as production (recapture
    measured official login inputs/button h36; the earlier 40px
    override pushed the email field 21px above official). */

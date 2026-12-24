@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.9
+
+- Docs site: production security headers on every route — Content-Security-Policy (same-origin scripts/styles/fonts/fetches, badge/screenshot image hosts only), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, restrictive `Permissions-Policy`, HSTS, COOP/CORP, and no `X-Powered-By` header. The existing `/docs` cache header is unchanged.
+- Panels CSS: removed a demo-specific auth wordmark rule (fixed 7.5rem gradient box) that clipped consumer brand logos on simple-layout auth pages; the logo slot now sizes to its content.
+- README/docs: describe the live demo accurately as Prisma Postgres-ready — the public instance currently runs on seeded in-memory data until its `DATABASE_URL` is configured.
+
 ## 0.1.8
 
 - FileUpload image preview: compact-layout items now render at FilePond's image-preview height (256px default, or `imagePreviewHeight`) with the real image covering the panel, instead of a 56px full-width strip with a blurred, cover-cropped preview. The plugin's downscaled canvas no longer paints over the sharp preview image, and the file name/size overlay gets an idle gradient + text shadow so it stays readable over light images.
