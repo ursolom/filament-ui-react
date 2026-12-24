@@ -1,10 +1,26 @@
+<div align="center">
+
 # filament-ui-react
+
+**The Filament UI system, recreated in React + TypeScript — 185 components, any backend.**
 
 [![npm version](https://img.shields.io/npm/v/filament-ui-react.svg)](https://www.npmjs.com/package/filament-ui-react)
 [![npm downloads](https://img.shields.io/npm/dm/filament-ui-react.svg)](https://www.npmjs.com/package/filament-ui-react)
 [![license](https://img.shields.io/npm/l/filament-ui-react.svg)](https://github.com/ursolom/filament-ui-react/blob/main/LICENSE)
 [![types](https://img.shields.io/npm/types/filament-ui-react.svg)](https://www.npmjs.com/package/filament-ui-react)
 [![CI](https://github.com/ursolom/filament-ui-react/actions/workflows/ci.yml/badge.svg)](https://github.com/ursolom/filament-ui-react/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/ursolom/filament-ui-react?style=social)](https://github.com/ursolom/filament-ui-react/stargazers)
+
+[**Documentation**](https://filament-ui-react.vercel.app/docs) ·
+[**Live demo**](https://filament-ui-react-demo.vercel.app/admin) ·
+[**npm**](https://www.npmjs.com/package/filament-ui-react) ·
+[**Changelog**](https://github.com/ursolom/filament-ui-react/blob/main/CHANGELOG.md)
+
+```bash
+npm install filament-ui-react
+```
+
+</div>
 
 **The Filament UI system, recreated in React + TypeScript.**
 185 admin/dashboard components across 10 categories — forms, tables,
@@ -398,6 +414,13 @@ bun run lint           # tsc --noEmit
 No environment variables are needed. Architecture and layer rules:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Contributing:
 [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Community
+
+- 🐛 [Report a bug](https://github.com/ursolom/filament-ui-react/issues/new?template=bug_report.yml)
+- 💡 [Request a feature](https://github.com/ursolom/filament-ui-react/issues/new?template=feature_request.yml)
+- 🤝 [Contributing guide](CONTRIBUTING.md)
+- 🔒 [Security policy](SECURITY.md)
 
 ## License
 
