@@ -340,6 +340,7 @@ export function AppShell({
       groups={chrome.searchGroups ?? []}
       onSearch={chrome.onSearch}
       debounceMs={chrome.searchDebounceMs}
+      key={effectiveCollapsed && !panel.topbar ? 'icon' : 'field'}
       trigger={effectiveCollapsed && !panel.topbar ? 'icon' : 'field'}
       keyBindings={panel.globalSearchKeyBindings ?? []}
       showKeyBindingSuffix={panel.globalSearchFieldKeyBindingSuffix ?? false}
