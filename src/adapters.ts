@@ -438,7 +438,10 @@ export interface UploadedFileItem {
   /** Local object URL, data URL, or the stored file's URL once uploaded */
   url?: string;
   /** Server-side storage path returned by your upload endpoint
-   *  (e.g. 'avatars/123.png') — this is what you persist in your DB */
+   *  (e.g. 'avatars/123.png'). Persist this only if your backend
+   *  can resolve it back to a URL/name/mime on reload; for
+   *  direct-to-cloud uploads where path is a bare provider id,
+   *  persist `url` instead or the stored preview is lost. */
   path?: string;
   /** Upload progress 0..100 (real when an upload adapter is set) */
   progress?: number;

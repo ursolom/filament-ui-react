@@ -1,6 +1,6 @@
 {
   "name": "filament-ui-react",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Filament UI recreated in React + TypeScript: 185 admin/dashboard components, layout shell, design tokens, any-backend adapters and hooks, and a shadcn-style CLI.",
   "keywords": [
     "filament",

@@ -235,6 +235,28 @@ export function insertFileUploadPreviewImage(
 }
 
 /**
+ * Normalize a stored item coming back from persistence: consumers
+ * often persist only `path`, and for direct-to-cloud uploads that
+ * path may be a bare provider id (no URL/mime/name) — or, when the
+ * secure URL was persisted, an https URL sitting in `path`. An
+ * https path is displayable, so promote it to `url`; a missing
+ * name falls back to the URL's last segment. Exported for tests.
+ */
+export function normalizeStoredFileItem(
+  item: UploadedFileItem,
+): UploadedFileItem {
+  const url =
+    item.url ??
+    (item.path && /^https?:\/\//.test(item.path) ? item.path : undefined);
+  const name =
+    item.name ||
+    (url ? decodeURIComponent(url.split('#')[0].split('/').pop() ?? '') : '') ||
+    item.path ||
+    item.id;
+  return { ...item, ...(url ? { url } : {}), name };
+}
+
+/**
  * Media preview for non-image files (Filament's media-preview
  * plugin): video/audio get a native player, PDFs an embedded
  * viewer, covering the item panel like the image preview. Without
@@ -499,11 +521,9 @@ export function FileUpload({
   const resolvedLayout: FileUploadPanelLayout =
     panelLayout ?? (avatar ? 'compact circle' : 'compact');
   const resolvedAccept = accept ?? (image || avatar ? ['image/*'] : undefined);
-  const files: UploadedFileItem[] = Array.isArray(value)
-    ? value
-    : value
-      ? [value]
-      : [];
+  const files: UploadedFileItem[] = (
+    Array.isArray(value) ? value : value ? [value] : []
+  ).map(normalizeStoredFileItem);
 
   const errors = useFieldErrors(name, error);
   const belowMinFiles =
@@ -666,7 +686,13 @@ export function FileUpload({
         ownedUrlsRef.current.add(src);
       }
       if (!src) return;
-      if (/^image\//.test(file.fileType ?? '')) {
+      if (
+        /^image\//.test(file.fileType ?? '') ||
+        // Stored items can come back without a mime type (only a
+        // persisted path/URL); on an image field that must still
+        // render the thumbnail, not a generic file row.
+        ((image || avatar) && !file.fileType)
+      ) {
         insertFileUploadPreviewImage(item, src);
       } else {
         // Video/audio/PDF preview (media-preview plugin behaviour).
