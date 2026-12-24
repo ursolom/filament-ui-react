@@ -19,9 +19,8 @@ export type Navigate = (path: string) => void;
 
 /** Current pathname, kept in sync with pushState/popstate. */
 export function usePathname(): [string, Navigate] {
-  const [pathname, setPathname] = useState<string>(() =>
-    typeof window !== 'undefined' ? window.location.pathname : '/',
-  );
+  // Hydration-safe: SSR renders '/', client syncs on mount.
+  const [pathname, setPathname] = useState<string>('/');
 
   const navigate = useCallback<Navigate>((path) => {
     if (typeof window !== 'undefined' && window.location.pathname !== path) {
@@ -37,6 +36,7 @@ export function usePathname(): [string, Navigate] {
     if (typeof window === 'undefined') {
       return;
     }
+    setPathname(window.location.pathname);
     const onPopState = () => setPathname(window.location.pathname);
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);

@@ -85,14 +85,15 @@ function readStoredCollapsed(): boolean {
 const DESKTOP_QUERY = '(min-width: 64rem)';
 
 function useIsDesktop(): boolean {
-  const [isDesktop, setIsDesktop] = useState<boolean>(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia(DESKTOP_QUERY).matches
-      : true,
-  );
+  // Hydration-safe: first client render must match SSR (desktop).
+  // Reading matchMedia in the initializer mismatched on mobile /
+  // stored-collapsed shells, React #418 discarded the tree and
+  // wiped the pre-paint `dark` class from <html>.
+  const [isDesktop, setIsDesktop] = useState<boolean>(true);
   useEffect(() => {
     const media = window.matchMedia(DESKTOP_QUERY);
     const onChange = () => setIsDesktop(media.matches);
+    onChange();
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
   }, []);
@@ -159,9 +160,18 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const isDesktop = useIsDesktop();
-  const [collapsed, setCollapsed] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? readStoredCollapsed() : false,
-  );
+  // Hydration-safe: match SSR (expanded) first, then sync the
+  // stored collapsed state in an effect below. Initializing from
+  // localStorage caused React #418 for collapsed users and the
+  // recovery re-render removed the theme init script's dark class,
+  // so the dashboard opened light until the user menu mounted
+  // ThemeControls and re-applied dark.
+  const [collapsed, setCollapsed] = useState<boolean>(false);
+  const [collapsedHydrated, setCollapsedHydrated] = useState(false);
+  useEffect(() => {
+    setCollapsed(readStoredCollapsed());
+    setCollapsedHydrated(true);
+  }, []);
   const [mobileOpen, setMobileOpen] = useState(false);
   const sidebarWrapRef = useRef<HTMLDivElement>(null);
   const mainCtnRef = useRef<HTMLDivElement>(null);
@@ -199,6 +209,7 @@ export function AppShell({
   }, [panel.themeVariant]);
 
   useEffect(() => {
+    if (!collapsedHydrated) return;
     try {
       window.localStorage.setItem(
         SIDEBAR_DESKTOP_OPEN_KEY,
@@ -207,7 +218,7 @@ export function AppShell({
     } catch {
       // Storage unavailable — collapse still applies this session.
     }
-  }, [collapsed]);
+  }, [collapsed, collapsedHydrated]);
 
   // SPA navigation closes the mobile drawer.
   useEffect(() => {

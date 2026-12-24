@@ -86,16 +86,24 @@ export function ThemeControls({
   defaultMode = 'system',
   className = '',
 }: ThemeControlsProps) {
-  const [mode, setMode] = useState<ThemeMode>(() =>
-    typeof window !== 'undefined' ? readStoredThemeMode(defaultMode) : defaultMode,
-  );
-  const [direction, setDirection] = useState<TextDirection>(() =>
-    typeof window !== 'undefined' ? readStoredDirection() : 'ltr',
-  );
+  // Hydration-safe initial state (matches SSR); stored choice
+  // syncs in the mount effect. Reading localStorage here caused
+  // React #418 when stored mode differed from the SSR default.
+  const [mode, setMode] = useState<ThemeMode>(defaultMode);
+  const [direction, setDirection] = useState<TextDirection>('ltr');
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    setMode(readStoredThemeMode(defaultMode));
+    setDirection(readStoredDirection());
+    setHydrated(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
     applyThemeMode(mode, false); // mount sync only; persist on explicit click
-  }, [mode]);
+  }, [mode, hydrated]);
 
   // Another switcher (auth header, docs topbar) or another tab
   // changed the choice: follow it instead of holding a stale
@@ -118,13 +126,14 @@ export function ThemeControls({
   }, [mode]);
 
   useEffect(() => {
+    if (!hydrated) return;
     applyTextDirection(direction);
     try {
       window.localStorage.setItem(DIRECTION_STORAGE_KEY, direction);
     } catch {
       // Storage unavailable — visual direction still applied.
     }
-  }, [direction]);
+  }, [direction, hydrated]);
 
   return (
     <div
