@@ -7,6 +7,7 @@ import { THEME_INIT_SCRIPT } from '../src/tokens/theme';
 export const metadata: Metadata = {
   title: 'Filament Demo',
   description: 'Filament UI system and official Demo recreated in React + TypeScript',
+  icons: { icon: '/logo.svg', apple: '/logo.svg' },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
