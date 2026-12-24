@@ -639,6 +639,10 @@ export const EXAMPLE_MANIFEST: Record<string, ExampleManifestEntry> = {
     "title": "Multiple files, grid panel, reorderable"
    },
    {
+    "id": "stored-images-compact",
+    "title": "Stored images (compact panel)"
+   },
+   {
     "id": "documents-validation",
     "title": "Documents with validation states"
    }

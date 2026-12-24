@@ -149,8 +149,8 @@ describe('DataTable row click (recordUrl)', () => {
     // Record action link + actions cell padding.
     await userEvent.click(within(row).getByRole('link', { name: /edit/i }));
     await userEvent.click(row.querySelector('.fi-ta-actions-cell') as HTMLElement);
-    // Copyable cell, url cell, inner custom button.
-    await userEvent.click(screen.getByText('a@example.com'));
+    // Url cell, inner custom button. (Copyable cells copy AND
+    // activate the record since 0.1.7 — covered separately.)
     await userEvent.click(screen.getByText('https://example.com'));
     await userEvent.click(within(row).getByRole('button', { name: 'Inner action' }));
     // Inline-editable columns: control and cell padding alike.
