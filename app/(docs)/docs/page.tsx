@@ -14,6 +14,8 @@ export const revalidate = 3600;
 
 const TOC = [
   { id: 'introduction', label: 'Introduction' },
+  { id: 'screenshots', label: 'See it running' },
+  { id: 'how', label: 'How it was built' },
   { id: 'installation', label: 'Installation' },
   { id: 'components', label: 'Components' },
   { id: 'backend', label: 'Any backend' },
@@ -55,6 +57,85 @@ export default function DocsIntroduction() {
           5.x production sources. Components are controlled, RTL-safe
           (logical properties throughout) and keyboard operable with
           visible focus rings.
+        </p>
+
+        <h2 id="screenshots">See it running</h2>
+        <p>
+          The{' '}
+          <a href="https://filament-ui-react-demo.vercel.app/admin">
+            live demo
+          </a>{' '}
+          is the official Filament Demo rebuilt with this package —
+          Next.js front end, Go API routes, Prisma Postgres — consuming{' '}
+          <code>filament-ui-react</code> from npm like any external user.
+        </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/screenshots/dashboard-light.webp"
+          alt="filament-ui-react demo dashboard in light mode with sidebar, welcome widget and features overview"
+          width={1280}
+          height={800}
+          loading="lazy"
+          style={{ width: '100%', height: 'auto', borderRadius: 12 }}
+        />
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))',
+            gap: 12,
+            marginTop: 12,
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/screenshots/dashboard-dark.webp"
+            alt="Demo dashboard in dark mode"
+            width={1280}
+            height={800}
+            loading="lazy"
+            style={{ width: '100%', height: 'auto', borderRadius: 12 }}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/screenshots/products-table-light.webp"
+            alt="Products table with stat widgets, server search, filters, sorting and pagination"
+            width={1280}
+            height={800}
+            loading="lazy"
+            style={{ width: '100%', height: 'auto', borderRadius: 12 }}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/screenshots/product-form-light.webp"
+            alt="Create product form with rich text editor, image upload and status sidebar"
+            width={1280}
+            height={800}
+            loading="lazy"
+            style={{ width: '100%', height: 'auto', borderRadius: 12 }}
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/screenshots/orders-table-dark.webp"
+            alt="Orders table in dark mode"
+            width={1280}
+            height={800}
+            loading="lazy"
+            style={{ width: '100%', height: 'auto', borderRadius: 12 }}
+          />
+        </div>
+
+        <h2 id="how">How it was built</h2>
+        <p>
+          Evidence-based recreation: components, tokens and interactions
+          measured against the pinned Filament 5.x production sources and
+          the official Demo, then translated to React idioms — typed
+          props instead of PHP builders, controlled state and adapter
+          props instead of Livewire round-trips. Data components are
+          server-first: search, filters, sorting and pagination run on
+          your backend over the whole dataset, never client-side over a
+          dumped page. Requirements: React 18/19 and Tailwind CSS v4;
+          install the package tree-shakeably per component, or copy
+          only what you need with the shadcn-style CLI.
         </p>
 
         <h2 id="installation">Installation</h2>
