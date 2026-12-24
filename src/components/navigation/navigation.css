@@ -1743,6 +1743,5 @@
 
 /* Collapsed rail: search is icon-only; never leak the input or
    the key-binding suffix outside the 72px rail. */
-.fi-sidebar.fi-collapsed .fi-global-search-input,
 .fi-sidebar.fi-collapsed .fi-global-search-kbd { display: none; }
 .fi-sidebar.fi-collapsed .fi-global-search-input-wrp { justify-content: center; }
