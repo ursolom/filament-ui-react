@@ -297,24 +297,29 @@ describe('Panel shell + page geometry', () => {
     expect(container.querySelector('.fi-page-content')).toHaveTextContent('table');
   });
 
-  it('SimpleLayout production structure; demo theme stamps data-theme', () => {
+  it('SimpleLayout structure; theme stamps only when known', () => {
     const { container, rerender } = render(
       <SimpleLayout heading="Sign in">
         <div>form</div>
       </SimpleLayout>,
     );
-    expect(container.querySelector('.fi-simple-layout')).toHaveAttribute(
-      'data-theme',
-      'production',
-    );
+    // No panel/prop: inherit the host theme instead of forcing
+    // production (amber login inside the blue demo panel).
+    expect(
+      container.querySelector('.fi-simple-layout'),
+    ).not.toHaveAttribute('data-theme');
     expect(container.querySelector('.fi-simple-main-ctn > main.fi-simple-main')).not.toBeNull();
     expect(screen.getByRole('heading', { name: 'Sign in' })).toHaveClass(
       'fi-simple-header-heading',
     );
     rerender(
-      <SimpleLayout heading="Sign in">
+      <SimpleLayout heading="Sign in" themeVariant="demo">
         <div>form</div>
       </SimpleLayout>,
+    );
+    expect(container.querySelector('.fi-simple-layout')).toHaveAttribute(
+      'data-theme',
+      'demo',
     );
   });
 });
@@ -461,8 +466,9 @@ describe('CSS geometry + demo isolation', () => {
     expect(navCss).toContain('.fi-sidebar-group-dropdown-trigger-btn');
     expect(navCss).toContain('.fi-global-search-result-group-header');
     expect(navCss).toContain('position: sticky');
-    // No modal shell remains.
-    expect(navCss).not.toContain('.fi-global-search-modal');
+    // Modal shell exists only for the icon trigger (collapsed
+    // rail); the field trigger stays an anchored dropdown.
+    expect(navCss).toContain('.fi-global-search-modal');
     expect(navCss).not.toContain('.fi-global-search-overlay');
   });
 

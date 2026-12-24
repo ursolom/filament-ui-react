@@ -94,6 +94,17 @@ function chartUserOptions(
 
 export function ChartJs(props: ChartSvgProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Live Chart.js instance + last applied signature: parent
+  // re-renders hand us fresh data/options object identities every
+  // time, and destroying/recreating the chart for those replayed
+  // the entrance animation (chart disappeared and reappeared).
+  const chartRef = useRef<{
+    destroy(): void;
+    update(mode?: string): void;
+    data: unknown;
+    options: unknown;
+  } | null>(null);
+  const appliedRef = useRef<string>('');
   const [failed, setFailed] = useState(false);
   const [dark, setDark] = useState(
     () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
@@ -110,7 +121,6 @@ export function ChartJs(props: ChartSvgProps) {
   }, []);
 
   useEffect(() => {
-    let chart: { destroy(): void } | undefined;
     let cancelled = false;
     (async () => {
       try {
@@ -166,10 +176,8 @@ export function ChartJs(props: ChartSvgProps) {
             ...extraDatasetOptions,
           };
         });
-        chart = new Chart(canvasRef.current, {
-          type: type as never,
-          data: { labels: data.labels, datasets: datasets as never },
-          options: mergeChartOptions({
+        const nextData = { labels: data.labels, datasets: datasets as never };
+        const nextOptions = mergeChartOptions({
             responsive: true,
             maintainAspectRatio: false,
             indexAxis: options?.indexAxis,
@@ -226,14 +234,41 @@ export function ChartJs(props: ChartSvgProps) {
                 });
               }
             },
-          }, chartUserOptions(options)) as never,
-        }) as { destroy(): void };
+          }, chartUserOptions(options)) as never;
+        const signature = JSON.stringify({ type, data: nextData, dark });
+        const existing = chartRef.current;
+        if (existing && appliedRef.current.split('|')[0] === type) {
+          if (appliedRef.current !== `${type}|${signature}`) {
+            existing.data = nextData;
+            existing.options = nextOptions;
+            // In-place update, no entrance animation replay.
+            existing.update('none');
+            appliedRef.current = `${type}|${signature}`;
+          }
+          return;
+        }
+        existing?.destroy();
+        chartRef.current = new Chart(canvasRef.current, {
+          type: type as never,
+          data: nextData,
+          options: nextOptions,
+        }) as never;
+        appliedRef.current = `${type}|${signature}`;
       } catch {
         if (!cancelled) setFailed(true);
       }
     })();
-    return () => { cancelled = true; chart?.destroy(); };
+    return () => { cancelled = true; };
   }, [type, data, options, color, onDataPointClick, dark]);
+
+  // Destroy only on unmount, never on data/options identity churn.
+  useEffect(
+    () => () => {
+      chartRef.current?.destroy();
+      chartRef.current = null;
+    },
+    [],
+  );
 
   if (failed) return <ChartSvg {...props} />;
   return (

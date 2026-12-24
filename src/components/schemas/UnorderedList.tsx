@@ -16,7 +16,7 @@
  * Tokens only — zero hard-coded hex/px values.
  */
 
-import { Children, Fragment, isValidElement, type ReactNode } from 'react';
+import { Children, Fragment, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { MaybeSchemaCol, resolveVisibility, useSchema } from './schema';
 import type { TextSize } from './Text';
 import type { SchemaComponentBaseProps } from './types';
@@ -92,11 +92,18 @@ export function UnorderedList({
       liberatedFromContainerGrid={liberatedFromContainerGrid}
     >
       <ul id={id} className={classes}>
-        {items.map((item, idx) => (
-          <li key={isValidElement(item) && item.key !== null ? item.key : idx}>
-            {item}
-          </li>
-        ))}
+        {items.map((item, idx) => {
+          const key =
+            isValidElement(item) && item.key !== null ? item.key : idx;
+          // Consumers may pass bare <li> children (the pinned Blade
+          // renders one <li> per child); wrapping those again nests
+          // <li> in <li>, which the HTML parser hoists on hydration
+          // and React then mismatches. Render them as-is.
+          if (isValidElement(item) && item.type === 'li') {
+            return cloneElement(item as ReactElement, { key });
+          }
+          return <li key={key}>{item}</li>;
+        })}
       </ul>
     </MaybeSchemaCol>
   );

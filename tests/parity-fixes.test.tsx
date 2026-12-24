@@ -215,7 +215,7 @@ describe('DataTable parity', () => {
     expect(screen.getByTestId('filters-panel-above')).toBeInTheDocument();
   });
 
-  it('sort chevron on every sortable column, sorted one marked; dates read Dec 22, 2026', () => {
+  it('defaultSort is not the user sort: no active chevron until clicked; dates read Dec 22, 2026', async () => {
     const { container } = render(
       <DataTable
         records={rows}
@@ -228,8 +228,12 @@ describe('DataTable parity', () => {
       />,
     );
     expect(container.querySelectorAll('.fi-ta-sort-icon')).toHaveLength(2);
-    expect(container.querySelectorAll('.fi-ta-sort-icon.fi-sorted')).toHaveLength(1);
+    // Filament: defaultSort orders rows but shows no active sort
+    // (single chevron-down everywhere, no tableSortColumn in URL).
+    expect(container.querySelectorAll('.fi-ta-sort-icon.fi-sorted')).toHaveLength(0);
     expect(screen.getByText('Dec 22, 2026')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Sort by Name' }));
+    expect(container.querySelectorAll('.fi-ta-sort-icon.fi-sorted')).toHaveLength(1);
   });
 
   it('layout-only columns render no header row (Authors card list)', () => {

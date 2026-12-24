@@ -19864,6 +19864,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "type": "(ActionDef<Row> | ActionGroupDef<Row>)[]"
    },
    {
+    "name": "recordActionsGrouped",
+    "required": false,
+    "type": "boolean | RecordActionsGroupedOptions"
+   },
+   {
     "name": "bulkActions",
     "required": false,
     "type": "(ActionDef<Row> | ActionGroupDef<Row>)[]"
@@ -22035,6 +22040,11 @@ export const COMPONENT_META: Record<string, ComponentMeta> = {
     "name": "recordActions",
     "required": false,
     "type": "(ActionDef<Row> | ActionGroupDef<Row>)[]"
+   },
+   {
+    "name": "recordActionsGrouped",
+    "required": false,
+    "type": "boolean | RecordActionsGroupedOptions"
    },
    {
     "name": "bulkActions",

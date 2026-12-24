@@ -914,6 +914,11 @@
       @apply opacity-100;
     }
 
+    /* Stored files with unknown size: hide the "0 bytes" sub. */
+    & .filepond--item.fi-fo-file-upload-unknown-size .filepond--file-info-sub {
+      display: none;
+    }
+
     /* File item height: FilePond measures the item before its lazily
        loaded upstream CSS/font settles and can lock in a ~1.4em panel,
        leaving the two-line file info/status overflowing the panel.

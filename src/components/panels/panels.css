@@ -741,13 +741,13 @@
 
 /* Demo-theme measured overrides (data-theme='demo' only): login
    card 514x448 p48 content418, warm tint, Albert Sans wordmark,
-   40px auth controls. Production panels never see these values.
+   36px auth controls. Production panels never see these values.
    Round-2 measured login (1600x1009):
    logo 122x28 inside, heading 24, gaps 28/25, eye segment 46. */
 .fi-simple-layout[data-theme='demo'],
 [data-theme='demo'] .fi-simple-layout {
   overflow: hidden;
-  background-color: oklch(0.985 0.005 85); /* warm beige-gray tint, demo */
+  background-color: var(--gray-50); /* neutral, like official (recapture: warm tint was ours) */
 }
 
 .dark .fi-simple-layout[data-theme='demo'],
@@ -761,8 +761,8 @@
 }
 [data-theme='demo'] .fi-simple-card, [data-theme='demo'].fi-simple-card { box-shadow: 0 1px 3px color-mix(in oklch, var(--gray-950) 10%, transparent), 0 0 0 1px var(--role-ring-surface); }
 :is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-simple-card { background-color: var(--gray-900); }
-[data-theme='demo'] .fi-auth-form, .fi-simple-layout[data-theme='demo'] .fi-auth-form { gap: 1.5rem; } /* round-5: card 498->~449 */
-[data-theme='demo'] .fi-simple-card, [data-theme='demo'].fi-simple-card { gap: 1rem; padding-block: 2.71875rem; } /* round-6: 442->449, +3.5 top/bottom */
+[data-theme='demo'] .fi-auth-form, .fi-simple-layout[data-theme='demo'] .fi-auth-form { gap: 1.25rem; } /* recapture: official field rhythm (email y398, button y590) */
+[data-theme='demo'] .fi-simple-card, [data-theme='demo'].fi-simple-card { gap: 1.5rem; padding-block: 3rem; } /* recapture: official card 512x448, p-12, H1 y314 / email y398 at 1440x900 */
 [data-theme='demo'] .fi-auth-form .fi-fo-field-label, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-fo-field-label { font-size: 0.8125rem; line-height: 1.25rem; }
 [data-theme='demo'] .fi-auth-form .fi-fo-field-label, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-fo-field-label { font-weight: 500; color: var(--gray-800); }
 :is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-auth-form .fi-fo-field-label { color: var(--gray-200); }
@@ -775,8 +775,8 @@
 [data-theme='demo'] .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled), .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-600); }
 :is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-auth-form .fi-input-wrp.fi-invalid:focus-within:not(.fi-disabled) { box-shadow: 0 0 0 2px var(--danger-500); }
 :is(.dark[data-theme='demo'], .dark [data-theme='demo']) .fi-auth-form .fi-input-wrp { background-color: var(--gray-800); }
-[data-theme='demo'] .fi-simple-logo, [data-theme='demo'].fi-simple-logo { margin-bottom: 0; }
-[data-theme='demo'] .fi-simple-header, [data-theme='demo'].fi-simple-header { margin-top: -0.5rem; }
+[data-theme='demo'] .fi-simple-logo, [data-theme='demo'].fi-simple-logo { margin-bottom: 0.375rem; }
+/* recapture: official H1 y314 (logo area 40px); no negative pull */
 [data-theme='demo'] .fi-auth-form .fi-icon-btn, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-icon-btn { inline-size: 2.875rem; block-size: 2.25rem; }
 [data-theme='demo'] .fi-auth-form .fi-icon-btn .fi-icon, .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-icon-btn .fi-icon { inline-size: 1.25rem; block-size: 1.25rem; }
 
@@ -807,12 +807,13 @@
   background-image: linear-gradient(90deg, #fb923c, #f97316); /* muted orange, round-6 measured */
 }
 
-/* Demo auth controls are 40px in the simple/auth context only
-   (measured demo login inputs/button h40 vs 36px production). */
+/* Demo auth controls are 36px, same as production (recapture
+   measured official login inputs/button h36; the earlier 40px
+   override pushed the email field 21px above official). */
 [data-theme='demo'] .fi-simple-layout .fi-auth-form .fi-input-wrp,
 .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input-wrp,
 [data-theme='demo'] .fi-layout-simple .fi-auth-form .fi-input-wrp {
-  min-block-size: 2.5rem;
+  min-block-size: 2.25rem;
 }
 [data-theme='demo'] .fi-simple-layout .fi-auth-form .fi-input,
 .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-input,
@@ -820,19 +821,19 @@
 .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-select-input,
 [data-theme='demo'] .fi-layout-simple .fi-auth-form .fi-input,
 [data-theme='demo'] .fi-layout-simple .fi-auth-form .fi-select-input {
-  min-block-size: 2.5rem;
-  padding-block: 0.5rem;
+  min-block-size: 2.25rem;
+  padding-block: 0.375rem;
 }
 [data-theme='demo'] .fi-simple-layout .fi-auth-form .fi-icon-btn,
 .fi-simple-layout[data-theme='demo'] .fi-auth-form .fi-icon-btn,
 [data-theme='demo'] .fi-layout-simple .fi-auth-form .fi-icon-btn {
-  block-size: 2.5rem;
+  block-size: 2.25rem;
 }
 [data-theme='demo'] .fi-simple-layout .fi-auth-submit,
 .fi-simple-layout[data-theme='demo'] .fi-auth-submit,
 [data-theme='demo'] .fi-layout-simple .fi-auth-submit {
-  min-block-size: 2.5rem;
-  padding-block: 0.5rem;
+  min-block-size: 2.25rem;
+  padding-block: 0.375rem;
 }
 
 /* Simple-layout theme switcher + error page + relation tabs mobile */

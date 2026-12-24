@@ -19,7 +19,11 @@ import {
   resolveAdapterHeaders,
   type AdapterHeaders,
 } from '../../adapters';
-import type { ActionDef, ActionGroupDef } from '../actions/types';
+import {
+  isActionGroup,
+  type ActionDef,
+  type ActionGroupDef,
+} from '../actions/types';
 import type { FilamentColor } from '../primitives/colors';
 import type { IconName } from '../primitives/Icon';
 
@@ -546,6 +550,41 @@ export function createTableDataSource<Row = Record<string, unknown>>(
   };
 }
 
+/** Trigger overrides for recordActionsGrouped (ActionGroup label/icon). */
+export interface RecordActionsGroupedOptions {
+  label?: string;
+  icon?: IconName;
+  tooltip?: string;
+  dropdownPlacement?: string;
+}
+
+/**
+ * Resolve recordActionsGrouped: wrap the flat record actions in a
+ * single ActionGroup dropdown. Exported for hosts/tests that need
+ * the same resolution outside DataTable (e.g. merging page-level
+ * default actions into the group before handing them over).
+ */
+export function groupRecordActions<Row = Record<string, unknown>>(
+  actions: (ActionDef<Row> | ActionGroupDef<Row>)[] | undefined,
+  grouped: boolean | RecordActionsGroupedOptions | undefined
+): (ActionDef<Row> | ActionGroupDef<Row>)[] {
+  if (!actions || actions.length === 0) return [];
+  if (!grouped) return actions;
+  // Already one group: grouping again would nest an ellipsis
+  // trigger inside an ellipsis trigger.
+  if (actions.length === 1 && isActionGroup(actions[0])) return actions;
+  const options = grouped === true ? {} : grouped;
+  return [
+    {
+      label: options.label ?? 'Actions',
+      icon: options.icon ?? 'o-ellipsis-vertical',
+      tooltip: options.tooltip,
+      dropdownPlacement: options.dropdownPlacement,
+      actions,
+    },
+  ];
+}
+
 export interface DataTableProps<Row = Record<string, unknown>> {
   /** Client-side records. Optional when dataSource is set. */
   records?: Row[];
@@ -603,6 +642,19 @@ export interface DataTableProps<Row = Record<string, unknown>> {
   headerActions?: (ActionDef<Row> | ActionGroupDef<Row>)[];
   toolbarActions?: (ActionDef<Row> | ActionGroupDef<Row>)[];
   recordActions?: (ActionDef<Row> | ActionGroupDef<Row>)[];
+  /**
+   * Group every record action into one dropdown (the official
+   * tables that wrap row actions in a single ActionGroup with an
+   * ellipsis trigger). `true` uses label "Actions" and the
+   * ellipsis-vertical icon; pass an object to override the trigger.
+   * Actions already supplied as a single ActionGroup are left
+   * as-is, so hosts that pre-group (and ManageRecordsPage /
+   * RelationManager defaults merged into that group) never get a
+   * nested second trigger. Per-record hidden/authorized rules keep
+   * applying inside the group, and the trigger disappears when no
+   * action is visible for a record.
+   */
+  recordActionsGrouped?: boolean | RecordActionsGroupedOptions;
   bulkActions?: (ActionDef<Row> | ActionGroupDef<Row>)[];
   filters?: FilterDef<Row>[];
   filtersLayout?: FiltersLayout;

@@ -65,6 +65,7 @@ import {
 } from './filters';
 import {
   getPathValue,
+  groupRecordActions,
   type ColumnDef,
   type DataTableProps,
   type FilterState,
@@ -429,6 +430,7 @@ export function DataTable<Row = Record<string, unknown>>(
     headerActions,
     toolbarActions,
     recordActions,
+    recordActionsGrouped,
     bulkActions,
     filters,
     filtersLayout = 'dropdown',
@@ -489,7 +491,14 @@ export function DataTable<Row = Record<string, unknown>>(
 
   const selectable =
     props.selectable ?? Boolean(bulkActions && bulkActions.length > 0);
-  const hasRecordActions = Boolean(recordActions && recordActions.length > 0);
+  // recordActionsGrouped wraps the flat row actions in one
+  // ellipsis dropdown (see groupRecordActions); every render path
+  // (table rows + content-grid cards) uses the resolved list.
+  const resolvedRecordActions = groupRecordActions(
+    recordActions,
+    recordActionsGrouped
+  );
+  const hasRecordActions = resolvedRecordActions.length > 0;
   const hasFilters = Boolean(filters && filters.length > 0);
 
   /* ------------------------------ state ------------------------------ */
@@ -515,6 +524,14 @@ export function DataTable<Row = Record<string, unknown>>(
   );
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(
     initialQuery?.sortDirection ?? defaultSort?.direction ?? 'asc'
+  );
+  // Filament semantics: defaultSort orders the query but is not the
+  // user's table sort — no tableSortColumn in the URL and no active
+  // (blue, flipped) chevron until the user actually sorts. The
+  // first header click then sorts ascending explicitly, like
+  // Livewire's sortTable when tableSortColumn is still null.
+  const [sortIsDefault, setSortIsDefault] = useState(
+    () => !initialQuery?.sortColumn && Boolean(defaultSort?.column)
   );
   const [page, setPage] = useState(() =>
     Math.max(1, Math.floor(initialQuery?.page ?? 1) || 1)
@@ -680,6 +697,7 @@ export function DataTable<Row = Record<string, unknown>>(
     if (parsed.sortColumn && !initialQuery?.sortColumn) {
       setSortColumn(parsed.sortColumn);
       setSortDirection(parsed.sortDirection ?? 'asc');
+      setSortIsDefault(false);
     }
     if (parsed.group && !initialQuery?.group) {
       setGroupName(parsed.group);
@@ -708,7 +726,12 @@ export function DataTable<Row = Record<string, unknown>>(
     };
     onQueryChangeRef.current?.(query);
     if (props.syncQueryToUrl && typeof window !== 'undefined') {
-      const params = tableQueryToSearchParams(query, window.location.search);
+      const params = tableQueryToSearchParams(
+        sortIsDefault
+          ? { ...query, sortColumn: undefined }
+          : query,
+        window.location.search
+      );
       const next = `${window.location.pathname}${params.toString() ? `?${params}` : ''}${window.location.hash}`;
       window.history.replaceState(window.history.state, '', next);
     }
@@ -719,6 +742,7 @@ export function DataTable<Row = Record<string, unknown>>(
     filterState,
     sortColumn,
     sortDirection,
+    sortIsDefault,
     page,
     perPage,
     groupName,
@@ -1653,7 +1677,7 @@ export function DataTable<Row = Record<string, unknown>>(
         {hasRecordActions && (
           <td className="fi-ta-actions-cell" data-no-row-click>
             <div className="fi-ta-actions">
-              {renderActions(recordActions ?? [], record, 'record')}
+              {renderActions(resolvedRecordActions, record, 'record')}
             </div>
           </td>
         )}
@@ -1743,12 +1767,13 @@ export function DataTable<Row = Record<string, unknown>>(
   /* ------------------------------ thead ------------------------------ */
 
   const toggleSort = (column: ColumnDef<Row>) => {
-    if (sortColumn === column.name) {
+    if (!sortIsDefault && sortColumn === column.name) {
       setSortDirection((previous) => (previous === 'asc' ? 'desc' : 'asc'));
     } else {
       setSortColumn(column.name);
       setSortDirection('asc');
     }
+    setSortIsDefault(false);
     setPage(1);
   };
 
@@ -1767,7 +1792,7 @@ export function DataTable<Row = Record<string, unknown>>(
         </>
       );
     }
-    const isSorted = sortColumn === column.name;
+    const isSorted = !sortIsDefault && sortColumn === column.name;
     return (
       <button
         type="button"
@@ -1785,11 +1810,12 @@ export function DataTable<Row = Record<string, unknown>>(
         </span>
         <Icon
           name={
-            isSorted
-              ? sortDirection === 'asc'
-                ? 'chevron-up'
-                : 'chevron-down'
-              : 'chevron-up-down'
+            // Official affordance is a single chevron-down on
+            // unsorted sortable columns (not up-down); the sorted
+            // column flips up for ascending.
+            isSorted && sortDirection === 'asc'
+              ? 'chevron-up'
+              : 'chevron-down'
           }
           size="sm"
           className={`fi-ta-sort-icon${isSorted ? ' fi-sorted' : ''}`}
@@ -1808,7 +1834,7 @@ export function DataTable<Row = Record<string, unknown>>(
       scope="col"
       rowSpan={rowSpan}
       aria-sort={
-        sortColumn === column.name
+        !sortIsDefault && sortColumn === column.name
           ? sortDirection === 'asc'
             ? 'ascending'
             : 'descending'
@@ -2125,7 +2151,7 @@ export function DataTable<Row = Record<string, unknown>>(
             {selectable && renderRecordCheckbox(record)}
             {hasRecordActions && (
               <div className="fi-ta-actions" style={{ marginInlineStart: 'auto' }}>
-                {renderActions(recordActions ?? [], record, 'record')}
+                {renderActions(resolvedRecordActions, record, 'record')}
               </div>
             )}
           </div>

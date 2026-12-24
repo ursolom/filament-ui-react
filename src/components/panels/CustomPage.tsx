@@ -148,6 +148,13 @@ export interface SimpleLayoutProps {
   footer?: ReactNode;
   /** simplePageMaxContentWidth override (CSS length; default 32rem). */
   maxContentWidth?: string;
+  /**
+   * Theme variant for this layout. Defaults to the panel's; with
+   * no panel and no prop the attribute is omitted so the layout
+   * inherits the host's [data-theme] instead of forcing
+   * production (amber) inside a demo (blue) panel login.
+   */
+  themeVariant?: 'demo' | 'production';
   className?: string;
   children?: ReactNode;
 }
@@ -164,6 +171,7 @@ export function SimpleLayout({
   subheading,
   footer,
   maxContentWidth,
+  themeVariant,
   className = '',
   children,
 }: SimpleLayoutProps) {
@@ -174,7 +182,7 @@ export function SimpleLayout({
   return (
     <div
       className={`fi-simple-layout ${className}`.trim()}
-      data-theme={panel?.themeVariant ?? 'production'}
+      data-theme={themeVariant ?? panel?.themeVariant}
     >
       {(header || showThemeSwitcher) && (
         <div className="fi-simple-layout-header">

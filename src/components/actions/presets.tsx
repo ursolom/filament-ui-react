@@ -495,7 +495,11 @@ export function importAction<Row = unknown>(
 ): ActionDef<Row> {
   return base(options, {
     name: 'import',
-    label: 'Import',
+    // Official: "Import product categories" — verb + lowercase
+    // model plural when the host names the model.
+    label: options.modelLabelPlural
+      ? `Import ${options.modelLabelPlural.toLowerCase()}`
+      : 'Import',
     icon: 'o-arrow-up-tray',
     color: 'gray',
     form: ({ data, setData, errors }) => (
@@ -593,7 +597,9 @@ export function exportAction<Row = unknown>(
 ): ActionDef<Row> {
   return base(options, {
     name: 'export',
-    label: 'Export',
+    label: options.modelLabelPlural
+      ? `Export ${options.modelLabelPlural.toLowerCase()}`
+      : 'Export',
     icon: 'o-arrow-down-tray',
     color: 'gray',
     form: exportForm(options),
