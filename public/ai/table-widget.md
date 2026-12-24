@@ -53,6 +53,7 @@ Presentational: pass computed data (stats/chart series) from your API; onPoll/on
 | headerActions | `(ActionDef<Row> \| ActionGroupDef<Row>)[]` | — |
 | toolbarActions | `(ActionDef<Row> \| ActionGroupDef<Row>)[]` | — |
 | recordActions | `(ActionDef<Row> \| ActionGroupDef<Row>)[]` | — |
+| recordActionsGrouped | `boolean \| RecordActionsGroupedOptions` | — |
 | bulkActions | `(ActionDef<Row> \| ActionGroupDef<Row>)[]` | — |
 | filters | `FilterDef<Row>[]` | — |
 | filtersLayout | `FiltersLayout` | — |
