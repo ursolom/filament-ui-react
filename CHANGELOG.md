@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+
+- DataTable: `recordActionsGrouped` prop (boolean or trigger options) wraps flat record actions in one ellipsis ActionGroup dropdown; ManageRecordsPage/RelationManager defaults land inside the group, and a pre-grouped single ActionGroup is never re-wrapped.
+- Export: dependency-free XLSX writer (`createXlsx` / `createXlsxBlob` / `XLSX_MIME_TYPE` from the actions entry) so ExportAction's `xlsx` format can produce a real file client-side; typed numeric/boolean cells, text never becomes a formula.
+
 ## 0.1.3
 
 - Fix React #418 hydration mismatch for stored collapsed sidebar / theme / nav groups that wiped the pre-paint dark class (dashboard opened light, menu click flipped dark, refresh reverted).

@@ -156,7 +156,9 @@
 /* Search field — Resolved (pinned source) width (TABLE-001 §5: sizing lives in
    forms input CSS, UNVERIFIED in the table spec). */
 .fi-ta-search-field {
-  min-width: 12rem;
+  /* Official toolbar search measures 214px wide (recapture). */
+  width: 13.375rem;
+  flex: none;
 }
 
 /* Magnifier + placeholder must actually paint (official toolbar) */
@@ -486,13 +488,21 @@
   text-align: start;
 }
 
-/* Header band: bg-gray-50 / dark white/5 (= --role-hover-fill) */
+/* Header band: white in light mode (the card surface shows
+   through; recapture measured official thead white, ours gray),
+   white/5 in dark. */
 .fi-ta-table thead {
-  background-color: var(--role-hover-fill);
+  background-color: transparent;
+}
+
+.dark .fi-ta-table thead {
+  background-color: color-mix(in oklch, white 5%, transparent);
 }
 
 .fi-ta-header-cell {
-  padding: 0.5rem 0.75rem;
+  /* py-4: official thead measures 53px (32 padding + 20 line +
+     1 border); py-2 gave 36px. */
+  padding: 1rem 0.75rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 500;

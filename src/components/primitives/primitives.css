@@ -2462,3 +2462,31 @@
     }
   }
 }
+
+/* Primary button shades follow the nearest theme subtree, not the
+   <html> data-theme the JS shade resolver can see: SSR/first paint
+   of the demo login rendered amber shades (bg-400) inside the blue
+   demo panel and never recomputed. The resolver's picks are:
+   blue primary bg-600/hover-500/white text, amber primary
+   bg-400/hover-300/dark text (dark: bg-600/hover-500). */
+[data-theme='demo'] .fi-btn.fi-color[data-color='primary']:not(.fi-outlined) {
+  --bg: var(--primary-600) !important;
+  --hover-bg: var(--primary-500) !important;
+  --text: oklch(1 0 0) !important;
+  --hover-text: oklch(1 0 0) !important;
+  --dark-bg: var(--primary-600) !important;
+  --dark-hover-bg: var(--primary-500) !important;
+  --dark-text: oklch(1 0 0) !important;
+  --dark-hover-text: oklch(1 0 0) !important;
+}
+
+[data-theme='production'] .fi-btn.fi-color[data-color='primary']:not(.fi-outlined) {
+  --bg: var(--primary-400) !important;
+  --hover-bg: var(--primary-300) !important;
+  --text: var(--primary-900) !important;
+  --hover-text: var(--primary-800) !important;
+  --dark-bg: var(--primary-600) !important;
+  --dark-hover-bg: var(--primary-500) !important;
+  --dark-text: var(--primary-950) !important;
+  --dark-hover-text: var(--primary-950) !important;
+}

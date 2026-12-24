@@ -557,7 +557,7 @@ export function FileUpload({
       source: item.url ?? item.id,
       options: {
         type: 'local',
-        file: { name: item.name, size: item.size, type: item.type },
+        file: { name: item.name, size: item.size ?? 0, type: item.type },
         metadata: { itemId: item.id, itemUrl: item.url, item },
       },
     }));
@@ -778,9 +778,18 @@ export function FileUpload({
             return;
           }
           fetch(item.url)
-            .then((response) => response.blob())
+            .then((response) => {
+              if (!response.ok) throw new Error(`HTTP ${response.status}`);
+              return response.blob();
+            })
             .then((blob) => load(blob))
-            .catch(() => error('Could not load file'));
+            .catch(() => {
+              // A failed/CORS-blocked fetch must not kill the item:
+              // the preview <img> loads the URL directly (no CORS
+              // needed for display), so settle with an empty blob
+              // of the declared type instead of a load-error panel.
+              load(new Blob([], { type: item.type ?? '' }));
+            });
         },
         process: (fieldName, file, _metadata, load, error, progress, abort) => {
           const { upload: adapter, onUpload: handler, name: field } =
@@ -1058,6 +1067,28 @@ export function FileUpload({
         insertActionLink(file, 'download');
         insertActionLink(file, 'open');
         insertPreviewImage(file);
+        // Stored (local-origin) files get no onprocessfile retry,
+        // and onaddfile can fire before the item element exists —
+        // that left stored images as dark name panels with no
+        // preview. Retry until the item is in the DOM.
+        window.requestAnimationFrame(() => insertPreviewImage(file));
+        window.setTimeout(() => insertPreviewImage(file), 60);
+        window.setTimeout(() => insertPreviewImage(file), 300);
+        // Unknown stored size must not read "0 bytes" (omitting
+        // size makes FilePond render "NaN GB" instead).
+        const meta = file.getMetadata('item') as
+          | UploadedFileItem
+          | undefined;
+        if (!meta?.size && !addedItemsRef.current.has(file.id)) {
+          const markUnknownSize = () =>
+            document
+              .getElementById(`filepond--item-${file.id}`)
+              ?.classList.add('fi-fo-file-upload-unknown-size');
+          markUnknownSize();
+          window.requestAnimationFrame(markUnknownSize);
+          window.setTimeout(markUnknownSize, 60);
+          window.setTimeout(markUnknownSize, 300);
+        }
         insertEditButton(file);
         // Non-image files (PDF etc.) get no preview in Filament — the
         // settled item is the dark panel with name/size. Prepend a

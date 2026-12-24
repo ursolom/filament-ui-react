@@ -65,6 +65,8 @@ export type AuthFieldErrors = Record<string, string | string[]>;
 
 interface AuthPageBaseProps {
   logo?: ReactNode;
+  /** Panel theme variant ('demo' blue / 'production' amber). */
+  themeVariant?: 'demo' | 'production';
   heading?: ReactNode;
   subheading?: ReactNode;
   /** Footer cross-links slot override (§4). */
@@ -156,6 +158,7 @@ export interface LoginPageProps extends AuthPageBaseProps {
 
 export function LoginPage({
   logo,
+  themeVariant,
   heading = 'Sign in',
   subheading,
   footer,
@@ -196,6 +199,7 @@ export function LoginPage({
     return (
       <MfaChallengePage
         logo={logo}
+      themeVariant={themeVariant}
         providers={challengeProviders ?? mfaProviders}
         onSubmit={onMfaSubmit}
         error={error}
@@ -209,6 +213,7 @@ export function LoginPage({
   return (
     <SimpleLayout
       logo={logo}
+      themeVariant={themeVariant}
       heading={heading}
       subheading={subheading}
       footer={
@@ -294,6 +299,7 @@ export interface RegisterPageProps extends AuthPageBaseProps {
 
 export function RegisterPage({
   logo,
+  themeVariant,
   heading = 'Sign up',
   subheading,
   footer,
@@ -317,6 +323,7 @@ export function RegisterPage({
   return (
     <SimpleLayout
       logo={logo}
+      themeVariant={themeVariant}
       heading={heading}
       subheading={subheading}
       footer={
@@ -402,6 +409,7 @@ export interface RequestPasswordResetPageProps extends AuthPageBaseProps {
 
 export function RequestPasswordResetPage({
   logo,
+  themeVariant,
   heading = 'Forgot password?',
   subheading,
   footer,
@@ -422,6 +430,7 @@ export function RequestPasswordResetPage({
   return (
     <SimpleLayout
       logo={logo}
+      themeVariant={themeVariant}
       heading={heading}
       subheading={subheading}
       footer={
@@ -485,6 +494,7 @@ export interface ResetPasswordPageProps extends AuthPageBaseProps {
 
 export function ResetPasswordPage({
   logo,
+  themeVariant,
   heading = 'Reset your password',
   subheading,
   footer,
@@ -507,6 +517,7 @@ export function ResetPasswordPage({
   return (
     <SimpleLayout
       logo={logo}
+      themeVariant={themeVariant}
       heading={heading}
       subheading={subheading}
       footer={
@@ -588,6 +599,7 @@ export interface EmailVerificationPromptPageProps
 
 export function EmailVerificationPromptPage({
   logo,
+  themeVariant,
   heading = 'Verify your email address',
   subheading,
   footer,
@@ -629,6 +641,7 @@ export function EmailVerificationPromptPage({
   return (
     <SimpleLayout
       logo={logo}
+      themeVariant={themeVariant}
       heading={heading}
       subheading={
         subheading ??
@@ -832,6 +845,7 @@ export interface MfaChallengePageProps extends AuthPageBaseProps {
 
 export function MfaChallengePage({
   logo,
+  themeVariant,
   heading = 'Verify your identity',
   subheading,
   footer,
@@ -853,6 +867,7 @@ export function MfaChallengePage({
   return (
     <SimpleLayout
       logo={logo}
+      themeVariant={themeVariant}
       heading={heading}
       subheading={
         subheading ??
@@ -965,6 +980,7 @@ export interface MfaSetupPageProps extends AuthPageBaseProps {
  */
 export function MfaSetupPage({
   logo,
+  themeVariant,
   heading = 'Set up two-factor authentication',
   subheading,
   footer,
@@ -984,6 +1000,7 @@ export function MfaSetupPage({
   return (
     <SimpleLayout
       logo={logo}
+      themeVariant={themeVariant}
       heading={heading}
       subheading={
         subheading ??

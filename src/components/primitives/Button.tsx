@@ -224,6 +224,7 @@ export function Button({
         target={target}
         rel={target === '_blank' ? 'noopener noreferrer' : undefined}
         className={classes}
+        data-color={color}
         style={style}
         title={tooltip}
         aria-label={ariaLabel ?? ariaProps['aria-label']}
@@ -244,6 +245,7 @@ export function Button({
         aria-keyshortcuts={keyBindings?.join(' ') || undefined}
         htmlFor={htmlFor}
         className={classes}
+        data-color={color}
         style={style}
         title={tooltip}
         aria-label={ariaLabel ?? ariaProps['aria-label']}
@@ -265,6 +267,7 @@ export function Button({
         type={type}
         form={form}
         className={classes}
+        data-color={color}
         style={style}
         title={tooltip}
         aria-label={ariaLabel ?? ariaProps['aria-label']}

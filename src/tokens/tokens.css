@@ -252,6 +252,27 @@
   --primary-800: oklch(0.424 0.199 265.638); /* TOKEN-COLOR-PRIMARY-800 (Blue) */
   --primary-900: oklch(0.379 0.146 265.522); /* TOKEN-COLOR-PRIMARY-900 (Blue) */
   --primary-950: oklch(0.282 0.091 267.935); /* TOKEN-COLOR-PRIMARY-950 (Blue) */
+
+  /* Re-derive the primary-backed aliases inside the demo subtree:
+     the color and role aliases are declared on :root with the
+     primary vars already substituted to amber there, so inheriting
+     them into a demo subtree kept amber (orange login button
+     inside the blue panel) until an effect set data-theme on
+     the html element and something re-rendered. */
+  --color-50: var(--primary-50);
+  --color-100: var(--primary-100);
+  --color-200: var(--primary-200);
+  --color-300: var(--primary-300);
+  --color-400: var(--primary-400);
+  --color-500: var(--primary-500);
+  --color-600: var(--primary-600);
+  --color-700: var(--primary-700);
+  --color-800: var(--primary-800);
+  --color-900: var(--primary-900);
+  --color-950: var(--primary-950);
+  --role-active-nav-text: var(--primary-700);
+  --role-focus-ring: var(--primary-600);
+  --role-selected-row: var(--primary-600);
 }
 
 /* ==========================================================================

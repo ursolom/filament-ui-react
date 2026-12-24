@@ -59,6 +59,14 @@ export {
   type RelationPresetOptions,
 } from './presets';
 export {
+  createXlsx,
+  createXlsxBlob,
+  XLSX_MIME_TYPE,
+  type ExportCellValue,
+  type ExportColumn,
+  type XlsxOptions,
+} from './export-file';
+export {
   isActionGroup,
   isActionVisible,
   resolveFlag,

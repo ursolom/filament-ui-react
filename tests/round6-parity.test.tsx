@@ -7,7 +7,7 @@ const read = (path: string) => readFileSync(path, 'utf8');
 describe('round-6 parity', () => {
   it('login card height 442 -> ~449 via vertical padding only', () => {
     const css = read('src/components/panels/panels.css');
-    expect(css).toContain('.fi-simple-card { gap: 1rem; padding-block: 2.71875rem; }');
+    expect(css).toContain('.fi-simple-card { gap: 1.5rem; padding-block: 3rem; }'); // recapture 2026-12-24
     expect(css).toContain('padding-inline: 3rem'); // side padding PASS, untouched
   });
 

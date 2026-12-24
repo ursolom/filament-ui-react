@@ -9,8 +9,8 @@ const read = (path: string) => readFileSync(path, 'utf8');
 describe('round-5 parity', () => {
   it('login card vertical rhythm targets ~449px', () => {
     const css = read('src/components/panels/panels.css');
-    expect(css).toContain('padding-block: 2.71875rem'); // round-6 +7px height
-    expect(css).toContain('.fi-auth-form { gap: 1.5rem; }');
+    expect(css).toContain('padding-block: 3rem'); // recapture: official card p-12, 448px
+    expect(css).toContain('.fi-auth-form { gap: 1.25rem; }'); // recapture rhythm
     expect(css).toContain('font-size: 0.8125rem; line-height: 1.25rem;');
   });
 
