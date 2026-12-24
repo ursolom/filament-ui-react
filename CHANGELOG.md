@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7
+
+- DataTable row click: copyable cells copy AND still activate the record (they no longer swallow navigation), and ctrl/cmd/shift-click opens `recordUrl` in a new tab even when plain clicks are handled via `onRecordClick` (SPA router).
+
 ## 0.1.6
 
 - FileUpload stored preview: items persisted as an https URL in `path` (direct-to-cloud secure_url) are normalized to `url` with a name fallback, and image fields preview stored items that come back without a mime type instead of a generic file row. Cloudinary adapter docs now warn to persist the secure_url (or resolve the public_id server-side), never the bare public_id alone.
