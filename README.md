@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="public/logo.svg" alt="filament-ui-react logo" width="128" height="128" />
+
 # filament-ui-react
 
 **The Filament UI system, recreated in React + TypeScript — 185 components, any backend.**
