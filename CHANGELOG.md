@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.10
+
+- Re-release of the FileUpload preview sizing fix: the 0.1.9 tarball published to npm predated it (the local tarball was regenerated under the same version after publishing), so consumers still got the old full-width 256px cover preview. This version ships the FilePond sizing described under 0.1.9 — verify `dist/components/forms.css` contains `--fi-file-upload-item-preview-height`.
+
 ## 0.1.9
 
 - FileUpload image preview: compact/integrated panels now use FilePond's own preview sizing — panel height follows the image aspect, capped by the natural height and 256px (an 80x80 stored thumb gets an 80px panel), and the image is contained and centered at natural size on the #222 preview background instead of stretched/cover-cropped across the full panel width into an oversized blurred banner. The plugin canvas is no longer forced to 100%x100% either.
