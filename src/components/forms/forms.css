@@ -1001,15 +1001,19 @@
       opacity: 0.45 !important;
     }
 
-    /* Guaranteed preview image (see FileUpload insertPreviewImage):
-       covers the item panel like Filament, under the file info and
-       the plugin's idle/success overlays. */
+    /* Guaranteed preview image (see FileUpload insertPreviewImage).
+       Compact/integrated layouts: in normal flow at FilePond's
+       image-preview height (plugin default max 256px, or the
+       imagePreviewHeight prop via --fi-file-upload-preview-height)
+       so FilePond measures the item at preview height. An absolute
+       inset-0 img left the item at the 3.5em name-row height and
+       cover-cropped the image into a blurred full-width strip.
+       Grid/circle items are aspect-ratio driven: keep absolute. */
     & .fi-fo-file-upload-preview-img {
-      position: absolute;
-      inset: 0;
+      position: relative;
       z-index: 1;
       width: 100%;
-      height: 100%;
+      height: var(--fi-file-upload-preview-height, 16rem);
       object-fit: cover;
       object-position: center;
       border-radius: 0.45em;
@@ -1017,9 +1021,79 @@
       pointer-events: none;
     }
 
+    &
+      .filepond--root[data-style-panel-layout='grid']
+      .fi-fo-file-upload-preview-img,
+    &
+      .filepond--root[data-style-panel-layout='compact circle']
+      .fi-fo-file-upload-preview-img {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+    }
+
+    /* FilePond pins the item to the 56px compact row inline; the
+       preview item itself must be preview-height or the img is
+       clipped into that strip. JS re-asserts list/root heights. */
+    &
+      .filepond--root:not([data-style-panel-layout='grid']):not(
+        [data-style-panel-layout='compact circle']
+      )
+      .filepond--item:has(> .fi-fo-file-upload-preview-img) {
+      height: var(--fi-file-upload-preview-height, 16rem) !important;
+      min-height: var(--fi-file-upload-preview-height, 16rem);
+    }
+
+    /* The plugin canvas is downscaled then stretched to the panel,
+       which reads as blur next to the real <img>; hide the canvas,
+       keep the wrapper's idle/success overlays above the img. */
+    &
+      .filepond--item:has(> .fi-fo-file-upload-preview-img)
+      .filepond--image-preview {
+      display: none;
+    }
+
+    /* File info overlays the preview (name/size/remove), like the
+       media preview below: absolute wrapper, gradient + shadow so
+       white text stays readable over light images. */
+    &
+      .filepond--root:not([data-style-panel-layout='grid']):not(
+        [data-style-panel-layout='compact circle']
+      )
+      .filepond--item:has(> .fi-fo-file-upload-preview-img)
+      .filepond--file-wrapper {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    &
+      .filepond--item:has(> .fi-fo-file-upload-preview-img)
+      .filepond--file-wrapper
+      button {
+      pointer-events: auto;
+    }
+
     & .filepond--item:has(> .fi-fo-file-upload-preview-img) .filepond--file {
       position: relative;
       z-index: 4;
+      pointer-events: none;
+      color: #fff;
+      text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+      background: linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0.55),
+        transparent 45%
+      );
+      border-radius: 0.45em;
+    }
+
+    &
+      .filepond--item:has(> .fi-fo-file-upload-preview-img)
+      .filepond--file
+      button {
+      pointer-events: auto;
     }
 
     /* Media preview (video/audio/PDF, see insertFileUploadMediaPreview):

@@ -166,6 +166,43 @@ const [file, setFile] = useState<UploadedFileItem | null>(
 // Persist files.map(f => f.path) in order — reorder is state order.`,
     },
     {
+      id: 'stored-images-compact',
+      title: 'Stored images (compact panel)',
+      description:
+        'Existing stored images in the default compact panel — the product-form shape: each preview renders at image-preview height with the file name overlaid, not as a cropped strip.',
+      demo: () => {
+        const [files, setFiles] = useState<UploadedFileItem[]>([
+          EXISTING_IMAGE,
+          { ...EXISTING_IMAGE, id: 'img-2', name: 'detail.png', path: 'uploads/detail.png' },
+        ]);
+        return (
+          <div style={wide}>
+            <FileUpload
+              name="images"
+              label="Images"
+              image
+              multiple
+              accept={['image/*']}
+              value={files}
+              onChange={(next) =>
+                setFiles(Array.isArray(next) ? next : next ? [next] : [])
+              }
+            />
+          </div>
+        );
+      },
+      code: `<FileUpload
+  name="images"
+  label="Images"
+  image
+  multiple
+  accept={['image/*']}
+  value={files} // stored items: { id, name, size, type, url, path }
+  onChange={setFiles}
+  upload={{ url: '/api/uploads' }}
+/>`,
+    },
+    {
       id: 'documents-validation',
       title: 'Documents with validation states',
       description:

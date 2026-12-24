@@ -226,7 +226,7 @@ describe('docs coverage', () => {
         slug,
       ).toEqual(extras.map((e) => e.id));
     }
-    expect(MORE_EXAMPLES['file-upload']).toHaveLength(3);
+    expect(MORE_EXAMPLES['file-upload']).toHaveLength(4);
   });
 
   it('renders every curated extra example without crashing', () => {

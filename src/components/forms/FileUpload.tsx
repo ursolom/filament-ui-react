@@ -231,6 +231,7 @@ export function insertFileUploadPreviewImage(
   img.alt = '';
   img.setAttribute('aria-hidden', 'true');
   item.prepend(img);
+  applyFileUploadMediaItemHeight(item);
   return img;
 }
 
@@ -307,11 +308,26 @@ export function insertFileUploadMediaPreview(
  * the item and its list/root ancestors after add and after process.
  */
 export function applyFileUploadMediaItemHeight(item: HTMLElement): void {
-  const media = item.querySelector('.fi-fo-file-upload-preview-media');
-  if (!media) return;
+  const root = item.closest('.filepond--root') as HTMLElement | null;
+  const layout = root?.dataset.stylePanelLayout;
+  // Grid/circle items are aspect-ratio driven; only compact and
+  // integrated panels need the preview height asserted.
+  if (layout === 'grid' || layout === 'compact circle') return;
+  const previewSelector =
+    '.fi-fo-file-upload-preview-media, .fi-fo-file-upload-preview-img';
+  if (!item.querySelector(previewSelector)) return;
+  const imageHeight =
+    parseFloat(
+      getComputedStyle(item).getPropertyValue(
+        '--fi-file-upload-preview-height',
+      ),
+    ) || 256;
   const heightFor = (el: HTMLElement) => {
-    const childMedia = el.querySelector('.fi-fo-file-upload-preview-media');
+    const childMedia = el.querySelector(previewSelector);
     if (!childMedia) return Math.max(el.getBoundingClientRect().height, 56);
+    if (childMedia.classList.contains('fi-fo-file-upload-preview-img')) {
+      return imageHeight;
+    }
     return childMedia.tagName === 'AUDIO' ? 112 : 256;
   };
   // Each item keeps its own preview height (audio 112, video/PDF
@@ -321,7 +337,7 @@ export function applyFileUploadMediaItemHeight(item: HTMLElement): void {
   if (list) {
     for (const child of Array.from(list.children)) {
       const el = child as HTMLElement;
-      if (el.querySelector('.fi-fo-file-upload-preview-media')) {
+      if (el.querySelector(previewSelector)) {
         el.style.height = `${heightFor(el)}px`;
         el.style.minHeight = `${heightFor(el)}px`;
       }
@@ -336,7 +352,6 @@ export function applyFileUploadMediaItemHeight(item: HTMLElement): void {
     0,
   );
   list.style.height = `${total}px`;
-  const root = item.closest('.filepond--root') as HTMLElement | null;
   if (root) root.style.height = `${total}px`;
 }
 
@@ -677,7 +692,12 @@ export function FileUpload({
         applyFileUploadMediaItemHeight(item);
         return;
       }
-      if (item.querySelector('.fi-fo-file-upload-preview-img')) return;
+      if (item.querySelector('.fi-fo-file-upload-preview-img')) {
+        // FilePond remeasure resets the inline item height to the
+        // 56px compact row; re-assert preview height on retries.
+        applyFileUploadMediaItemHeight(item);
+        return;
+      }
       const added = addedItemsRef.current.get(file.id);
       const metaItem = file.getMetadata('item') as UploadedFileItem | undefined;
       let src = added?.url ?? metaItem?.url;
@@ -1386,6 +1406,13 @@ export function FileUpload({
         ]
           .filter(Boolean)
           .join(' ')}
+        style={
+          imagePreviewHeight != null
+            ? ({
+                '--fi-file-upload-preview-height': `${imagePreviewHeight}px`,
+              } as React.CSSProperties)
+            : undefined
+        }
       >
         <div ref={inputContainerRef} className="fi-fo-file-upload-input-ctn">
           <input

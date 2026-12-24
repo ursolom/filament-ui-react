@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.8
+
+- FileUpload image preview: compact-layout items now render at FilePond's image-preview height (256px default, or `imagePreviewHeight`) with the real image covering the panel, instead of a 56px full-width strip with a blurred, cover-cropped preview. The plugin's downscaled canvas no longer paints over the sharp preview image, and the file name/size overlay gets an idle gradient + text shadow so it stays readable over light images.
+- Includes the unpublished 0.1.7 DataTable row-click fix below.
+
 ## 0.1.7
 
 - DataTable row click: copyable cells copy AND still activate the record (they no longer swallow navigation), and ctrl/cmd/shift-click opens `recordUrl` in a new tab even when plain clicks are handled via `onRecordClick` (SPA router).
